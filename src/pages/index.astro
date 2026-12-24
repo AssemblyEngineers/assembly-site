@@ -308,9 +308,16 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
   .recipe h2 span {
     color: var(--muted);
   }
+  /* As large as fits with the stage buttons still in the window, which other content needs 540px beside. */
   .hero-scene {
-    width: 132%;
-    margin: 8px 0 0 -8%;
+    align-self: center;
+    width: clamp(100%, (100svh - 540px) * 1.178, 132%);
+    margin-top: 8px;
+  }
+  @media (min-width: 641px) {
+    .hero-scene {
+      width: clamp(360px, (100svh - 540px) * 1.178, 100%);
+    }
   }
   .hero-stages {
     position: relative;
@@ -325,19 +332,23 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
     line-height: 1.45;
     text-wrap: pretty;
   }
-  @media (min-width: 1100px) {
+  @media (min-width: 900px) {
+    /* Ends at the bottom of the window, below the 64px header and a gap on each side. */
     .hero {
-      height: clamp(720px, 64vw, 1010px);
+      --height: min(64vw, 100svh - 64px - 2 * var(--gap), 1010px);
+      --scene: min(86%, 100vw - 260px, var(--height) * 1.33);
+      min-height: var(--height);
     }
     .hero-text {
       width: min(47%, 680px);
+      padding-top: clamp(28px, min(5vw, 7svh), 72px);
       padding-right: 0;
     }
     .hero-scene {
       position: absolute;
-      right: -12%;
+      right: calc(var(--scene) * -0.14);
       bottom: -1%;
-      width: 86%;
+      width: var(--scene);
       margin: 0;
       mask-image: linear-gradient(90deg, transparent 3%, #000 24%);
     }

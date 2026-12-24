@@ -133,3 +133,12 @@ test('recordings wait to be played when the reader asks for less motion', async 
   expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   await expect(video).toHaveAttribute('controls', '');
 });
+
+for (const [width, height] of [[1590, 1047], [1440, 900], [1280, 720], [1024, 768], [820, 1180]]) {
+  test(`the stage buttons show without scrolling at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    for (const button of await page.getByRole('group', { name: 'Choose a stage' }).getByRole('button').all())
+      await expect(button).toBeInViewport({ ratio: 1 });
+  });
+}
