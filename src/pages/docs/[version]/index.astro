@@ -1,0 +1,12 @@
+---
+import DocsIndex from '../../../components/DocsIndex.astro';
+import { versions } from '../../../lib/versions';
+
+export function getStaticPaths() {
+  return versions.map((version) => ({ params: { version: version.id }, props: { version } }));
+}
+
+const { version } = Astro.props;
+---
+
+<DocsIndex version={version} />

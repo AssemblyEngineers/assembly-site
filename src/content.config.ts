@@ -4,7 +4,12 @@ import { z } from 'astro/zod';
 import { groupNames, sectionIds } from './data/docs';
 
 const docs = defineCollection({
-  loader: glob({ base: './src/content/docs', pattern: '**/*.mdx' }),
+  loader: glob({
+    base: './src/docs',
+    pattern: '*/pages/**/*.mdx',
+    // latest/guides/first-plan: the version's folder, then the page's address.
+    generateId: ({ entry }) => entry.replace('/pages/', '/').replace(/\.mdx$/, ''),
+  }),
   schema: z
     .object({
       title: z.string(),

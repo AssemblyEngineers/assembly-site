@@ -11,12 +11,14 @@ interface Fragment {
 interface Pagefind {
   options(options: { noWorker: boolean }): Promise<void>;
   /** Null when a later search replaced this one. */
-  debouncedSearch(text: string): Promise<{ results: { data(): Promise<Fragment> }[] } | null>;
+  debouncedSearch(text: string, options: { filters: { version: string } }): Promise<{ results: { data(): Promise<Fragment> }[] } | null>;
 }
 
 const input = document.querySelector<HTMLInputElement>('#search')!;
 const idle = document.querySelector<HTMLElement>('[data-idle]')!;
 const none = document.querySelector<HTMLElement>('[data-none]')!;
+/** Each version's pages are searched on their own. */
+const version = document.querySelector<HTMLElement>('[data-version]')!.dataset.version!;
 const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
 const textResults = document.querySelector<HTMLElement>('[data-text-results]')!;
 
@@ -39,7 +41,7 @@ function filterTitles(words: string): Set<string> {
   for (const group of groups) {
     const links = [...group.querySelectorAll<HTMLAnchorElement>('a')];
     for (const link of links) {
-      link.hidden = !link.dataset.words!.includes(words);
+      link.hidden = words ? !link.dataset.words!.includes(words) : link.hasAttribute('data-search-only');
       if (words && !link.hidden) shown.add(link.pathname);
     }
     group.hidden = words ? links.every((link) => link.hidden) : group.hasAttribute('data-search-only');
@@ -59,6 +61,16 @@ function resultLink({ url, excerpt, meta }: Fragment) {
   return link;
 }
 
+/**
+ * Pagefind shortens a word it can't find until something matches, down to one
+ * letter. Such a page is kept only if it has the first letters of a word asked for.
+ */
+function isMatch({ excerpt }: Fragment, words: string) {
+  const starts = words.split(/\s+/).map((word) => word.replace(/^\W+/, '').slice(0, 3));
+  const marked = [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)].map(([, text]) => text.toLowerCase());
+  return starts.some((start) => start && marked.some((text) => text.includes(start)));
+}
+
 async function refresh() {
   const words = input.value.trim().toLowerCase();
   idle.hidden = Boolean(words);
@@ -70,12 +82,12 @@ async function refresh() {
   }
 
   const pagefind = await loadIndex();
-  const found = await pagefind?.debouncedSearch(words);
+  const found = await pagefind?.debouncedSearch(words, { filters: { version } });
   if (input.value.trim().toLowerCase() !== words || found === null) return;
   const pages = await Promise.all((found?.results ?? []).slice(0, 8).map((result) => result.data()));
   if (input.value.trim().toLowerCase() !== words) return;
 
-  const extra = pages.filter(({ url }) => !titles.has(url));
+  const extra = pages.filter((page) => !titles.has(page.url) && isMatch(page, words));
   textResults.querySelector('div')!.replaceChildren(...extra.map(resultLink));
   textResults.hidden = !extra.length;
   none.hidden = titles.size + extra.length > 0;

@@ -1,0 +1,96 @@
+---
+/** Switches the version of the page. It appears once there are two versions. */
+import { allDocs } from '../lib/docs';
+import { latest, versionName, versions, type Version } from '../lib/versions';
+
+interface Props {
+  version: Version;
+  page?: string;
+}
+
+const { version, page } = Astro.props;
+/** The same page in each version, or the version's first page if it has none. */
+const links = await Promise.all(
+  versions.map(async (to) => {
+    const has = page && (await allDocs(to)).some(({ id }) => id === page);
+    return { to, href: has ? `${to.base}${page}/` : to.base };
+  }),
+);
+---
+
+{
+  versions.length > 1 && (
+    <details class="versions" data-dropdown>
+      <summary aria-label={`Version: ${versionName(version)}`}>{versionName(version)}</summary>
+      <nav aria-label="Versions">
+        {links.map(({ to, href }) => (
+          <a href={href} aria-current={to === version ? 'true' : undefined}>
+            {versionName(to)}
+            {to === latest && to.number && <span>latest</span>}
+          </a>
+        ))}
+      </nav>
+    </details>
+  )
+}
+
+<style>
+  .versions {
+    position: relative;
+  }
+  summary,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 3px;
+    color: var(--soft);
+    font: 15px/1.5 var(--mono);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  summary {
+    box-shadow: inset 0 0 0 1px var(--line-input);
+  }
+  summary::after {
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border: solid currentcolor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    content: '';
+  }
+  summary:hover,
+  a:hover {
+    color: var(--text);
+  }
+  nav {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 5;
+    min-width: 100%;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px;
+    border-radius: 4px;
+    background: var(--control);
+    box-shadow:
+      0 0 0 1px var(--line-input),
+      0 12px 32px rgb(0 0 0 / 50%);
+  }
+  a {
+    justify-content: space-between;
+  }
+  a[aria-current] {
+    background: var(--selected);
+    color: var(--text);
+  }
+  a span {
+    color: var(--muted);
+    font: 14px/1.5 var(--sans);
+  }
+</style>

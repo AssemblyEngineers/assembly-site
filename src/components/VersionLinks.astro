@@ -1,0 +1,13 @@
+---
+/** Keeps links in the text in the same version. Pages are written with links to the latest version. */
+import { latest, type Version } from '../lib/versions';
+
+interface Props {
+  version: Version;
+}
+
+const { version } = Astro.props;
+const html = await Astro.slots.render('default');
+---
+
+<Fragment set:html={html.replaceAll(`href="${latest.base}`, `href="${version.base}`)} />

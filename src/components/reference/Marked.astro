@@ -1,0 +1,15 @@
+---
+/** Text in which `backticks` mark code. */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+{text.split('`').map((part, i) => (i % 2 ? <code class:list={{ option: part.startsWith('--') }}>{part}</code> : part))}
+
+<style>
+  .option {
+    white-space: nowrap;
+  }
+</style>

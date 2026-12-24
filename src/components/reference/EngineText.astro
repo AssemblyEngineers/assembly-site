@@ -1,0 +1,31 @@
+---
+/** A sentence of the engine's catalog, with its code, commands and findings marked and linked. */
+import { pieces, type Finding } from '../../lib/reference';
+import type { Version } from '../../lib/versions';
+
+interface Props {
+  text: string;
+  version: Version;
+  finding?: Finding;
+}
+
+const { text, version, finding } = Astro.props;
+---
+
+{
+  pieces(text, version, finding).map(({ text, kind, href }) => {
+    // The catalog is plain ASCII. The site's prose has curly apostrophes.
+    if (!kind) return text.replace(/(?<=\w)'/g, '’');
+    const code = <code class:list={{ cause: kind === 'cause', option: text.startsWith('--') }}>{text}</code>;
+    return href ? <a href={href}>{code}</a> : code;
+  })
+}
+
+<style>
+  .option {
+    white-space: nowrap;
+  }
+  .cause {
+    color: var(--code-number);
+  }
+</style>

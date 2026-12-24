@@ -13,12 +13,12 @@ facts:
   - { label: Rollback, value: One command }
 ---
 
-import Callout from '../../../components/Callout.astro';
-import File from '../../../components/File.astro';
-import Files from '../../../components/Files.astro';
-import Step from '../../../components/Step.astro';
-import Steps from '../../../components/Steps.astro';
-import Stills from '../../../components/Stills.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Stills from '../../../../components/Stills.astro';
 
 <Callout tone="careful" title="Use a disposable world.">
   Assembly Engine is under active development. Test this on a disposable server first.
@@ -133,10 +133,10 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 </File>
 </Files>
 
-This creates a folder starting with `p-`. Nothing has been written to the world yet. If there's an error in your design, the engine reports a [finding](/docs/reference/findings/ae3004/) with a code, line number, and suggested fix.
+This creates a folder starting with `p-`. Nothing has been written to the world yet. If there's an error in your design, the engine reports a [finding](/docs/latest/reference/findings/ae3004/) with a code, line number, and suggested fix.
 
 <Callout title="Want to see what’s inside a plan?">
-  [How plans work](/docs/concepts/how-plans-work/) breaks down the file format.
+  [How plans work](/docs/latest/concepts/how-plans-work/) breaks down the file format.
 </Callout>
 
 </Step>

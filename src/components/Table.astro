@@ -4,7 +4,7 @@ interface Props {
   /** What the table lists, for screen readers. */
   label: string;
   /** Column widths in percent, from the list in the styles below. */
-  cols: '22-36-42' | '24-44-32' | '30-50-20' | '14-42-44' | '22-78';
+  cols: '22-36-42' | '24-44-32' | '30-50-20' | '14-42-44' | '22-78' | '34-66';
   /** What the first column names, when it isn't prose: sets the code typeface and its colour. */
   first?: 'number' | 'option' | 'cause';
 }
@@ -22,7 +22,7 @@ const { label, cols, first } = Astro.props;
     font-size: 16.5px;
     line-height: 1.5;
   }
-  .table[data-cols='22-78'] table {
+  .table:is([data-cols='22-78'], [data-cols='34-66']) table {
     min-width: 0;
   }
   .table :is(th, td) {
@@ -52,6 +52,15 @@ const { label, cols, first } = Astro.props;
     color: var(--code-name);
     font-size: inherit;
   }
+  .table[data-first] td:first-child a {
+    display: block;
+    margin: -14px 0;
+    padding: 14px 0;
+    text-decoration: none;
+  }
+  .table[data-first] td:first-child a:hover {
+    text-decoration: underline;
+  }
   .table[data-first='cause'] td:first-child {
     color: var(--code-number);
   }
@@ -64,4 +73,5 @@ const { label, cols, first } = Astro.props;
   .table[data-cols='14-42-44'] th:nth-child(1) { width: 14%; }
   .table[data-cols='14-42-44'] th:nth-child(2) { width: 42%; }
   .table[data-cols='22-78'] th:nth-child(1) { width: 22%; }
+  .table[data-cols='34-66'] th:nth-child(1) { width: 34%; }
 </style>

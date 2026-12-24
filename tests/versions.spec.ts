@@ -1,0 +1,82 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('/docs/ leads to the latest version', async ({ page }) => {
+  await page.goto('/docs/');
+  await expect(page).toHaveURL(/\/docs\/latest\/$/);
+});
+
+/* The rest needs the two versions that scripts/try-versions.sh builds. */
+test.describe('with two versions', () => {
+  test.skip(!process.env.VERSIONS, 'run scripts/try-versions.sh');
+
+  test('the menu opens the same page in another version', async ({ page }) => {
+    await page.goto('/docs/latest/reference/commands/plan/');
+    await page.locator('summary', { hasText: '0.2' }).click();
+    const menu = page.getByRole('navigation', { name: 'Versions' });
+    await expect(menu.getByRole('link')).toHaveText([/0\.2\s*latest/, '0.1']);
+    await menu.getByRole('link', { name: '0.1' }).click();
+    await expect(page).toHaveURL(/\/docs\/0\.1\/reference\/commands\/plan\/$/);
+
+    const notice = page.locator('[data-old-version]');
+    await expect(notice).toHaveText(/docs for 0\.1\. The latest version is 0\.2\. Go to the latest version/);
+    await notice.getByRole('link').click();
+    await expect(page).toHaveURL(/\/docs\/latest\/reference\/commands\/plan\/$/);
+    await expect(notice).toHaveCount(0);
+  });
+
+  test('a page the other version lacks leads to its first page', async ({ page }) => {
+    await page.goto('/docs/latest/guides/added/');
+    await page.locator('summary', { hasText: '0.2' }).click();
+    await expect(page.getByRole('link', { name: '0.1' })).toHaveAttribute('href', '/docs/0.1/');
+    await page.goto('/docs/0.1/guides/removed/');
+    await expect(page.locator('[data-old-version] a')).toHaveAttribute('href', '/docs/latest/');
+  });
+
+  test('every documentation link in an old page stays in its version', async ({ page }) => {
+    for (const path of ['', 'guides/first-plan/', 'guides/removed/', 'reference/findings/ae5006/', 'reference/commands/']) {
+      await page.goto(`/docs/0.1/${path}`);
+      const strays = await page
+        .locator('main a[href^="/docs/"], .side a[href^="/docs/"], .menu a[href^="/docs/"]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')).filter((href) => !href!.startsWith('/docs/0.1/')));
+      expect(strays, path).toEqual([]);
+    }
+  });
+
+  test('search finds pages of its own version only', async ({ page }) => {
+    const results = page.locator('[data-text-results] a, [data-group] a:visible');
+    for (const [version, own, other] of [['latest', 'quokka', 'zygomorphic'], ['0.1', 'zygomorphic', 'quokka']]) {
+      await page.goto(`/docs/${version}/`);
+      await page.getByRole('searchbox').fill(own);
+      await expect(results).toHaveCount(1);
+      await expect(results).toHaveAttribute('href', new RegExp(`^/docs/${version}/`));
+      await page.getByRole('searchbox').fill(other);
+      await expect(page.locator('[data-none]')).toBeVisible();
+    }
+  });
+
+  test('search engines are sent to the latest version', async ({ page, request }) => {
+    const canonical = page.locator('link[rel=canonical]');
+    await page.goto('/docs/0.1/guides/first-plan/');
+    await expect(canonical).toHaveAttribute('href', 'https://assemblyengine.org/docs/latest/guides/first-plan/');
+    await page.goto('/docs/0.1/guides/removed/');
+    await expect(canonical).toHaveAttribute('href', 'https://assemblyengine.org/docs/0.1/guides/removed/');
+    expect(await (await request.get('/llms.txt')).text()).not.toContain('/docs/0.1/');
+  });
+
+  test('the menu closes on Escape, fits the window and passes axe', async ({ page }) => {
+    await page.goto('/docs/0.1/guides/first-plan/');
+    const summary = page.locator('summary', { hasText: '0.1' });
+    const menu = page.getByRole('navigation', { name: 'Versions' });
+    await summary.click();
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(summary).toBeFocused();
+    await summary.click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(menu).toBeHidden();
+  });
+});

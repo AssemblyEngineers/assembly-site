@@ -50,11 +50,10 @@ const agentSteps = [
 ];
 const firstStep = 1;
 
-const machines = ['your laptop', 'build server', 'a friend’s PC'];
 const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${repo}\n${run}`;
 ---
 
-<Base description="Express Minecraft megaprojects in code. Preview every block change in a deterministic plan, apply it in one transaction, or roll it back cleanly.">
+<Base description="Express Minecraft megaprojects in code. Preview every block change, apply it in one transaction, or roll it back cleanly.">
   <main id="main">
     <section class="panel drafting hero" data-stages>
       <div class="hero-text">
@@ -74,8 +73,8 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
     <section class="panel pad">
       <p class="statement">
         <b>Assembly Engine builds in Minecraft from code.</b> You declare what should exist. The engine diffs your
-        design against the world, computes every block, and applies the changes together. The same inputs produce the
-        exact same output on every machine.
+        design against the world, computes every block, and applies the changes together. If you don’t like the
+        result, roll it back.
       </p>
     </section>
 
@@ -138,12 +137,14 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
         </p>
       </div>
       <div class="panel fact">
-        <div class="demo machines">
-          {machines.map((name) => <div><span>{name}</span><span class="machine"><BlockRow rows={['OO.O..OOO.O.']} /></span></div>)}
+        <div class="demo">
+          <div><span>new road</span><span>main_street</span></div>
+          <div><span>runs through</span><span>old_town</span></div>
+          <div><span>plan</span><span>blocked</span></div>
         </div>
         <p class="lead lead-small">
-          <b>Deterministic by default.</b> The same files produce the same plan on any machine, so what you review is
-          what gets built.
+          <b>Protect what’s already there.</b> Mark an area as protected, and nothing you design can touch it unless
+          you allow it.
         </p>
       </div>
     </section>
@@ -461,12 +462,6 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
   }
   .demo div > span:last-child {
     color: var(--text);
-  }
-  .machines div {
-    min-height: 30px;
-  }
-  .demo .machine {
-    width: 52%;
   }
 
   .agents {

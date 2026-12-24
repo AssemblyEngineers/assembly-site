@@ -1,6 +1,6 @@
 /**
  * Writes a Markdown copy beside every documentation page, and an index of them
- * at /llms.txt. Working from the built HTML keeps the copies the same as the
+ * at /llms.txt, which lists the latest version only. Working from the built HTML keeps the copies the same as the
  * pages, whatever components a page uses.
  */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -69,18 +69,22 @@ export function markdownCopies() {
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
         const files = [];
-        for await (const file of glob('docs/*/**/index.html', { cwd: root })) files.push(file);
+        const latest = /^docs\/latest\//;
+        for await (const file of glob('docs/*/**/index.html', { cwd: root })) {
+          // A version's first page is an index, with no text of its own to copy.
+          if (!/^docs\/[^/]+\/index\.html$/.test(file)) files.push(file);
+        }
         const lines = await Promise.all(
           files.sort().map(async (file) => {
             const path = file.replace(/\/index\.html$/, '');
             const page = await convert(await readFile(join(root, file), 'utf8'), site, `${path}/`);
             await writeFile(join(root, `${path}.md`), page.markdown);
-            return `- [${page.title}](${new URL(`${path}.md`, site)}): ${page.description}`;
+            return !latest.test(file) ? '' : `- [${page.title}](${new URL(`${path}.md`, site)}): ${page.description}`;
           }),
         );
         await writeFile(
           join(root, 'llms.txt'),
-          `# Assembly Engine\n\nLarge Minecraft builds, written as source. Each page below is a Markdown copy of a documentation page.\n\n${lines.join('\n')}\n`,
+          `# Assembly Engine\n\nMinecraft megaprojects, expressed in code. Each page below is a Markdown copy of a documentation page.\n\n${lines.filter(Boolean).join('\n')}\n`,
         );
         logger.info(`wrote ${files.length} Markdown copies and llms.txt`);
       },

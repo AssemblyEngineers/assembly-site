@@ -1,0 +1,71 @@
+---
+import CodeBlock from '../CodeBlock.astro';
+import File from '../File.astro';
+import Files from '../Files.astro';
+import { exampleKind, paragraphs, type Finding } from '../../lib/reference';
+import type { Version } from '../../lib/versions';
+import EngineText from './EngineText.astro';
+
+interface Props {
+  version: Version;
+  entry: Finding;
+}
+
+const { version, entry } = Astro.props;
+const { code, causes, message, remedy, explanation, fixes } = entry;
+const example = exampleKind(entry.example);
+---
+
+<h2 id="what-you-see">What you see</h2>
+<Files>
+  <File name="Message"><CodeBlock lang="text" code={message} /></File>
+</Files>
+{
+  causes.length === 1 ? (
+    <p>The cause is always <code class="cause">{causes[0]}</code>.</p>
+  ) : (
+    <>
+      <p>The cause is one of these:</p>
+      <ul class="causes">{causes.map((cause) => <li><code class="cause">{cause}</code></li>)}</ul>
+    </>
+  )
+}
+
+<h2 id="how-to-fix-it">How to fix it</h2>
+{paragraphs(remedy, causes).map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)}
+
+{
+  fixes && (
+    <>
+      <h2 id="automatic-fixes">Automatic fixes</h2>
+      {fixes.map(({ cause, title, effect }) => (
+        <p><code class="cause">{cause}</code>: {title}. {effect}</p>
+      ))}
+      {fixes.some(({ mechanical }) => mechanical) && (
+        <p><a href="/docs/latest/reference/commands/fix/"><code>ae fix</code></a> can do this for you.</p>
+      )}
+    </>
+  )
+}
+
+<h2 id="example">Example</h2>
+<Files>
+  <File name={example.name}><CodeBlock lang={example.lang} code={entry.example.trimEnd()} /></File>
+</Files>
+
+<h2 id="details">Details</h2>
+{paragraphs(explanation, causes).map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)}
+<p>You can also view this in your terminal with <code>ae explain {code}</code>.</p>
+
+<style>
+  .cause {
+    color: var(--code-number);
+  }
+  .causes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    padding: 0;
+    list-style: none;
+  }
+</style>

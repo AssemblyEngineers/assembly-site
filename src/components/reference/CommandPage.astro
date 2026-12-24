@@ -1,0 +1,81 @@
+---
+import CodeBlock from '../CodeBlock.astro';
+import File from '../File.astro';
+import Files from '../Files.astro';
+import Table from '../Table.astro';
+import { optionsOf, wrapUsage, type Command } from '../../lib/reference';
+import type { Version } from '../../lib/versions';
+import EngineText from './EngineText.astro';
+import Marked from './Marked.astro';
+
+interface Props {
+  version: Version;
+  command: Command;
+}
+
+const { version, command } = Astro.props;
+const { notes } = command;
+const usage = (notes.usage ?? command.usage).map((form) => wrapUsage(form.replace(' [--help]', '')));
+const described = command.arguments.filter(({ description }) => description);
+const options = optionsOf(command);
+---
+
+<h2 id="usage">Usage</h2>
+<Files>
+  <File name="Synopsis"><CodeBlock lang="console" code={usage.join('\n')} /></File>
+</Files>
+{notes.notes?.map((text) => <p><Marked text={text} /></p>)}
+
+{
+  described.length > 0 && (
+    <>
+      <h2 id="arguments">Arguments</h2>
+      <Table label="Arguments" cols="34-66" first="option">
+        <table>
+          <thead><tr><th scope="col">Argument</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            {described.map(({ name, description, required, repeatable }) => (
+              <tr>
+                <td><code>{name}</code>{required && <><br />required</>}{repeatable && <><br />repeatable</>}</td>
+                <td><EngineText version={version} text={description} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </>
+  )
+}
+
+{
+  options.length > 0 && (
+    <>
+      <h2 id="options">Options</h2>
+      <Table label="Options" cols="34-66" first="option">
+        <table>
+          <thead><tr><th scope="col">Option</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            {options.map(({ name, value, description, required, repeatable }) => (
+              <tr>
+                <td><code>{name}</code>{value && ` ${value}`}{required && <><br />required</>}{repeatable && <><br />repeatable</>}</td>
+                <td><EngineText version={version} text={description} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </>
+  )
+}
+
+<h2 id="example">Example</h2>
+<Files>
+  <File name="Terminal"><CodeBlock lang="console" code={wrapUsage(notes.example).replaceAll('\n', ' \\\n')} /></File>
+</Files>
+
+<h2 id="exit-status">Exit status</h2>
+<p>
+  The command exits with 0 when it finishes, and 1 when the engine refuses with{' '}
+  <a href="/docs/latest/reference/findings/">findings</a>. See{' '}
+  <a href="/docs/latest/reference/commands/#exit-status">every exit status</a>.
+</p>

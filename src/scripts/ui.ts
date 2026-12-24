@@ -102,3 +102,25 @@ for (const video of all<HTMLVideoElement>('video[data-loop]')) {
   });
   visible.observe(video);
 }
+
+/* The menu beside a documentation page scrolls on its own, so it starts at the page's own entry. */
+const menu = document.querySelector<HTMLElement>('.side > [role=region]');
+const entry = menu?.querySelector<HTMLElement>('[aria-current]');
+if (menu && entry) {
+  const below = entry.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom;
+  if (below > 0) menu.scrollTop += below + menu.clientHeight / 2;
+}
+
+/* A dropdown closes on Escape and when someone clicks or moves elsewhere. */
+for (const dropdown of all<HTMLDetailsElement>('details[data-dropdown]')) {
+  const close = (event: Event) => {
+    if (!dropdown.contains(event.target as Node)) dropdown.open = false;
+  };
+  document.addEventListener('click', close);
+  document.addEventListener('focusin', close);
+  dropdown.addEventListener('keydown', ({ key }) => {
+    if (key !== 'Escape' || !dropdown.open) return;
+    dropdown.open = false;
+    dropdown.querySelector('summary')!.focus();
+  });
+}

@@ -1,15 +1,20 @@
 ---
 import { sections, type SectionId } from '../data/docs';
 import { allDocs, docUrl } from '../lib/docs';
+import type { Version } from '../lib/versions';
+import VersionMenu from './VersionMenu.astro';
 
 interface Props {
+  version: Version;
+  /** The page's address in its version. None on the index. */
+  page?: string;
   current?: SectionId;
   /** Link to the search on the documentation index. */
   search?: boolean;
 }
 
-const { current, search = false } = Astro.props;
-const docs = await allDocs();
+const { version, page, current, search = false } = Astro.props;
+const docs = await allDocs(version);
 const tabs = sections.flatMap(({ id, label }) => {
   const first = docs.find((doc) => doc.data.section === id);
   return first ? [{ id, label, href: docUrl(first) }] : [];
@@ -20,10 +25,11 @@ const tabs = sections.flatMap(({ id, label }) => {
   <nav aria-label="Documentation sections">
     {tabs.map(({ id, label, href }) => <a href={href} aria-current={id === current ? 'true' : undefined}>{label}</a>)}
   </nav>
+  <VersionMenu version={version} page={page} />
   {
     search && (
       <search class="needs-js">
-        <a class="find" href="/docs/#search">
+        <a class="find" href={`${version.base}#search`}>
           Search the documentation
         </a>
       </search>
@@ -62,6 +68,9 @@ const tabs = sections.flatMap(({ id, label }) => {
   nav a[aria-current] {
     background: var(--selected);
     color: var(--text);
+  }
+  nav {
+    margin-right: auto;
   }
   search {
     flex: 1 1 220px;

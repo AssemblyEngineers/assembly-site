@@ -1,14 +1,25 @@
 ---
-import CodeBlock from '../../components/CodeBlock.astro';
-import DocsBar from '../../components/DocsBar.astro';
-import File from '../../components/File.astro';
-import Files from '../../components/Files.astro';
-import { firstPlan, howPlansWork, insideExtension } from '../../data/site';
-import Base from '../../layouts/Base.astro';
-import { allDocs, docLabel, docUrl, type Doc } from '../../lib/docs';
+/** The first page of a version's documentation, with the search. */
+import CodeBlock from './CodeBlock.astro';
+import DocsBar from './DocsBar.astro';
+import File from './File.astro';
+import Files from './Files.astro';
+import { firstPlan, howPlansWork, insideExtension } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { allDocs, docLabel, docUrl, type Doc } from '../lib/docs';
+import { latest, type Version } from '../lib/versions';
+import OldVersion from './OldVersion.astro';
 
-const docs = await allDocs();
-const page = (url: string) => docs.find((doc) => docUrl(doc) === url)!;
+interface Props {
+  version: Version;
+}
+
+const { version } = Astro.props;
+const docs = await allDocs(version);
+/** The version's own page at an address of the latest. An old version may not have it. */
+const page = (url: string) => docs.find((doc) => `${latest.base}${doc.id}/` === url);
+const start = page(firstPlan);
+const plans = page(howPlansWork);
 
 const steps = [
   {
@@ -24,10 +35,10 @@ const steps = [
 ] as const;
 
 const cards = [
-  { doc: page(firstPlan), icon: '/art/icon-plan.svg', text: 'Build a small stone platform from the CLI, apply it, and roll it back.' },
-  { doc: page(howPlansWork), icon: '/art/icon-review.svg', text: 'See how the engine computes, verifies, and applies block changes.' },
+  { doc: start, icon: '/art/icon-plan.svg', text: 'Build a small stone platform from the CLI, apply it, and roll it back.' },
+  { doc: plans, icon: '/art/icon-review.svg', text: 'See how the engine computes, verifies, and applies block changes.' },
   { doc: page(insideExtension), icon: '/art/icon-agent.svg', text: 'Add a new element kind in Java with a complete working example.' },
-];
+].flatMap(({ doc, ...card }) => (doc ? [{ doc, ...card }] : []));
 
 /** The index's own grouping. Pages with a card above are listed only while searching. */
 const groupOf = (doc: Doc) =>
@@ -45,8 +56,9 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
   description="Learn how to build Minecraft megaprojects in code. Start with a reversible platform and work up to custom extensions."
   current="docs"
 >
-  <DocsBar />
-  <main id="main">
+  <DocsBar version={version} />
+  <OldVersion version={version} />
+  <main id="main" data-version={version.id}>
     <section class="panel drafting hero">
       <div class="hero-text">
         <h1>Documentation</h1>
@@ -54,7 +66,7 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
           <b>Build Minecraft megaprojects in code.</b> Start with a simple platform you can roll back, then move on to
           terrain grading, structures, and custom extensions.
         </p>
-        <div><a class="button button-primary" href={firstPlan}>Make your first plan</a></div>
+        {start && <div><a class="button button-primary" href={docUrl(start)}>Make your first plan</a></div>}
         <label class="field needs-js">
           <span class="visually-hidden">Search the documentation</span>
           <input id="search" type="search" placeholder="Search docs or paste a finding code" autocomplete="off" />
@@ -101,7 +113,7 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
             <b>Everything goes through a plan.</b> A plan lists every block change on disk before anything touches the
             world.
           </h2>
-          <a class="button" href={howPlansWork}>How plans work</a>
+          {plans && <a class="button" href={docUrl(plans)}>How plans work</a>}
         </div>
         <div class="drawing">
           {
@@ -125,6 +137,8 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
             {pages.map((doc) => (
               <a
                 href={docUrl(doc)}
+                hidden={doc.data.section === 'reference' && !doc.index}
+                data-search-only={doc.data.section === 'reference' && !doc.index ? '' : undefined}
                 data-words={[docLabel(doc), doc.data.title, doc.data.summary, name].join(' ').toLowerCase()}
               >
                 <span>{docLabel(doc)}</span>
@@ -146,7 +160,7 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
 </Base>
 
 <script>
-  import '../../scripts/docs-search';
+  import '../scripts/docs-search';
 </script>
 
 <style>

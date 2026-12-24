@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const engine = (name: string) => JSON.parse(readFileSync(`src/docs/latest/engine/${name}.json`, 'utf8'));
 
 test('the front page shows the chosen stage', async ({ page }) => {
   await page.goto('/');
@@ -21,7 +24,7 @@ test('one agent step is open at a time', async ({ page }) => {
 
 test('files switch from the keyboard, and Copy copies the one that shows', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/docs/guides/first-plan/');
+  await page.goto('/docs/latest/guides/first-plan/');
   const box = page.locator('[data-files]').filter({ has: page.getByRole('button', { name: 'site.ae' }) });
   await box.getByRole('button', { name: 'platform.ae' }).focus();
   await page.keyboard.press('Tab');
@@ -37,7 +40,7 @@ test('files switch from the keyboard, and Copy copies the one that shows', async
 
 test('Copy hides over a drawing and leaves out a command’s output', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/docs/concepts/how-plans-work/');
+  await page.goto('/docs/latest/concepts/how-plans-work/');
   const tools = page.locator('[data-files]').filter({ has: page.getByRole('button', { name: 'Agent' }) });
   await expect(tools.locator('[data-copy]')).toBeHidden();
   await tools.getByRole('button', { name: 'Agent' }).click();
@@ -63,7 +66,7 @@ test('extensions filter by kind and by words', async ({ page }) => {
 });
 
 test('documentation search finds titles, codes and words in the text', async ({ page }) => {
-  await page.goto('/docs/guides/first-plan/');
+  await page.goto('/docs/latest/guides/first-plan/');
   await page.getByRole('link', { name: 'Search the documentation' }).click();
   const search = page.getByRole('searchbox');
   await expect(search).toBeFocused();
@@ -72,28 +75,60 @@ test('documentation search finds titles, codes and words in the text', async ({ 
   await expect(page.locator('[data-group] a:visible')).toHaveText(/AE3004/);
   await expect(page.locator('[data-idle]')).toBeHidden();
 
-  await search.fill('gravel');
-  const inText = page.locator('[data-text-results] a');
-  await expect(inText.first()).toHaveAttribute('href', '/docs/reference/findings/ae3004/');
+  await search.fill('path crossing a floor');
+  await expect(page.locator('[data-text-results] a[href="/docs/latest/reference/findings/ae3004/"]')).toBeVisible();
 
-  await search.fill('zzzz');
-  await expect(page.locator('[data-none]')).toBeVisible();
+  for (const unknown of ['zzzz', 'AE9999']) {
+    await search.fill(unknown);
+    await expect(page.locator('[data-none]')).toBeVisible();
+    await search.fill('gravel');
+    await expect(page.locator('[data-none]')).toBeHidden();
+  }
   await search.fill('');
   await expect(page.locator('[data-idle]')).toBeVisible();
   await expect(page.locator('[data-none]')).toBeHidden();
 });
 
 test('smart punctuation leaves option names alone', async ({ page }) => {
-  await page.goto('/docs/reference/commands/plan/');
+  await page.goto('/docs/latest/reference/commands/plan/');
   const options = page.getByRole('region', { name: 'Options' }).locator('td:first-child code');
   await expect(options).toHaveText(['--snapshot', '--registry', '--time-limit', '--stage']);
+});
+
+test('the hand-written reference pages list what the engine has', async ({ page }) => {
+  await page.goto('/docs/latest/reference/commands/plan/');
+  const plan = engine('commands').find(({ name }: { name: string }) => name === 'ae plan');
+  const options = plan.options.map(({ name }: { name: string }) => name).filter((name: string) => name !== '--help');
+  await expect(page.getByRole('region', { name: 'Options' }).locator('td:first-child code')).toHaveText(options);
+
+  await page.goto('/docs/latest/reference/findings/ae3004/');
+  const conflict = engine('findings').find(({ code }: { code: string }) => code === 'AE3004');
+  const causes = await page.getByRole('region', { name: 'Causes' }).locator('td:first-child').allTextContents();
+  expect(causes.map((cause) => cause.trim()).sort()).toEqual([...conflict.causes].sort());
+});
+
+test('the menu folds findings and opens the family of the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/docs/latest/reference/findings/ae5006/');
+  const menu = page.getByRole('region', { name: 'Section menu' });
+  await expect(menu.locator('details[open]')).toHaveCount(1);
+  await expect(menu.locator('[aria-current]')).toHaveText('AE5006');
+  await expect(menu.locator('[aria-current]')).toBeInViewport();
+});
+
+test('documentation search lists commands and findings only once asked', async ({ page }) => {
+  await page.goto('/docs/latest/');
+  const links = page.locator('[data-group] a:visible');
+  await expect(links.filter({ hasText: /^AE\d/ })).toHaveCount(0);
+  await page.getByRole('searchbox').fill('would decay');
+  await expect(links).toHaveText(/AE4161/);
 });
 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
 
   test('every file is readable and dead controls are gone', async ({ page }) => {
-    await page.goto('/docs/guides/first-plan/');
+    await page.goto('/docs/latest/guides/first-plan/');
     await expect(page.getByText('site first_plan {')).toBeVisible();
     await expect(page.getByText('cells platform {')).toBeVisible();
     await expect(page.getByRole('button')).toHaveCount(0);

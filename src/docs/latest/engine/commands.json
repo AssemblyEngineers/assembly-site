@@ -1,0 +1,1037 @@
+[
+  {
+    "arguments": [],
+    "description": "Compiles .ae design files into exact world edits, applies them through the sync mod and rolls them back. Works on the site in the current directory.",
+    "name": "ae",
+    "options": [
+      {
+        "description": "Write the events as canonical JSON lines on standard output. Given before the command word.",
+        "name": "--json",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae fmt",
+      "ae fix",
+      "ae fetch",
+      "ae info",
+      "ae prune",
+      "ae plan",
+      "ae apply",
+      "ae rollback",
+      "ae check",
+      "ae render",
+      "ae query",
+      "ae assets",
+      "ae receipt",
+      "ae index",
+      "ae component",
+      "ae explain",
+      "ae solve",
+      "ae lsp",
+      "ae serve"
+    ],
+    "usage": [
+      "ae [--json] [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "A design file or kit to format alone, by its path in the site.",
+        "name": "<file>",
+        "repeatable": true,
+        "required": false
+      }
+    ],
+    "description": "Writes every file of the site in canonical form.",
+    "name": "ae fmt",
+    "options": [
+      {
+        "description": "Refuse when a file is not in canonical form, and write nothing.",
+        "name": "--check",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae fmt [--check] [--help] [<file>...]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Applies the fixes the finding catalog marks mechanical, then writes every design file of the site in canonical form. ae fmt formats kits.",
+    "name": "ae fix",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae fix [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Fetches a file from a server and stores it in the site, named by its hash.",
+    "name": "ae fetch",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae fetch registry",
+      "ae fetch snapshot"
+    ],
+    "usage": [
+      "ae fetch [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Fetches the registry dump of a server.",
+    "name": "ae fetch registry",
+    "options": [
+      {
+        "description": "The servers.json, relative to the site.",
+        "name": "--servers",
+        "repeatable": false,
+        "required": true,
+        "value": "<file>"
+      },
+      {
+        "description": "The server of servers.json to fetch from.",
+        "name": "--server",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae fetch registry --servers <file> --server <name> [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Fetches a snapshot of a box of chunks, or tiles of regions, from a server.",
+    "name": "ae fetch snapshot",
+    "options": [
+      {
+        "description": "The servers.json, relative to the site.",
+        "name": "--servers",
+        "repeatable": false,
+        "required": true,
+        "value": "<file>"
+      },
+      {
+        "description": "The server of servers.json to fetch from.",
+        "name": "--server",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "The dimension of the box or the regions.",
+        "name": "--dimension",
+        "repeatable": false,
+        "required": true,
+        "value": "<id>"
+      },
+      {
+        "description": "The x of the box's first chunk.",
+        "name": "--cx",
+        "repeatable": false,
+        "required": false,
+        "value": "<chunk>"
+      },
+      {
+        "description": "The z of the box's first chunk.",
+        "name": "--cz",
+        "repeatable": false,
+        "required": false,
+        "value": "<chunk>"
+      },
+      {
+        "description": "How many chunks the box spans along x.",
+        "name": "--count-x",
+        "repeatable": false,
+        "required": false,
+        "value": "<chunks>"
+      },
+      {
+        "description": "How many chunks the box spans along z.",
+        "name": "--count-z",
+        "repeatable": false,
+        "required": false,
+        "value": "<chunks>"
+      },
+      {
+        "description": "A region of chunks to fetch as tiles: cx,cz,count-x,count-z, repeatable",
+        "name": "--region",
+        "repeatable": true,
+        "required": false,
+        "value": "<region>"
+      },
+      {
+        "description": "Ask only for the tiles the journal of this fetch does not list.",
+        "name": "--resume",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae fetch snapshot --servers <file> --server <name> --dimension <id> [--cx <chunk>] [--cz <chunk>] [--count-x <chunks>] [--count-z <chunks>] [--region <region>]... [--resume] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Lists the dimensions of a server, with the game, mod and protocol it reports. It sends one request, and writes nothing.",
+    "name": "ae info",
+    "options": [
+      {
+        "description": "The servers.json, relative to the site.",
+        "name": "--servers",
+        "repeatable": false,
+        "required": true,
+        "value": "<file>"
+      },
+      {
+        "description": "The server of servers.json to ask.",
+        "name": "--server",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae info --servers <file> --server <name> [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Removes stored files that nothing in the site needs.",
+    "name": "ae prune",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae prune snapshots",
+      "ae prune scene"
+    ],
+    "usage": [
+      "ae prune [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Removes the manifests and stored snapshots that nothing keeps.",
+    "name": "ae prune snapshots",
+    "options": [
+      {
+        "description": "A hash of a snapshot or manifest to keep. Given once for each.",
+        "name": "--keep",
+        "repeatable": true,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "Remove the journals of interrupted fetches and the tiles only they list.",
+        "name": "--abandon-fetches",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "List what would be removed and remove nothing.",
+        "name": "--dry-run",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae prune snapshots [--keep <hash>]... [--abandon-fetches] [--dry-run] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Removes the scene tiles and design cells files that nothing keeps.",
+    "name": "ae prune scene",
+    "options": [
+      {
+        "description": "The digest of a tile or design cells file to keep. Given once for each.",
+        "name": "--keep",
+        "repeatable": true,
+        "required": false,
+        "value": "<digest>"
+      },
+      {
+        "description": "List what would be removed and remove nothing.",
+        "name": "--dry-run",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae prune scene [--keep <digest>]... [--dry-run] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Compiles the site against a stored snapshot and registry dump into a plan.",
+    "name": "ae plan",
+    "options": [
+      {
+        "description": "The stored snapshot: its digest or a prefix of it.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": true,
+        "value": "<hash>"
+      },
+      {
+        "description": "The stored registry dump: its digest or a prefix of it.",
+        "name": "--registry",
+        "repeatable": false,
+        "required": true,
+        "value": "<hash>"
+      },
+      {
+        "description": "End the run, with exit status 5 and no output, if it takes longer than this to decide the plan: a whole number and s, m or h, from 1s to 24h.",
+        "name": "--time-limit",
+        "repeatable": false,
+        "required": false,
+        "value": "<duration>"
+      },
+      {
+        "description": "Split the plan into stages of at most this many cells, 1 to 2000000.",
+        "name": "--stage",
+        "repeatable": false,
+        "required": false,
+        "value": "<cells>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae plan --snapshot <hash> --registry <hash> [--time-limit <duration>] [--stage <cells>] [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The plan: p- and its id, or a prefix of it of 1 to 16 digits.",
+        "name": "<plan>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Applies a plan of the site to a server and keeps a receipt of the transaction in the site.",
+    "name": "ae apply",
+    "options": [
+      {
+        "description": "The servers.json, relative to the site.",
+        "name": "--servers",
+        "repeatable": false,
+        "required": true,
+        "value": "<file>"
+      },
+      {
+        "description": "The server of servers.json to apply to.",
+        "name": "--server",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "Make the checks of the apply before it writes, and change nothing.",
+        "name": "--dry-run",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae apply <plan> --servers <file> --server <name> [--dry-run] [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The apply receipt: r- and 12 digits. With --stage before it, every done stage of its plan on its server is rolled back, last first.",
+        "name": "<receipt>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Rolls back a done apply receipt.",
+    "name": "ae rollback",
+    "options": [
+      {
+        "description": "The servers.json, relative to the site.",
+        "name": "--servers",
+        "repeatable": false,
+        "required": true,
+        "value": "<file>"
+      },
+      {
+        "description": "The server of servers.json to roll back on.",
+        "name": "--server",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae rollback [--stage] <receipt> --servers <file> --server <name> [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The apply receipt: r- and 12 digits.",
+        "name": "<receipt>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Answers whether the build an apply receipt applied landed, against a snapshot fetched after the apply.",
+    "name": "ae check",
+    "options": [
+      {
+        "description": "The stored snapshot read after the apply: its digest or a prefix of it.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": true,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae check <receipt> --snapshot <hash> [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The plan: p- and its id in full.",
+        "name": "<plan>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Draws one view of a plan as one image kind into the plan's renders.",
+    "name": "ae render",
+    "options": [
+      {
+        "description": "The asset archive to draw with, relative to the working directory, such as the game's client jar.",
+        "name": "--assets",
+        "repeatable": false,
+        "required": true,
+        "value": "<archive>"
+      },
+      {
+        "description": "The view to draw: top, iso or a view the plan's views.json declares.",
+        "name": "--view",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "The image kind to draw: change, before or after.",
+        "name": "--image",
+        "repeatable": false,
+        "required": true,
+        "value": "<kind>"
+      },
+      {
+        "description": "Moves the camera around the view's target, clockwise from above: 0 to 359, default 0.",
+        "name": "--orbit",
+        "repeatable": false,
+        "required": false,
+        "value": "<degrees>"
+      },
+      {
+        "description": "Raises the camera, or lowers it when negative: -90 to 90, default 0.",
+        "name": "--tilt",
+        "repeatable": false,
+        "required": false,
+        "value": "<degrees>"
+      },
+      {
+        "description": "The camera's distance as a percent of the view's own: 1 to 400, default 100.",
+        "name": "--distance",
+        "repeatable": false,
+        "required": false,
+        "value": "<percent>"
+      },
+      {
+        "description": "Moves the camera's target by whole cells: x,y,z, default 0,0,0.",
+        "name": "--shift",
+        "repeatable": false,
+        "required": false,
+        "value": "<x,y,z>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae render <plan> --assets <archive> --view <name> --image <kind> [--orbit <degrees>] [--tilt <degrees>] [--distance <percent>] [--shift <x,y,z>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Prints the cells of a box from a stored snapshot, as runs along x. It reads only the snapshot, and reaches no server.",
+    "name": "ae query",
+    "options": [
+      {
+        "description": "The stored snapshot or manifest, by a prefix of its hash.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": true,
+        "value": "<hash>"
+      },
+      {
+        "description": "The lowest corner of the box, in cells.",
+        "name": "--min",
+        "repeatable": false,
+        "required": true,
+        "value": "<x,y,z>"
+      },
+      {
+        "description": "The highest corner of the box, in cells.",
+        "name": "--max",
+        "repeatable": false,
+        "required": true,
+        "value": "<x,y,z>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae query --snapshot <hash> --min <x,y,z> --max <x,y,z> [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Builds the files that renders and scene tiles read.",
+    "name": "ae assets",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae assets build"
+    ],
+    "usage": [
+      "ae assets [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Builds the asset archive that renders and scene tiles read. It reads only files you give, and fetches nothing.",
+    "name": "ae assets build",
+    "options": [
+      {
+        "description": "The game version the client jar is of, such as 1.20.1.",
+        "name": "--game",
+        "repeatable": false,
+        "required": true,
+        "value": "<version>"
+      },
+      {
+        "description": "The client jar of that version, from your own copy of the game.",
+        "name": "--client",
+        "repeatable": false,
+        "required": true,
+        "value": "<jar>"
+      },
+      {
+        "description": "The archive to write. A file already there is replaced.",
+        "name": "--out",
+        "repeatable": false,
+        "required": true,
+        "value": "<file>"
+      },
+      {
+        "description": "A folder whose .jar files are read as mods, in the order of their names.",
+        "name": "--mods",
+        "repeatable": false,
+        "required": false,
+        "value": "<folder>"
+      },
+      {
+        "description": "A resource pack. A pack given later wins over an earlier one.",
+        "name": "--pack",
+        "repeatable": true,
+        "required": false,
+        "value": "<zip>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae assets build --game <version> --client <jar> --out <file> [--mods <folder>] [--pack <zip>]... [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Records what was looked at before a live apply or rollback.",
+    "name": "ae receipt",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae receipt note"
+    ],
+    "usage": [
+      "ae receipt [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The plan: p- and its id in full.",
+        "name": "<plan>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Notes who looked at which renders of a plan, for a live apply or rollback.",
+    "name": "ae receipt note",
+    "options": [
+      {
+        "description": "Who looked at the renders.",
+        "name": "--by",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "A render of the plan that was looked at. Given once for each render.",
+        "name": "--render",
+        "repeatable": true,
+        "required": true,
+        "value": "<path>"
+      },
+      {
+        "description": "The note is for the rollback of the plan: its before images.",
+        "name": "--rollback",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae receipt note <plan> [--rollback] --by <name> --render <path> [--render <path>]... [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Verifies the site's ownership index, or finds and accepts its drift.",
+    "name": "ae index",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae index verify",
+      "ae index diff",
+      "ae index accept-drift"
+    ],
+    "usage": [
+      "ae index [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Verifies that the site's ownership index agrees with its contract.",
+    "name": "ae index verify",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae index verify [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Answers whether the site's ownership index has drift against a snapshot.",
+    "name": "ae index diff",
+    "options": [
+      {
+        "description": "The stored snapshot: its digest or a prefix of it.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": true,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae index diff --snapshot <hash> [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Retires the records of the site's ownership index that drifted against a snapshot. It has no undo.",
+    "name": "ae index accept-drift",
+    "options": [
+      {
+        "description": "The stored snapshot: its digest or a prefix of it.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": true,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae index accept-drift --snapshot <hash> [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Adds components to the site's lock from a signed index or from disk.",
+    "name": "ae component",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae component add"
+    ],
+    "usage": [
+      "ae component COMMAND [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "",
+        "name": "<id>",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "description": "Adds a component, and the components it requires, to the site's lock.",
+    "name": "ae component add",
+    "options": [
+      {
+        "description": "The distribution file: where the index is hosted and the public keys that sign it.",
+        "name": "--distribution",
+        "repeatable": false,
+        "required": false,
+        "value": "<file>"
+      },
+      {
+        "description": "The version to add: MAJOR.MINOR.PATCH. The highest the index lists when left out.",
+        "name": "--version",
+        "repeatable": false,
+        "required": false,
+        "value": "<version>"
+      },
+      {
+        "description": "Add this jar from disk, with no index and no signature. Given once for each jar.",
+        "name": "--file",
+        "repeatable": true,
+        "required": false,
+        "value": "<jar>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae component add <id> --distribution <file> [--version <version>] [--help]",
+      "ae component add --file <jar> [--file <jar> ...] [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The finding code: AE, a stage digit from 1 to 8 and three digits.",
+        "name": "<code>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Prints what a finding code means and how to fix it.",
+    "name": "ae explain",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae explain <code> [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "",
+        "name": "<element>",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "description": "Runs one solver and saves its result for review.",
+    "name": "ae solve",
+    "options": [
+      {
+        "description": "The component that registers the solver.",
+        "name": "--component",
+        "repeatable": false,
+        "required": false,
+        "value": "<id>"
+      },
+      {
+        "description": "The solver to run.",
+        "name": "--solver",
+        "repeatable": false,
+        "required": false,
+        "value": "<name>"
+      },
+      {
+        "description": "Solve every pending element instead, as one review set.",
+        "name": "--stale",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "The stored snapshot or manifest, by a hash prefix.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "The stored registry dump, by a hash prefix.",
+        "name": "--registry",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae solve <element> --component <id> --solver <name> | --stale [--snapshot <hash>] [--registry <hash>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Serves editor features on standard input and output.",
+    "name": "ae lsp",
+    "options": [
+      {
+        "description": "The stored snapshot to start with: its digest or a prefix of it. Without one, the checks that need a world wait until a client selects a snapshot.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "The stored registry dump to start with: its digest or a prefix of it. Without one, the checks that need a registry wait until a client selects a registry dump.",
+        "name": "--registry",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae lsp [--snapshot <hash>] [--registry <hash>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Serves editor features, tools and jobs on standard input and output.",
+    "name": "ae serve",
+    "options": [
+      {
+        "description": "The stored snapshot to start with: its digest or a prefix of it. Without one, the checks that need a world wait until a client selects a snapshot.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "The stored registry dump to start with: its digest or a prefix of it. Without one, the checks that need a registry wait until a client selects a registry dump.",
+        "name": "--registry",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae serve [--snapshot <hash>] [--registry <hash>] [--help]"
+    ]
+  }
+]

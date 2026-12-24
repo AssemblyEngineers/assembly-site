@@ -1,0 +1,50 @@
+---
+import CodeBlock from '../CodeBlock.astro';
+import File from '../File.astro';
+import Files from '../Files.astro';
+import Table from '../Table.astro';
+import { allDocs, docUrl } from '../../lib/docs';
+import { referenceOf } from '../../lib/reference';
+import type { Version } from '../../lib/versions';
+
+interface Props {
+  version: Version;
+}
+
+const { version } = Astro.props;
+const { families } = referenceOf(version);
+const pages = (await allDocs(version)).filter((doc) => doc.data.finding);
+const slug = (text: string) => text.toLowerCase().replaceAll(' ', '-');
+---
+
+<h2 id="reading-a-finding">Reading a finding</h2>
+<Files>
+  <File name="Terminal">
+    <CodeBlock
+      lang="text"
+      code={'AE3004 structure at path.ae:1:7: The element path and another element\nset one cell, and they conflict: structure.'}
+    />
+  </File>
+</Files>
+<p>
+  The code comes first, then the cause, then the file, line, and column if there is one. The rest is the message. An error
+  stops the command or blocks the plan. A warning doesn’t.
+</p>
+
+{
+  Object.entries(families).map(([family, name]) => (
+    <>
+      <h2 id={slug(name)}>{name}</h2>
+      <Table label={name} cols="22-78" first="cause">
+        <table>
+          <thead><tr><th scope="col">Code</th><th scope="col">What it means</th></tr></thead>
+          <tbody>
+            {pages
+              .filter((doc) => doc.data.finding!.code.startsWith(family))
+              .map((doc) => <tr><td><a href={docUrl(doc)}>{doc.data.finding!.code}</a></td><td>{doc.data.title}</td></tr>)}
+          </tbody>
+        </table>
+      </Table>
+    </>
+  ))
+}

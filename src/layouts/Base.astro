@@ -15,9 +15,11 @@ interface Props {
   /** The address of this page's Markdown copy. */
   markdown?: string;
   noindex?: boolean;
+  /** The address search engines should list, when it isn't this page's own. */
+  canonical?: string;
 }
 
-const { title, description, current, markdown, noindex } = Astro.props;
+const { title, description, current, markdown, noindex, canonical } = Astro.props;
 const name = title ? `${title} · Assembly Engine` : 'Assembly Engine';
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -30,7 +32,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <title>{name}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0c0e" />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical ? new URL(canonical, Astro.site) : url} />}
     <meta property="og:title" content={name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

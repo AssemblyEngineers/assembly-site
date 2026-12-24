@@ -1,0 +1,47 @@
+---
+import CodeBlock from '../CodeBlock.astro';
+import File from '../File.astro';
+import Files from '../Files.astro';
+import Table from '../Table.astro';
+import { allDocs, docUrl } from '../../lib/docs';
+import { referenceOf } from '../../lib/reference';
+import type { Version } from '../../lib/versions';
+import Marked from './Marked.astro';
+
+interface Props {
+  version: Version;
+}
+
+const { version } = Astro.props;
+const { exitStatuses } = referenceOf(version);
+const pages = (await allDocs(version)).filter((doc) => doc.data.group === 'Commands' && !doc.index);
+---
+
+<h2 id="commands">Commands</h2>
+<Table label="Commands" cols="34-66" first="option">
+  <table>
+    <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      {pages.map((doc) => <tr><td><a href={docUrl(doc)}>{doc.data.title}</a></td><td>{doc.data.description}</td></tr>)}
+    </tbody>
+  </table>
+</Table>
+
+<h2 id="json-output">JSON output</h2>
+<p>
+  Put <code>--json</code> right after <code>ae</code> to get one JSON object per line instead of text. It works with every
+  command, but not together with <code>--help</code>.
+</p>
+<Files>
+  <File name="Terminal"><CodeBlock lang="console" code="ae --json explain AE3004" /></File>
+</Files>
+
+<h2 id="exit-status">Exit status</h2>
+<Table label="Exit status" cols="14-42-44" first="number">
+  <table>
+    <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Next step</th></tr></thead>
+    <tbody>
+      {exitStatuses.map(([status, meaning, next]) => <tr><td>{status}</td><td><Marked text={meaning} /></td><td>{next}</td></tr>)}
+    </tbody>
+  </table>
+</Table>

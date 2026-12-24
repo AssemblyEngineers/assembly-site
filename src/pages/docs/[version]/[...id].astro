@@ -1,48 +1,61 @@
 ---
-import { render } from 'astro:content';
-import DocsBar from '../../components/DocsBar.astro';
-import DocsNav from '../../components/DocsNav.astro';
-import { sectionLabel } from '../../data/docs';
-import Base from '../../layouts/Base.astro';
-import { allDocs, docLabel, docUrl, type Doc } from '../../lib/docs';
-import '../../styles/prose.css';
+import CommandIndex from '../../../components/reference/CommandIndex.astro';
+import CommandPage from '../../../components/reference/CommandPage.astro';
+import FindingIndex from '../../../components/reference/FindingIndex.astro';
+import FindingPage from '../../../components/reference/FindingPage.astro';
+import DocsBar from '../../../components/DocsBar.astro';
+import DocsNav from '../../../components/DocsNav.astro';
+import OldVersion from '../../../components/OldVersion.astro';
+import VersionLinks from '../../../components/VersionLinks.astro';
+import { sectionLabel } from '../../../data/docs';
+import Base from '../../../layouts/Base.astro';
+import { allDocs, docContent, docLabel, docUrl, type Doc } from '../../../lib/docs';
+import { latest, versions } from '../../../lib/versions';
+import '../../../styles/prose.css';
 
 export async function getStaticPaths() {
-  const docs = await allDocs();
-  return docs.map((doc, i) => ({
-    params: { id: doc.id },
-    props: { doc, previous: docs[i - 1], next: docs[i + 1] },
-  }));
+  const pages = versions.map(async (version) => {
+    const docs = await allDocs(version);
+    return docs.map((doc, i) => ({
+      params: { version: version.id, id: doc.id },
+      props: { doc, previous: docs[i - 1], next: docs[i + 1] },
+    }));
+  });
+  return (await Promise.all(pages)).flat();
 }
 
 const { doc, previous, next } = Astro.props;
+const { version } = doc;
 const { title, description, section, group, finding, facts, picture, mono } = doc.data;
-const { Content, headings } = await render(doc);
-const contents = headings.filter((heading) => heading.depth === 2);
+const { Content, contents } = await docContent(doc);
 const place = [sectionLabel(section), section === 'reference' && group, finding?.familyName].filter(Boolean).join(' / ');
 const link = (to: Doc) => ({ href: docUrl(to), name: docLabel(to) });
 const neighbours = [
-  { label: 'Previous', ...(previous ? link(previous) : { href: '/docs/', name: 'Overview' }) },
+  { label: 'Previous', ...(previous ? link(previous) : { href: version.base, name: 'Overview' }) },
   ...(next ? [{ label: 'Next', ...link(next) }] : []),
 ];
+/** Search engines are sent to the latest version of a page. */
+const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
 ---
 
 <Base
   title={finding ? `${finding.code}: ${title}` : title}
   description={description}
   current="docs"
-  markdown={`/docs/${doc.id}.md`}
+  markdown={`${version.base}${doc.id}.md`}
+  canonical={current && docUrl(current)}
 >
-  <DocsBar current={section} search />
+  <DocsBar version={version} page={doc.id} current={section} search />
+  <OldVersion version={version} page={doc.id} />
   <details class="panel menu">
     <summary>{sectionLabel(section)}</summary>
-    <DocsNav section={section} current={doc.id} />
+    <DocsNav version={version} section={section} current={doc.id} />
   </details>
   <div class="columns">
     <div class="panel side">
-      <div tabindex="0" role="region" aria-label="Section menu"><DocsNav section={section} current={doc.id} /></div>
+      <div tabindex="0" role="region" aria-label="Section menu"><DocsNav version={version} section={section} current={doc.id} /></div>
     </div>
-    <main id="main" data-pagefind-body>
+    <main id="main" data-pagefind-body data-pagefind-filter={`version:${version.id}`}>
       <header class="panel drafting">
         <div class="intro">
           <div class="intro-text">
@@ -57,7 +70,15 @@ const neighbours = [
           {facts.map(({ label, value, mono }) => <div><dt>{label}</dt><dd class:list={{ mono }}>{value}</dd></div>)}
         </dl>
       </header>
-      <article class="panel prose"><Content /></article>
+      <article class="panel prose">
+        <VersionLinks version={version}>
+          {Content && <Content />}
+          {doc.command && <CommandPage version={version} command={doc.command} />}
+          {doc.entry && <FindingPage version={version} entry={doc.entry} />}
+          {doc.index === 'commands' && <CommandIndex version={version} />}
+          {doc.index === 'findings' && <FindingIndex version={version} />}
+        </VersionLinks>
+      </article>
       <nav class="next" aria-label="Next pages" data-pagefind-ignore>
         {neighbours.map(({ label, href, name }) => <a class="panel" href={href}><span>{label}</span>{name}</a>)}
       </nav>
@@ -212,6 +233,11 @@ const neighbours = [
   .facts div {
     padding: 16px 18px;
     background: var(--panel);
+  }
+  @media (max-width: 560px) {
+    .facts div:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
   .facts dt {
     color: var(--muted);

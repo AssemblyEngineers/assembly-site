@@ -13,11 +13,11 @@ facts:
   - { label: Modifies the world, value: 'No' }
 ---
 
-import Callout from '../../../components/Callout.astro';
-import Diagram from '../../../components/Diagram.astro';
-import File from '../../../components/File.astro';
-import Files from '../../../components/Files.astro';
-import Table from '../../../components/Table.astro';
+import Callout from '../../../../components/Callout.astro';
+import Diagram from '../../../../components/Diagram.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
 
 ## From design to world
 
@@ -59,8 +59,8 @@ Plans are built entirely from local files. The engine never connects to a server
 
 </Table>
 
-<Callout title="Same inputs, same plan.">
-  Given identical inputs, the engine produces the exact same plan byte for byte with the same ID. What you review is guaranteed to be what gets applied.
+<Callout title="What you review is what gets applied.">
+  `ae apply` writes the plan you looked at and never computes a new one. If those blocks have changed in the world since, it stops before writing anything.
 </Callout>
 
 ## What's in a plan
@@ -101,7 +101,7 @@ A plan is a directory of plain JSON files. This example is a stone floor coverin
 
 ## Three ways to generate one
 
-Studio, the CLI, and agents all call the same engine, so plans are identical regardless of how you create them.
+Studio, the CLI, and agents all call the same engine, so you can switch between them whenever you like.
 
 <Files label="Choose a tool">
 <File name="Studio">
