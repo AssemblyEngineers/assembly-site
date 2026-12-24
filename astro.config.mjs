@@ -1,0 +1,14 @@
+import mdx from '@astrojs/mdx';
+import { defineConfig } from 'astro/config';
+import { markdownCopies } from './src/lib/markdown-copies.mjs';
+import { shikiConfig } from './src/lib/shiki.mjs';
+
+export default defineConfig({
+  site: 'https://assemblyengine.org',
+  trailingSlash: 'always',
+  // The content security policy allows no inline styles or scripts.
+  build: { inlineStylesheets: 'never' },
+  vite: { build: { assetsInlineLimit: 0 } },
+  markdown: { shikiConfig },
+  integrations: [mdx(), markdownCopies()],
+});

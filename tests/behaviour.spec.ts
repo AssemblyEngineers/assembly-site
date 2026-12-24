@@ -1,0 +1,135 @@
+import { expect, test } from '@playwright/test';
+
+test('the front page shows the chosen stage', async ({ page }) => {
+  await page.goto('/');
+  const hero = page.locator('[data-stages]');
+  await hero.getByRole('button', { name: 'ae rollback' }).click();
+  await expect(hero.getByRole('button', { name: 'ae rollback' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(hero.getByRole('button', { name: 'ae plan' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(hero.locator('[data-stage-caption]')).toContainText('trees and all');
+  await expect(hero.locator('img[data-on]')).toHaveAttribute('src', '/art/world-before.svg');
+  await expect(hero.getByRole('img')).toHaveCount(1);
+});
+
+test('one agent step is open at a time', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Look at the result').click();
+  await expect(page.locator('details[name=agent][open]')).toHaveCount(1);
+  await expect(page.locator('details[name=agent][open] summary')).toHaveText('Look at the result');
+  await expect(page.locator('.agents-scene img[data-on]')).toHaveAttribute('src', '/art/world-built.svg');
+});
+
+test('files switch from the keyboard, and Copy copies the one that shows', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/docs/guides/first-plan/');
+  const box = page.locator('[data-files]').filter({ has: page.getByRole('button', { name: 'site.ae' }) });
+  await box.getByRole('button', { name: 'platform.ae' }).focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(box.locator('pre:visible')).toContainText('site first_plan');
+  await box.getByRole('button', { name: 'Copy' }).click();
+  await expect(box.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(
+    'site first_plan {\n  language = 1\n  dimension = "minecraft:overworld"\n  bounds = { min = [0, 60, 0] max = [15, 79, 15] }\n}',
+  );
+});
+
+test('Copy hides over a drawing and leaves out a command’s output', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/docs/concepts/how-plans-work/');
+  const tools = page.locator('[data-files]').filter({ has: page.getByRole('button', { name: 'Agent' }) });
+  await expect(tools.locator('[data-copy]')).toBeHidden();
+  await tools.getByRole('button', { name: 'Agent' }).click();
+  await tools.locator('[data-copy]').click();
+  await expect(tools.locator('[data-copy]')).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'ae --json plan --snapshot bda553 --registry 0fd2c7',
+  );
+});
+
+test('extensions filter by kind and by words', async ({ page }) => {
+  await page.goto('/extensions/');
+  const cards = page.locator('.card:visible');
+  await page.getByRole('button', { name: 'Kits' }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(page.locator('[data-count]')).toHaveText('1 extension');
+  await page.getByRole('searchbox').fill('lakes');
+  await expect(cards).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show everything' }).click();
+  await expect(cards).toHaveCount(3);
+  await page.getByRole('searchbox').fill('lakes');
+  await expect(cards).toHaveCount(1);
+});
+
+test('documentation search finds titles, codes and words in the text', async ({ page }) => {
+  await page.goto('/docs/guides/first-plan/');
+  await page.getByRole('link', { name: 'Search the documentation' }).click();
+  const search = page.getByRole('searchbox');
+  await expect(search).toBeFocused();
+
+  await search.fill('ae3004');
+  await expect(page.locator('[data-group] a:visible')).toHaveText(/AE3004/);
+  await expect(page.locator('[data-idle]')).toBeHidden();
+
+  await search.fill('gravel');
+  const inText = page.locator('[data-text-results] a');
+  await expect(inText.first()).toHaveAttribute('href', '/docs/reference/findings/ae3004/');
+
+  await search.fill('zzzz');
+  await expect(page.locator('[data-none]')).toBeVisible();
+  await search.fill('');
+  await expect(page.locator('[data-idle]')).toBeVisible();
+  await expect(page.locator('[data-none]')).toBeHidden();
+});
+
+test('smart punctuation leaves option names alone', async ({ page }) => {
+  await page.goto('/docs/reference/commands/plan/');
+  const options = page.getByRole('region', { name: 'Options' }).locator('td:first-child code');
+  await expect(options).toHaveText(['--snapshot', '--registry', '--time-limit', '--stage']);
+});
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every file is readable and dead controls are gone', async ({ page }) => {
+    await page.goto('/docs/guides/first-plan/');
+    await expect(page.getByText('site first_plan {')).toBeVisible();
+    await expect(page.getByText('cells platform {')).toBeVisible();
+    await expect(page.getByRole('button')).toHaveCount(0);
+    await page.goto('/extensions/');
+    await expect(page.locator('.card')).toHaveCount(3);
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+  });
+});
+
+test('a recording plays while it is on screen, and stays paused once paused', async ({ page }) => {
+  await page.goto('/');
+  const video = page.getByLabel('Editing a design beside the 3D preview in Studio');
+  const paused = () => video.evaluate((v: HTMLVideoElement) => v.paused);
+  await expect.poll(paused).toBe(true);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(paused).toBe(true);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(paused).toBe(false);
+
+  await video.evaluate((v: HTMLVideoElement) => v.pause());
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  expect(await paused()).toBe(true);
+});
+
+test('recordings wait to be played when the reader asks for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/extensions/earthworks/');
+  const video = page.getByLabel('Drawing a pad in Studio');
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await expect(video).toHaveAttribute('controls', '');
+});

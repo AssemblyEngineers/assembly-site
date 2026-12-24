@@ -1,0 +1,329 @@
+---
+import CodeBlock from '../../components/CodeBlock.astro';
+import MediaSlot from '../../components/MediaSlot.astro';
+import StageControls from '../../components/StageControls.astro';
+import StageImages from '../../components/StageImages.astro';
+import type { Stage } from '../../components/stages';
+import { extensions } from '../../data/extensions';
+import { github } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+
+const earthworks = extensions.find((item) => item.id === 'earthworks')!;
+const source = `${github}/assembly-earthworks`;
+const pack = extensions.find((item) => item.id === 'vanilla_1_20_1')!.href;
+
+const stages: Stage[] = [
+  { name: 'Before', color: 'grass', caption: 'The hillside as it is.', image: '/art/earth-before.svg', alt: 'The hillside before grading' },
+  {
+    name: 'Proposal',
+    color: 'ground',
+    caption: 'What Earthworks proposes. Changed ground is ochre.',
+    image: '/art/earth-plan.svg',
+    alt: 'The proposed grading in ochre',
+  },
+  {
+    name: 'After',
+    color: 'stone',
+    caption: 'A level road, with stepped cuts and grass replanted.',
+    image: '/art/earth-after.svg',
+    alt: 'The hillside with a graded road',
+  },
+];
+
+const design = `earthwork grade {
+  areas = [
+    { box = { min = [4, -64, 4] max = [10, -56, 10] } }
+  ]
+  pads = [
+    { box = { min = [6, -64, 6] max = [7, -56, 7] } level = -60 }
+  ]
+  fits = [berm]
+}
+
+landform berm {
+  shape = hill
+  points = [[4, 0, 4], [8, 0, 4], [7, 0, 8]]
+  height = 1
+}`;
+
+const elements = [
+  ['earthwork', 'Holds the work area, its pads, terraces and keep-out boxes. This is the element that changes blocks.'],
+  ['landform', 'A hill, ridge, valley or bowl.'],
+  ['water_body', 'A lake or a channel, with its bed and shore.'],
+  ['terrace_edge', 'A crest line that a terrace should follow.'],
+];
+
+const settings = [
+  ['cut_slope', '1/3', 'How steep a cut may be'],
+  ['fill_slope', '1/3', 'How steep a fill may be'],
+  ['bench_every', '0 (off)', 'Height between benches'],
+  ['bench_width', '3', 'Width of each bench'],
+  ['edge_smooth', '8', 'Blocks blended around an edge'],
+];
+
+const facts = [
+  ['Version', earthworks.version],
+  ['Engine API', '0.5.23'],
+  ['Needs', 'Vanilla 1.20.1'],
+  ['Used by', 'Urban Infrastructure'],
+  ['Publisher', earthworks.publisher],
+  ['License', 'Apache 2.0'],
+];
+---
+
+<Base
+  title="Earthworks"
+  description="Say where a road or a pad should sit, and Earthworks cuts, fills and replants the land around it."
+  current="extensions"
+>
+  <main id="main" data-theme="earthworks">
+    <section class="hero" data-stages>
+      <div class="hero-text">
+        <a class="back" href="/extensions/">All extensions</a>
+        <img src="/marks/earthworks-dark.svg" alt="" width="132" height="132" />
+        <h1>Earthworks</h1>
+        <p class="lead lead-small">
+          <b>Shape the ground before you build on it.</b> Say where a road or a pad should sit, and Earthworks cuts, fills and
+          replants the land around it.
+        </p>
+        <a class="button add" href="#add">Add it to a site</a>
+      </div>
+      <div class="hero-scene"><StageImages stages={stages} open={1} /></div>
+      <div class="hero-stages"><StageControls stages={stages} open={1} /></div>
+    </section>
+
+    <MediaSlot
+      label="Drawing a pad in Studio, solving it and comparing the ground"
+      brief="16:9, 15 to 25 second loop"
+      shape="wide"
+      name="earthworks-pad"
+    />
+
+    <section class="split">
+      <div class="panel pad">
+        <h2 class="lead">
+          <b>Draw it in Studio.</b> Pick a tool, draw in the view and press Enter. Choose Solve, look at the proposal beside
+          the ground as it is now, and accept it when it’s right.
+        </h2>
+        <img class="wire" src="/art/earth-wire.svg" alt="" loading="lazy" />
+      </div>
+      <div class="panel box">
+        <h2 class="lead lead-small">
+          <b>Or write it.</b> This levels a small pad at height -60 and fits a one-block hill beside it.
+        </h2>
+        <CodeBlock lang="ae" code={design} />
+      </div>
+    </section>
+
+    <div class="row">
+      <div class="column main-column">
+        <section class="panel box">
+          <h2>Elements it adds</h2>
+          <dl>
+            {elements.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </section>
+        <section class="panel box">
+          <h2>Site settings</h2>
+          <div class="scroll-x" tabindex="0" role="region" aria-label="Site settings">
+            <table>
+              <thead>
+                <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it sets</th></tr>
+              </thead>
+              <tbody>
+                {settings.map(([name, value, text]) => <tr><th scope="row">{name}</th><td>{value}</td><td class="soft">{text}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <aside class="column side-column">
+        <section id="add" class="panel box">
+          <h2>Add it to your site</h2>
+          <p>
+            Get the jar from <a href={`${source}/packages/3484754`}>its GitHub package</a>, and the Vanilla 1.20.1 block pack
+            it needs from <a href={pack}>the engine’s repository</a>.
+          </p>
+          <CodeBlock lang="console" code={'ae component add \\\n  --file vanilla-1.20.1.jar \\\n  --file earthworks-0.1.0.jar'} />
+        </section>
+        <div class="panel box details">
+          <dl>
+            {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+          </dl>
+          <a class="button" href={source}>View the source</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--theme-bg);
+    box-shadow: inset 0 0 0 1px var(--theme-line);
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding: clamp(24px, 3.4vw, 48px) var(--gutter);
+  }
+  .hero-text img {
+    margin: 0 0 -8px -16px;
+  }
+  .hero-text p {
+    max-width: 19em;
+    color: #cdbf9f;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--theme-accent);
+    font-size: 16px;
+  }
+  h1 {
+    font-size: clamp(46px, 5.6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .add {
+    background: var(--theme-accent);
+    color: #1d1303;
+  }
+  .add:hover {
+    background: #ffcf73;
+    color: #1d1303;
+  }
+  .hero-stages :global(p) {
+    padding: 0 14px 4px;
+    font-size: 17px;
+  }
+  @media (min-width: 1000px) {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      min-height: clamp(640px, 60vw, 900px);
+    }
+    .hero-text {
+      width: 44%;
+    }
+    .hero-scene {
+      position: absolute;
+      right: 2%;
+      top: 3%;
+      width: 61%;
+    }
+    .hero-stages {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+    }
+    .hero-stages :global(p) {
+      padding-left: var(--gutter);
+    }
+  }
+  .wire {
+    width: min(100%, 460px);
+    margin-top: 48px;
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: clamp(24px, 3.4vw, 52px);
+  }
+  .box h2:not(.lead) {
+    font-size: clamp(25px, 2.2vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .box p {
+    color: var(--soft);
+    font-size: 17px;
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
+  }
+  .main-column {
+    flex: 999 1 560px;
+  }
+  .side-column {
+    flex: 1 1 380px;
+  }
+  .side-column :global(.code) {
+    font-size: 13px;
+  }
+  .main-column dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .main-column dt {
+    flex: 0 0 150px;
+    color: var(--theme-accent);
+    font: 16px/1.5 var(--mono);
+  }
+  .main-column dd {
+    flex: 1 1 260px;
+    color: var(--soft);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 17px;
+  }
+  :is(th, td) {
+    padding: 13px 16px 13px 0;
+    border-top: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+  }
+  thead th {
+    padding-block: 10px;
+    border-top: 0;
+    color: var(--muted);
+  }
+  thead th:nth-child(1) {
+    width: 32%;
+  }
+  thead th:nth-child(2) {
+    width: 22%;
+  }
+  tbody th {
+    color: var(--theme-accent);
+    font: 16px/1.5 var(--mono);
+  }
+  td.soft {
+    padding-right: 0;
+    color: var(--soft);
+  }
+  .details {
+    flex: 1;
+    gap: 28px;
+  }
+  .details div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+    font-size: 16px;
+  }
+  .details dt {
+    color: var(--muted);
+  }
+  .details dd {
+    text-align: right;
+  }
+</style>

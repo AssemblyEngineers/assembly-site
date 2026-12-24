@@ -1,0 +1,31 @@
+---
+/** A 16 by 16 floor seen from above, with one row claimed twice. */
+const size = 384;
+---
+
+<svg viewBox="0 0 400 400" role="img" aria-label="Top view: a gravel path crosses a stone floor. The row they share is marked as a conflict.">
+  <defs>
+    <pattern id="block" width="24" height="24" patternUnits="userSpaceOnUse" x="8" y="8">
+      <path d="M0 0H24M0 0V24"></path>
+    </pattern>
+  </defs>
+  <rect class="floor" x="8" y="8" width={size} height={size}></rect>
+  <rect class="shared" x="8" y="104" width={size} height="24"></rect>
+  <rect x="8" y="8" width={size} height={size} fill="url(#block)"></rect>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+  .floor {
+    fill: #3a4046;
+  }
+  .shared {
+    fill: var(--building);
+  }
+  path {
+    stroke: var(--page);
+    stroke-width: 3;
+  }
+</style>

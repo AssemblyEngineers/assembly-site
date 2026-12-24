@@ -1,0 +1,67 @@
+---
+/** Wraps a Markdown table: fixed column widths, and scrolling where it doesn't fit. */
+interface Props {
+  /** What the table lists, for screen readers. */
+  label: string;
+  /** Column widths in percent, from the list in the styles below. */
+  cols: '22-36-42' | '24-44-32' | '30-50-20' | '14-42-44' | '22-78';
+  /** What the first column names, when it isn't prose: sets the code typeface and its colour. */
+  first?: 'number' | 'option' | 'cause';
+}
+
+const { label, cols, first } = Astro.props;
+---
+
+<div class="table scroll-x" data-cols={cols} data-first={first} tabindex="0" role="region" aria-label={label}><slot /></div>
+
+<style is:global>
+  .table table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+  .table[data-cols='22-78'] table {
+    min-width: 0;
+  }
+  .table :is(th, td) {
+    padding: 14px 20px 14px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--soft);
+    text-align: left;
+    vertical-align: top;
+  }
+  .table th {
+    padding-block: 10px;
+    border-bottom-color: var(--line-strong);
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .table td:first-child {
+    color: var(--text);
+  }
+  .table[data-first] td:first-child {
+    font: 15px/1.5 var(--mono);
+  }
+  .table[data-first='option'] td:first-child {
+    color: var(--muted);
+  }
+  .table[data-first='option'] td:first-child code {
+    color: var(--code-name);
+    font-size: inherit;
+  }
+  .table[data-first='cause'] td:first-child {
+    color: var(--code-number);
+  }
+  .table[data-cols='22-36-42'] th:nth-child(1) { width: 22%; }
+  .table[data-cols='22-36-42'] th:nth-child(2) { width: 36%; }
+  .table[data-cols='24-44-32'] th:nth-child(1) { width: 24%; }
+  .table[data-cols='24-44-32'] th:nth-child(2) { width: 44%; }
+  .table[data-cols='30-50-20'] th:nth-child(1) { width: 30%; }
+  .table[data-cols='30-50-20'] th:nth-child(2) { width: 50%; }
+  .table[data-cols='14-42-44'] th:nth-child(1) { width: 14%; }
+  .table[data-cols='14-42-44'] th:nth-child(2) { width: 42%; }
+  .table[data-cols='22-78'] th:nth-child(1) { width: 22%; }
+</style>

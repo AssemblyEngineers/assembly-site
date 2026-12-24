@@ -1,0 +1,104 @@
+---
+title: ae plan
+description: Works out every block your design would change, and writes the result as a plan.
+summary: Options, output and exit status
+section: reference
+group: Commands
+order: 2
+mono: true
+facts:
+  - { label: Reads, value: 'Site, snapshot, registry' }
+  - { label: Writes, value: .ae/plans/, mono: true }
+  - { label: Contacts a server, value: 'No' }
+  - { label: Time limit, value: None unless you set one }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+## Usage
+
+<Files>
+<File name="Synopsis">
+
+```console
+ae plan --snapshot <hash> --registry <hash>
+        [--time-limit <duration>] [--stage <cells>]
+```
+
+</File>
+</Files>
+
+Run it from your site folder. It reads the design and the two stored files, and doesn't contact a server.
+
+## Options
+
+<Table label="Options" cols="30-50-20" first="option">
+
+| Option | What it does | Accepts |
+| --- | --- | --- |
+| `--snapshot`<br />required | The saved copy of the world to plan against. The first few characters of its hash are enough if no other matches. | Hash or prefix |
+| `--registry`<br />required | The saved list of blocks the server knows. | Hash or prefix |
+| `--time-limit` | Gives up if the plan isn't decided in time. A run that gives up prints nothing and ends with status 5. | 1s to 24h |
+| `--stage` | Splits the plan into stages of at most this many blocks. Each stage gets its own receipt. | 1 to 2,000,000 |
+
+</Table>
+
+## Output
+
+By default you get one line for the plan, after any findings. Put `--json` before the command to get one JSON object per line.
+
+<Files label="Choose an output format">
+<File name="Text" copy="ae plan --snapshot bda553 --registry 0fd2c7">
+
+```console
+$ ae plan --snapshot bda553 --registry 0fd2c7
+planned: .ae/plans/p-fa33de085ac59a25
+```
+
+</File>
+<File name="JSON" copy="ae --json plan --snapshot bda553 --registry 0fd2c7">
+
+```console
+$ ae --json plan --snapshot bda553 --registry 0fd2c7
+{"command":"plan","event":"started","registry":"0fd2c7","snapshot":"bda553"}
+{"event":"finished","findings":[],"path":".ae/plans/p-fa33de085ac59a25","plan_id":"p-fa33de085ac59a25"}
+```
+
+</File>
+</Files>
+
+<Callout tone="careful" title="A plan can still have errors.">
+  It's written so you can look at it, but `ae apply` refuses it until you fix them. Check `findings` as well as the exit status.
+</Callout>
+
+## Exit status
+
+<Table label="Exit status" cols="14-42-44" first="number">
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| 0 | The plan was written. | Read the findings, if there are any. |
+| 1 | The engine refused, with findings. | Fix what they name and run it again. |
+| 2 | The command line wasn't accepted. | Check the options above. |
+| 3 | Something broke inside the engine. | Report it, with the output. |
+| 4 | A file couldn't be read or written. | Check the path and its permissions. |
+| 5 | The time limit ran out. | Raise it, or plan a smaller site. |
+
+</Table>
+
+## Large sites
+
+Planning uses up to 6 GiB of Java memory. If a big site runs out, raise the limit for that run.
+
+<Files>
+<File name="Terminal">
+
+```console
+AE_PLAN_MAX_HEAP=8g ae plan --snapshot <hash> --registry <hash>
+```
+
+</File>
+</Files>

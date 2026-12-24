@@ -1,0 +1,8 @@
+# The meadow west of the teahouse.
+earthwork meadow {
+  areas = [
+    { box = { min = [44, 60, 114] max = [92, 80, 166] } }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+}

@@ -1,0 +1,170 @@
+---
+title: Inside an extension
+description: An extension teaches the engine a new word. You write what it means in Java, and people use it in their designs like any other element.
+summary: What’s in the jar, with a working example
+section: extensions
+group: Build one
+order: 1
+picture: { src: /marks/block-pack-dark.svg, size: small }
+facts:
+  - { label: Language, value: Java 25 }
+  - { label: Engine API, value: 0.5.25 }
+  - { label: Ships as, value: One jar }
+  - { label: Runs during, value: 'Planning, never applying' }
+---
+
+import Callout from '../../../components/Callout.astro';
+import Diagram from '../../../components/Diagram.astro';
+import File from '../../../components/File.astro';
+import Files from '../../../components/Files.astro';
+import Table from '../../../components/Table.astro';
+
+## One jar, up to three parts
+
+Each part is loaded by the tool that needs it, and only then. An extension that just adds an element is an engine part and nothing more.
+
+<Diagram
+  name="extension"
+  width={568}
+  alt="Flowchart. The fingerprint in ae.lock leads to one extension jar with an engine part, an authoring part and a Studio part. ae plan loads the engine part, ae solve loads the authoring part and Studio loads the Studio part."
+>
+
+```mermaid
+flowchart LR
+  L["ae.lock<br>fingerprint"]:::file --> J
+  subgraph J["One extension jar"]
+    direction TB
+    E["Engine part"]:::file
+    T["Authoring part"]:::file
+    S["Studio part"]:::file
+  end
+  E --> P["ae plan"]:::run
+  T --> V["ae solve"]:::run
+  S --> U["Studio"]:::run
+```
+
+<Fragment slot="caption">The jar has to match its fingerprint in <code>ae.lock</code> before anything in it runs.</Fragment>
+</Diagram>
+
+<Table label="Parts of an extension" cols="24-44-32">
+
+| Part | What it adds | Do you need it? |
+| --- | --- | --- |
+| Engine | New elements, settings, rules and reports | Yes |
+| Authoring | Solvers and drawing tools, which can take their time | Only if people draw or solve |
+| Studio | Panels and views in the desktop app | Only for a custom interface |
+
+</Table>
+
+<Callout title="Applying never runs extension code.">
+  Neither does checking or rolling back. By then the plan is a list of blocks, and the extension's work is done.
+</Callout>
+
+## A complete example
+
+This extension adds one element, `pier`, which fills a box with stone. The last tab is what someone writes to use it.
+
+<Files open={2}>
+<File name="component.json">
+
+```json
+{
+  "id": "piers",
+  "api": "0.5.25",
+  "entry": "piers.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Role body = registry.role(
+        new RoleDeclaration(new Name("body"), SpatialClass.BODY, Scope.UNSCOPED));
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("pier"),
+            List.of(new Member(Pier.AT, Member.Type.BOX)),
+            List.of(),
+            List.of(),
+            new Pier(body)));
+  }
+}
+```
+
+</File>
+<File name="Pier.java">
+
+```java
+final class Pier implements Lowerer {
+  static final Name AT = new Name("at");
+  private final Role role;
+
+  Pier(Role role) {
+    this.role = role;
+  }
+
+  @Override
+  public List<Form> lower(Element element) {
+    Part stone = Part.of(role, "pier", new BlockState("minecraft:stone", Map.of()));
+    return List.of(new Form.Solid(element.box(AT), stone));
+  }
+}
+```
+
+</File>
+<File name="bridge.ae">
+
+```ae
+pier north {
+  at = { min = [5, 60, 2] max = [6, 71, 5] }
+}
+```
+
+</File>
+</Files>
+
+The part that matters is `lower`. It takes the element someone wrote and hands back shapes. It doesn't place anything itself.
+
+## From an element to blocks
+
+Your code decides the shape and what each piece is for. The engine does the rest: it settles overlaps, joins fences and walls, and checks that things are held up.
+
+<Diagram
+  name="lower"
+  phone
+  width={852}
+  alt="Flowchart. An element goes to your lowerer, which returns solids and roles. The engine turns those into the blocks in the plan."
+>
+
+```mermaid
+flowchart LR
+  A["Element<br>pier north"]:::file --> B["Your<br>lowerer"]:::run
+  B --> C["Solids<br>and roles"]:::file
+  C --> D["Engine"]:::run
+  D --> F["Blocks<br>in the plan"]:::file
+```
+
+<Fragment slot="caption">Your code is the first white box. Everything after it is the same for every extension.</Fragment>
+</Diagram>
+
+## Set up the build
+
+Both libraries are on GitHub Packages. You compile against them, and the engine supplies the classes when your extension runs, so don't pack them into the jar.
+
+<Files>
+<File name="build.gradle.kts">
+
+```kotlin
+compileOnly("org.assemblyengine:extension-api:0.5.25")
+compileOnly("org.assemblyengine:authoring-api:0.2.5")
+```
+
+</File>
+</Files>

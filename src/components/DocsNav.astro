@@ -1,0 +1,101 @@
+---
+/** The menu of one section: the pages that exist, by group, and findings by family. */
+import { groupNames, sectionLabel, type SectionId } from '../data/docs';
+import { allDocs, docLabel, docUrl } from '../lib/docs';
+
+interface Props {
+  section: SectionId;
+  current: string;
+}
+
+const { section, current } = Astro.props;
+const docs = (await allDocs()).filter((doc) => doc.data.section === section);
+const groups = groupNames(section)
+  .map((name) => {
+    const pages = docs.filter((doc) => doc.data.group === name);
+    const families = Map.groupBy(
+      pages.filter((doc) => doc.data.finding),
+      (doc) => doc.data.finding!.family,
+    );
+    return { name, pages: pages.filter((doc) => !doc.data.finding), families: [...families] };
+  })
+  .filter(({ pages, families }) => pages.length + families.length);
+---
+
+<nav aria-label={sectionLabel(section)}>
+  {
+    groups.map(({ name, pages, families }) => (
+      <div>
+        <div class="group">{name}</div>
+        {section === 'guides' && name === 'Start here' && <a href="/docs/">Overview</a>}
+        {pages.map((doc) => (
+          <a href={docUrl(doc)} aria-current={doc.id === current ? 'page' : undefined} class:list={{ command: doc.data.mono }}>
+            {docLabel(doc)}
+          </a>
+        ))}
+        {families.map(([family, findings]) => (
+          <>
+            <div class="family">
+              <span>{family}</span> {findings[0].data.finding!.familyName}
+            </div>
+            <div class="findings">
+              {findings.map((doc) => (
+                <a href={docUrl(doc)} aria-current={doc.id === current ? 'page' : undefined} class="command">
+                  {docLabel(doc)}
+                </a>
+              ))}
+            </div>
+          </>
+        ))}
+      </div>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .group {
+    padding: 0 12px 4px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  a,
+  .family {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 3px;
+    color: var(--soft);
+    font-size: 16px;
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--text);
+  }
+  a[aria-current] {
+    background: var(--selected);
+    color: var(--text);
+  }
+  .command,
+  .family span {
+    font: 15px/1.5 var(--mono);
+  }
+  .family {
+    gap: 10px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .family span {
+    color: var(--soft);
+  }
+  .findings {
+    margin: 0 0 6px 18px;
+    padding-left: 10px;
+    border-left: 1px solid #3a4046;
+  }
+</style>

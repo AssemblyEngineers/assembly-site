@@ -1,0 +1,259 @@
+---
+import CodeBlock from '../../components/CodeBlock.astro';
+import { extensions, kindLabels } from '../../data/extensions';
+import { insideExtension } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+
+const filters = [['all', 'All'], ...Object.entries(kindLabels)];
+const descriptor = `{
+  "id": "my_extension",
+  "api": "0.5.25",
+  "entry": "my_extension.Engine",
+  "requires": [],
+  "exports": []
+}`;
+---
+
+<Base
+  title="Extensions"
+  description="New elements, kits of blocks and support for mods. Everything here is open to read."
+  current="extensions"
+>
+  <main id="main">
+    <section class="panel drafting hero">
+      <h1>Extensions</h1>
+      <p class="lead lead-small">
+        <b>New elements, kits of blocks and support for mods.</b> Everything here is open to read, and the engine checks each
+        download before it uses it.
+      </p>
+    </section>
+
+    <div class="row needs-js">
+      <label class="field search">
+        <span class="visually-hidden">Search extensions</span>
+        <input type="search" placeholder="Search extensions" autocomplete="off" data-search />
+      </label>
+      <div class="kinds" role="group" aria-label="Filter by kind">
+        {filters.map(([id, label]) => <button type="button" aria-pressed={id === 'all' ? 'true' : 'false'} data-kind={id}>{label}</button>)}
+      </div>
+    </div>
+
+    <section aria-label="Extensions" class="results">
+      <p class="count" aria-live="polite" data-count>{extensions.length} extensions</p>
+      <div class="cards">
+        {
+          extensions.map((item) => (
+            <a
+              class="card"
+              href={item.href}
+              data-theme={item.theme}
+              data-kinds={item.kinds.join(' ')}
+              data-words={[item.name, item.id, item.text, item.adds, item.publisher].join(' ').toLowerCase()}
+            >
+              <span class="card-top">
+                <img src={item.mark} alt="" width="168" height="168" />
+                <span class="status">{item.status}</span>
+              </span>
+              <span class="name">{item.name}</span>
+              <span class="text">{item.text}</span>
+              <span class="details">
+                <span class="adds">{item.adds}</span>
+                <span>{item.version}</span>
+                <span>By {item.publisher}</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <div class="panel pad none" data-none hidden>
+        <p>Nothing matches that search</p>
+        <button type="button" class="button button-primary" data-clear>Show everything</button>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel pad how">
+        <h2 class="lead">
+          <b>Add one to a site.</b> Point the engine at the jar. It keeps the jar’s fingerprint, and refuses to run the
+          extension if the file has changed since.
+        </h2>
+        <CodeBlock lang="console" code={'ae component add --file earthworks-0.1.0.jar'} />
+        <p>
+          The fingerprint goes into <code>ae.lock</code>, next to your designs.
+        </p>
+      </div>
+      <div class="panel pad how">
+        <h2 class="lead">
+          <b>Write your own.</b> An extension is one jar with a short descriptor. It can hold an engine part that defines
+          elements, an authoring part with a solver, and a Studio part with tools.
+        </h2>
+        <CodeBlock lang="json" code={descriptor} />
+        <div><a class="button" href={insideExtension}>See inside an extension</a></div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const kinds = [...document.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const count = document.querySelector('[data-count]')!;
+  const none = document.querySelector<HTMLElement>('[data-none]')!;
+  let kind = 'all';
+
+  function refresh() {
+    const words = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of cards) {
+      const fits = kind === 'all' || card.dataset.kinds!.split(' ').includes(kind);
+      card.hidden = !(fits && card.dataset.words!.includes(words));
+      if (!card.hidden) shown += 1;
+    }
+    count.textContent = shown === 1 ? '1 extension' : `${shown} extensions`;
+    none.hidden = shown > 0;
+  }
+
+  function choose(id: string) {
+    kind = id;
+    for (const button of kinds) button.setAttribute('aria-pressed', String(button.dataset.kind === id));
+    refresh();
+  }
+
+  search.addEventListener('input', refresh);
+  for (const button of kinds) button.addEventListener('click', () => choose(button.dataset.kind!));
+  document.querySelector('[data-clear]')!.addEventListener('click', () => {
+    search.value = '';
+    choose('all');
+    search.focus();
+  });
+  // A browser may put the last search back when someone returns to the page.
+  if (search.value) refresh();
+</script>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px 64px;
+    padding: clamp(40px, 7vw, 104px) var(--gutter) clamp(28px, 4vw, 56px);
+  }
+  h1 {
+    font-size: clamp(46px, 6.6vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+  .hero p {
+    flex: 0 1 460px;
+    max-width: 25em;
+  }
+  .search {
+    flex: 1 1 320px;
+  }
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .kinds button {
+    min-height: 56px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--control);
+    color: var(--text);
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .kinds button:hover {
+    background: var(--selected);
+  }
+  .kinds button[aria-pressed='true'] {
+    background: var(--text);
+    color: var(--page);
+  }
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .count {
+    padding: 8px clamp(12px, 5vw, 72px);
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: var(--gap);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding: var(--pad-small);
+    border-radius: 4px;
+    background: var(--theme-bg);
+    box-shadow: inset 0 0 0 1px var(--theme-line);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card:hover {
+    box-shadow: inset 0 0 0 1px var(--theme-accent);
+    color: var(--text);
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-top img {
+    margin: -10px 0 -10px -18px;
+  }
+  .status {
+    color: var(--theme-accent);
+    font-size: 15px;
+  }
+  .name {
+    font-size: clamp(23px, 1.9vw, 28px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .text {
+    color: var(--soft);
+    font-size: 17px;
+    text-wrap: pretty;
+  }
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .adds {
+    color: var(--theme-accent);
+  }
+  .none {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    font-size: 24px;
+  }
+  .how {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .how p {
+    color: var(--muted);
+    font-size: 17px;
+  }
+</style>

@@ -1,0 +1,194 @@
+---
+title: How a plan works
+description: A plan is the full list of blocks that would change. You can read it, draw it and share it before anything happens to the world.
+summary: What a plan holds and how it’s applied
+section: concepts
+group: How it works
+order: 1
+picture: { src: /art/icon-plan.svg, size: small }
+facts:
+  - { label: Made by, value: ae plan, mono: true }
+  - { label: Stored in, value: .ae/plans/, mono: true }
+  - { label: Needs a server, value: 'No' }
+  - { label: Changes the world, value: 'No' }
+---
+
+import Callout from '../../../components/Callout.astro';
+import Diagram from '../../../components/Diagram.astro';
+import File from '../../../components/File.astro';
+import Files from '../../../components/Files.astro';
+import Table from '../../../components/Table.astro';
+
+## From design to world
+
+You describe what you want. The engine works out every block, writes that down as a plan, and stops. Applying the plan is a separate step, and it leaves you a receipt.
+
+<Diagram
+  name="pipeline"
+  phone
+  width={852}
+  alt="Flowchart. A design and a snapshot of the world go into ae plan, which makes a plan. The plan goes into ae apply, which changes the world and leaves a receipt."
+>
+
+```mermaid
+flowchart LR
+  SRC["Design<br>.ae files"]:::file --> P["ae plan"]:::run
+  SNAP["Snapshot<br>of the world"]:::file --> P
+  P --> PLAN["Plan<br>p-…"]:::file
+  PLAN --> A["ae apply"]:::run
+  A --> W["World"]:::world
+  A --> REC["Receipt<br>r-…"]:::file
+```
+
+<Fragment slot="caption">Outlined boxes are files you can open, compare and keep. White boxes are commands. Only one of them reaches the world.</Fragment>
+</Diagram>
+
+## What goes in
+
+A plan is made from files on your own disk. The world itself isn't read while the engine works.
+
+<Table label="What goes into a plan" cols="22-36-42">
+
+| Input | Where it comes from | What it's for |
+| --- | --- | --- |
+| Design | The `.ae` files in your site folder | What to build, and the bounds it has to stay inside. |
+| Snapshot | `ae fetch snapshot` | What's in the world now. The engine compares against it. |
+| Registry | `ae fetch registry` | Which blocks the server has, and their states. |
+| Extensions | The jars named in `ae.lock` | Extra elements and block facts. Each jar has to match its fingerprint. |
+| Records | What earlier applies saved in the site | Which blocks belong to which element, so a plan can clear what you've removed. |
+
+</Table>
+
+<Callout title="Same inputs, same plan.">
+  Give the engine the same files and you get the same plan, byte for byte, with the same id. That's why a plan is worth reviewing: it can't turn into something else later.
+</Callout>
+
+## What's in a plan
+
+A plan is a folder of plain JSON. This one is a stone floor that covers one chunk.
+
+<Files>
+<File name="Folder">
+
+```text
+.ae/plans/p-fa33de085ac59a25/
+├── manifest.json      what the plan is, and a fingerprint of every file
+├── order.json         the order the blocks go in
+├── registry.json      the blocks the server knew about
+└── cells/
+    └── c.0.0.json     each block that changes in chunk 0, 0
+```
+
+</File>
+<File name="manifest.json">
+
+```json
+{
+  "plan_id": "p-fa33de085ac59a25",
+  "dimension": "minecraft:overworld",
+  "elements": ["floor"],
+  "blocking": false,
+  "files": {
+    "cells/c.0.0.json": "sha256:a08c305fe94d…",
+    "order.json": "sha256:bdfa10dbd298…",
+    "registry.json": "sha256:0fd2c7aea8b8…"
+  }
+}
+```
+
+</File>
+</Files>
+
+## Three ways to make one
+
+Studio, the command line and an agent all use the same engine, so it doesn't matter which one made the plan.
+
+<Files label="Choose a tool">
+<File name="Studio">
+<div class="showing">
+<img src="/art/world-plan.svg" alt="A planned pavilion drawn over the terrain" loading="lazy" />
+
+See the plan in place, in 3D, before you apply it. Turn the view and compare it with the ground as it is now.
+
+</div>
+</File>
+<File name="Command line">
+
+```console
+ae plan --snapshot bda553 --registry 0fd2c7
+```
+
+</File>
+<File name="Agent" copy="ae --json plan --snapshot bda553 --registry 0fd2c7">
+
+```console
+ae --json plan --snapshot bda553 --registry 0fd2c7
+{"event":"finished","findings":[],"path":".ae/plans/p-fa33de085ac59a25","plan_id":"p-fa33de085ac59a25"}
+```
+
+</File>
+</Files>
+
+## When you apply it
+
+Worlds move on while you're planning. So the mod checks every block against what the plan expected before it writes the first one. If someone has been building there, the apply stops.
+
+<Diagram
+  name="apply"
+  width={638}
+  alt="Sequence diagram. ae apply sends the plan’s blocks to the sync mod. The mod reads every block. If something changed, it stops and writes nothing. If nothing changed, it writes in batches and reports done."
+>
+
+```mermaid
+sequenceDiagram
+  participant E as ae apply
+  participant M as Sync mod
+  participant W as World
+  E->>M: Send the plan's blocks
+  M->>W: Read every block
+  alt Something changed
+    M-->>E: Stop, write nothing
+  else Nothing changed
+    M->>W: Write in batches
+    M-->>E: Done
+  end
+```
+
+<Fragment slot="caption">Each batch is checked again just before it’s written. If one fails partway, the mod puts back what it wrote.</Fragment>
+</Diagram>
+
+<Callout tone="careful" title="On a live server, someone has to look first.">
+  Unless a server is marked as a sandbox, the engine wants a note of who looked at the pictures of the plan before it will apply it.
+</Callout>
+
+## What happens to a receipt
+
+The receipt is saved before the first block is sent. If your machine loses power halfway through, there's still a record to finish or undo from.
+
+<Diagram
+  name="receipt"
+  phone
+  width={813}
+  alt="State diagram. A receipt starts as prepared. It becomes done when the blocks are written, or failed when they are put back. A done receipt becomes rolled back after ae rollback."
+>
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  classDef file stroke:#6f97ff
+  classDef world stroke:#f0b13c
+  classDef stop stroke:#ff6b4a
+  [*] --> prepared
+  prepared --> done: blocks written
+  prepared --> failed: blocks put back
+  done --> rolled_back: ae rollback
+  class prepared file
+  class done world
+  class failed stop
+  class rolled_back file
+```
+
+<Fragment slot="caption">The four states you’ll see in <code>receipt.json</code>.</Fragment>
+</Diagram>
+
+Rolling back uses the receipt, not the design. You can undo a build even after you've deleted the file that described it.

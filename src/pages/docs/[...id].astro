@@ -1,0 +1,248 @@
+---
+import { render } from 'astro:content';
+import DocsBar from '../../components/DocsBar.astro';
+import DocsNav from '../../components/DocsNav.astro';
+import { sectionLabel } from '../../data/docs';
+import Base from '../../layouts/Base.astro';
+import { allDocs, docLabel, docUrl, type Doc } from '../../lib/docs';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const docs = await allDocs();
+  return docs.map((doc, i) => ({
+    params: { id: doc.id },
+    props: { doc, previous: docs[i - 1], next: docs[i + 1] },
+  }));
+}
+
+const { doc, previous, next } = Astro.props;
+const { title, description, section, group, finding, facts, picture, mono } = doc.data;
+const { Content, headings } = await render(doc);
+const contents = headings.filter((heading) => heading.depth === 2);
+const place = [sectionLabel(section), section === 'reference' && group, finding?.familyName].filter(Boolean).join(' / ');
+const link = (to: Doc) => ({ href: docUrl(to), name: docLabel(to) });
+const neighbours = [
+  { label: 'Previous', ...(previous ? link(previous) : { href: '/docs/', name: 'Overview' }) },
+  ...(next ? [{ label: 'Next', ...link(next) }] : []),
+];
+---
+
+<Base
+  title={finding ? `${finding.code}: ${title}` : title}
+  description={description}
+  current="docs"
+  markdown={`/docs/${doc.id}.md`}
+>
+  <DocsBar current={section} search />
+  <details class="panel menu">
+    <summary>{sectionLabel(section)}</summary>
+    <DocsNav section={section} current={doc.id} />
+  </details>
+  <div class="columns">
+    <div class="panel side">
+      <div tabindex="0" role="region" aria-label="Section menu"><DocsNav section={section} current={doc.id} /></div>
+    </div>
+    <main id="main" data-pagefind-body>
+      <header class="panel drafting">
+        <div class="intro">
+          <div class="intro-text">
+            <div class="place" data-pagefind-ignore>{place}</div>
+            {finding && <div class="finding-code">{finding.code}</div>}
+            <h1 class:list={{ mono }}>{title}</h1>
+            <p class="doc-description">{description}</p>
+          </div>
+          {picture && <img class:list={['wide', picture.size]} src={picture.src} alt="" />}
+        </div>
+        <dl class="facts">
+          {facts.map(({ label, value, mono }) => <div><dt>{label}</dt><dd class:list={{ mono }}>{value}</dd></div>)}
+        </dl>
+      </header>
+      <article class="panel prose"><Content /></article>
+      <nav class="next" aria-label="Next pages" data-pagefind-ignore>
+        {neighbours.map(({ label, href, name }) => <a class="panel" href={href}><span>{label}</span>{name}</a>)}
+      </nav>
+    </main>
+    <div class="contents">
+      <nav class="panel" aria-label="On this page">
+        <div>On this page</div>
+        {contents.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+      </nav>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .menu {
+    padding: 0 20px;
+  }
+  .menu summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+  }
+  .menu summary::after {
+    content: '+' / '';
+  }
+  .menu[open] summary::after {
+    content: '\2212' / '';
+  }
+  .menu :global(nav) {
+    padding: 8px 0 20px;
+  }
+  .side,
+  .contents {
+    display: none;
+  }
+  .side {
+    padding: 20px 12px;
+  }
+  .side > div {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .contents nav {
+    position: sticky;
+    top: 8px;
+    padding: 20px 12px;
+  }
+  .contents div {
+    padding: 0 12px 4px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .contents a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 12px;
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .contents a:hover {
+    color: var(--text);
+  }
+  @media (min-width: 900px) {
+    .menu {
+      display: none;
+    }
+    .side {
+      display: block;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: var(--gap);
+    }
+  }
+  @media (min-width: 1240px) {
+    .columns {
+      grid-template-columns: 272px minmax(0, 1fr) 232px;
+    }
+    .contents {
+      display: block;
+    }
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 3vw, 40px);
+    padding: clamp(24px, 3vw, 44px) clamp(20px, 3.6vw, 56px) clamp(20px, 2.6vw, 40px);
+  }
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+  }
+  .intro-text {
+    flex: 1 1 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .place {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .finding-code {
+    color: var(--code-number);
+    font: 18px/1.5 var(--mono);
+  }
+  h1 {
+    font-size: clamp(38px, 4.3vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  h1.mono {
+    letter-spacing: -0.06em;
+  }
+  .doc-description {
+    max-width: 31em;
+    color: var(--soft);
+    font-size: 20px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .small {
+    flex: 0 1 190px;
+    width: 190px;
+  }
+  .large {
+    flex: 0 1 300px;
+    width: 300px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(50% - 1px, 170px), 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--line);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .facts div {
+    padding: 16px 18px;
+    background: var(--panel);
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .facts dd {
+    margin-top: 2px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .facts dd.mono {
+    font-size: 15px;
+  }
+
+  .next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--gap);
+  }
+  .next a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 22px clamp(20px, 2.6vw, 36px);
+    font-size: 20px;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+  .next span {
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+title: Two elements want the same block
+description: Two elements in different files set one block, and the engine won’t choose between them.
+summary: Two elements want the same block
+section: reference
+group: Findings
+order: 3004
+finding: { code: AE3004, family: AE3xxx, familyName: Composing }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Found by, value: ae plan, mono: true }
+  - { label: Stops an apply, value: 'Yes' }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import SharedRow from '../../../../components/SharedRow.astro';
+import Table from '../../../../components/Table.astro';
+
+## What you see
+
+<Files>
+<File name="Terminal">
+
+```text
+The element path and another element set one cell, and they conflict: structure.
+```
+
+</File>
+</Files>
+
+## An example
+
+The floor covers every block at height 64. The path, in another file, asks for one row of the same blocks.
+
+<div class="pair">
+<Files>
+<File name="floor.ae">
+
+```ae
+cells floor {
+  box = {
+    min = [0, 64, 0]
+    max = [15, 64, 15]
+  }
+  block = "minecraft:stone"
+}
+```
+
+</File>
+<File name="path.ae">
+
+```ae
+cells path {
+  box = {
+    min = [0, 64, 4]
+    max = [15, 64, 4]
+  }
+  block = "minecraft:gravel"
+}
+```
+
+</File>
+</Files>
+<figure>
+<SharedRow />
+<figcaption>Seen from above. Both files claim the red row.</figcaption>
+</figure>
+</div>
+
+## How to fix it
+
+It depends on whether you meant them to overlap.
+
+<Diagram
+  name="conflict"
+  phone
+  width={736}
+  alt="Flowchart. If the elements shouldn’t overlap, move or shrink one. If they should and one should win, put both in one file with the winner last. If neither should win, change what one of them sets."
+>
+
+```mermaid
+flowchart LR
+  A{"Should they<br>overlap?"}:::ask
+  A -->|no| B["Move or<br>shrink one"]:::file
+  A -->|yes| C{"Which one<br>should win?"}:::ask
+  C -->|one of them| D["Put both in one file,<br>winner last"]:::file
+  C -->|neither| E["Change what<br>one of them sets"]:::file
+```
+
+<Fragment slot="caption">For a path across a floor, you usually want the middle answer.</Fragment>
+</Diagram>
+
+Here is the floor and the path in one file. The path comes second, so it wins the row.
+
+<Files>
+<File name="ground.ae">
+
+```ae
+# ground.ae
+cells floor {
+  box = {
+    min = [0, 64, 0]
+    max = [15, 64, 15]
+  }
+  block = "minecraft:stone"
+}
+
+# Written later, so it takes the row they share.
+cells path {
+  box = {
+    min = [0, 64, 4]
+    max = [15, 64, 4]
+  }
+  block = "minecraft:gravel"
+}
+```
+
+</File>
+</Files>
+
+## What the cause means
+
+<Table label="Causes" cols="22-78" first="cause">
+
+| Cause | What happened |
+| --- | --- |
+| structure | Two built parts share a block, such as two floors. |
+| envelope | Two envelopes give one block different contents. |
+| earth | Two firm fills give one block different ground. |
+
+</Table>
+
+You can also read this in the terminal with `ae explain AE3004`.

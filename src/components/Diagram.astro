@@ -1,0 +1,69 @@
+---
+/** A drawn diagram beside its Mermaid source, which goes in the slot. */
+import File from './File.astro';
+import Files from './Files.astro';
+
+interface Props {
+  /** The drawing: public/art/dg-<name>.svg */
+  name: string;
+  alt: string;
+  width: number;
+  /** Whether a second drawing exists for phones. Without one, the drawing scrolls. */
+  phone?: boolean;
+}
+
+const { name, alt, width, phone = false } = Astro.props;
+---
+
+<figure class="diagram">
+  <Files label="Choose a view">
+    <File name="Diagram">
+      <div class="diagram-sheet">
+        {
+          phone ? (
+            <>
+              <div class="wide">
+                <img src={`/art/dg-${name}.svg`} alt={alt} width={width} />
+              </div>
+              <div class="narrow">
+                <img src={`/art/dg-${name}-phone.svg`} alt={alt} loading="lazy" />
+              </div>
+            </>
+          ) : (
+            <div class="scroll-x" tabindex="0" role="region" aria-label="Diagram">
+              <img class="fixed" src={`/art/dg-${name}.svg`} alt={alt} width={width} />
+            </div>
+          )
+        }
+      </div>
+    </File>
+    <File name="Mermaid"><slot /></File>
+  </Files>
+  <figcaption><slot name="caption" /></figcaption>
+</figure>
+
+<style>
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .diagram-sheet {
+    padding: clamp(20px, 3vw, 36px) clamp(12px, 2.4vw, 28px);
+    background-image: linear-gradient(#121417 1px, transparent 1px), linear-gradient(90deg, #121417 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  img {
+    margin: 0 auto;
+  }
+  .fixed {
+    min-width: 520px;
+  }
+  figcaption {
+    max-width: 44em;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+</style>

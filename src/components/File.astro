@@ -1,0 +1,12 @@
+---
+/** One file, view or tool inside <Files>. */
+interface Props {
+  name: string;
+  /** What Copy copies, when that isn't the whole block. */
+  copy?: string;
+}
+
+const { name, copy } = Astro.props;
+---
+
+<div data-file={name} hidden data-copy-text={copy}><slot /></div>

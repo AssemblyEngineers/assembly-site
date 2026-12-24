@@ -1,0 +1,24 @@
+---
+import type { Stage } from './stages';
+
+interface Props {
+  stages: Stage[];
+  open: number;
+}
+
+const { stages, open } = Astro.props;
+---
+
+<div class="stack" data-stage-images>
+  {
+    stages.map(({ image, alt }, i) => (
+      <img
+        src={image}
+        alt={alt}
+        data-on={i === open ? '' : undefined}
+        aria-hidden={i === open ? undefined : 'true'}
+        fetchpriority={i === open ? 'high' : 'low'}
+      />
+    ))
+  }
+</div>

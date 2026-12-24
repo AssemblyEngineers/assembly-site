@@ -1,0 +1,62 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest first */
+  --page: #0b0c0e;
+  --drafting: #0e1012;
+  --drafting-line: #17191c;
+  --recess: #101214;
+  --panel: #141618;
+  --control: #1c1f22;
+  --selected: #2a2e33;
+
+  /* Text */
+  --text: #f1f2f0;
+  --soft: #c9cdd2;
+  --muted: #a3a9b1;
+
+  /* Lines */
+  --line: #2b2f34;
+  --line-strong: #4a5057;
+  --line-input: #6d747c;
+
+  /* What each accent stands for in the drawings */
+  --building: #ff6b4a;
+  --ground: #f0b13c;
+  --bridge: #8fadff;
+  --grass: #8bbf5a;
+  --link: #a9c0ff;
+  --link-hover: #ff8f75;
+
+  /* Code */
+  --code-kind: #e3a65f;
+  --code-name: #9fbcff;
+  --code-string: #a5cd8c;
+  --code-number: #ff9a80;
+
+  --sans: 'Host Grotesk Variable', system-ui, sans-serif;
+  --wordmark: 'Instrument Sans Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+
+  --gap: 8px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --pad: clamp(28px, 5.4vw, 80px) var(--gutter);
+  --pad-small: clamp(20px, 2.4vw, 36px);
+}
+
+/* An extension's page and its cards take the colours of its mark. */
+[data-theme='earthworks'] {
+  --theme-bg: #1b1307;
+  --theme-line: #5e4415;
+  --theme-accent: #f0b13c;
+}
+[data-theme='urban'] {
+  --theme-bg: #0a1026;
+  --theme-line: #263d80;
+  --theme-accent: #a9c0ff;
+}
+[data-theme='blocks'] {
+  --theme-bg: #1a1d20;
+  --theme-line: #3b4147;
+  --theme-accent: #c9ced4;
+}

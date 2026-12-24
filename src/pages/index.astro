@@ -1,0 +1,693 @@
+---
+import BlockRow from '../components/BlockRow.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import MediaSlot from '../components/MediaSlot.astro';
+import StageControls from '../components/StageControls.astro';
+import StageImages from '../components/StageImages.astro';
+import type { Stage } from '../components/stages';
+import { firstPlan, github, insideExtension } from '../data/site';
+import Base from '../layouts/Base.astro';
+
+const stages: Stage[] = [
+  {
+    name: 'design',
+    color: 'building',
+    caption: 'Three pavilions and a bridge, written as text and drawn over the ground as it is.',
+    image: '/art/world-design.svg',
+    alt: 'The design drawn as white outlines over a gray hillside',
+  },
+  {
+    name: 'ae plan',
+    color: 'ground',
+    caption:
+      '8,854 blocks would change: ground in ochre, buildings in red, the bridge in blue. Nothing is written yet.',
+    image: '/art/world-plan.svg',
+    alt: 'The plan, with changed blocks colored on a gray hillside',
+  },
+  {
+    name: 'ae apply',
+    color: 'grass',
+    caption: 'The whole plan lands in one transaction and leaves a receipt.',
+    image: '/art/world-built.svg',
+    alt: 'The finished hillside with three pavilions, a road and a bridge',
+  },
+  {
+    name: 'ae rollback',
+    color: 'bridge',
+    caption: 'The receipt undoes it. The hillside is back, trees and all.',
+    image: '/art/world-before.svg',
+    alt: 'The original wooded hillside after a rollback',
+  },
+];
+
+/** What an agent runs, and which of the design, plan and built pictures goes with it. */
+const agentSteps = [
+  { name: 'Check the design', shows: 0, code: 'ae --json fmt --check' },
+  { name: 'Make a plan', shows: 1, code: 'ae --json plan \\\n  --snapshot <snapshot-hash> \\\n  --registry <registry-hash>' },
+  { name: 'Look at the result', shows: 2, code: 'ae render <plan> --assets <archive> \\\n  --view iso --image after' },
+  { name: 'Rehearse it', shows: 1, code: 'ae --json apply <plan> \\\n  --servers servers.json --server sandbox \\\n  --dry-run' },
+  { name: 'Look up a problem', shows: 0, code: 'ae --json explain AE3004' },
+];
+const firstStep = 1;
+
+const machines = ['your laptop', 'build server', 'a friend’s PC'];
+const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${repo}\n${run}`;
+---
+
+<Base description="Describe a Minecraft build in plain text, see every block that will change, then put it in the world or take it back out.">
+  <main id="main">
+    <section class="panel drafting hero" data-stages>
+      <div class="hero-text">
+        <h1>Large Minecraft builds, <span>written as&nbsp;source.</span></h1>
+        <p>
+          Describe it in plain text. See every block that will change. Then put it in the world, or take it back out.
+        </p>
+        <div class="row">
+          <a class="button button-primary" href={firstPlan}>Get started</a>
+          <a class="button" href="/extensions/">Browse extensions</a>
+        </div>
+      </div>
+      <div class="hero-scene"><StageImages stages={stages} open={1} /></div>
+      <div class="hero-stages"><StageControls stages={stages} open={1} /></div>
+    </section>
+
+    <section class="panel pad">
+      <p class="statement">
+        <b>Assembly Engine builds in Minecraft from a text file.</b> You say what should exist. The engine compares that
+        with the world, works out each block, and writes them all in one go. The same file gives the same result on every
+        machine, down to the byte.
+      </p>
+    </section>
+
+    <section id="studio" class="group">
+      <MediaSlot label="Editing a design beside the 3D preview in Studio" brief="Main video. 16:9, 20 to 30 second loop" shape="wide" name="teahouse" />
+      <div class="split">
+        <div class="studio-clip">
+          <MediaSlot label="Drawing a hill with an Earthworks tool" brief="Square, 10 to 20 second loop" shape="square" name="earthworks-hill" />
+        </div>
+        <div class="panel pad studio-text">
+          <div>
+            <div class="studio-name">
+              <img src="/marks/assembly-studio-dark.svg" alt="" width="72" height="72" />
+              <span>Assembly <span>Studio</span></span>
+            </div>
+            <h2 class="lead">
+              <b>See it while you write it.</b> Studio is the desktop app. Your files sit beside a preview of the real
+              terrain, and every element is outlined where it will go.
+            </h2>
+          </div>
+          <div class="studio-uses">
+            <div>
+              <img src="/art/icon-review.svg" alt="" />
+              <h3>Review an agent’s change</h3>
+              <p>See it before and after, file by file. Accept it or send it back.</p>
+            </div>
+            <div>
+              <img src="/art/icon-draw.svg" alt="" />
+              <h3>Draw into the view</h3>
+              <p>Drag out a pad or a ridge. Studio writes the design.</p>
+            </div>
+          </div>
+          <div class="studio-get">
+            <a class="button button-primary" href={`${github}/assembly-studio`}>Get Studio</a>
+            <span>The packaged 3D preview currently runs on macOS with Apple silicon.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="How it keeps a world safe" class="facts-row">
+      <div class="panel fact">
+        <div class="demo">
+          <div><span>elements</span><span>16</span></div>
+          <div><span>blocks to change</span><span>448</span></div>
+          <div><span>blocks changed</span><span>0</span></div>
+        </div>
+        <p class="lead lead-small">
+          <b>Nothing changes without a plan.</b> These are the numbers for Studio’s sample pavilion. Until you apply the
+          plan, the world stays as it is.
+        </p>
+      </div>
+      <div class="panel fact">
+        <div class="demo">
+          <div class="center"><BlockRow rows={['..oooo....', '..ooxx....', '..ooxx....', '..oooo....']} /></div>
+        </div>
+        <p class="lead lead-small">
+          <b>Undo leaves other people’s work.</b> Rolling back removes what the plan placed. Blocks that someone has added
+          since, in blue, stay.
+        </p>
+      </div>
+      <div class="panel fact">
+        <div class="demo machines">
+          {machines.map((name) => <div><span>{name}</span><span class="machine"><BlockRow rows={['OO.O..OOO.O.']} /></span></div>)}
+        </div>
+        <p class="lead lead-small">
+          <b>The same files give the same plan.</b> What you reviewed is what gets built, whichever machine does the
+          building.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel agents" data-pictured>
+      <div class="agents-text">
+        <h2 class="lead">
+          <b>Your agents can drive it.</b> Asked to place blocks one at a time, a language model gets lost: in open 3D
+          space, nothing says what any block is for. Here it names a pad or a hill, and the engine works out the blocks.
+        </h2>
+        <p>
+          Every command can answer in JSON, pictures need no game running, and an agent’s change goes through the same
+          review as yours.
+        </p>
+        <div>
+          {
+            agentSteps.map(({ name, shows, code }, i) => (
+              <details name="agent" open={i === firstStep} data-shows={shows}>
+                <summary>{name}</summary>
+                <CodeBlock lang="console" code={code} />
+              </details>
+            ))
+          }
+        </div>
+      </div>
+      <div class="drafting drafting-grid agents-scene" aria-hidden="true">
+        <div class="stack">
+          {[0, 1, 2].map((i) => <img src={stages[i].image} alt="" loading="lazy" data-on={i === agentSteps[firstStep].shows ? '' : undefined} />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="group">
+      <div class="panel pad recipe">
+        <h2 class="display">A schematic is a copy. <span>An extension is a recipe.</span></h2>
+        <p>
+          You can stamp a schematic across the world, but it’s the same blocks each time. Tell Earthworks where a road
+          should sit, and it works the road out again for each hillside. A sewer or a medieval moat can be a recipe too.
+        </p>
+      </div>
+      <div class="split">
+        <article class="themed" data-theme="earthworks">
+          <img class="wire" src="/art/earth-wire.svg" alt="" loading="lazy" />
+          <div class="themed-text">
+            <div class="themed-name">
+              <img src="/marks/earthworks-dark.svg" alt="" width="76" height="76" />
+              <h3>Earthworks</h3>
+            </div>
+            <p>
+              Grades roads and pads into real terrain, with stepped cuts and matching soil. It also shapes hills, lakes and
+              channels.
+            </p>
+            <a href="/extensions/earthworks/">See Earthworks</a>
+          </div>
+        </article>
+        <article class="themed" data-theme="urban">
+          <img class="wire" src="/art/urban-wire.svg" alt="" loading="lazy" />
+          <div class="themed-text">
+            <div class="themed-name">
+              <img src="/marks/urban-infrastructure-dark.svg" alt="" width="76" height="76" />
+              <h3>Urban Infrastructure</h3>
+              <span>In development</span>
+            </div>
+            <p>
+              Bridges, retaining walls, tunnels and sewers from structure types you can edit, dressed in a kit of blocks
+              you choose.
+            </p>
+            <a href="/extensions/">See it in the repository</a>
+          </div>
+        </article>
+      </div>
+      <div class="panel open-repository">
+        <p>Anyone can write one. The repository is open.</p>
+        <div class="row">
+          <a class="button" href="/extensions/">Browse the repository</a>
+          <a class="button" href={insideExtension}>Write your own</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel country">
+      <div class="country-text">
+        <h2>I wanted to build a country</h2>
+        <div>
+          <p>
+            Not one city, but a whole country of them, all connected. By hand, a project that size takes an enormous amount
+            of time. Asking an agent to place the blocks burned tokens, and the good results were hard to repeat.
+          </p>
+          <p>
+            So I built Assembly Engine first. When the first set of extensions is done, I’m going back to the country. One
+            day I’d like a model on my own computer to keep dreaming up new places in it to explore.
+          </p>
+          <p class="signed">Fynn</p>
+        </div>
+      </div>
+      <div class="land">
+        <img
+          src="/art/country.svg"
+          alt="A country of connected cities. Three are built, in full color. Four are still outlines."
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <section class="group">
+      <div class="panel pad finish">
+        <div>
+          <h2 class="display">Build something large</h2>
+          <a class="button button-primary" href={firstPlan}>Follow the first plan guide</a>
+        </div>
+        <img src="/marks/assembly-engine-dark.svg" alt="" loading="lazy" />
+      </div>
+      <div class="split">
+        <div class="panel start">
+          <h3 class="lead lead-small"><b>In Studio.</b> Choose Open sample in Welcome. You don’t need a server.</h3>
+          <CodeBlock lang="console" code={clone('assembly-studio', './launch')} />
+        </div>
+        <div class="panel start">
+          <h3 class="lead lead-small">
+            <b>On the command line.</b> Needs Java 25 or newer. The first run builds the tool.
+          </h3>
+          <CodeBlock lang="console" code={clone('assembly-engine', './bin/ae --help')} />
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    padding: clamp(28px, 5vw, 72px) var(--gutter) 0;
+  }
+  .hero-text p {
+    max-width: 20em;
+    color: var(--soft);
+    font-size: 19px;
+    text-wrap: pretty;
+  }
+  h1 {
+    font-size: clamp(42px, 5vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  h1 span,
+  .recipe h2 span {
+    color: var(--muted);
+  }
+  .hero-scene {
+    width: 132%;
+    margin: 8px 0 0 -8%;
+  }
+  .hero-stages {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-stages :global(p) {
+    display: flex;
+    align-items: flex-end;
+    max-width: 38em;
+    min-height: 2.9em;
+    padding: 0 clamp(12px, 4.4vw, 64px) 10px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @media (min-width: 1100px) {
+    .hero {
+      height: clamp(720px, 64vw, 1010px);
+    }
+    .hero-text {
+      width: min(47%, 680px);
+      padding-right: 0;
+    }
+    .hero-scene {
+      position: absolute;
+      right: -12%;
+      bottom: -1%;
+      width: 86%;
+      margin: 0;
+      mask-image: linear-gradient(90deg, transparent 3%, #000 24%);
+    }
+    .hero-stages {
+      margin-top: auto;
+    }
+  }
+
+  .statement {
+    max-width: 26em;
+    color: var(--muted);
+    font-size: clamp(24px, 2.9vw, 40px);
+    line-height: 1.24;
+    letter-spacing: -0.022em;
+    text-wrap: pretty;
+  }
+  .statement b {
+    color: var(--text);
+    font-weight: inherit;
+  }
+
+  .studio-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+  }
+  .studio-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    font: 600 22px/1.5 var(--wordmark);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .studio-name span span {
+    font-weight: 400;
+  }
+  .studio-name img {
+    margin: -4px 0 -4px -8px;
+  }
+  .studio-uses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 32px;
+  }
+  .studio-uses div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .studio-uses img {
+    width: auto;
+    height: 56px;
+    margin-bottom: 6px;
+  }
+  .studio-uses h3 {
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .studio-uses p {
+    color: var(--muted);
+    font-size: 16px;
+    text-wrap: pretty;
+  }
+  .studio-get {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+  }
+  .studio-get span {
+    flex: 1 1 200px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .facts-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    gap: var(--gap);
+  }
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: var(--pad-small);
+  }
+  .demo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 152px;
+    padding: 20px;
+    border-radius: 3px;
+    background: var(--page);
+    color: var(--muted);
+    font: 14.5px/1.75 var(--mono);
+  }
+  .demo div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .demo div.center {
+    justify-content: center;
+  }
+  .demo div > span:last-child {
+    color: var(--text);
+  }
+  .machines div {
+    min-height: 30px;
+  }
+  .demo .machine {
+    width: 52%;
+  }
+
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+  }
+  .agents-text {
+    flex: 1 1 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    min-width: 0;
+    padding: var(--pad);
+  }
+  .agents-text > p {
+    max-width: 32em;
+    margin-top: -12px;
+    color: var(--muted);
+    font-size: 17px;
+    text-wrap: pretty;
+  }
+  details {
+    border-top: 1px solid var(--line);
+  }
+  details[open] {
+    padding-bottom: 20px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+  }
+  summary::after {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    box-shadow: inset 0 0 0 1.5px var(--building);
+  }
+  details[open] summary::after {
+    background: var(--building);
+  }
+  .agents-scene {
+    position: relative;
+    flex: 1 1 440px;
+    min-width: 0;
+    min-height: 420px;
+    overflow: hidden;
+  }
+  .agents-scene .stack {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(118%, 720px);
+    transform: translate(-50%, -50%);
+  }
+
+  .recipe {
+    padding-bottom: clamp(28px, 4vw, 56px);
+  }
+  .recipe h2 {
+    max-width: 15em;
+  }
+  .recipe p {
+    max-width: 33em;
+    margin-top: 28px;
+    color: var(--soft);
+    font-size: 21px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .themed {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(20px, 3vw, 44px);
+    border-radius: 4px;
+    background: var(--theme-bg);
+    box-shadow: inset 0 0 0 1px var(--theme-line);
+  }
+  .wire {
+    width: 100%;
+    aspect-ratio: 1.22;
+    object-fit: contain;
+  }
+  .themed-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: clamp(20px, 3vw, 44px);
+  }
+  .themed-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .themed-name img {
+    margin: -4px 0 -4px -10px;
+  }
+  .themed-name h3 {
+    font-size: clamp(26px, 2.4vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .themed-name span {
+    padding-left: 4px;
+    color: var(--theme-accent);
+    font-size: 15px;
+  }
+  .themed p {
+    max-width: 32em;
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  .themed a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    margin-top: auto;
+    padding: 0 20px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px var(--theme-accent);
+    color: var(--theme-accent);
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .themed a:hover {
+    background: var(--theme-accent);
+    color: var(--theme-bg);
+  }
+  .open-repository {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding: clamp(20px, 2.4vw, 32px) var(--gutter);
+    color: var(--muted);
+  }
+
+  .country {
+    overflow: hidden;
+    background: var(--recess);
+  }
+  .country-text {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    align-items: start;
+    gap: 28px 72px;
+    padding: var(--pad);
+    padding-bottom: 0;
+  }
+  .country h2 {
+    font-size: clamp(42px, 5.6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .country-text div {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 33em;
+    color: var(--soft);
+    font-size: 19px;
+    text-wrap: pretty;
+  }
+  .country .signed {
+    color: var(--text);
+  }
+  .land {
+    width: 150%;
+    margin: 8px 0 0 -30%;
+  }
+  .land img {
+    width: 100%;
+  }
+  @media (min-width: 900px) {
+    .land {
+      width: 100%;
+      margin: -32px 0 0;
+    }
+  }
+
+  .finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .finish div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+  .finish img {
+    width: clamp(180px, 24vw, 340px);
+    margin: -24px;
+  }
+  .start {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(20px, 3vw, 44px);
+  }
+  .start :global(.code) {
+    font-size: 14px;
+  }
+
+  @media (max-width: 899px) {
+    .agents-scene,
+    .finish img,
+    .studio-clip {
+      display: none;
+    }
+    .fact {
+      gap: 22px;
+    }
+    .demo {
+      height: 116px;
+      padding: 14px 20px;
+    }
+  }
+</style>

@@ -1,0 +1,296 @@
+---
+import CodeBlock from '../../components/CodeBlock.astro';
+import DocsBar from '../../components/DocsBar.astro';
+import File from '../../components/File.astro';
+import Files from '../../components/Files.astro';
+import { firstPlan, howPlansWork, insideExtension } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+import { allDocs, docLabel, docUrl, type Doc } from '../../lib/docs';
+
+const docs = await allDocs();
+const page = (url: string) => docs.find((doc) => docUrl(doc) === url)!;
+
+const steps = [
+  {
+    name: 'Design',
+    image: 'platform-draw',
+    alt: 'A drawn outline of a platform',
+    lang: 'ae',
+    code: 'cells platform {\n  box = { min = [3, 64, 4] max = [12, 64, 11] }\n  block = "minecraft:polished_andesite"\n}',
+  },
+  { name: 'Plan', image: 'platform-plan', alt: 'The planned blocks in ochre', lang: 'console', code: 'ae plan --snapshot <hash> --registry <hash>' },
+  { name: 'Apply', image: 'platform-built', alt: 'The platform built in stone', lang: 'console', code: 'ae apply <plan> --servers servers.json --server sandbox' },
+  { name: 'Undo', image: 'platform-bare', alt: 'Empty ground again', lang: 'console', code: 'ae rollback <receipt> --servers servers.json --server sandbox' },
+] as const;
+
+const cards = [
+  { doc: page(firstPlan), icon: '/art/icon-plan.svg', text: 'Build a small platform from the command line, then undo it.' },
+  { doc: page(howPlansWork), icon: '/art/icon-review.svg', text: 'See what the engine writes down before it changes anything.' },
+  { doc: page(insideExtension), icon: '/art/icon-agent.svg', text: 'Teach the engine a new word, with a working example.' },
+];
+
+/** The index's own grouping. Pages with a card above are listed only while searching. */
+const groupOf = (doc: Doc) =>
+  ({ guides: doc.data.group, concepts: 'How it works', extensions: 'Extend it', reference: 'Look it up' })[doc.data.section];
+const carded = new Set(cards.slice(0, 2).map(({ doc }) => doc.id));
+const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
+  name,
+  pages,
+  searchOnly: pages.every((doc) => carded.has(doc.id)),
+}));
+---
+
+<Base
+  title="Documentation"
+  description="Learn to build a world from source. Start with a platform you can undo, then work up to your own extensions."
+  current="docs"
+>
+  <DocsBar />
+  <main id="main">
+    <section class="panel drafting hero">
+      <div class="hero-text">
+        <h1>Documentation</h1>
+        <p class="lead lead-small">
+          <b>Learn to build a world from source.</b> Start with a platform you can undo, then work up to roads, bridges and
+          your own extensions.
+        </p>
+        <div><a class="button button-primary" href={firstPlan}>Make your first plan</a></div>
+        <label class="field needs-js">
+          <span class="visually-hidden">Search the documentation</span>
+          <input id="search" type="search" placeholder="Search, or paste a finding code" autocomplete="off" />
+        </label>
+      </div>
+      <Files label="Choose a step">
+        {
+          steps.map(({ name, image, alt, lang, code }) => (
+            <File name={name}>
+              <div class="step-picture">
+                <img src={`/art/${image}.svg`} alt={alt} />
+              </div>
+              <CodeBlock lang={lang} code={code} />
+            </File>
+          ))
+        }
+      </Files>
+    </section>
+
+    <div class="idle" data-idle>
+      <section aria-label="Start here" class="cards">
+        {
+          cards.map(({ doc, icon, text }) => (
+            <a class="panel card" href={docUrl(doc)}>
+              <img src={icon} alt="" />
+              <span class="lead lead-small">
+                <b>{doc.data.title}.</b> {text}
+              </span>
+              <span class="card-facts">
+                {doc.data.facts.slice(0, 2).map(({ label, value, mono }) => (
+                  <span>
+                    <span>{label}</span>
+                    <span class:list={{ mono }}>{value}</span>
+                  </span>
+                ))}
+              </span>
+            </a>
+          ))
+        }
+      </section>
+      <section class="panel pipeline">
+        <div>
+          <h2 class="lead">
+            <b>Everything passes through a plan.</b> It’s the full list of blocks that would change, written down before
+            anything does.
+          </h2>
+          <a class="button" href={howPlansWork}>How a plan works</a>
+        </div>
+        <div class="drawing">
+          {
+            ['wide', 'narrow'].map((size) => (
+              <img
+                class={size}
+                src={size === 'wide' ? '/art/dg-pipeline.svg' : '/art/dg-pipeline-phone.svg'}
+                alt="A design and a snapshot go into ae plan, which makes a plan. ae apply uses the plan to change the world and leaves a receipt."
+              />
+            ))
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="groups" aria-live="polite">
+      {
+        groups.map(({ name, pages, searchOnly }) => (
+          <section class="panel" data-group data-search-only={searchOnly ? '' : undefined} hidden={searchOnly}>
+            <h2>{name}</h2>
+            {pages.map((doc) => (
+              <a
+                href={docUrl(doc)}
+                data-words={[docLabel(doc), doc.data.title, doc.data.summary, name].join(' ').toLowerCase()}
+              >
+                <span>{docLabel(doc)}</span>
+                <span>{doc.data.summary}</span>
+              </a>
+            ))}
+          </section>
+        ))
+      }
+      <section class="panel" data-text-results hidden>
+        <h2>In the text</h2>
+        <div></div>
+      </section>
+    </div>
+    <p class="panel pad" data-none hidden>
+      No page matches that search. Try a command name such as plan, or a finding code.
+    </p>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/docs-search';
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+    padding: clamp(28px, 4.4vw, 64px) var(--gutter);
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+  .hero-text p {
+    max-width: 24em;
+  }
+  h1 {
+    font-size: clamp(44px, 5.4vw, 78px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .field input {
+    background: var(--page);
+  }
+  .step-picture {
+    padding: 12px 16px 0;
+  }
+  .step-picture img {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .hero :global(.files .code) {
+    min-height: 132px;
+    padding: 18px 22px 22px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .idle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--gap);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding: var(--pad-small);
+    text-decoration: none;
+  }
+  .card:hover {
+    background: var(--control);
+    color: var(--text);
+  }
+  .card img {
+    align-self: flex-start;
+    width: auto;
+    height: 84px;
+  }
+  .card .lead {
+    line-height: 1.35;
+  }
+  .card-facts {
+    margin-top: auto;
+    font-size: 15px;
+  }
+  .card-facts > span {
+    display: flex;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  .card-facts > span > span:first-child {
+    flex: 0 0 84px;
+    color: var(--muted);
+  }
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
+    padding: clamp(28px, 4vw, 56px) var(--gutter);
+  }
+  .pipeline > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .drawing .wide {
+    width: 100%;
+  }
+  .drawing .narrow {
+    margin: 0 auto;
+  }
+  @media (min-width: 1100px) {
+    .drawing {
+      grid-column: span 2;
+    }
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: var(--gap);
+  }
+  .groups section {
+    padding: clamp(24px, 3vw, 44px) var(--gutter);
+  }
+  .groups h2 {
+    margin-bottom: 16px;
+    font-size: clamp(23px, 2vw, 28px);
+    letter-spacing: -0.025em;
+  }
+  .groups :global(a) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 20px;
+    min-height: 44px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .groups :global(a span:first-child) {
+    flex: 0 0 190px;
+  }
+  .groups :global(a span:last-child) {
+    flex: 1 1 230px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .groups :global(mark) {
+    background: none;
+    color: var(--text);
+  }
+</style>

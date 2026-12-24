@@ -1,0 +1,69 @@
+---
+import type { Stage } from './stages';
+
+interface Props {
+  stages: Stage[];
+  open: number;
+}
+
+const { stages, open } = Astro.props;
+---
+
+<div class="stages">
+  <p aria-live="polite" data-stage-caption>{stages[open].caption}</p>
+  <div role="group" aria-label="Choose a stage" class="needs-js">
+    {
+      stages.map(({ name, color, caption }, i) => (
+        <button type="button" aria-pressed={i === open ? 'true' : 'false'} data-caption={caption} data-color={color}>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .stages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+  }
+  .stages div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(50% - 4px, 170px), 1fr));
+    gap: 4px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--control);
+    color: var(--text);
+    font: 15px/1.5 var(--mono);
+    text-align: left;
+  }
+  button:hover {
+    background: var(--selected);
+  }
+  button[aria-pressed='true'] {
+    background: var(--text);
+    color: var(--page);
+  }
+  button::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background: var(--swatch);
+  }
+  [data-color='building'] { --swatch: var(--building); }
+  [data-color='ground'] { --swatch: var(--ground); }
+  [data-color='bridge'] { --swatch: var(--bridge); }
+  [data-color='grass'] { --swatch: var(--grass); }
+  [data-color='stone'] { --swatch: #c9ced4; }
+</style>

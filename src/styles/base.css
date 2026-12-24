@@ -1,0 +1,281 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  padding: 0 var(--gap) var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  background: var(--page);
+  color: var(--text);
+  font: 400 18px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 400;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: var(--text);
+}
+a:hover {
+  color: var(--link-hover);
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+code,
+pre {
+  font-family: var(--mono);
+}
+code {
+  font-size: 0.9em;
+  color: var(--text);
+}
+pre code {
+  font-size: inherit;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:focus-visible {
+  outline: 2px solid var(--bridge);
+  outline-offset: 2px;
+}
+pre,
+[tabindex='0'] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Surfaces */
+.panel {
+  background: var(--panel);
+  border-radius: 4px;
+  min-width: 0;
+}
+.pad {
+  padding: var(--pad);
+}
+.drafting {
+  background-color: var(--drafting);
+}
+.drafting-grid {
+  background-image:
+    linear-gradient(var(--drafting-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--drafting-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: var(--gap);
+}
+.scroll-x {
+  overflow-x: auto;
+}
+
+/* Type */
+.display {
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* A heading whose first sentence is bright and whose rest is muted. */
+.lead {
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.lead-small {
+  font-size: 21px;
+}
+.lead b {
+  font-weight: inherit;
+  color: var(--text);
+}
+.mono {
+  font-family: var(--mono);
+}
+
+/* Controls */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--control);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button-primary {
+  background: var(--text);
+  color: var(--page);
+}
+.button:hover {
+  background: var(--selected);
+  color: var(--text);
+}
+.button-primary:hover {
+  background: #fff;
+  color: var(--page);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+.field {
+  display: block;
+  position: relative;
+}
+.field input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line-input);
+  color: var(--text);
+  font-size: 18px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Pictures stacked in one place, of which one shows */
+.stack {
+  position: relative;
+}
+.stack img {
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.stack img[data-on] {
+  opacity: 1;
+}
+.stack img + img {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack img {
+    transition: none;
+  }
+}
+
+/* Diagrams and drawings with a second version for phones */
+.narrow {
+  display: none;
+}
+@media (max-width: 640px) {
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: block;
+  }
+}
+
+/* Without scripts, controls that would do nothing go away. */
+@media (scripting: none) {
+  .needs-js {
+    display: none !important;
+  }
+}
+
+/* Code. src/lib/shiki.mjs turns token colours into these classes. */
+.code {
+  padding: 18px 20px;
+  border-radius: 3px;
+  background: var(--page);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  white-space: pre;
+}
+.code[data-lang='text'] {
+  color: #d5d8dc;
+}
+.tk-kind {
+  color: var(--code-kind);
+}
+.tk-name {
+  color: var(--code-name);
+}
+.tk-string {
+  color: var(--code-string);
+}
+.tk-number {
+  color: var(--code-number);
+}
+.tk-command {
+  color: var(--code-number);
+  font-weight: 500;
+}
+.tk-dim {
+  color: var(--muted);
+}
+.tk-output {
+  color: #d5d8dc;
+}

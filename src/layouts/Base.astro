@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/host-grotesk/wght.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import textFont from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title?: string;
+  description: string;
+  current?: 'extensions' | 'docs';
+  /** The address of this page's Markdown copy. */
+  markdown?: string;
+  noindex?: boolean;
+}
+
+const { title, description, current, markdown, noindex } = Astro.props;
+const name = title ? `${title} · Assembly Engine` : 'Assembly Engine';
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0c0e" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <link rel="icon" href="/marks/assembly-engine-dark.svg" type="image/svg+xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip button button-primary" href="#main">Skip to the content</a>
+    <Header current={current} />
+    <slot />
+    <Footer />
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    z-index: 10;
+  }
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+</style>

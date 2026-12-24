@@ -1,0 +1,33 @@
+---
+/**
+ * Blocks seen from above, one character each:
+ * `.` ground, `o` planned, `O` built, `x` someone else's.
+ */
+interface Props {
+  rows: string[];
+}
+
+const { rows } = Astro.props;
+const looks: Record<string, string> = { '.': 'ground', o: 'planned', O: 'built', x: 'theirs' };
+const blocks = rows.flatMap((row, y) => [...row].map((kind, x) => ({ look: looks[kind], x: x * 24 + 2, y: y * 24 + 2 })));
+---
+
+<svg aria-hidden="true" viewBox={`0 0 ${rows[0].length * 24} ${rows.length * 24}`}>
+  {blocks.map(({ look, x, y }) => <rect class={look} x={x} y={y} width="20" height="20" />)}
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    max-width: 300px;
+    max-height: 112px;
+  }
+  rect {
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .ground { stroke: #33383e; }
+  .planned { stroke: var(--building); }
+  .built { stroke: var(--building); fill: var(--building); }
+  .theirs { stroke: var(--bridge); fill: var(--bridge); }
+</style>

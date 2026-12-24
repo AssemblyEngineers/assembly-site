@@ -1,0 +1,11 @@
+---
+interface Props {
+  items: { src: string; alt: string; name: string; caption: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="stills">
+  {items.map(({ src, alt, name, caption }) => <figure><img src={src} alt={alt} /><figcaption><b>{name}.</b> {caption}</figcaption></figure>)}
+</div>

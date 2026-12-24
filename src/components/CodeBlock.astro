@@ -1,0 +1,14 @@
+---
+import { Code } from 'astro:components';
+import { langs, theme, classes } from '../lib/shiki.mjs';
+
+interface Props {
+  code: string;
+  lang: 'ae' | 'console' | 'json';
+}
+
+const { code, lang } = Astro.props;
+const known = langs.find((entry) => entry.name === lang) ?? lang;
+---
+
+<Code code={code} lang={known as any} theme={theme as any} transformers={[classes as any]} />

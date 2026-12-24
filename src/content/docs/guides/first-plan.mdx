@@ -1,0 +1,180 @@
+---
+title: Your first plan
+description: Design a small stone platform, see which blocks it changes, put it in a world and take it out again.
+summary: Build a small platform, then undo it
+section: guides
+group: Start here
+order: 1
+picture: { src: /art/platform-draw.svg, size: large }
+facts:
+  - { label: You need, value: Java 25 or newer }
+  - { label: Server, value: Fabric 1.20.1 with the sync mod }
+  - { label: Changes, value: 80 blocks in one chunk }
+  - { label: Undo, value: One command }
+---
+
+import Callout from '../../../components/Callout.astro';
+import File from '../../../components/File.astro';
+import Files from '../../../components/Files.astro';
+import Step from '../../../components/Step.astro';
+import Steps from '../../../components/Steps.astro';
+import Stills from '../../../components/Stills.astro';
+
+<Callout tone="careful" title="Use a world you can afford to lose.">
+  Assembly Engine is under active development, so try this on a disposable server first.
+</Callout>
+
+<Steps>
+<Step>
+
+## Get the engine
+
+Clone it and ask for help once. The first run builds the command line, so it takes longer than the rest.
+
+<Files>
+<File name="Terminal">
+
+```console
+git clone https://github.com/AssemblyEngineers/assembly-engine
+cd assembly-engine
+./bin/ae --help
+```
+
+</File>
+</Files>
+
+</Step>
+<Step>
+
+## Write a design
+
+A site is a folder with two files in it. `site.ae` sets the bounds, and nothing outside them can change. `platform.ae` says what to build.
+
+<Files>
+<File name="platform.ae">
+
+```ae
+cells platform {
+  box = { min = [3, 64, 4] max = [12, 64, 11] }
+  block = "minecraft:polished_andesite"
+}
+```
+
+</File>
+<File name="site.ae">
+
+```ae
+site first_plan {
+  language = 1
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 60, 0] max = [15, 79, 15] }
+}
+```
+
+</File>
+</Files>
+
+<Stills
+  items={[
+    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'A box in a file.' },
+    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks to place.' },
+    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Stone in the world.' },
+  ]}
+/>
+
+</Step>
+<Step>
+
+## Fetch the world
+
+The engine plans against a saved copy, so it never has to guess what is there. Fetch the list of blocks the server knows, and the one chunk this site covers. The port and key in `servers.json` come from the mod's settings on your server.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch registry --servers servers.json --server sandbox
+ae fetch snapshot --servers servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 1 --count-z 1
+```
+
+</File>
+<File name="servers.json">
+
+```json
+{
+  "sandbox": {
+    "port": 25580,
+    "key": "your-key",
+    "sites": ["/home/you/first_plan"],
+    "sandbox": true
+  }
+}
+```
+
+</File>
+</Files>
+
+Each command prints where it stored the file. The name is a hash, and you'll use both hashes in the next step.
+
+</Step>
+<Step>
+
+## Make the plan
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+You get a folder whose name starts with `p-`. Nothing has touched the world yet. If something is wrong, you get a [finding](/docs/reference/findings/ae3004/) with a code, the line it came from and what to do.
+
+<Callout title="Want to know what’s in there?">
+  [How a plan works](/docs/concepts/how-plans-work/) opens one up.
+</Callout>
+
+</Step>
+<Step>
+
+## Apply it
+
+The dry run makes every check and changes nothing. When it passes, run the same command without `--dry-run`.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers servers.json --server sandbox --dry-run
+ae apply <plan> --servers servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+You get a receipt that starts with `r-`. Keep it: it's what you use to undo the change.
+
+</Step>
+<Step>
+
+## Undo it
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback <receipt> --servers servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+The platform goes and the old ground comes back.
+
+</Step>
+</Steps>

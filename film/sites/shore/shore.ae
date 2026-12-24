@@ -1,0 +1,9 @@
+# Building ground on the east shore.
+earthwork east_shore {
+  areas = [
+    { box = { min = [149, 60, 78] max = [187, 82, 112] } }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+  shoreline = change
+}

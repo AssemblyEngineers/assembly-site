@@ -1,0 +1,92 @@
+/* The body of a documentation page. */
+.prose {
+  padding: clamp(28px, 3.6vw, 56px) clamp(20px, 3.6vw, 56px);
+}
+.prose > * + * {
+  margin-top: 20px;
+}
+.prose > * + h2,
+.prose > * + .steps {
+  margin-top: clamp(48px, 5vw, 72px);
+}
+.prose > * + .diagram {
+  margin-top: 28px;
+}
+.prose h2 {
+  font-size: clamp(25px, 2.1vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 16px;
+}
+.prose .step h2 {
+  padding-top: 2px;
+}
+.prose p {
+  max-width: 38em;
+  color: var(--soft);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.prose a {
+  color: var(--link);
+}
+.prose a:hover {
+  color: var(--text);
+}
+.prose figcaption,
+.prose figcaption p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Drawings side by side, each with a caption */
+.prose .stills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--gap);
+}
+.prose .stills figure {
+  min-width: 0;
+  padding: 14px 14px 16px;
+  border-radius: 4px;
+  background: var(--page);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.prose .stills img {
+  width: 100%;
+}
+.prose .stills figcaption {
+  padding: 6px 4px 0;
+}
+.prose .stills b {
+  color: var(--text);
+  font-weight: inherit;
+}
+
+/* Two things that explain each other, side by side where they fit */
+.prose .pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.prose .pair .code {
+  font-size: 13.5px;
+}
+.prose .pair figcaption {
+  margin-top: 12px;
+}
+
+/* A picture and a sentence inside a file box */
+.prose .showing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: center;
+  gap: 24px;
+  padding: clamp(20px, 2.6vw, 32px);
+}
+.prose .showing p {
+  font-size: 17px;
+  line-height: 1.55;
+}

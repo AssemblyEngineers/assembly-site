@@ -1,0 +1,66 @@
+---
+import { firstPlan, github, howPlansWork } from '../data/site';
+
+const columns = [
+  { title: 'Project', links: [['Studio', '/#studio'], ['Extensions', '/extensions/'], ['GitHub', github]] },
+  { title: 'Learn', links: [['Documentation', '/docs/'], ['Your first plan', firstPlan], ['How a plan works', howPlansWork]] },
+];
+---
+
+<footer>
+  <p>
+    Open source under the Apache License 2.0. Not an official Minecraft product. Not approved by or associated with
+    Mojang or Microsoft.
+  </p>
+  <div class="columns">
+    {
+      columns.map(({ title, links }) => (
+        <nav aria-label={title}>
+          <div>{title}</div>
+          {links.map(([label, href]) => (
+            <a href={href}>{label}</a>
+          ))}
+        </nav>
+      ))
+    }
+  </div>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 48px var(--gutter);
+    font-size: 16px;
+  }
+  p {
+    max-width: 440px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 72px;
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+  }
+  nav div {
+    padding-bottom: 4px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--text);
+  }
+</style>
