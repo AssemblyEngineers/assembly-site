@@ -1,7 +1,7 @@
 ---
 title: Inside an extension
-description: An extension teaches the engine a new word. You write what it means in Java, and people use it in their designs like any other element.
-summary: What’s in the jar, with a working example
+description: Extensions add new element kinds to Assembly Engine. You implement the logic in Java, and builders use them in .ae files like built-in elements.
+summary: How an extension jar is structured, with a working example
 section: extensions
 group: Build one
 order: 1
@@ -9,8 +9,8 @@ picture: { src: /marks/block-pack-dark.svg, size: small }
 facts:
   - { label: Language, value: Java 25 }
   - { label: Engine API, value: 0.5.25 }
-  - { label: Ships as, value: One jar }
-  - { label: Runs during, value: 'Planning, never applying' }
+  - { label: Packaging, value: Single jar }
+  - { label: Runs during, value: 'Planning only, never apply' }
 ---
 
 import Callout from '../../../components/Callout.astro';
@@ -19,9 +19,9 @@ import File from '../../../components/File.astro';
 import Files from '../../../components/Files.astro';
 import Table from '../../../components/Table.astro';
 
-## One jar, up to three parts
+## One jar, up to three modules
 
-Each part is loaded by the tool that needs it, and only then. An extension that just adds an element is an engine part and nothing more.
+Each module is only loaded by the tool that needs it. If your extension just defines new elements, you only need the engine module.
 
 <Diagram
   name="extension"
@@ -43,26 +43,26 @@ flowchart LR
   S --> U["Studio"]:::run
 ```
 
-<Fragment slot="caption">The jar has to match its fingerprint in <code>ae.lock</code> before anything in it runs.</Fragment>
+<Fragment slot="caption">The jar must match its checksum in <code>ae.lock</code> before the engine loads any code from it.</Fragment>
 </Diagram>
 
 <Table label="Parts of an extension" cols="24-44-32">
 
-| Part | What it adds | Do you need it? |
+| Module | What it provides | Required? |
 | --- | --- | --- |
-| Engine | New elements, settings, rules and reports | Yes |
-| Authoring | Solvers and drawing tools, which can take their time | Only if people draw or solve |
-| Studio | Panels and views in the desktop app | Only for a custom interface |
+| Engine | Element kinds, settings, rules, and diagnostics | Yes |
+| Authoring | Solvers and interactive drawing tools | Only for solving or drawing |
+| Studio | Custom panels and views in the desktop app | Only for custom UI |
 
 </Table>
 
-<Callout title="Applying never runs extension code.">
-  Neither does checking or rolling back. By then the plan is a list of blocks, and the extension's work is done.
+<Callout title="Extension code never runs during apply.">
+  `ae check` and `ae rollback` don't run extension code either. By apply time, the plan is just a flat list of blocks.
 </Callout>
 
 ## A complete example
 
-This extension adds one element, `pier`, which fills a box with stone. The last tab is what someone writes to use it.
+This extension adds a `pier` element that fills a box with stone. The last tab shows how a user writes it in a `.ae` file.
 
 <Files open={2}>
 <File name="component.json">
@@ -130,11 +130,11 @@ pier north {
 </File>
 </Files>
 
-The part that matters is `lower`. It takes the element someone wrote and hands back shapes. It doesn't place anything itself.
+The core method is `lower`. It takes an element from the design file and returns geometric forms. It never places blocks directly.
 
-## From an element to blocks
+## From elements to blocks
 
-Your code decides the shape and what each piece is for. The engine does the rest: it settles overlaps, joins fences and walls, and checks that things are held up.
+Your extension defines the geometry and what each part represents. The engine handles everything else, including resolving overlaps, connecting fences and walls, and checking structural support.
 
 <Diagram
   name="lower"
@@ -151,12 +151,12 @@ flowchart LR
   D --> F["Blocks<br>in the plan"]:::file
 ```
 
-<Fragment slot="caption">Your code is the first white box. Everything after it is the same for every extension.</Fragment>
+<Fragment slot="caption">Your code runs in the first white box. Every step after that is handled by the engine.</Fragment>
 </Diagram>
 
-## Set up the build
+## Build setup
 
-Both libraries are on GitHub Packages. You compile against them, and the engine supplies the classes when your extension runs, so don't pack them into the jar.
+Both APIs are published on GitHub Packages. Use `compileOnly` dependencies so they aren't bundled into your jar. The engine provides them at runtime.
 
 <Files>
 <File name="build.gradle.kts">

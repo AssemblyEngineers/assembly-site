@@ -12,7 +12,7 @@ const stages: Stage[] = [
   {
     name: 'design',
     color: 'building',
-    caption: 'Three pavilions and a bridge, written as text and drawn over the ground as it is.',
+    caption: 'Three pavilions and a bridge defined in code, outlined over the existing terrain.',
     image: '/art/world-design.svg',
     alt: 'The design drawn as white outlines over a gray hillside',
   },
@@ -20,21 +20,21 @@ const stages: Stage[] = [
     name: 'ae plan',
     color: 'ground',
     caption:
-      '8,854 blocks would change: ground in ochre, buildings in red, the bridge in blue. Nothing is written yet.',
+      '8,854 blocks to change. Ground in ochre, buildings in red, and the bridge in blue. Nothing is written to the world yet.',
     image: '/art/world-plan.svg',
     alt: 'The plan, with changed blocks colored on a gray hillside',
   },
   {
     name: 'ae apply',
     color: 'grass',
-    caption: 'The whole plan lands in one transaction and leaves a receipt.',
+    caption: 'The entire plan applies in one transaction and writes a receipt.',
     image: '/art/world-built.svg',
     alt: 'The finished hillside with three pavilions, a road and a bridge',
   },
   {
     name: 'ae rollback',
     color: 'bridge',
-    caption: 'The receipt undoes it. The hillside is back, trees and all.',
+    caption: 'The receipt rolls it back. The original hillside and trees are restored.',
     image: '/art/world-before.svg',
     alt: 'The original wooded hillside after a rollback',
   },
@@ -42,11 +42,11 @@ const stages: Stage[] = [
 
 /** What an agent runs, and which of the design, plan and built pictures goes with it. */
 const agentSteps = [
-  { name: 'Check the design', shows: 0, code: 'ae --json fmt --check' },
-  { name: 'Make a plan', shows: 1, code: 'ae --json plan \\\n  --snapshot <snapshot-hash> \\\n  --registry <registry-hash>' },
-  { name: 'Look at the result', shows: 2, code: 'ae render <plan> --assets <archive> \\\n  --view iso --image after' },
-  { name: 'Rehearse it', shows: 1, code: 'ae --json apply <plan> \\\n  --servers servers.json --server sandbox \\\n  --dry-run' },
-  { name: 'Look up a problem', shows: 0, code: 'ae --json explain AE3004' },
+  { name: 'Check formatting', shows: 0, code: 'ae --json fmt --check' },
+  { name: 'Generate a plan', shows: 1, code: 'ae --json plan \\\n  --snapshot <snapshot-hash> \\\n  --registry <registry-hash>' },
+  { name: 'Render a preview', shows: 2, code: 'ae render <plan> --assets <archive> \\\n  --view iso --image after' },
+  { name: 'Run a dry run', shows: 1, code: 'ae --json apply <plan> \\\n  --servers servers.json --server sandbox \\\n  --dry-run' },
+  { name: 'Inspect a finding', shows: 0, code: 'ae --json explain AE3004' },
 ];
 const firstStep = 1;
 
@@ -54,13 +54,13 @@ const machines = ['your laptop', 'build server', 'a friend’s PC'];
 const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${repo}\n${run}`;
 ---
 
-<Base description="Describe a Minecraft build in plain text, see every block that will change, then put it in the world or take it back out.">
+<Base description="Express Minecraft megaprojects in code. Preview every block change in a deterministic plan, apply it in one transaction, or roll it back cleanly.">
   <main id="main">
     <section class="panel drafting hero" data-stages>
       <div class="hero-text">
-        <h1>Large Minecraft builds, <span>written as&nbsp;source.</span></h1>
+        <h1>Minecraft megaprojects, <span>expressed in&nbsp;code.</span></h1>
         <p>
-          Describe it in plain text. See every block that will change. Then put it in the world, or take it back out.
+          Define structures in code, preview every block change in a plan, and apply or roll back in one step.
         </p>
         <div class="row">
           <a class="button button-primary" href={firstPlan}>Get started</a>
@@ -73,9 +73,9 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
 
     <section class="panel pad">
       <p class="statement">
-        <b>Assembly Engine builds in Minecraft from a text file.</b> You say what should exist. The engine compares that
-        with the world, works out each block, and writes them all in one go. The same file gives the same result on every
-        machine, down to the byte.
+        <b>Assembly Engine builds in Minecraft from code.</b> You declare what should exist. The engine diffs your
+        design against the world, computes every block, and applies the changes together. The same inputs produce the
+        exact same output on every machine.
       </p>
     </section>
 
@@ -92,20 +92,20 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
               <span>Assembly <span>Studio</span></span>
             </div>
             <h2 class="lead">
-              <b>See it while you write it.</b> Studio is the desktop app. Your files sit beside a preview of the real
-              terrain, and every element is outlined where it will go.
+              <b>Draw, review, and inspect in 3D.</b> Studio is the desktop app. It shows your design files next to a 3D
+              view of the terrain, with every element outlined in place.
             </h2>
           </div>
           <div class="studio-uses">
             <div>
               <img src="/art/icon-review.svg" alt="" />
-              <h3>Review an agent’s change</h3>
-              <p>See it before and after, file by file. Accept it or send it back.</p>
+              <h3>Review agent changes</h3>
+              <p>Compare before and after, file by file. Approve the change or reject it.</p>
             </div>
             <div>
               <img src="/art/icon-draw.svg" alt="" />
-              <h3>Draw into the view</h3>
-              <p>Drag out a pad or a ridge. Studio writes the design.</p>
+              <h3>Draw directly in 3D</h3>
+              <p>Sketch a pad or ridge in the viewport, and Studio generates the code.</p>
             </div>
           </div>
           <div class="studio-get">
@@ -124,8 +124,8 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
           <div><span>blocks changed</span><span>0</span></div>
         </div>
         <p class="lead lead-small">
-          <b>Nothing changes without a plan.</b> These are the numbers for Studio’s sample pavilion. Until you apply the
-          plan, the world stays as it is.
+          <b>Nothing changes without a plan.</b> These numbers are from Studio’s sample pavilion. The world stays untouched
+          until you apply it.
         </p>
       </div>
       <div class="panel fact">
@@ -133,8 +133,8 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
           <div class="center"><BlockRow rows={['..oooo....', '..ooxx....', '..ooxx....', '..oooo....']} /></div>
         </div>
         <p class="lead lead-small">
-          <b>Undo leaves other people’s work.</b> Rolling back removes what the plan placed. Blocks that someone has added
-          since, in blue, stay.
+          <b>Rollbacks preserve other work.</b> Rolling back only reverts blocks placed by the plan. Anything added
+          afterward, shown in blue, stays intact.
         </p>
       </div>
       <div class="panel fact">
@@ -142,8 +142,8 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
           {machines.map((name) => <div><span>{name}</span><span class="machine"><BlockRow rows={['OO.O..OOO.O.']} /></span></div>)}
         </div>
         <p class="lead lead-small">
-          <b>The same files give the same plan.</b> What you reviewed is what gets built, whichever machine does the
-          building.
+          <b>Deterministic by default.</b> The same files produce the same plan on any machine, so what you review is
+          what gets built.
         </p>
       </div>
     </section>
@@ -151,12 +151,12 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
     <section class="panel agents" data-pictured>
       <div class="agents-text">
         <h2 class="lead">
-          <b>Your agents can drive it.</b> Asked to place blocks one at a time, a language model gets lost: in open 3D
-          space, nothing says what any block is for. Here it names a pad or a hill, and the engine works out the blocks.
+          <b>Built for coding agents.</b> Language models struggle to place blocks one by one in open 3D space. With
+          Assembly Engine, an agent declares a pad or a hill in code, and the engine computes the blocks.
         </h2>
         <p>
-          Every command can answer in JSON, pictures need no game running, and an agent’s change goes through the same
-          review as yours.
+          Every command outputs JSON, headless renders don’t need Minecraft running, and agent changes go through the same
+          review process as human edits.
         </p>
         <div>
           {
@@ -178,10 +178,11 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
 
     <section class="group">
       <div class="panel pad recipe">
-        <h2 class="display">A schematic is a copy. <span>An extension is a recipe.</span></h2>
+        <h2 class="display">Schematics copy blocks. <span>Extensions adapt to terrain.</span></h2>
         <p>
-          You can stamp a schematic across the world, but it’s the same blocks each time. Tell Earthworks where a road
-          should sit, and it works the road out again for each hillside. A sewer or a medieval moat can be a recipe too.
+          Pasting a schematic places the same fixed blocks every time. With an extension like Earthworks, you place a road
+          and the engine grades it to fit each hillside. You can write extensions for anything from sewers to medieval
+          moats.
         </p>
       </div>
       <div class="split">
@@ -193,10 +194,10 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
               <h3>Earthworks</h3>
             </div>
             <p>
-              Grades roads and pads into real terrain, with stepped cuts and matching soil. It also shapes hills, lakes and
-              channels.
+              Grades roads and pads into existing terrain with stepped cuts and matching soil. Also shapes hills, lakes,
+              and channels.
             </p>
-            <a href="/extensions/earthworks/">See Earthworks</a>
+            <a href="/extensions/earthworks/">View Earthworks</a>
           </div>
         </article>
         <article class="themed" data-theme="urban">
@@ -208,18 +209,17 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
               <span>In development</span>
             </div>
             <p>
-              Bridges, retaining walls, tunnels and sewers from structure types you can edit, dressed in a kit of blocks
-              you choose.
+              Configurable bridges, retaining walls, tunnels, and sewers built with swappable block kits.
             </p>
-            <a href="/extensions/">See it in the repository</a>
+            <a href="/extensions/">View in repository</a>
           </div>
         </article>
       </div>
       <div class="panel open-repository">
-        <p>Anyone can write one. The repository is open.</p>
+        <p>Anyone can write an extension. The repository is open.</p>
         <div class="row">
-          <a class="button" href="/extensions/">Browse the repository</a>
-          <a class="button" href={insideExtension}>Write your own</a>
+          <a class="button" href="/extensions/">Browse extensions</a>
+          <a class="button" href={insideExtension}>Write an extension</a>
         </div>
       </div>
     </section>
@@ -229,14 +229,13 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
         <h2>I wanted to build a country</h2>
         <div>
           <p>
-            Not one city, but a whole country of them, all connected. By hand, a project that size takes an enormous amount
-            of time. Asking an agent to place the blocks burned tokens, and the good results were hard to repeat.
+            I wanted a full country of connected cities in Minecraft. Building at that scale by hand takes forever. Having
+            an agent place blocks one by one burned through tokens, and good results were almost impossible to reproduce.
           </p>
           <p>
-            So I built Assembly Engine first. When the first set of extensions is done, I’m going back to the country. One
-            day I’d like a model on my own computer to keep dreaming up new places in it to explore.
+            So I built Assembly Engine first. Once the core extensions are ready, I’m going back to building the country.
+            Eventually, I want a local model generating new towns and infrastructure I can actually explore.
           </p>
-          <p class="signed">Fynn</p>
         </div>
       </div>
       <div class="land">
@@ -251,19 +250,19 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
     <section class="group">
       <div class="panel pad finish">
         <div>
-          <h2 class="display">Build something large</h2>
+          <h2 class="display">Start your megaproject</h2>
           <a class="button button-primary" href={firstPlan}>Follow the first plan guide</a>
         </div>
         <img src="/marks/assembly-engine-dark.svg" alt="" loading="lazy" />
       </div>
       <div class="split">
         <div class="panel start">
-          <h3 class="lead lead-small"><b>In Studio.</b> Choose Open sample in Welcome. You don’t need a server.</h3>
+          <h3 class="lead lead-small"><b>In Studio.</b> Open the sample project from the welcome screen. No Minecraft server required.</h3>
           <CodeBlock lang="console" code={clone('assembly-studio', './launch')} />
         </div>
         <div class="panel start">
           <h3 class="lead lead-small">
-            <b>On the command line.</b> Needs Java 25 or newer. The first run builds the tool.
+            <b>From the CLI.</b> Requires Java 25 or newer. The first run compiles the tool.
           </h3>
           <CodeBlock lang="console" code={clone('assembly-engine', './bin/ae --help')} />
         </div>
@@ -641,9 +640,6 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
     color: var(--soft);
     font-size: 19px;
     text-wrap: pretty;
-  }
-  .country .signed {
-    color: var(--text);
   }
   .land {
     width: 150%;

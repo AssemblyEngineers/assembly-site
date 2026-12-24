@@ -13,18 +13,18 @@ const source = `${github}/assembly-earthworks`;
 const pack = extensions.find((item) => item.id === 'vanilla_1_20_1')!.href;
 
 const stages: Stage[] = [
-  { name: 'Before', color: 'grass', caption: 'The hillside as it is.', image: '/art/earth-before.svg', alt: 'The hillside before grading' },
+  { name: 'Before', color: 'grass', caption: 'The existing hillside.', image: '/art/earth-before.svg', alt: 'The hillside before grading' },
   {
     name: 'Proposal',
     color: 'ground',
-    caption: 'What Earthworks proposes. Changed ground is ochre.',
+    caption: 'Proposed grading from Earthworks. Modified terrain is shown in ochre.',
     image: '/art/earth-plan.svg',
     alt: 'The proposed grading in ochre',
   },
   {
     name: 'After',
     color: 'stone',
-    caption: 'A level road, with stepped cuts and grass replanted.',
+    caption: 'A level road with stepped cuts and restored grass.',
     image: '/art/earth-after.svg',
     alt: 'The hillside with a graded road',
   },
@@ -47,24 +47,24 @@ landform berm {
 }`;
 
 const elements = [
-  ['earthwork', 'Holds the work area, its pads, terraces and keep-out boxes. This is the element that changes blocks.'],
-  ['landform', 'A hill, ridge, valley or bowl.'],
-  ['water_body', 'A lake or a channel, with its bed and shore.'],
-  ['terrace_edge', 'A crest line that a terrace should follow.'],
+  ['earthwork', 'Defines the work area, pads, terraces, and keep-out zones. This is the element that modifies blocks.'],
+  ['landform', 'A hill, ridge, valley, or bowl.'],
+  ['water_body', 'A lake or channel, including its bed and shoreline.'],
+  ['terrace_edge', 'A crest line that a terrace follows.'],
 ];
 
 const settings = [
-  ['cut_slope', '1/3', 'How steep a cut may be'],
-  ['fill_slope', '1/3', 'How steep a fill may be'],
-  ['bench_every', '0 (off)', 'Height between benches'],
-  ['bench_width', '3', 'Width of each bench'],
-  ['edge_smooth', '8', 'Blocks blended around an edge'],
+  ['cut_slope', '1/3', 'Maximum slope for cuts'],
+  ['fill_slope', '1/3', 'Maximum slope for fills'],
+  ['bench_every', '0 (off)', 'Vertical distance between benches'],
+  ['bench_width', '3', 'Width of each bench in blocks'],
+  ['edge_smooth', '8', 'Blend radius in blocks around edges'],
 ];
 
 const facts = [
   ['Version', earthworks.version],
   ['Engine API', '0.5.23'],
-  ['Needs', 'Vanilla 1.20.1'],
+  ['Requires', 'Vanilla 1.20.1'],
   ['Used by', 'Urban Infrastructure'],
   ['Publisher', earthworks.publisher],
   ['License', 'Apache 2.0'],
@@ -73,7 +73,7 @@ const facts = [
 
 <Base
   title="Earthworks"
-  description="Say where a road or a pad should sit, and Earthworks cuts, fills and replants the land around it."
+  description="Define where a road or pad belongs, and Earthworks cuts, fills, and replants the surrounding terrain."
   current="extensions"
 >
   <main id="main" data-theme="earthworks">
@@ -83,10 +83,10 @@ const facts = [
         <img src="/marks/earthworks-dark.svg" alt="" width="132" height="132" />
         <h1>Earthworks</h1>
         <p class="lead lead-small">
-          <b>Shape the ground before you build on it.</b> Say where a road or a pad should sit, and Earthworks cuts, fills and
-          replants the land around it.
+          <b>Grade terrain before you build.</b> Define where a road or pad belongs, and Earthworks cuts, fills, and
+          replants the ground around it.
         </p>
-        <a class="button add" href="#add">Add it to a site</a>
+        <a class="button add" href="#add">Add to a site</a>
       </div>
       <div class="hero-scene"><StageImages stages={stages} open={1} /></div>
       <div class="hero-stages"><StageControls stages={stages} open={1} /></div>
@@ -102,14 +102,14 @@ const facts = [
     <section class="split">
       <div class="panel pad">
         <h2 class="lead">
-          <b>Draw it in Studio.</b> Pick a tool, draw in the view and press Enter. Choose Solve, look at the proposal beside
-          the ground as it is now, and accept it when it’s right.
+          <b>Draw it in Studio.</b> Select a tool, sketch in the 3D view, and press Enter. Run Solve, compare the proposal
+          against the existing terrain, and accept it when it looks right.
         </h2>
         <img class="wire" src="/art/earth-wire.svg" alt="" loading="lazy" />
       </div>
       <div class="panel box">
         <h2 class="lead lead-small">
-          <b>Or write it.</b> This levels a small pad at height -60 and fits a one-block hill beside it.
+          <b>Or edit the code directly.</b> This example levels a pad at Y -60 and places a one-block berm beside it.
         </h2>
         <CodeBlock lang="ae" code={design} />
       </div>
@@ -118,7 +118,7 @@ const facts = [
     <div class="row">
       <div class="column main-column">
         <section class="panel box">
-          <h2>Elements it adds</h2>
+          <h2>Elements added</h2>
           <dl>
             {elements.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
           </dl>
@@ -128,7 +128,7 @@ const facts = [
           <div class="scroll-x" tabindex="0" role="region" aria-label="Site settings">
             <table>
               <thead>
-                <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it sets</th></tr>
+                <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Description</th></tr>
               </thead>
               <tbody>
                 {settings.map(([name, value, text]) => <tr><th scope="row">{name}</th><td>{value}</td><td class="soft">{text}</td></tr>)}
@@ -139,10 +139,10 @@ const facts = [
       </div>
       <aside class="column side-column">
         <section id="add" class="panel box">
-          <h2>Add it to your site</h2>
+          <h2>Add to your site</h2>
           <p>
-            Get the jar from <a href={`${source}/packages/3484754`}>its GitHub package</a>, and the Vanilla 1.20.1 block pack
-            it needs from <a href={pack}>the engine’s repository</a>.
+            Download the jar from <a href={`${source}/packages/3484754`}>GitHub Packages</a>, along with the Vanilla 1.20.1
+            block pack from <a href={pack}>the engine repository</a>.
           </p>
           <CodeBlock lang="console" code={'ae component add \\\n  --file vanilla-1.20.1.jar \\\n  --file earthworks-0.1.0.jar'} />
         </section>
@@ -150,7 +150,7 @@ const facts = [
           <dl>
             {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
           </dl>
-          <a class="button" href={source}>View the source</a>
+          <a class="button" href={source}>View source</a>
         </div>
       </aside>
     </div>

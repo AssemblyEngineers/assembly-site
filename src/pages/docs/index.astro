@@ -24,14 +24,14 @@ const steps = [
 ] as const;
 
 const cards = [
-  { doc: page(firstPlan), icon: '/art/icon-plan.svg', text: 'Build a small platform from the command line, then undo it.' },
-  { doc: page(howPlansWork), icon: '/art/icon-review.svg', text: 'See what the engine writes down before it changes anything.' },
-  { doc: page(insideExtension), icon: '/art/icon-agent.svg', text: 'Teach the engine a new word, with a working example.' },
+  { doc: page(firstPlan), icon: '/art/icon-plan.svg', text: 'Build a small stone platform from the CLI, apply it, and roll it back.' },
+  { doc: page(howPlansWork), icon: '/art/icon-review.svg', text: 'See how the engine computes, verifies, and applies block changes.' },
+  { doc: page(insideExtension), icon: '/art/icon-agent.svg', text: 'Add a new element kind in Java with a complete working example.' },
 ];
 
 /** The index's own grouping. Pages with a card above are listed only while searching. */
 const groupOf = (doc: Doc) =>
-  ({ guides: doc.data.group, concepts: 'How it works', extensions: 'Extend it', reference: 'Look it up' })[doc.data.section];
+  ({ guides: doc.data.group, concepts: 'Concepts', extensions: 'Extensions', reference: 'Reference' })[doc.data.section];
 const carded = new Set(cards.slice(0, 2).map(({ doc }) => doc.id));
 const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
   name,
@@ -42,7 +42,7 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
 
 <Base
   title="Documentation"
-  description="Learn to build a world from source. Start with a platform you can undo, then work up to your own extensions."
+  description="Learn how to build Minecraft megaprojects in code. Start with a reversible platform and work up to custom extensions."
   current="docs"
 >
   <DocsBar />
@@ -51,13 +51,13 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
       <div class="hero-text">
         <h1>Documentation</h1>
         <p class="lead lead-small">
-          <b>Learn to build a world from source.</b> Start with a platform you can undo, then work up to roads, bridges and
-          your own extensions.
+          <b>Build Minecraft megaprojects in code.</b> Start with a simple platform you can roll back, then move on to
+          terrain grading, structures, and custom extensions.
         </p>
         <div><a class="button button-primary" href={firstPlan}>Make your first plan</a></div>
         <label class="field needs-js">
           <span class="visually-hidden">Search the documentation</span>
-          <input id="search" type="search" placeholder="Search, or paste a finding code" autocomplete="off" />
+          <input id="search" type="search" placeholder="Search docs or paste a finding code" autocomplete="off" />
         </label>
       </div>
       <Files label="Choose a step">
@@ -98,10 +98,10 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
       <section class="panel pipeline">
         <div>
           <h2 class="lead">
-            <b>Everything passes through a plan.</b> It’s the full list of blocks that would change, written down before
-            anything does.
+            <b>Everything goes through a plan.</b> A plan lists every block change on disk before anything touches the
+            world.
           </h2>
-          <a class="button" href={howPlansWork}>How a plan works</a>
+          <a class="button" href={howPlansWork}>How plans work</a>
         </div>
         <div class="drawing">
           {
@@ -140,7 +140,7 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
       </section>
     </div>
     <p class="panel pad" data-none hidden>
-      No page matches that search. Try a command name such as plan, or a finding code.
+      No pages match that search. Try a command name like plan, or a finding code.
     </p>
   </main>
 </Base>

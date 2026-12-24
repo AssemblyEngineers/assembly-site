@@ -1,16 +1,16 @@
 ---
 title: Your first plan
-description: Design a small stone platform, see which blocks it changes, put it in a world and take it out again.
-summary: Build a small platform, then undo it
+description: Define a small stone platform in code, preview the block changes, apply it to a world, and roll it back.
+summary: Build a small platform, then roll it back
 section: guides
 group: Start here
 order: 1
 picture: { src: /art/platform-draw.svg, size: large }
 facts:
-  - { label: You need, value: Java 25 or newer }
+  - { label: Requires, value: Java 25 or newer }
   - { label: Server, value: Fabric 1.20.1 with the sync mod }
   - { label: Changes, value: 80 blocks in one chunk }
-  - { label: Undo, value: One command }
+  - { label: Rollback, value: One command }
 ---
 
 import Callout from '../../../components/Callout.astro';
@@ -20,8 +20,8 @@ import Step from '../../../components/Step.astro';
 import Steps from '../../../components/Steps.astro';
 import Stills from '../../../components/Stills.astro';
 
-<Callout tone="careful" title="Use a world you can afford to lose.">
-  Assembly Engine is under active development, so try this on a disposable server first.
+<Callout tone="careful" title="Use a disposable world.">
+  Assembly Engine is under active development. Test this on a disposable server first.
 </Callout>
 
 <Steps>
@@ -29,7 +29,7 @@ import Stills from '../../../components/Stills.astro';
 
 ## Get the engine
 
-Clone it and ask for help once. The first run builds the command line, so it takes longer than the rest.
+Clone the repository and run the CLI once. The first invocation compiles the binary, so it takes a bit longer.
 
 <Files>
 <File name="Terminal">
@@ -48,7 +48,7 @@ cd assembly-engine
 
 ## Write a design
 
-A site is a folder with two files in it. `site.ae` sets the bounds, and nothing outside them can change. `platform.ae` says what to build.
+A site is a folder with two files. `site.ae` sets the bounding box, and nothing outside it can change. `platform.ae` defines what to build.
 
 <Files>
 <File name="platform.ae">
@@ -76,9 +76,9 @@ site first_plan {
 
 <Stills
   items={[
-    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'A box in a file.' },
-    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks to place.' },
-    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Stone in the world.' },
+    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Defined in code.' },
+    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks queued.' },
+    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Applied to the world.' },
   ]}
 />
 
@@ -87,7 +87,7 @@ site first_plan {
 
 ## Fetch the world
 
-The engine plans against a saved copy, so it never has to guess what is there. Fetch the list of blocks the server knows, and the one chunk this site covers. The port and key in `servers.json` come from the mod's settings on your server.
+The engine plans against a local snapshot rather than querying a live server. Fetch the server's block registry and the single chunk this site covers. Copy the port and key for `servers.json` from the sync mod's config.
 
 <Files>
 <File name="Terminal">
@@ -116,7 +116,7 @@ ae fetch snapshot --servers servers.json --server sandbox \
 </File>
 </Files>
 
-Each command prints where it stored the file. The name is a hash, and you'll use both hashes in the next step.
+Each command prints the path of the saved file. The filename is a hash, and you'll pass both hashes to the next step.
 
 </Step>
 <Step>
@@ -133,10 +133,10 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 </File>
 </Files>
 
-You get a folder whose name starts with `p-`. Nothing has touched the world yet. If something is wrong, you get a [finding](/docs/reference/findings/ae3004/) with a code, the line it came from and what to do.
+This creates a folder starting with `p-`. Nothing has been written to the world yet. If there's an error in your design, the engine reports a [finding](/docs/reference/findings/ae3004/) with a code, line number, and suggested fix.
 
-<Callout title="Want to know what’s in there?">
-  [How a plan works](/docs/concepts/how-plans-work/) opens one up.
+<Callout title="Want to see what’s inside a plan?">
+  [How plans work](/docs/concepts/how-plans-work/) breaks down the file format.
 </Callout>
 
 </Step>
@@ -144,7 +144,7 @@ You get a folder whose name starts with `p-`. Nothing has touched the world yet.
 
 ## Apply it
 
-The dry run makes every check and changes nothing. When it passes, run the same command without `--dry-run`.
+A dry run runs every validation check without writing blocks. Once it passes, run the same command without `--dry-run`.
 
 <Files>
 <File name="Terminal">
@@ -157,12 +157,12 @@ ae apply <plan> --servers servers.json --server sandbox
 </File>
 </Files>
 
-You get a receipt that starts with `r-`. Keep it: it's what you use to undo the change.
+The command outputs a receipt ID starting with `r-`. Keep it so you can roll back the change.
 
 </Step>
 <Step>
 
-## Undo it
+## Roll it back
 
 <Files>
 <File name="Terminal">
@@ -174,7 +174,7 @@ ae rollback <receipt> --servers servers.json --server sandbox
 </File>
 </Files>
 
-The platform goes and the old ground comes back.
+The platform is removed and the original blocks are restored.
 
 </Step>
 </Steps>

@@ -16,15 +16,15 @@ const descriptor = `{
 
 <Base
   title="Extensions"
-  description="New elements, kits of blocks and support for mods. Everything here is open to read."
+  description="Element kinds, block kits, and mod support for Assembly Engine. Open source and verified by checksum."
   current="extensions"
 >
   <main id="main">
     <section class="panel drafting hero">
       <h1>Extensions</h1>
       <p class="lead lead-small">
-        <b>New elements, kits of blocks and support for mods.</b> Everything here is open to read, and the engine checks each
-        download before it uses it.
+        <b>Element kinds, block kits, and mod support.</b> Every extension here is open source, and the engine verifies
+        each file before running it.
       </p>
     </section>
 
@@ -66,7 +66,7 @@ const descriptor = `{
         }
       </div>
       <div class="panel pad none" data-none hidden>
-        <p>Nothing matches that search</p>
+        <p>No extensions match that search.</p>
         <button type="button" class="button button-primary" data-clear>Show everything</button>
       </div>
     </section>
@@ -74,21 +74,21 @@ const descriptor = `{
     <section class="split">
       <div class="panel pad how">
         <h2 class="lead">
-          <b>Add one to a site.</b> Point the engine at the jar. It keeps the jar’s fingerprint, and refuses to run the
-          extension if the file has changed since.
+          <b>Add an extension to a site.</b> Point the CLI at the jar file. The engine records its checksum and refuses to
+          load it if the file changes.
         </h2>
         <CodeBlock lang="console" code={'ae component add --file earthworks-0.1.0.jar'} />
         <p>
-          The fingerprint goes into <code>ae.lock</code>, next to your designs.
+          The checksum is stored in <code>ae.lock</code> alongside your design files.
         </p>
       </div>
       <div class="panel pad how">
         <h2 class="lead">
-          <b>Write your own.</b> An extension is one jar with a short descriptor. It can hold an engine part that defines
-          elements, an authoring part with a solver, and a Studio part with tools.
+          <b>Write your own.</b> An extension is a single jar with a short JSON descriptor. It can include an engine module
+          for elements, an authoring module for solvers, and a Studio module for UI tools.
         </h2>
         <CodeBlock lang="json" code={descriptor} />
-        <div><a class="button" href={insideExtension}>See inside an extension</a></div>
+        <div><a class="button" href={insideExtension}>Read the extension guide</a></div>
       </div>
     </section>
   </main>

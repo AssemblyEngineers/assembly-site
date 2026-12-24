@@ -6,16 +6,16 @@ test('the front page shows the chosen stage', async ({ page }) => {
   await hero.getByRole('button', { name: 'ae rollback' }).click();
   await expect(hero.getByRole('button', { name: 'ae rollback' })).toHaveAttribute('aria-pressed', 'true');
   await expect(hero.getByRole('button', { name: 'ae plan' })).toHaveAttribute('aria-pressed', 'false');
-  await expect(hero.locator('[data-stage-caption]')).toContainText('trees and all');
+  await expect(hero.locator('[data-stage-caption]')).toContainText('original hillside and trees are restored');
   await expect(hero.locator('img[data-on]')).toHaveAttribute('src', '/art/world-before.svg');
   await expect(hero.getByRole('img')).toHaveCount(1);
 });
 
 test('one agent step is open at a time', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Look at the result').click();
+  await page.getByText('Render a preview').click();
   await expect(page.locator('details[name=agent][open]')).toHaveCount(1);
-  await expect(page.locator('details[name=agent][open] summary')).toHaveText('Look at the result');
+  await expect(page.locator('details[name=agent][open] summary')).toHaveText('Render a preview');
   await expect(page.locator('.agents-scene img[data-on]')).toHaveAttribute('src', '/art/world-built.svg');
 });
 

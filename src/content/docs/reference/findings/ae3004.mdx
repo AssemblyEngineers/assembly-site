@@ -1,15 +1,15 @@
 ---
-title: Two elements want the same block
-description: Two elements in different files set one block, and the engine won’t choose between them.
-summary: Two elements want the same block
+title: Two elements claim the same block
+description: Two elements in different files set the same block, and the engine won’t guess which one should win.
+summary: Two elements claim the same block
 section: reference
 group: Findings
 order: 3004
 finding: { code: AE3004, family: AE3xxx, familyName: Composing }
 facts:
   - { label: Severity, value: Error }
-  - { label: Found by, value: ae plan, mono: true }
-  - { label: Stops an apply, value: 'Yes' }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Blocks apply, value: 'Yes' }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -33,7 +33,7 @@ The element path and another element set one cell, and they conflict: structure.
 
 ## An example
 
-The floor covers every block at height 64. The path, in another file, asks for one row of the same blocks.
+Here, `floor` covers every block at Y 64. In a separate file, `path` claims one row of those same blocks.
 
 <div class="pair">
 <Files>
@@ -66,13 +66,13 @@ cells path {
 </Files>
 <figure>
 <SharedRow />
-<figcaption>Seen from above. Both files claim the red row.</figcaption>
+<figcaption>Top-down view. Both files claim the red row.</figcaption>
 </figure>
 </div>
 
 ## How to fix it
 
-It depends on whether you meant them to overlap.
+The right fix depends on whether the overlap is intentional.
 
 <Diagram
   name="conflict"
@@ -90,10 +90,10 @@ flowchart LR
   C -->|neither| E["Change what<br>one of them sets"]:::file
 ```
 
-<Fragment slot="caption">For a path across a floor, you usually want the middle answer.</Fragment>
+<Fragment slot="caption">For a path crossing a floor, you usually want the middle option.</Fragment>
 </Diagram>
 
-Here is the floor and the path in one file. The path comes second, so it wins the row.
+Here are both elements combined into one file. Because `path` comes second, it overrides the shared row.
 
 <Files>
 <File name="ground.ae">
@@ -125,12 +125,12 @@ cells path {
 
 <Table label="Causes" cols="22-78" first="cause">
 
-| Cause | What happened |
+| Cause | Meaning |
 | --- | --- |
-| structure | Two built parts share a block, such as two floors. |
-| envelope | Two envelopes give one block different contents. |
-| earth | Two firm fills give one block different ground. |
+| structure | Two structural elements claim the same block, like overlapping floors. |
+| envelope | Two envelopes assign different contents to the same block. |
+| earth | Two solid fills assign different terrain blocks to the same position. |
 
 </Table>
 
-You can also read this in the terminal with `ae explain AE3004`.
+You can also view this reference in your terminal with `ae explain AE3004`.
