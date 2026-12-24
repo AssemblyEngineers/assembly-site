@@ -34,7 +34,7 @@ test('files switch from the keyboard, and Copy copies the one that shows', async
   await expect(box.getByRole('button', { name: 'Copied' })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(
-    'site first_plan {\n  language = 1\n  dimension = "minecraft:overworld"\n  bounds = { min = [0, 60, 0] max = [15, 79, 15] }\n}',
+    'site first_plan {\n  language = 1\n  dimension = "minecraft:overworld"\n  bounds = { min = [0, -64, 0] max = [15, -45, 15] }\n}',
   );
 });
 

@@ -5,7 +5,7 @@ import MediaSlot from '../components/MediaSlot.astro';
 import StageControls from '../components/StageControls.astro';
 import StageImages from '../components/StageImages.astro';
 import type { Stage } from '../components/stages';
-import { firstPlan, github, insideExtension } from '../data/site';
+import { firstPlan, insideExtension, installCli, installStudio } from '../data/site';
 import Base from '../layouts/Base.astro';
 
 const stages: Stage[] = [
@@ -50,7 +50,6 @@ const agentSteps = [
 ];
 const firstStep = 1;
 
-const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${repo}\n${run}`;
 ---
 
 <Base description="Express Minecraft megaprojects in code. Preview every block change, apply it in one transaction, or roll it back cleanly.">
@@ -108,7 +107,7 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
             </div>
           </div>
           <div class="studio-get">
-            <a class="button button-primary" href={`${github}/assembly-studio`}>Get Studio</a>
+            <a class="button button-primary" href={installStudio}>Get Studio</a>
             <span>The packaged 3D preview currently runs on macOS with Apple silicon.</span>
           </div>
         </div>
@@ -258,14 +257,14 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
       </div>
       <div class="split">
         <div class="panel start">
-          <h3 class="lead lead-small"><b>In Studio.</b> Open the sample project from the welcome screen. No Minecraft server required.</h3>
-          <CodeBlock lang="console" code={clone('assembly-studio', './launch')} />
+          <h3 class="lead lead-small"><b>In Studio.</b> Download the Mac app and open the sample project. No Minecraft server required.</h3>
+          <div><a class="button" href={installStudio}>Install Studio</a></div>
         </div>
         <div class="panel start">
           <h3 class="lead lead-small">
-            <b>From the CLI.</b> Requires Java 25 or newer. The first run compiles the tool.
+            <b>From the CLI.</b> Install <code>ae</code> on macOS or Linux with one command.
           </h3>
-          <CodeBlock lang="console" code={clone('assembly-engine', './bin/ae --help')} />
+          <div><a class="button" href={installCli}>Install the CLI</a></div>
         </div>
       </div>
     </section>
@@ -673,9 +672,6 @@ const clone = (repo: string, run: string) => `git clone ${github}/${repo}\ncd ${
     justify-content: space-between;
     gap: 24px;
     padding: clamp(20px, 3vw, 44px);
-  }
-  .start :global(.code) {
-    font-size: 14px;
   }
 
   @media (max-width: 899px) {

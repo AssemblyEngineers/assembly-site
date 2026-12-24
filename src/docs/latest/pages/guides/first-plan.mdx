@@ -4,21 +4,23 @@ description: Define a small stone platform in code, preview the block changes, a
 summary: Build a small platform, then roll it back
 section: guides
 group: Start here
-order: 1
+order: 3
 picture: { src: /art/platform-draw.svg, size: large }
 facts:
-  - { label: Requires, value: Java 25 or newer }
-  - { label: Server, value: Fabric 1.20.1 with the sync mod }
+  - { label: Requires, value: macOS or Linux }
+  - { label: Server, value: Flat test world with the sync mod }
   - { label: Changes, value: 80 blocks in one chunk }
   - { label: Rollback, value: One command }
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import Stills from '../../../../components/Stills.astro';
+import { installEngine } from '../../downloads';
 
 <Callout tone="careful" title="Use a disposable world.">
   Assembly Engine is under active development. Test this on a disposable server first.
@@ -27,35 +29,40 @@ import Stills from '../../../../components/Stills.astro';
 <Steps>
 <Step>
 
-## Get the engine
+## Install the CLI
 
-Clone the repository and run the CLI once. The first invocation compiles the binary, so it takes a bit longer.
+The engine is a command called `ae`. This installs it for your user account. It doesn't need Java or an administrator password.
 
 <Files>
 <File name="Terminal">
-
-```console
-git clone https://github.com/AssemblyEngineers/assembly-engine
-cd assembly-engine
-./bin/ae --help
-```
-
+<CodeBlock lang="console" code={installEngine} />
 </File>
 </Files>
+
+If the installer asks you to add a folder to your `PATH`, do that and open a new terminal. Run `ae --version` to check that it works.
+
+`ae` runs on macOS and on most Linux systems, with Intel, AMD, or ARM processors. There is no Windows version yet.
+
+</Step>
+<Step>
+
+## Connect a test server
+
+Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a server with a flat world and the sync mod. When you finish, you have a `servers.json` file beside an empty folder called `first_plan`.
 
 </Step>
 <Step>
 
 ## Write a design
 
-A site is a folder with two files. `site.ae` sets the bounding box, and nothing outside it can change. `platform.ae` defines what to build.
+A site is a folder of design files. Create these two in `first_plan`. `site.ae` sets the bounding box, and nothing outside it can change. `platform.ae` defines what to build.
 
 <Files>
 <File name="platform.ae">
 
 ```ae
 cells platform {
-  box = { min = [3, 64, 4] max = [12, 64, 11] }
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
   block = "minecraft:polished_andesite"
 }
 ```
@@ -67,12 +74,14 @@ cells platform {
 site first_plan {
   language = 1
   dimension = "minecraft:overworld"
-  bounds = { min = [0, 60, 0] max = [15, 79, 15] }
+  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
 }
 ```
 
 </File>
 </Files>
+
+The ground of a flat world is at `y = -61`, so the platform sits right on top of it.
 
 <Stills
   items={[
@@ -87,30 +96,16 @@ site first_plan {
 
 ## Fetch the world
 
-The engine plans against a local snapshot rather than querying a live server. Fetch the server's block registry and the single chunk this site covers. Copy the port and key for `servers.json` from the sync mod's config.
+The engine plans against a local snapshot rather than querying a live server. Fetch the server's block registry and the single chunk this site covers. Run every command from the `first_plan` folder.
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae fetch registry --servers servers.json --server sandbox
-ae fetch snapshot --servers servers.json --server sandbox \
+ae fetch registry --servers ../servers.json --server sandbox
+ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
   --cx 0 --cz 0 --count-x 1 --count-z 1
-```
-
-</File>
-<File name="servers.json">
-
-```json
-{
-  "sandbox": {
-    "port": 25580,
-    "key": "your-key",
-    "sites": ["/home/you/first_plan"],
-    "sandbox": true
-  }
-}
 ```
 
 </File>
@@ -135,6 +130,8 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 
 This creates a folder starting with `p-`. Nothing has been written to the world yet. If there's an error in your design, the engine reports a [finding](/docs/latest/reference/findings/ae3004/) with a code, line number, and suggested fix.
 
+If you see `AE4090`, the platform would float. Check that the world is flat, or move the platform and the bounds to the height of your ground.
+
 <Callout title="Want to see what’s inside a plan?">
   [How plans work](/docs/latest/concepts/how-plans-work/) breaks down the file format.
 </Callout>
@@ -150,8 +147,8 @@ A dry run runs every validation check without writing blocks. Once it passes, ru
 <File name="Terminal">
 
 ```console
-ae apply <plan> --servers servers.json --server sandbox --dry-run
-ae apply <plan> --servers servers.json --server sandbox
+ae apply <plan> --servers ../servers.json --server sandbox --dry-run
+ae apply <plan> --servers ../servers.json --server sandbox
 ```
 
 </File>
@@ -168,7 +165,7 @@ The command outputs a receipt ID starting with `r-`. Keep it so you can roll bac
 <File name="Terminal">
 
 ```console
-ae rollback <receipt> --servers servers.json --server sandbox
+ae rollback <receipt> --servers ../servers.json --server sandbox
 ```
 
 </File>

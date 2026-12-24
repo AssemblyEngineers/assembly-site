@@ -1,0 +1,64 @@
+---
+title: Install Studio
+description: Download Assembly Studio for Mac and open the sample project. The engine comes with it.
+summary: Download the Mac app and open the sample
+section: guides
+group: Start here
+order: 1
+facts:
+  - { label: Requires, value: 'Mac with Apple silicon, macOS 12 or later' }
+  - { label: Includes, value: 'The engine and everything it needs' }
+  - { label: Server, value: Not needed for the sample }
+---
+
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import { studioForMac } from '../../downloads';
+
+<Steps>
+<Step>
+
+## Download the app
+
+<p><a class="button button-primary" href={studioForMac}>Download for Mac</a></p>
+
+Studio only runs on Macs with Apple silicon for now. There is no version for Windows, Linux, or Intel Macs yet. On Linux and Intel Macs, you can [use the CLI](/docs/latest/guides/first-plan/#install-the-cli) instead.
+
+</Step>
+<Step>
+
+## Move it to Applications
+
+Open the disk image and drag **Assembly Studio** onto the Applications folder. Then open it from Applications.
+
+The first time, macOS says the app was downloaded from the internet and that Apple found no malicious software in it. Click **Open**.
+
+</Step>
+<Step>
+
+## Open the sample
+
+Click **Open sample** on the welcome screen. It works offline with a recorded world, so you can edit designs, look around in 3D, and read a plan without a Minecraft server. Your edits last until you quit.
+
+</Step>
+</Steps>
+
+## Open your own world
+
+Studio reads your world through a mod on the server. [Connect a server](/docs/latest/guides/connect-a-server/) first, then click **New site from a server…** on the welcome screen. Studio saves a copy of the region you choose and opens it.
+
+If you already have a site, click **Open site…** and choose the folder that contains `site.ae`.
+
+## Add Minecraft's textures
+
+Studio shows blocks in plain colors until you add textures. It builds them from the client jar of your own copy of Minecraft, and the **Preview textures** step of a new site helps you find that file. You can skip the step and add them later.
+
+## Use a different engine
+
+The app uses the `ae` it comes with. To use another one, such as a build of your own, choose it in **Settings > Engine**. Studio doesn't add `ae` to your terminal. To use it there too, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
+
+## Update or remove Studio
+
+Studio doesn't update itself. To update, download the new version and replace the app in Applications. Your sites and settings stay where they are.
+
+To remove it, delete the app. Your settings are in `~/.config/assembly-studio`, and the logs are in `~/Library/Logs/Assembly Studio`.

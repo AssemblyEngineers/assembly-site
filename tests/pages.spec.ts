@@ -7,6 +7,8 @@ const pages = [
   '/extensions/earthworks/',
   '/docs/latest/',
   '/docs/latest/guides/first-plan/',
+  '/docs/latest/guides/install-studio/',
+  '/docs/latest/guides/connect-a-server/',
   '/docs/latest/concepts/how-plans-work/',
   '/docs/latest/extensions/inside-an-extension/',
   '/docs/latest/reference/commands/',

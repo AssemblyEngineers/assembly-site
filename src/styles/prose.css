@@ -27,10 +27,10 @@
   line-height: 1.65;
   text-wrap: pretty;
 }
-.prose a {
+.prose a:not(.button) {
   color: var(--link);
 }
-.prose a:hover {
+.prose a:not(.button):hover {
   color: var(--text);
 }
 .prose figcaption,
