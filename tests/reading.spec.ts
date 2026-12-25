@@ -197,7 +197,8 @@ test.describe('your values', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(firstPlan);
     const plan = command(page, 'ae plan');
-    const apply = command(page, 'ae apply');
+    // The dry run and the real apply have a box each.
+    const apply = command(page, 'ae apply').first();
     await plan.getByRole('textbox', { name: 'Snapshot' }).fill('/Users/me/first_plan/.ae/snapshots/bda553aa.json');
     await plan.getByRole('textbox', { name: 'Registry' }).fill('sha256:0fd2c7');
     await apply.getByRole('textbox', { name: 'Plan' }).fill('.ae/plans/p-fa33de085ac59a25');
@@ -210,7 +211,9 @@ test.describe('your values', () => {
     await apply.getByRole('button', { name: 'Copy' }).click();
     await expect(apply.getByRole('button', { name: 'Copied' })).toBeVisible();
     const run = 'ae apply p-fa33de085ac59a25 --servers ../servers.json --server my-server';
-    expect(await copied()).toBe(`${run} --dry-run\n${run}`);
+    expect(await copied()).toBe(`${run} --dry-run`);
+    const real = command(page, 'ae apply').filter({ hasNotText: '--dry-run' }).filter({ has: page.locator('.fill-form') });
+    await expect(real.locator('pre')).toHaveText(run);
     await expect(command(page, 'ae fetch registry').locator('pre')).toContainText('--server my-server');
     await expect(command(page, 'ae rollback').getByRole('textbox', { name: 'Server name' })).toHaveValue('my-server');
     expect(await violations(page)).toEqual([]);
@@ -307,7 +310,7 @@ test.describe('without scripts', () => {
 
   test('commands show the places to fill in', async ({ page }) => {
     await page.goto(firstPlan);
-    await expect(page.getByText('<snapshot-hash>')).toBeVisible();
+    await expect(page.locator('pre').filter({ hasText: '<snapshot-hash>' }).first()).toBeVisible();
     await expect(page.locator('.fill-form')).toHaveCount(0);
   });
 });
