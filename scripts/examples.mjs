@@ -1,7 +1,7 @@
 /**
  * Runs the example sites in examples/ through the real engine.
  *
- *   node scripts/examples.mjs [--keep] [name ...]
+ *   node scripts/examples.mjs [--keep] [--export] [name ...]
  *
  * Each example is a folder of design files with an example.json:
  *   title     what it is called
@@ -9,16 +9,24 @@
  *   pack      true when the site needs the vanilla block pack, for stairs, fences and walls.
  *             The page that shows it has to tell the reader to add the pack.
  *   findings  the codes its plan must report. None when left out.
+ *   from      the corner the picture is seen from, such as southeast. Left out,
+ *             it is the side where the ground is lowest.
  *
  * AE names the engine's program, or film/local.env does as ENGINE. EARTHWORKS
  * names the Earthworks jar for sites that use it. --keep leaves the planned
  * sites in place and prints where they are.
+ *
+ * --export also writes what the pages show of each plan to src/data/plans,
+ * through scripts/export-plan.mjs. Commit those files: building the site reads
+ * them and runs no engine. It needs Playwright's Chromium, for the picture.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { exampleFiles, exampleNames } from '../src/lib/example-files.mjs';
+import { exportPlan } from './export-plan.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const local = join(root, 'film/local.env');
@@ -75,11 +83,12 @@ function addWorld(world, site) {
   } else throw new Error(`There is no world named ${world}`);
 }
 
-/** Plans an example in a folder of its own and returns what the engine said. */
-export function planExample(name) {
+/** Plans an example in a folder of its own, without some of its files if asked, and returns what the engine said. */
+export function planExample(name, without = []) {
   const example = JSON.parse(readFileSync(join(root, 'examples', name, 'example.json'), 'utf8'));
   const site = join(mkdtempSync(join(tmpdir(), 'ae-example-')), name);
   cpSync(join(root, 'examples', name), site, { recursive: true });
+  for (const file of without) rmSync(join(site, file));
   addWorld(example.world, site);
   if (/uses\s*=.*"earthworks"/.test(readFileSync(join(site, 'site.ae'), 'utf8')) && !existsSync(join(site, '.ae/components'))) {
     if (!process.env.EARTHWORKS) throw new Error(`Set EARTHWORKS to the Earthworks jar to plan ${name}`);
@@ -92,26 +101,52 @@ export function planExample(name) {
   const args = ['--json', 'plan', '--snapshot', only('snapshots'), '--registry', only('registry')];
   const run = spawnSync(engine, args, { cwd: site, encoding: 'utf8' });
   const events = run.stdout.split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  const finished = events.find(({ event }) => event === 'finished');
+  // A refused site has findings and no plan.
+  const finished = events.find(({ event }) => event === 'finished' || event === 'refused');
   if (!finished) throw new Error(`${name} has no plan (status ${run.status}):\n${run.stdout}${run.stderr}`);
   return { example, site, snapshot: only('snapshots'), findings: finished.findings, plan: finished.path && join(site, finished.path) };
+}
+
+const cellsOf = (plan) =>
+  plan ? readdirSync(join(plan, 'cells')).flatMap((file) => JSON.parse(readFileSync(join(plan, 'cells', file), 'utf8'))) : [];
+
+/**
+ * The blocks of a plan. A plan with a conflict holds only the blocks that
+ * elements disagree on, so the rest come from planning each file of theirs
+ * without the others.
+ */
+function cellsToShow(name, plan) {
+  const cells = new Map(cellsOf(plan).map((cell) => [String(cell.at), cell]));
+  const rivals = [...new Set([...cells.values()].flatMap(({ elements = [] }) => elements))];
+  const files = exampleFiles(name)
+    .filter(({ path, content }) => path.endsWith('.ae') && rivals.some((rival) => new RegExp(`^[a-z0-9_]+\\s+${rival}\\s*\\{`, 'm').test(content)))
+    .map(({ path }) => path);
+  for (const file of files) {
+    const alone = planExample(name, files.filter((other) => other !== file));
+    for (const cell of cellsOf(alone.plan)) if (cell.kind !== 'conflict' && !cells.has(String(cell.at))) cells.set(String(cell.at), cell);
+    rmSync(dirname(alone.site), { recursive: true, force: true });
+  }
+  return [...cells.values()];
 }
 
 if (process.argv[1] === import.meta.filename) {
   const words = process.argv.slice(2);
   const keep = words.includes('--keep');
-  const names = words.filter((word) => word !== '--keep');
-  const every = readdirSync(join(root, 'examples'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
+  const publish = words.includes('--export');
+  const names = words.filter((word) => !word.startsWith('--'));
   let failed = 0;
-  for (const name of names.length ? names : every) {
+  for (const name of names.length ? names : exampleNames()) {
     try {
-      const { example, site, findings } = planExample(name);
+      const { example, site, snapshot, findings, plan } = planExample(name);
       const found = [...new Set(findings.map(({ code }) => code))].sort();
       const wanted = [...(example.findings ?? [])].sort();
       const ok = String(found) === String(wanted);
       if (!ok) failed++;
       console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${found.length ? ` ${found.join(' ')}` : ''}${keep ? ` ${site}` : ''}`);
       if (!ok) console.log(JSON.stringify(findings, null, 2));
+      if (ok && publish) {
+        console.log(`     ${await exportPlan({ name, example, findings, cells: cellsToShow(name, plan), snapshot: join(site, '.ae/snapshots', `${snapshot}.json`) })}`);
+      }
       if (!keep) rmSync(dirname(site), { recursive: true, force: true });
     } catch (error) {
       failed++;

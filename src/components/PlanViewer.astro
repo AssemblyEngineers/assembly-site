@@ -1,8 +1,17 @@
 ---
-/** An example site from examples/: its plan in 3D beside its design files. */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import CodeBlock from './CodeBlock.astro';
+/**
+ * An example site from examples/: its plan in 3D beside its design files.
+ * Pointing at an element in the source lights its blocks, and pointing at a
+ * block lights its source. src/scripts/plan-viewer.ts brings it to life; until
+ * then, and without scripts or WebGL, it is a picture with the source beside it.
+ *
+ * `node scripts/examples.mjs --export` makes the plan and the picture.
+ */
+import { Code } from 'astro:components';
+import { elementsOf } from '../lib/ae-elements';
+import { exampleFiles, exampleSettings, exampleSource } from '../lib/example-files.mjs';
+import { classes, langs, theme } from '../lib/shiki.mjs';
+import type { PlanData } from '../scripts/plan-viewer-scene';
 import File from './File.astro';
 import Files from './Files.astro';
 
@@ -15,12 +24,390 @@ interface Props {
   open?: string;
 }
 
-const { name, open } = Astro.props;
-const folder = join(process.cwd(), 'examples', name);
-if (!existsSync(folder)) throw new Error(`There is no example named ${name}`);
-const names = readdirSync(folder).filter((file) => file.endsWith('.ae')).sort((a, b) => Number(a === 'site.ae') - Number(b === 'site.ae'));
+const { name, alt, open } = Astro.props;
+const files = exampleFiles(name)
+  .filter(({ path }) => path.endsWith('.ae'))
+  .map(({ path, content }) => ({ path, code: content.toString('utf8').trimEnd() }))
+  .sort((a, b) => Number(a.path === 'site.ae') - Number(b.path === 'site.ae'));
+
+const plans = import.meta.glob<PlanData>('../data/plans/*.json', { eager: true, import: 'default' });
+const planUrls = import.meta.glob<string>('../data/plans/*.json', { eager: true, import: 'default', query: '?url' });
+const pictures = import.meta.glob<string>('../data/plans/*.webp', { eager: true, import: 'default', query: '?url' });
+const plan = plans[`../data/plans/${name}.json`];
+const again = `Run: node scripts/examples.mjs --export ${name}`;
+if (!plan) throw new Error(`The example ${name} has no exported plan. ${again}`);
+if (plan.source !== exampleSource(name)) throw new Error(`The example ${name} has changed since its plan was exported. ${again}`);
+
+const { counts, findings } = plan;
+const owned = new Set(plan.owners.flat());
+const { title } = exampleSettings(name);
+const amount = (count: number) => `${count.toLocaleString('en-US')} block${count === 1 ? '' : 's'}`;
+const facts = [
+  counts.placed && `places ${amount(counts.placed)}`,
+  counts.cleared && `removes ${amount(counts.cleared)}`,
+  counts.kept && `keeps ${amount(counts.kept)} as they are`,
+].filter(Boolean);
+const summary = counts.conflicts
+  ? `Elements disagree over ${amount(counts.conflicts)}, so there is nothing to apply.`
+  : facts.length
+    ? `The plan ${facts.join(facts.length > 2 ? ', ' : ' and ')}.`
+    : 'There is no plan to show.';
+const first = counts.conflicts ? 'planned' : facts.length ? 'after' : 'before';
+const views = [
+  { view: 'before', label: 'Before' },
+  { view: 'planned', label: 'Planned' },
+  { view: 'after', label: 'After' },
+].filter(({ view }) => view === 'before' || (plan.plan.length > 0 && !(view === 'after' && counts.conflicts)));
+
+interface Node {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: Node[];
+}
+const span = (properties: Record<string, unknown>, children: Node[]): Node => ({ type: 'element', tagName: 'span', properties, children });
+
+/** Puts the lines of each element that has blocks in the plan in a span of their own, and its name in another. */
+const elements = (code: string) => ({
+  name: 'assembly-elements',
+  enforce: 'post',
+  code(node: { children: Node[] }) {
+    // The lines alternate with the breaks between them.
+    for (const { name, first, last } of elementsOf(code).reverse()) {
+      if (!owned.has(name)) continue;
+      const lines = node.children.slice(first * 2, last * 2 + 1);
+      for (const token of lines[0].children ?? []) {
+        const [before, after] = token.children?.[0]?.value?.split(name) ?? [];
+        if (after === undefined) continue;
+        token.children = [{ type: 'text', value: before }, span({ className: ['tk-name'], dataName: '' }, [{ type: 'text', value: name }]), { type: 'text', value: after }];
+        break;
+      }
+      node.children.splice(first * 2, lines.length, span({ className: ['element'], dataElement: name }, lines));
+    }
+  },
+});
+const ae = langs.find(({ name }) => name === 'ae');
 ---
 
-<Files open={Math.max(0, names.indexOf(open ?? ''))}>
-  {names.map((file) => <File name={file}><CodeBlock lang="ae" code={readFileSync(join(folder, file), 'utf8').trimEnd()} /></File>)}
-</Files>
+<figure class="plan" data-plan={planUrls[`../data/plans/${name}.json`]} data-view={first}>
+  <div class="plan-parts">
+    <div class="plan-scene">
+      <div class="plan-bar needs-js" data-pagefind-ignore>
+        <div role="group" aria-label="What to show" class="plan-views">
+          {views.map(({ view, label }) => <button type="button" data-show={view} aria-pressed={view === first ? 'true' : 'false'}>{label}</button>)}
+        </div>
+        <div role="group" aria-label="Camera" class="plan-tools">
+          <button type="button" data-camera="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg></button>
+          <button type="button" data-camera="out" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>
+          <button type="button" data-camera="home" aria-label="Reset the view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5.2 5.2 0 1 1 2.8 9M3 2.6v3.8h3.8" /></svg></button>
+          <button type="button" data-camera="full" aria-label="Full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" /></svg></button>
+        </div>
+      </div>
+      <div class="plan-stage drafting">
+        <img src={pictures[`../data/plans/${name}.webp`]} alt={alt} width="1200" height="900" loading="lazy" />
+        <canvas hidden tabindex="0" role="application" aria-roledescription="3D view" aria-label={`${alt} Arrow keys turn it, plus and minus zoom, and 0 resets it.`}></canvas>
+      </div>
+      <div class="plan-note needs-js" aria-hidden="true" data-pagefind-ignore><span data-note></span><span class="plan-help" data-help></span></div>
+      <div class="visually-hidden" aria-live="polite" data-said data-pagefind-ignore></div>
+    </div>
+    <div class="plan-source">
+      <Files open={Math.max(0, files.findIndex(({ path }) => path === open))}>
+        {files.map(({ path, code }) => <File name={path}><Code code={code} lang={ae as any} theme={theme as any} transformers={[classes, elements(code)] as any} /></File>)}
+      </Files>
+    </div>
+  </div>
+  <figcaption>
+    <span>
+      {title}. {summary}
+      {
+        findings.length > 0 && (
+          <>
+            {' '}The engine reports{' '}
+            {findings.map((code, i) => (
+              <>
+                {i > 0 && (i === findings.length - 1 ? ' and ' : ', ')}
+                <a href={`/docs/latest/reference/findings/${code.toLowerCase()}/`}>{code}</a>
+              </>
+            ))}
+            .
+          </>
+        )
+      }
+    </span>
+    <a href={`/examples/${name}.zip`} download data-pagefind-ignore>Download the files</a>
+  </figcaption>
+</figure>
+
+<script>
+  import '../scripts/plan-viewer';
+</script>
+
+<style is:global>
+  .plan {
+    container: plan / inline-size;
+    min-width: 0;
+  }
+  .plan-parts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    border-radius: 4px;
+    background: var(--page);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .plan-scene {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1px;
+  }
+  .plan-bar {
+    display: flex;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 3px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .plan-bar > div {
+    display: flex;
+    gap: 2px;
+  }
+  .plan-bar button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--muted);
+  }
+  .plan-bar button:hover {
+    color: var(--text);
+  }
+  .plan-bar button[aria-pressed='true'] {
+    background: var(--selected);
+    color: var(--text);
+  }
+  .plan-tools button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .plan-tools svg {
+    width: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .plan:not([data-ready]) :is(.plan-bar > div, .plan-note) {
+    visibility: hidden;
+  }
+  .plan[data-still] :is(.plan-bar, .plan-note) {
+    display: none;
+  }
+  .plan-stage {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 7 / 6;
+  }
+  .plan-stage > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .plan-stage img {
+    object-fit: contain;
+  }
+  .plan-stage canvas {
+    cursor: grab;
+    /* A finger moves the page up and down, and turns the scene sideways. */
+    touch-action: pan-y;
+  }
+  .plan-stage canvas[data-over] {
+    cursor: pointer;
+  }
+  .plan-stage canvas[data-held] {
+    cursor: grabbing;
+  }
+  .plan-stage canvas:focus-visible {
+    outline-offset: -3px;
+  }
+  .plan-note {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px 16px;
+    min-height: 42px;
+    padding: 9px 16px;
+    background: var(--drafting);
+    color: var(--soft);
+    font-size: 14px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .plan-note > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .plan-note b {
+    color: var(--code-name);
+    font: 13.5px/24px var(--mono);
+  }
+  .plan-note i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 8px;
+    background: var(--ground);
+  }
+  .plan-note i[data-swatch='removed'] {
+    background: var(--building);
+  }
+  .plan-note i[data-swatch='contested'] {
+    background: #ef6047;
+  }
+  .plan-note i:not(:first-child) {
+    margin-left: 18px;
+  }
+  .plan-help {
+    color: var(--muted);
+  }
+  .plan-source {
+    position: relative;
+    min-width: 0;
+    border-top: 1px solid var(--line);
+  }
+  .plan-source .files {
+    display: flex;
+    flex-direction: column;
+    max-height: 340px;
+    background: none;
+    box-shadow: none;
+  }
+  .plan-source .files-bar {
+    flex: none;
+    align-items: flex-start;
+  }
+  .plan-source .files-tabs {
+    gap: 0;
+  }
+  .plan-source .files-bar button {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .plan-source .files [data-file] {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+  .plan-source .files .code {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    padding: 16px 0;
+    font-size: 13px;
+  }
+  .plan-source .code code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+  }
+  .plan-source .line {
+    padding: 0 16px;
+  }
+  .plan-source .element {
+    display: block;
+    /* The break after the last line of an element would leave an empty line. */
+    margin-bottom: -1.65em;
+    box-shadow: inset 2px 0 transparent;
+  }
+  .plan-source .element:last-child {
+    margin-bottom: 0;
+  }
+  .plan[data-ready] .element {
+    cursor: pointer;
+  }
+  .plan-source .element[data-lit] {
+    background: #f0b13c1c;
+    box-shadow: inset 2px 0 var(--ground);
+  }
+  .plan figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    padding-top: 12px;
+  }
+  .plan figcaption > span {
+    flex: 1 1 270px;
+  }
+  .plan figcaption a {
+    text-underline-offset: 3px;
+  }
+  @container plan (min-width: 660px) {
+    .plan-parts {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+    .plan-source {
+      border: 0;
+      border-left: 1px solid var(--line);
+    }
+    /* The scene sets the height, and the source scrolls inside it. */
+    .plan-source .files {
+      position: absolute;
+      inset: 0;
+      max-height: none;
+    }
+  }
+  @container plan (max-width: 420px) {
+    .plan-views button {
+      padding: 0 11px;
+    }
+    .plan-stage {
+      aspect-ratio: 5 / 4;
+    }
+    /* There's no room for it, and the scene is already as wide as the screen. */
+    .plan-tools [data-camera='full'] {
+      display: none;
+    }
+    .plan-source .files-bar {
+      gap: 0;
+    }
+    .plan-source .files-bar button {
+      padding: 0 8px;
+    }
+  }
+  .plan:fullscreen {
+    padding: 12px;
+    background: var(--page);
+    overflow: auto;
+  }
+  .plan:fullscreen .plan-parts {
+    min-height: calc(100vh - 60px);
+  }
+  .plan:fullscreen .plan-stage {
+    aspect-ratio: auto;
+    min-height: 50vh;
+  }
+  /* A viewer straight in the page takes the width of its panel. */
+  @media (min-width: 900px) {
+    .prose > .plan {
+      margin-inline: calc(14px - clamp(20px, 3.6vw, 56px));
+    }
+    .prose > .plan figcaption {
+      padding-inline: calc(clamp(20px, 3.6vw, 56px) - 14px);
+    }
+  }
+  @media (scripting: none) {
+    .plan-source .files {
+      position: static !important;
+      max-height: none !important;
+    }
+    .plan-source .files [data-file] {
+      flex-direction: column;
+    }
+  }
+</style>
