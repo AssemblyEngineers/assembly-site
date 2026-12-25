@@ -8,7 +8,7 @@ order: 3
 facts:
   - { label: You need, value: The teahouse and a hillside }
   - { label: Extension, value: Earthworks }
-  - { label: Accepting, value: In Studio on a Mac }
+  - { label: Accepting, value: 'In Studio, or by copying two files' }
 ---
 
 import Callout from '../../../../../components/Callout.astro';
@@ -23,8 +23,8 @@ This slope climbs six blocks from one side of the teahouse to the other. Put the
 
 <PlanViewer name="path-6-hillside" alt="The teahouse on level ground cut into a grassy hillside, with cherry trees on the slope around it" open="ground.ae" />
 
-<Callout title="You need Studio for one step.">
-  Earthworks proposes a shape, and you accept it before it becomes part of your site. The terminal has no command for that yet, so this guide accepts in Studio, which runs on Macs with Apple silicon.
+<Callout title="Solve the ground before you add the teahouse.">
+  With `teahouse.ae` already in the folder, the solve stops, because the building would sit on ground that isn’t shaped yet.
 </Callout>
 
 <Steps>
@@ -197,6 +197,20 @@ There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Nea
 ## Accept it
 
 Nothing in your site has changed yet. Open the `hillside` folder in Studio with **Open site…**, then press ⌥⌘J for **Preview job result…** and paste the code. Look at the new ground from a few sides. If you like it, click **Accept changes**.
+
+No Studio? The terminal has no command for this yet, but you can copy the two files that make up the proposal. Put your whole code in place of `<job>`:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p data/solved data/stores/earthworks
+cp .ae/jobs/<job>/solution data/solved/ground.solved
+cp -R .ae/jobs/<job>/store/ground data/stores/earthworks/
+```
+
+</File>
+</Files>
 
 You can also do the whole thing in Studio. Select `ground` in the site tree, click **Solve ground**, and review the result when it’s done.
 
