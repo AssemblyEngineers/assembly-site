@@ -1,0 +1,4 @@
+view arch {
+  look = iso
+  box = { min = [2, -61, 5] max = [16, -52, 9] }
+}

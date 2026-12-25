@@ -1,0 +1,14 @@
+cells wall {
+  box = { min = [3, -60, 5] max = [11, -57, 5] }
+  block = "minecraft:stone_bricks"
+}
+
+cells opening {
+  box = { min = [6, -60, 5] max = [8, -58, 5] }
+  block = "minecraft:air"
+}
+
+cells coping {
+  box = { min = [3, -56, 5] max = [11, -56, 5] }
+  block = "minecraft:stone_brick_slab"
+}

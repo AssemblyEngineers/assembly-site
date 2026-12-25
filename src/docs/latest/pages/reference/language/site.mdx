@@ -1,0 +1,78 @@
+---
+title: 'site'
+description: 'Names the site, its dimension, and the only box its plans may write in.'
+summary: 'The dimension and the bounds'
+section: reference
+group: Language
+order: 2
+mono: true
+facts:
+  - { label: Goes in, value: 'site.ae', mono: true }
+  - { label: How many, value: 'Exactly one' }
+  - { label: Required members, value: '3' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+Every site has one `site` block. It says which dimension you’re building in and how far your plans can reach.
+
+<PlanViewer name="lang-site" alt="A cobblestone well full of water under a small plank roof on two log posts" open="site.ae" />
+
+This well can’t change anything outside a square of 9 by 9 blocks, whatever its design files say.
+
+## Members
+
+<Table label="Members of site" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `language` | Required | `1` | The version of the design language. |
+| `dimension` | Required | Text | The dimension to build in. The snapshot you plan with has to come from the same one. For example, `"minecraft:overworld"`. |
+| `bounds` | Required | Box | The only blocks a plan may write. |
+| `uses` | None | List of text | The extensions whose block types your design files use. For example, `["earthworks"]`. |
+
+</Table>
+
+## Choosing the bounds
+
+Leave some room around the build, and go a few blocks below the ground so you can swap or dig it. The top of a flat world’s grass is at `y = -61`, which is why the examples here start at `-64`.
+
+The bounds don’t have to follow chunk borders, but your snapshot has to cover every chunk you build in. Nothing is written just because it’s inside the bounds. They’re a limit, not a selection.
+
+## Using an extension
+
+Lock the extension with `ae component add` first, then name it in `uses`.
+
+<Files>
+<File name="site.ae">
+
+```ae
+site hill_garden {
+  language = 1
+  uses = ["earthworks"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [31, -45, 31] }
+}
+```
+
+</File>
+</Files>
+
+A block pack, such as the one for vanilla Minecraft, only needs to be locked. It adds no block types, so it doesn’t go in `uses`.
+
+## Rules to know
+
+<Table label="Findings about site" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2001](/docs/latest/reference/findings/ae2001/) | `site.ae` is missing, or doesn’t have exactly one `site` block. |
+| [AE2002](/docs/latest/reference/findings/ae2002/) | There’s a `cells` block in `site.ae`, or a `site` block in another file. |
+| [AE2006](/docs/latest/reference/findings/ae2006/) | `uses` names an extension that isn’t in `ae.lock`, or names one twice. |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | An element’s box reaches past the bounds. |
+| [AE3480](/docs/latest/reference/findings/ae3480/) | A view’s box reaches past the bounds. |
+
+</Table>

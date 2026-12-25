@@ -1,0 +1,76 @@
+cells back {
+  box = { min = [3, -60, 3] max = [11, -55, 3] }
+  block = "minecraft:spruce_planks"
+}
+
+cells west_side {
+  box = { min = [3, -60, 4] max = [3, -56, 5] }
+  block = "minecraft:spruce_planks"
+}
+
+cells west_side_front {
+  box = { min = [3, -60, 6] max = [3, -57, 6] }
+  block = "minecraft:spruce_planks"
+}
+
+cells east_side {
+  box = { min = [11, -60, 4] max = [11, -56, 5] }
+  block = "minecraft:spruce_planks"
+}
+
+cells east_side_front {
+  box = { min = [11, -60, 6] max = [11, -57, 6] }
+  block = "minecraft:spruce_planks"
+}
+
+# Logs stand up unless you turn them.
+cells west_post {
+  box = { min = [3, -60, 7] max = [3, -59, 7] }
+  block = "minecraft:spruce_log"
+}
+
+cells east_post {
+  box = { min = [11, -60, 7] max = [11, -59, 7] }
+  block = "minecraft:spruce_log"
+}
+
+cells beam {
+  box = { min = [3, -58, 7] max = [11, -58, 7] }
+  block = "minecraft:stripped_spruce_log"
+  properties = { axis = x }
+}
+
+cells shelf {
+  box = { min = [4, -59, 4] max = [10, -59, 4] }
+  block = "minecraft:spruce_slab"
+  properties = { type = top }
+}
+
+cells eave {
+  box = { min = [2, -58, 8] max = [12, -58, 8] }
+  block = "minecraft:dark_oak_stairs"
+  properties = { facing = north }
+}
+
+cells roof_low {
+  box = { min = [2, -57, 7] max = [12, -57, 7] }
+  block = "minecraft:dark_oak_stairs"
+  properties = { facing = north }
+}
+
+cells roof_middle {
+  box = { min = [2, -56, 6] max = [12, -56, 6] }
+  block = "minecraft:dark_oak_stairs"
+  properties = { facing = north }
+}
+
+cells roof_high {
+  box = { min = [2, -55, 5] max = [12, -55, 5] }
+  block = "minecraft:dark_oak_stairs"
+  properties = { facing = north }
+}
+
+cells ridge {
+  box = { min = [2, -54, 3] max = [12, -54, 4] }
+  block = "minecraft:dark_oak_slab"
+}

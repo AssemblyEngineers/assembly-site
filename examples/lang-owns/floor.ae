@@ -1,0 +1,13 @@
+cells floor {
+  box = { min = [3, -60, 3] max = [9, -60, 9] }
+  block = "minecraft:polished_diorite"
+}
+
+cells inlay {
+  box = { min = [5, -60, 5] max = [7, -60, 7] }
+  block = "minecraft:polished_andesite"
+}
+
+owns floor {
+  roles = ["core:base"]
+}
