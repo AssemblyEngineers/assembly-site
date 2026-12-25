@@ -1,0 +1,53 @@
+# The water gate. Its feet stand on the bed of the lake.
+cells gate_foot_west {
+  box = { min = [94, 55, 82] max = [94, 64, 82] }
+  block = "minecraft:polished_blackstone"
+}
+
+cells gate_foot_east {
+  box = { min = [102, 55, 82] max = [102, 64, 82] }
+  block = "minecraft:polished_blackstone"
+}
+
+cells gate_post_west {
+  box = { min = [94, 65, 82] max = [94, 72, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells gate_post_east {
+  box = { min = [102, 65, 82] max = [102, 72, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells gate_tie {
+  box = { min = [93, 71, 82] max = [103, 71, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells gate_tablet {
+  box = { min = [98, 72, 82] max = [98, 72, 82] }
+  block = "minecraft:polished_blackstone"
+}
+
+cells gate_lintel {
+  box = { min = [92, 73, 82] max = [104, 73, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells gate_cap {
+  box = { min = [91, 74, 82] max = [105, 74, 82] }
+  block = "minecraft:polished_blackstone_slab"
+}
+
+# Raised tips, like the ones on the roof.
+cells gate_tip_west {
+  box = { min = [90, 74, 82] max = [91, 74, 82] }
+  block = "minecraft:polished_blackstone_slab"
+  properties = { type = top }
+}
+
+cells gate_tip_east {
+  box = { min = [105, 74, 82] max = [106, 74, 82] }
+  block = "minecraft:polished_blackstone_slab"
+  properties = { type = top }
+}

@@ -17,13 +17,19 @@ import Callout from '../../../../components/Callout.astro';
 import CodeBlock from '../../../../components/CodeBlock.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
 import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import Stills from '../../../../components/Stills.astro';
+import Term from '../../../../components/Term.astro';
 import { installEngine } from '../../downloads';
 
 <Callout tone="careful" title="Use a disposable world.">
   Assembly Engine is under active development. Test this on a disposable server first.
+</Callout>
+
+<Callout title="On a Mac with Apple silicon?">
+  You can [look around a finished sample in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first. It needs no server. Come back here when you want to build something yourself.
 </Callout>
 
 <Steps>
@@ -39,7 +45,9 @@ The engine is a command called `ae`. This installs it for your user account. It 
 </File>
 </Files>
 
-If the installer asks you to add a folder to your `PATH`, do that and open a new terminal. Run `ae --version` to check that it works.
+If the installer asks you to add a folder to your `PATH`, do that and open a new terminal.
+
+Now run `ae --version`. If it prints a version, you’re set.
 
 `ae` runs on macOS and on most Linux systems, with Intel, AMD, or ARM processors. There is no Windows version yet.
 
@@ -55,54 +63,64 @@ Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a ser
 
 ## Write a design
 
-A site is a folder of design files. Create these two in `first_plan`. `site.ae` sets the bounding box, and nothing outside it can change. `platform.ae` defines what to build.
+A <Term>site</Term> is a folder of design files. Create these two in `first_plan`. `site.ae` sets the <Term>bounds</Term>, a box that your changes have to stay inside. `platform.ae` says what to build.
 
-<Files>
-<File name="platform.ae">
+<PlanViewer name="platform" alt="A low platform of polished andesite, ten blocks long and eight wide, on flat grass" open="platform.ae" />
 
-```ae
-cells platform {
-  box = { min = [3, -60, 4] max = [12, -60, 11] }
-  block = "minecraft:polished_andesite"
-}
-```
+In a box, `min` is one corner and `max` is the opposite one. The numbers are the x, y, and z you see when you press F3 in Minecraft. The grass of a flat world is at y = -61, so a platform at y = -60 sits right on top of it.
 
-</File>
-<File name="site.ae">
-
-```ae
-site first_plan {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
-}
-```
-
-</File>
-</Files>
-
-The ground of a flat world is at `y = -61`, so the platform sits right on top of it.
+You’ll take this design through three stages:
 
 <Stills
   items={[
-    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Defined in code.' },
-    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks queued.' },
-    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Applied to the world.' },
+    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Written in a file.' },
+    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks, not placed yet.' },
+    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Placed in the world.' },
   ]}
 />
 
 </Step>
 <Step>
 
-## Fetch the world
+## Fetch the list of blocks
 
-The engine plans against a local snapshot rather than querying a live server. Fetch the server's block registry and the single chunk this site covers. Run every command from the `first_plan` folder.
+Open a terminal in the `first_plan` folder and stay there for the rest of this guide. First, ask the server which blocks it knows. That list is the <Term>registry</Term>.
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae fetch registry --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+It answers with one line:
+
+<Files>
+<File name="Answer">
+
+```text
+stored: .ae/registry/00bcae6dbd6c7b2ebfe949552eef60a9ac514c915b249d4ca8382d4c61f2548e.json
+```
+
+</File>
+</Files>
+
+The long name between `registry/` and `.json` is the registry’s hash. Yours can be different. Copy its first eight characters, like `00bcae6d` here. That’s your `<registry-hash>`.
+
+</Step>
+<Step>
+
+## Fetch the world
+
+The engine doesn’t plan against the running server. It works from a saved copy of the blocks, called a <Term>snapshot</Term>. Your site fits in one chunk, so fetch that chunk:
+
+<Files>
+<File name="Terminal">
+
+```console
 ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
   --cx 0 --cz 0 --count-x 1 --count-z 1
@@ -111,12 +129,24 @@ ae fetch snapshot --servers ../servers.json --server sandbox \
 </File>
 </Files>
 
-Each command prints the path of the saved file. The filename is a hash, and you'll pass both hashes to the next step.
+<Files>
+<File name="Answer">
+
+```text
+stored: .ae/snapshots/f4ea2ceabd63a0c65f843dcc65abb285ea8975e43bfe9b4b162b4f2b13d1e6e9.json
+```
+
+</File>
+</Files>
+
+Copy the first eight characters of this name too. That’s your `<snapshot-hash>`.
 
 </Step>
 <Step>
 
 ## Make the plan
+
+A <Term>plan</Term> is the exact list of blocks that would change. Put your two hashes into this command:
 
 <Files>
 <File name="Terminal">
@@ -128,33 +158,81 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 </File>
 </Files>
 
-This creates a folder starting with `p-`. Nothing has been written to the world yet. If there's an error in your design, the engine reports a [finding](/docs/latest/reference/findings/ae3004/) with a code, line number, and suggested fix.
+<Files>
+<File name="Answer">
 
-If you see `AE4090`, the platform would float. Check that the world is flat, or move the platform and the bounds to the height of your ground.
+```text
+planned: .ae/plans/p-0119754bd6bcf718
+```
+
+</File>
+</Files>
+
+Copy everything from `p-` to the end. That’s your `<plan>`, and you need all of it. If you look at the world now, you’ll still see plain grass, because planning doesn’t touch the server.
+
+If a line starting with `AE` comes before the answer, that’s a <Term>finding</Term>. It names the file and the line to look at. The one you’re most likely to meet here is [`AE4090`](/docs/latest/reference/findings/ae4090/), which means the platform would float. Check that the world is flat, or move the platform and the bounds to the height of your ground.
 
 <Callout title="Want to see what’s inside a plan?">
-  [How plans work](/docs/latest/concepts/how-plans-work/) breaks down the file format.
+  [How plans work](/docs/latest/concepts/how-plans-work/) opens one up, file by file.
 </Callout>
 
 </Step>
 <Step>
 
-## Apply it
+## Rehearse it
 
-A dry run runs every validation check without writing blocks. Once it passes, run the same command without `--dry-run`.
+A dry run checks the plan against the server without placing any blocks.
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae apply <plan> --servers ../servers.json --server sandbox --dry-run
+```
+
+</File>
+</Files>
+
+<Files>
+<File name="Answer">
+
+```text
+dry run passed: p-0119754bd6bcf718
+```
+
+</File>
+</Files>
+
+There’s nothing to copy this time.
+
+</Step>
+<Step>
+
+## Apply it
+
+If you can, join the server and stand near x = 0, z = 0 to watch. Then run the same command without `--dry-run`:
+
+<Files>
+<File name="Terminal">
+
+```console
 ae apply <plan> --servers ../servers.json --server sandbox
 ```
 
 </File>
 </Files>
 
-The command outputs a receipt ID starting with `r-`. Keep it so you can roll back the change.
+<Files>
+<File name="Answer">
+
+```text
+applied: receipts/r-000000000001
+```
+
+</File>
+</Files>
+
+The platform is in the world, and you can walk on it. The answer names your <Term>receipt</Term>, the record of what changed. Copy everything from `r-` to the end. That’s your `<receipt>`.
 
 </Step>
 <Step>
@@ -171,7 +249,21 @@ ae rollback <receipt> --servers ../servers.json --server sandbox
 </File>
 </Files>
 
-The platform is removed and the original blocks are restored.
+<Files>
+<File name="Answer">
+
+```text
+rolled back: receipts/r-000000000002
+```
+
+</File>
+</Files>
+
+The platform is gone and you’re back to plain grass. The rollback gets a receipt of its own, so the number is one higher.
 
 </Step>
 </Steps>
+
+## Next: build a teahouse
+
+You now know every command you need for a real building. In [Walls and a roof](/docs/latest/guides/teahouse/walls-and-roof/), you’ll use the same flat world to build a teahouse with cherry posts, round windows, and a copper roof, a layer at a time.
