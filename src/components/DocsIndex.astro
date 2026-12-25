@@ -259,9 +259,7 @@ const groups = [...Map.groupBy(listed, groupOf)].map(([name, pages]) => ({ name,
   }
   ol {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    column-gap: var(--gap);
-    margin: 0;
+        margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: part;

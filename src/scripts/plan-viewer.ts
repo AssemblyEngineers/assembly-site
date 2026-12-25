@@ -292,7 +292,7 @@ class Viewer {
           ...(counts.cleared ? [swatch('removed'), 'Removed'] : []),
           ...(counts.conflicts ? [swatch('contested'), 'In conflict'] : []),
         );
-      } else note.textContent = this.view === 'before' ? 'The world as it is' : 'The finished build';
+      } else note.textContent = this.view === 'before' ? 'The world as it is' : 'blocked' in this.root.dataset ? 'What it would look like' : 'The finished build';
       help.textContent = touch.matches ? 'Swipe to turn, tap a block' : this.entered ? 'Scroll to zoom' : 'Drag to turn, click to zoom';
     }
   }

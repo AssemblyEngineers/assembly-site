@@ -1,5 +1,6 @@
 ---
 import DocsIndex from '../../../components/DocsIndex.astro';
+import PlanViewer from '../../../components/PlanViewer.astro';
 import { versions } from '../../../lib/versions';
 
 export function getStaticPaths() {
@@ -9,4 +10,6 @@ export function getStaticPaths() {
 const { version } = Astro.props;
 ---
 
-<DocsIndex version={version} />
+<DocsIndex version={version}>
+  <PlanViewer slot="project" name="path-5-shore" alt="A teahouse beside a lake, with a jetty that leads to a red gate in the water." open="teahouse.ae" />
+</DocsIndex>

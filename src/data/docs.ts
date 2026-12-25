@@ -1,6 +1,6 @@
 /** The documentation's sections and their groups, in menu order. */
 export const sections = [
-  { id: 'guides', label: 'Guides', groups: ['Start here', 'Build a teahouse', 'Write designs', 'Work with a world', 'Use Studio', 'Work with agents'] },
+  { id: 'guides', label: 'Guides', groups: ['Start here', 'Build a teahouse', 'Write designs', 'Shape the ground', 'Work with a world', 'Use Studio', 'Work with agents'] },
   { id: 'concepts', label: 'Concepts', groups: ['How it works', 'Trust'] },
   { id: 'extensions', label: 'Extensions', groups: ['Build one', 'Share it', 'Made by us'] },
   { id: 'reference', label: 'Reference', groups: ['Language', 'Commands', 'Findings', 'Formats'] },

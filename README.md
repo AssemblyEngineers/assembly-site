@@ -53,12 +53,16 @@ Put option names in backticks. Elsewhere, `--` turns into a dash.
 
 The build writes a Markdown copy of each page at the same address with `.md`, and lists the copies in `/llms.txt`.
 
+## Glossary and search
+
+`src/docs/latest/glossary.ts` holds the words that `<Term>` explains and that the glossary lists. The build stops at a `Term` that isn't in it. `src/docs/latest/answers.ts` holds what the search says about words the pages don't use, such as things the engine doesn't have. Check those answers when the engine gains a feature.
+
 ## Examples
 
 `examples/` holds small sites that the real engine plans. The top of `scripts/examples.mjs` lists what each one's `example.json` can say. A page shows an example with:
 
 ```mdx
-<PlanViewer name="teahouse" alt="A teahouse on the shore of a lake." open="teahouse.ae" />
+<PlanViewer name="path-5-shore" alt="A teahouse on the shore of a lake." open="teahouse.ae" />
 ```
 
 After you add or change an example, export its plan and commit what that writes to `src/data/plans`:
@@ -67,7 +71,7 @@ After you add or change an example, export its plan and commit what that writes 
 export AE=~/engine/ae                       # the engine's program
 export PYTHON=~/venv/bin/python             # with numpy, for examples in the valley
 export EARTHWORKS=~/earthworks.jar          # for examples that use Earthworks
-node scripts/examples.mjs --export teahouse # every example when you name none
+node scripts/examples.mjs --export path-5-shore # every example when you name none
 ```
 
 Building the site reads those files and runs no engine. It stops when a page shows an example that has no export, or whose files have changed since. The export also draws the picture that shows before the viewer loads, so it needs the Chromium that the tests use.
@@ -89,6 +93,8 @@ node scripts/sync-engine.mjs ../assembly-engine
 ```
 
 The order, descriptions and examples of commands are in `src/docs/latest/commands.ts`, and the titles of findings in `src/docs/latest/findings.ts`. The build stops when either misses something the engine has, or describes something it doesn't. An `.mdx` file at the same address, such as `reference/commands/plan.mdx`, takes the place of a made page.
+
+A finding has either a title in `findings.ts` or a written page, never both. The written ones are listed first on the page of all findings.
 
 ## Versions
 

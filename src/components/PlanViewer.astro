@@ -8,6 +8,7 @@
  * `node scripts/examples.mjs --export` makes the plan and the picture.
  */
 import { Code } from 'astro:components';
+import catalog from '../docs/latest/engine/findings.json';
 import { elementsOf } from '../lib/ae-elements';
 import { exampleFiles, exampleSettings, exampleSource } from '../lib/example-files.mjs';
 import { classes, langs, theme } from '../lib/shiki.mjs';
@@ -39,6 +40,7 @@ if (!plan) throw new Error(`The example ${name} has no exported plan. ${again}`)
 if (plan.source !== exampleSource(name)) throw new Error(`The example ${name} has changed since its plan was exported. ${again}`);
 
 const { counts, findings } = plan;
+const blocked = catalog.some(({ code, severity }) => severity === 'error' && findings.includes(code));
 const owned = new Set(plan.owners.flat());
 const { title } = exampleSettings(name);
 const amount = (count: number) => `${count.toLocaleString('en-US')} block${count === 1 ? '' : 's'}`;
@@ -90,7 +92,7 @@ const elements = (code: string) => ({
 const ae = langs.find(({ name }) => name === 'ae');
 ---
 
-<figure class="plan" data-plan={planUrls[`../data/plans/${name}.json`]} data-view={first}>
+<figure class="plan" data-plan={planUrls[`../data/plans/${name}.json`]} data-view={first} data-blocked={blocked ? '' : undefined}>
   <div class="plan-parts">
     <div class="plan-scene">
       <div class="plan-bar needs-js" data-pagefind-ignore>
@@ -349,7 +351,7 @@ const ae = langs.find(({ name }) => name === 'ae');
   }
   @container plan (min-width: 660px) {
     .plan-parts {
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
     }
     .plan-source {
       border: 0;
@@ -360,6 +362,10 @@ const ae = langs.find(({ name }) => name === 'ae');
       position: absolute;
       inset: 0;
       max-height: none;
+    }
+    /* A box with two corners of three digits each fits on its line. */
+    .plan-source .files .code {
+      font-size: 12.5px;
     }
   }
   @container plan (max-width: 420px) {
