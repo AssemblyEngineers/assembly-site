@@ -57,6 +57,7 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE4172: ['There is no end to check', 'An extension asks for a joined end on an element that has none.'],
   AE4173: ['The span isn’t held up', 'An element spans a gap, and no other element carries it.'],
   AE4174: ['The span is empty', 'An extension marked a stretch as spanning, but the element sets no blocks there.'],
+  AE4175: ['Two elements carry the same stretch', 'Two elements hold up the same part of another one, so one of them is probably a leftover copy.'],
   AE4360: ['An extension’s rule failed', 'An extension checked this element and found a problem. The message is the extension’s own.'],
   AE5001: ['The element’s blocks can’t be planned', 'The plan can’t safely set one or more of the blocks this element asks for.'],
   AE5002: ['The plan can’t be applied', 'Something about the plan, or what has happened since it was made, stops the apply.'],

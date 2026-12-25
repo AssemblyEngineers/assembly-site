@@ -11,6 +11,12 @@
         "required": false
       },
       {
+        "description": "Print the version of ae, and run nothing. Not with --json.",
+        "name": "--version",
+        "repeatable": false,
+        "required": false
+      },
+      {
         "description": "Print this help, and run nothing. Not with --json.",
         "name": "--help",
         "repeatable": false,
@@ -39,7 +45,7 @@
       "ae serve"
     ],
     "usage": [
-      "ae [--json] [--help] COMMAND"
+      "ae [--json] [--version] [--help] COMMAND"
     ]
   },
   {
