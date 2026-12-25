@@ -55,7 +55,7 @@ Plans are built entirely from local files. The engine never connects to a server
 | Snapshot | `ae fetch snapshot` | The current state of the target chunks for diffing. |
 | Registry | `ae fetch registry` | The blocks and block states available on the server. |
 | Extensions | The jars listed in `ae.lock` | Custom element kinds and block metadata, verified by checksum. |
-| Records | State saved by previous applies | Tracks which blocks belong to which element so removals can be cleared. |
+| Records | State saved by previous applies | Which blocks belong to which element. Taking an element out of a design gives up its blocks but leaves them in the world. [How to remove them](/docs/latest/reference/language/#deleting-an-element). |
 
 </Table>
 

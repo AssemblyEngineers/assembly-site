@@ -56,7 +56,7 @@ export const glossary: Term[] = [
     aka: ['property', 'properties', 'block property'],
     group: 'design',
     text: 'The settings of a single block, such as which way a stair faces or whether a slab is the top half. A `cells` element sets them in `properties`.',
-    pages: ['reference/language/cells'],
+    pages: ['reference/language/block-states'],
   },
   {
     name: 'protection',
