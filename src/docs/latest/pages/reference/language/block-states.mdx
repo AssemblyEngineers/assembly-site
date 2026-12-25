@@ -37,7 +37,7 @@ Values are words or whole numbers, without quotes. One `cells` block has one sta
 
 ## Lock the vanilla block pack
 
-The rules for how fences join and stairs turn corners are in the vanilla block pack, which comes with `ae`. Add it once per site, from the site’s folder:
+The engine doesn’t know by itself how fences join or stairs turn corners. Those rules are in the vanilla block pack, which comes with `ae` but isn’t part of a site until you add it. Do that once, from the site’s folder. It writes the pack into `ae.lock`.
 
 <Files>
 <File name="Terminal">
@@ -50,7 +50,7 @@ ae component add \
 </File>
 </Files>
 
-Without it, stairs, fences, panes, bars, and walls give [AE5271](/docs/latest/reference/findings/ae5271/):
+Stairs, fences, panes, bars, and walls need the pack. Slabs, logs, and doors don’t. This is a fence in a site without it:
 
 <Files>
 <File name="Terminal">
@@ -61,6 +61,8 @@ AE5271 undescribed_state at fence.ae:1:7: The state of minecraft:oak_fence canno
 
 </File>
 </Files>
+
+You can also get past [AE5271](/docs/latest/reference/findings/ae5271/) by writing the connections yourself: `shape` for stairs, or all of `north`, `south`, `west`, and `east` for a fence. That’s only practical for a block or two.
 
 ## Which way is which
 
@@ -83,7 +85,7 @@ Set `facing`, and the corners take care of themselves. This plinth has four rows
 
 <PlanViewer name="lang-stairs" alt="A square stone plinth with stairs along all four sides that turn neatly at the corners, and a lightning rod on a block in the middle" open="plinth.ae" />
 
-The rows on the north and south run the full width, so they include the corners. Where another row meets them from the side, the plan turns the corner stair. You never write `shape`. If you do, the plan replaces it with what the neighbors call for.
+The rows on the north and south run the full width, so they include the corners. Where another row meets them from the side, the plan turns the corner stair. You never write `shape`. With the pack in place, the plan replaces it with what the neighbors call for.
 
 Corners form between stairs with the same `half`. A row of upside-down stairs doesn’t join a row of upright ones.
 
