@@ -1,0 +1,94 @@
+# A market stall with a striped awning, open to the south.
+cells floor {
+  box = { min = [10, -61, 10] max = [18, -61, 16] }
+  block = "minecraft:spruce_planks"
+}
+
+cells back_wall {
+  box = { min = [11, -60, 10] max = [17, -57, 10] }
+  block = "minecraft:oak_planks"
+}
+
+cells post_nw {
+  box = { min = [10, -60, 10] max = [10, -57, 10] }
+  block = "minecraft:stripped_oak_log"
+}
+
+cells post_ne {
+  box = { min = [18, -60, 10] max = [18, -57, 10] }
+  block = "minecraft:stripped_oak_log"
+}
+
+cells post_sw {
+  box = { min = [10, -60, 15] max = [10, -58, 15] }
+  block = "minecraft:stripped_oak_log"
+}
+
+cells post_se {
+  box = { min = [18, -60, 15] max = [18, -58, 15] }
+  block = "minecraft:stripped_oak_log"
+}
+
+cells counter {
+  box = { min = [11, -60, 15] max = [17, -60, 15] }
+  block = "minecraft:spruce_slab"
+  properties = { type = top }
+}
+
+# The awning steps down toward the street.
+cells awning_back {
+  box = { min = [9, -56, 9] max = [19, -56, 13] }
+  block = "minecraft:red_wool"
+}
+
+cells awning_front {
+  box = { min = [9, -57, 14] max = [19, -57, 17] }
+  block = "minecraft:red_wool"
+}
+
+# White stripes, written later so they win over the red.
+cells stripe_1_back {
+  box = { min = [11, -56, 9] max = [11, -56, 13] }
+  block = "minecraft:white_wool"
+}
+
+cells stripe_1_front {
+  box = { min = [11, -57, 14] max = [11, -57, 17] }
+  block = "minecraft:white_wool"
+}
+
+cells stripe_2_back {
+  box = { min = [14, -56, 9] max = [14, -56, 13] }
+  block = "minecraft:white_wool"
+}
+
+cells stripe_2_front {
+  box = { min = [14, -57, 14] max = [14, -57, 17] }
+  block = "minecraft:white_wool"
+}
+
+cells stripe_3_back {
+  box = { min = [17, -56, 9] max = [17, -56, 13] }
+  block = "minecraft:white_wool"
+}
+
+cells stripe_3_front {
+  box = { min = [17, -57, 14] max = [17, -57, 17] }
+  block = "minecraft:white_wool"
+}
+
+cells lantern {
+  box = { min = [14, -57, 12] max = [14, -57, 12] }
+  block = "minecraft:lantern"
+  properties = { hanging = true }
+}
+
+cells pumpkins {
+  box = { min = [16, -60, 11] max = [17, -60, 11] }
+  block = "minecraft:pumpkin"
+}
+
+cells hay {
+  box = { min = [11, -60, 11] max = [12, -60, 12] }
+  block = "minecraft:hay_block"
+}

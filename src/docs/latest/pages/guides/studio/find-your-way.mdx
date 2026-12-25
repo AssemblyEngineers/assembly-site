@@ -1,0 +1,73 @@
+---
+title: Find your way around Studio
+description: What each part of the Studio window is for, how to move the 3D view, and the shortcuts worth learning first.
+summary: The panes, the 3D view, and shortcuts
+section: guides
+group: Use Studio
+order: 1
+facts:
+  - { label: App, value: Assembly Studio }
+  - { label: Open anything, value: ⇧⌘A }
+---
+
+import Table from '../../../../../components/Table.astro';
+
+Studio shows your design files on one side and the build on the other. Change either one and the other follows.
+
+If you don’t have it yet, start with [Install Studio](/docs/latest/guides/install-studio/). The shortcuts here are for a Mac, which is what Studio runs on today.
+
+## Trust the site
+
+When you open a site for the first time, press **Trust this site…**. Until you do, you can read and edit the files, but Studio doesn’t start the engine, so there’s no checking and no live preview. A site can bring its own extensions, and they run code on your computer. Only trust sites you know.
+
+If a site uses an extension that has its own Studio tools, Studio asks about that too. Choose **Load module** to get the tools.
+
+The sample in Studio’s welcome window is different. It’s a recording, so its preview doesn’t follow your edits, and you can’t plan or apply it.
+
+## The panes
+
+The icons down the left side open the panes. Press an icon again to close its pane.
+
+<Table label="The panes in Studio" cols="24-44-32">
+
+| Pane | What it’s for | Shortcut |
+| --- | --- | --- |
+| Site | Your files, and the elements in them. | ⌘1 |
+| Inspector | The settings of the element you’ve selected. | ⌘2 |
+| Review | Proposed changes, from a solve or an agent, for you to accept or reject. | ⌘3 |
+| Plan | What the current plan would change, and what you’ve applied before. | ⌘4 |
+| Agent | A coding agent that works in this site. | ⌘5 |
+| Notes | Comments pinned to a place in the build. | ⌘6 |
+| Preview | The build. | ⌘7 |
+| Editor | The design files. | ⌘8 |
+| Explore | Tools and extensions, with a search box. | ⌘9 |
+
+</Table>
+
+At the bottom left, **Run** shows commands and their output, and **All findings** lists every problem in the site.
+
+## Move the view
+
+<Table label="Moving the 3D view" cols="34-66">
+
+| Do this | To |
+| --- | --- |
+| Drag | Slide the view. |
+| Right-drag, or hold Option and drag | Turn around the build. |
+| Scroll, or pinch | Zoom in and out where you’re pointing. |
+| Click a block | Select the element it belongs to. |
+| ⇧⌘F | Zoom to the selected element. |
+| ⌘0 | Fit the whole site. |
+| ⌥Z | Walk around at eye level. Press Escape to stop. |
+
+</Table>
+
+The tabs above the preview change how you look at it. **3D** is the one you’ll use most. **Top** looks straight down on one layer, and **Side** looks north through one slice. **Render** shows the finished pictures of a plan.
+
+If you get lost, press ⌘0. **Help** has the full list under **Mouse and trackpad controls**.
+
+## Find anything
+
+Press ⇧⌘A for **Find action…** and type what you want to do. Every command is in there, including the ones without a button. It shows their shortcuts too.
+
+⌘P jumps to a file and ⌘T jumps to an element by name. F8 takes you to the next finding.

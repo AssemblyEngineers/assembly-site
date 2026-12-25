@@ -1,0 +1,95 @@
+---
+title: Draw and edit a design
+description: Add an element in Studio, drag it into shape in the 3D view, and fix the findings that come up.
+summary: Type an element, then drag it into shape
+section: guides
+group: Use Studio
+order: 2
+facts:
+  - { label: You need, value: A trusted site with a world }
+  - { label: Changes, value: Your design files }
+---
+
+import Files from '../../../../../components/Files.astro';
+import File from '../../../../../components/File.astro';
+import MediaSlot from '../../../../../components/MediaSlot.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Table from '../../../../../components/Table.astro';
+
+In Studio you can type a rough box and then pull it into place in the 3D view. Here a jetty is added to a teahouse that way:
+
+<MediaSlot label="A jetty is typed into a design file, then its end is dragged across the water in the 3D view until it passes under the gate" brief="16:9, about 20 seconds" shape="wide" name="teahouse" />
+
+You need a site that’s open and trusted, with a world to build in. [Install Studio](/docs/latest/guides/install-studio/) covers both.
+
+<Steps>
+<Step>
+
+## Open a design file
+
+Press ⌘T and type the name of an element to go straight to it, or open a file from the **Site** pane. To start a new file, choose **New design file…** (⌘N).
+
+</Step>
+<Step>
+
+## Type a rough box
+
+You don’t need exact numbers. Point at the ground in the preview and read the X, Y, and Z beside the pointer, or press ⌥⌘C to copy a position.
+
+<Files>
+<File name="teahouse.ae">
+
+```ae
+cells jetty {
+  box = { min = [96, 64, 97] max = [100, 64, 103] }
+  block = "minecraft:spruce_planks"
+}
+```
+
+</File>
+</Files>
+
+Press ⌃Space for suggestions as you type. The blocks appear in the preview once the engine has checked the file.
+
+</Step>
+<Step>
+
+## Pull it into shape
+
+Click the jetty in the preview. Small square grips appear on its edges. Drag one, and the numbers in the file change with it.
+
+To use the keyboard instead, press Tab to step through the grips and the arrow keys to nudge. Escape puts it back.
+
+<Table label="Shortcuts for the selected shape" cols="22-78">
+
+| Key | What it does |
+| --- | --- |
+| R | **Redraw** it from scratch. |
+| H | **Change height**. |
+| L | **Pick level** by clicking the ground. |
+| P | **Add point**, for shapes made of points. |
+| ⌘Z | Undo. |
+
+</Table>
+
+</Step>
+<Step>
+
+## Change its settings
+
+The **Inspector** (⌘2) lists the settings of the selected element. Change the block there, or press **Add setting** for one that isn’t in the file yet. Studio writes it into your design file, and you can carry on typing there.
+
+</Step>
+<Step>
+
+## Fix what it finds
+
+Studio checks as you go. A problem gets a mark beside its line, and the count is at the bottom of the window. Press F8 to go to the next one.
+
+Some findings come with a fix. Press ⌥⇧F8 for **Review fixes** and look before you accept. [Findings](/docs/latest/reference/findings/ae4090/) explains each code.
+
+When it’s clean, press ⌘S to save.
+
+</Step>
+</Steps>
