@@ -1,1 +1,5 @@
-{ "title": "A lean-to with logs, stairs, and slabs", "world": "flat" }
+{
+  "title": "A lean-to with logs, stairs, and slabs",
+  "world": "flat",
+  "pack": true
+}

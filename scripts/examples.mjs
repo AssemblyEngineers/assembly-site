@@ -6,6 +6,8 @@
  * Each example is a folder of design files with an example.json:
  *   title     what it is called
  *   world     flat, or valley, the made-up lake of film/world.py
+ *   pack      true when the site needs the vanilla block pack, for stairs, fences and walls.
+ *             The page that shows it has to tell the reader to add the pack.
  *   findings  the codes its plan must report. None when left out.
  *
  * AE names the engine's program, or film/local.env does as ENGINE. EARTHWORKS
@@ -84,6 +86,8 @@ export function planExample(name) {
     rmSync(join(site, 'ae.lock'), { force: true });
     execFileSync(engine, ['component', 'add', '--file', packJar, '--file', process.env.EARTHWORKS], { cwd: site, stdio: 'pipe' });
   }
+  if (example.pack && !existsSync(join(site, '.ae/components')))
+    execFileSync(engine, ['component', 'add', '--file', packJar], { cwd: site, stdio: 'pipe' });
   const only = (folder) => readdirSync(join(site, '.ae', folder)).find((file) => file.endsWith('.json')).slice(0, -5);
   const args = ['--json', 'plan', '--snapshot', only('snapshots'), '--registry', only('registry')];
   const run = spawnSync(engine, args, { cwd: site, encoding: 'utf8' });

@@ -1,1 +1,5 @@
-{ "title": "A deck built over protected ground", "world": "flat" }
+{
+  "title": "A deck built over protected ground",
+  "world": "flat",
+  "pack": true
+}

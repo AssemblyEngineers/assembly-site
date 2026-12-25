@@ -1,1 +1,5 @@
-{ "title": "A fenced garden bed", "world": "flat" }
+{
+  "title": "A fenced garden bed",
+  "world": "flat",
+  "pack": true
+}
