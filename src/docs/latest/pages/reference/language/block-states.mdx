@@ -1,0 +1,161 @@
+---
+title: 'Block states'
+description: 'Turn stairs, hang doors, and join fences. You set the direction, and the plan works out the connections.'
+summary: 'Stairs, slabs, doors, and fences'
+section: reference
+group: Language
+order: 4
+facts:
+  - { label: Written in, value: 'properties', mono: true }
+  - { label: Belongs to, value: 'cells', mono: true }
+  - { label: Left out, value: 'The block’s default' }
+  - { label: Needs, value: 'The vanilla block pack' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+Many blocks come in more than one state. A stair faces a direction, a slab sits high or low, a log lies on its side. You choose with `properties` in a [`cells`](/docs/latest/reference/language/cells/) block. They’re the names you see on the right of Minecraft’s F3 screen when you look at a block.
+
+<Files>
+<File name="lean_to.ae">
+
+```ae
+cells beam {
+  box = { min = [3, -58, 7] max = [11, -58, 7] }
+  block = "minecraft:stripped_spruce_log"
+  properties = { axis = x }
+}
+```
+
+</File>
+</Files>
+
+Values are words or whole numbers, without quotes. One `cells` block has one state for its whole box, so a wall of stairs that faces two ways is two blocks. Properties you leave out keep the block’s default.
+
+## Lock the vanilla block pack
+
+The rules for how fences join and stairs turn corners are in the vanilla block pack, which comes with `ae`. Add it once per site, from the site’s folder:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add \
+  --file ~/.local/share/assembly-engine/ae-<version>/packs/vanilla-1.20.1/vanilla-1.20.1.jar
+```
+
+</File>
+</Files>
+
+Without it, stairs, fences, panes, bars, and walls give [AE5271](/docs/latest/reference/findings/ae5271/):
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5271 undescribed_state at fence.ae:1:7: The state of minecraft:oak_fence cannot be predicted: undescribed_state.
+```
+
+</File>
+</Files>
+
+## Which way is which
+
+`north` is toward smaller z, `south` toward larger z, `west` toward smaller x, and `east` toward larger x.
+
+<Table label="What facing means" cols="22-78">
+
+| Block | `facing` is |
+| --- | --- |
+| Stairs | The way you’d walk to climb them. The tall side is on that side. |
+| Doors | The way you’d walk to go in from outside. A closed door sits on the edge nearest to you. |
+| Fence gates | The way you’d walk through. The opposite direction looks the same while it’s closed. |
+| Wall torches, ladders | Away from the wall they’re on. |
+
+</Table>
+
+## Stairs
+
+Set `facing`, and the corners take care of themselves. This plinth has four rows of stairs that all face the middle.
+
+<PlanViewer name="lang-stairs" alt="A square stone plinth with stairs along all four sides that turn neatly at the corners, and a lightning rod on a block in the middle" open="plinth.ae" />
+
+The rows on the north and south run the full width, so they include the corners. Where another row meets them from the side, the plan turns the corner stair. You never write `shape`. If you do, the plan replaces it with what the neighbors call for.
+
+Corners form between stairs with the same `half`. A row of upside-down stairs doesn’t join a row of upright ones.
+
+## Slabs and logs
+
+A slab is `bottom` unless you say `top` or `double`. A log stands upright unless you give it an `axis`. This lean-to uses both, with stairs for the roof.
+
+<PlanViewer name="lang-roof" alt="A plank lean-to with log posts, a beam laid on its side, a shelf, and a roof of dark oak stairs under a slab ridge" open="lean_to.ae" />
+
+Look at the two side walls. They reach up under every row of the roof, because rows of stairs that only meet at their edges don’t hold each other up. Without the walls, each row would be reported as floating.
+
+## Doors
+
+A door is two blocks tall, so make its box two blocks tall. The plan fills in the lower and upper halves.
+
+<PlanViewer name="lang-doors" alt="A brick wall with a pair of spruce doors in the middle and a stone path leading up to them" open="doors.ae" />
+
+`hinge` is the side the hinge is on as you walk in. The plan doesn’t pair doors up for you, so for a double door set `hinge = left` on the left one and `hinge = right` on the right one.
+
+## Fences, panes, and walls
+
+Leave their sides out entirely. The plan joins each one to its neighbors, including blocks that are already in the world.
+
+<PlanViewer name="lang-fence" alt="An oak fence around a garden bed with a gate in the south side, a leafy hedge, and a row of cornflowers" open="fence.ae" />
+
+The gate takes one block of `fence_south`, and the fence joins it on both sides. That works because the gate faces across the fence. A gate turned to face along the fence stays unattached.
+
+<Table label="What connects to what" cols="22-78">
+
+| Block | Joins to |
+| --- | --- |
+| Wooden fences | Each other, gates that face across them, and the solid side of most blocks. |
+| Nether brick fences | Each other, but no wooden fence. |
+| Glass panes, iron bars | Each other, stone walls, and the solid side of most blocks. |
+| Stone walls | Each other, panes, bars, gates that face across them, and the solid side of most blocks. |
+
+</Table>
+
+Stone walls also raise a post at ends and corners, and stretch up to meet what’s on top of them. The plan sets that too.
+
+## Common properties
+
+<Table label="Common properties" cols="22-36-42">
+
+| Blocks | Property | Values | Default |
+| --- | --- | --- | --- |
+| Stairs | `facing` | `north`, `south`, `west`, `east` | `north` |
+| Stairs, trapdoors | `half` | `top`, `bottom` | `bottom` |
+| Slabs | `type` | `top`, `bottom`, `double` | `bottom` |
+| Logs, chains | `axis` | `x`, `y`, `z` | `y` |
+| Doors | `facing` | `north`, `south`, `west`, `east` | `north` |
+| Doors | `hinge` | `left`, `right` | `left` |
+| Doors, trapdoors, gates | `open` | `true`, `false` | `false` |
+| Lanterns | `hanging` | `true`, `false` | `false` |
+| Candles | `candles` | `1` to `4` | `1` |
+| Candles | `lit` | `true`, `false` | `false` |
+| Snow | `layers` | `1` to `8` | `1` |
+| Leaves | `persistent` | `true`, `false` | `false` |
+| Slabs, stairs, fences | `waterlogged` | `true`, `false` | `false` |
+
+</Table>
+
+## Rules to know
+
+<Table label="Findings about block states" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2004](/docs/latest/reference/findings/ae2004/) | A value is in quotes. Write `facing = north`. |
+| [AE4161](/docs/latest/reference/findings/ae4161/) | Leaves are too far from a log and would decay. Add `persistent = true`. |
+| [AE5001](/docs/latest/reference/findings/ae5001/) | The block has no such property or value (`invalid_state`), or a door’s box is an odd number of blocks tall (`lone_half`). |
+| [AE5270](/docs/latest/reference/findings/ae5270/) | The plan can’t tell whether a stone wall needs a post, often because of what’s on top of it. |
+| [AE5271](/docs/latest/reference/findings/ae5271/) | No block pack says how the block connects. Lock the vanilla pack. |
+
+</Table>

@@ -1,0 +1,25 @@
+cells back_wall {
+  box = { min = [4, -60, 4] max = [10, -57, 4] }
+  block = "minecraft:stone_bricks"
+}
+
+# Written after the wall, so it takes the blocks they share.
+cells window {
+  box = { min = [6, -59, 4] max = [8, -58, 4] }
+  block = "minecraft:glass"
+}
+
+cells west_post {
+  box = { min = [4, -60, 8] max = [4, -57, 8] }
+  block = "minecraft:spruce_log"
+}
+
+cells east_post {
+  box = { min = [10, -60, 8] max = [10, -57, 8] }
+  block = "minecraft:spruce_log"
+}
+
+cells roof {
+  box = { min = [3, -56, 3] max = [11, -56, 9] }
+  block = "minecraft:spruce_slab"
+}

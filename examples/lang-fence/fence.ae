@@ -1,0 +1,26 @@
+cells fence_north {
+  box = { min = [3, -60, 3] max = [11, -60, 3] }
+  block = "minecraft:oak_fence"
+}
+
+cells fence_south {
+  box = { min = [3, -60, 9] max = [11, -60, 9] }
+  block = "minecraft:oak_fence"
+}
+
+cells fence_west {
+  box = { min = [3, -60, 4] max = [3, -60, 8] }
+  block = "minecraft:oak_fence"
+}
+
+cells fence_east {
+  box = { min = [11, -60, 4] max = [11, -60, 8] }
+  block = "minecraft:oak_fence"
+}
+
+# Takes one block of fence_south.
+cells gate {
+  box = { min = [7, -60, 9] max = [7, -60, 9] }
+  block = "minecraft:oak_fence_gate"
+  properties = { facing = south }
+}

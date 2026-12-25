@@ -1,0 +1,10 @@
+# Swaps the grass for paving.
+cells paving {
+  box = { min = [3, -61, 3] max = [11, -61, 9] }
+  block = "minecraft:mossy_stone_bricks"
+}
+
+cells path {
+  box = { min = [7, -61, 10] max = [7, -61, 13] }
+  block = "minecraft:gravel"
+}

@@ -1,0 +1,85 @@
+---
+title: 'cells'
+description: 'Fills a box with one block. Most of what you build is made of these.'
+summary: 'Fill a box with a block'
+section: reference
+group: Language
+order: 3
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Required members, value: '2' }
+  - { label: Overlaps, value: 'Later in the file wins' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+A `cells` block fills a box with one kind of block. Walls, floors, windows, and doors are all `cells`.
+
+<PlanViewer name="lang-cells" alt="A cottage front with a cobblestone base, pale walls, two glass windows, a spruce door, and a log beam along the top" open="front.ae" />
+
+Read the file from the top and you can see it being built. The wall goes up first, and then the base, windows, and door each take their place in it.
+
+## Members
+
+<Table label="Members of cells" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `box` | Required | Box | The blocks to fill, both corners included. |
+| `block` | Required | Text, such as `"minecraft:stone"` | What to fill them with. |
+| `properties` | The block’s own defaults | Record, such as `{ facing = north }` | The block’s state, such as which way it faces. [Block states](/docs/latest/reference/language/block-states/) explains them. |
+| `adopt` | Off | `in_place` | Takes over blocks that are already there and already right. |
+
+</Table>
+
+## Cut an opening
+
+Fill with `"minecraft:air"` to leave a hole. Write it after the wall.
+
+<PlanViewer name="lang-opening" alt="A stone brick wall with a wide opening in the middle and a slab coping along the top" open="wall.ae" />
+
+This plan comes with a warning:
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5007 nothing_written at wall.ae:6:7: opening wrote nothing: nothing_written.
+```
+
+</File>
+</Files>
+
+There was already air where the opening goes, so `opening` had nothing to change. It still kept the wall out. The warning doesn’t stop you from applying the plan. For a door or a window you don’t need air at all, since the door takes its blocks from the wall.
+
+## Take over what’s already there
+
+A plan skips blocks that already match your design. If you want an element to count them as its own, add `adopt = in_place`.
+
+<PlanViewer name="lang-adopt" alt="A dirt path across a flat lawn" open="walk.ae" />
+
+All of `lawn` is grass that was there before. The plan lists those blocks as confirmed, and applying it records that `lawn` owns them. Without `adopt`, `lawn` would get the same `AE5007` warning as the opening. Where the block doesn’t match yet, `adopt` changes nothing and the block is written as usual.
+
+## Blocks you can’t place yet
+
+`cells` can’t place blocks that store data of their own: chests, barrels, furnaces, signs, banners, beds, skulls, campfires, lecterns, and others like them. The plan reports [AE5001](/docs/latest/reference/findings/ae5001/) with the cause `block_entity`. Leave a space and add them by hand after you apply.
+
+## Rules to know
+
+<Table label="Findings about cells" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | The box reaches past the site’s bounds. |
+| [AE3004](/docs/latest/reference/findings/ae3004/) | The box shares blocks with an element in another file. |
+| [AE4090](/docs/latest/reference/findings/ae4090/) | Something would float. Blocks have to join the ground face to face, and touching at an edge doesn’t count. |
+| [AE4160](/docs/latest/reference/findings/ae4160/) | Sand, gravel, or another falling block has nothing under it. |
+| [AE5001](/docs/latest/reference/findings/ae5001/) | The block doesn’t exist, has no such property, stores data, or is in a protected box. |
+
+</Table>
+
+`AE4160` needs the vanilla block pack, which [block states](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack) shows how to add.

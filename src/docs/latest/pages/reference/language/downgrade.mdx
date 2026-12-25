@@ -1,0 +1,74 @@
+---
+title: 'downgrade'
+description: 'Turns one finding of one element into a warning, and records why.'
+summary: 'Accept a finding, with a reason'
+section: reference
+group: Language
+order: 8
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Required members, value: '2' }
+  - { label: Named after, value: 'An element' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+Some extensions check that their elements connect to something, such as a road that has to end at a junction. If yours is meant to stop short for now, a `downgrade` turns that error into a warning so you can still apply the plan. Your reason is saved with the plan for whoever reviews it.
+
+## Members
+
+<Table label="Members of downgrade" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `code` | Required | `"AE4170"`, `"AE4171"`, or `"AE4173"` | The finding to turn into a warning. |
+| `reason` | Required | Text | Why the design is right as it is. It can’t be blank. |
+
+</Table>
+
+## What you can downgrade
+
+Only these three findings, and only extensions raise them. Nothing about a `cells` block can be downgraded.
+
+<Table label="Findings that can be downgraded" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE4170](/docs/latest/reference/findings/ae4170/) | The end of an element has nothing to meet. |
+| [AE4171](/docs/latest/reference/findings/ae4171/) | A block has nothing to lean on where its extension wants support. |
+| [AE4173](/docs/latest/reference/findings/ae4173/) | A stretch needs another element to carry it, and none does. |
+
+</Table>
+
+## When the reason is gone
+
+A downgrade that has nothing to do gives a warning of its own, so an old excuse doesn’t stay behind unseen. This footbridge is made of `cells`, which never raise `AE4170`:
+
+<PlanViewer name="lang-downgrade" alt="A flat spruce footbridge resting on two stone brick piers" open="bridge.ae" />
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5470 not_raised at bridge.ae:17:10: The downgrade for span names a code the plan does not raise for it.
+```
+
+</File>
+</Files>
+
+The plan still works. Delete the `downgrade` block to clear the warning.
+
+## Rules to know
+
+<Table label="Findings about downgrade" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2470](/docs/latest/reference/findings/ae2470/) | The element doesn’t exist, the code can’t be downgraded, the reason is blank, or the element has two downgrades for one code. |
+| [AE5470](/docs/latest/reference/findings/ae5470/) | The element doesn’t have that finding, so there’s nothing to downgrade. |
+
+</Table>
