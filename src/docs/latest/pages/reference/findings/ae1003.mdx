@@ -1,0 +1,85 @@
+---
+title: The command line has a mistake
+description: A command, option, or value is missing, misspelled, or in the wrong place.
+summary: The command line has a mistake
+section: reference
+group: Findings
+order: 1003
+finding: { code: AE1003, family: AE1xxx, familyName: Reading files }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae, mono: true }
+  - { label: The command, value: Doesn’t run }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+## What you see
+
+<Output text={"AE1003 missing_option: The command line is not accepted: missing_option."} />
+
+Your design is fine. The problem is in the command you just typed, and nothing has happened yet. The message doesn’t say which part is wrong, so the cause is your best clue.
+
+## An example
+
+Here, someone wants to make a plan and gives `ae` only the snapshot.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <snapshot-hash>
+```
+
+</File>
+</Files>
+
+`ae plan` also needs a registry, so the cause is `missing_option`.
+
+## How to fix it
+
+Put `--help` after the command to see what it takes.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --help
+```
+
+</File>
+</Files>
+
+<Output text={"Usage: ae plan --snapshot <hash> --registry <hash> [--time-limit <duration>]\n               [--stage <cells>] [--help]\nCompiles the site against a stored snapshot and registry dump into a plan.\n\u2026"} />
+
+Compare the `Usage` line with what you typed, one part at a time. You can leave out anything in square brackets. Everything else is required. Words in angle brackets, such as `<hash>`, are for you to replace, brackets included.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+The [command pages](/docs/latest/reference/commands/) have the same information with an example for each command.
+
+## What each cause means
+
+<Causes>
+<Cause name="missing_option">The command needs an option you didn’t give. Several commands need both `--servers` and `--server`, which are easy to mix up.</Cause>
+<Cause name="unknown_option">The command doesn’t have this option. Check the spelling. You also see this if `--json` comes after the command, because it belongs right after `ae`.</Cause>
+<Cause name="invalid_value">An option or a name has the wrong form. For `ae plan`, give the hash and not the path of the file. Finding codes need capitals, as in `ae explain AE3004`.</Cause>
+<Cause name="unexpected_argument">There’s an extra word on the line. An option may be missing its value, or a path with spaces may need quotes around it.</Cause>
+<Cause name="unknown_command">There’s no command with this name. Run `ae --help` to see them all.</Cause>
+<Cause name="missing_command">You typed `ae` without a command after it.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE1003`.

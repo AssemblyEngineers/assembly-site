@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const engine = (name: string) => JSON.parse(readFileSync(`src/docs/latest/engine/${name}.json`, 'utf8'));
 
@@ -95,16 +95,45 @@ test('smart punctuation leaves option names alone', async ({ page }) => {
   await expect(options).toHaveText(['--snapshot', '--registry', '--time-limit', '--stage']);
 });
 
-test('the hand-written reference pages list what the engine has', async ({ page }) => {
+test('the hand-written command page lists what the engine has', async ({ page }) => {
   await page.goto('/docs/latest/reference/commands/plan/');
   const plan = engine('commands').find(({ name }: { name: string }) => name === 'ae plan');
   const options = plan.options.map(({ name }: { name: string }) => name).filter((name: string) => name !== '--help');
   await expect(page.getByRole('region', { name: 'Options' }).locator('td:first-child code')).toHaveText(options);
+});
 
-  await page.goto('/docs/latest/reference/findings/ae3004/');
-  const conflict = engine('findings').find(({ code }: { code: string }) => code === 'AE3004');
-  const causes = await page.getByRole('region', { name: 'Causes' }).locator('td:first-child').allTextContents();
-  expect(causes.map((cause) => cause.trim()).sort()).toEqual([...conflict.causes].sort());
+test('the hand-written finding pages say what the engine says', async ({ page }) => {
+  const known = new Map(engine('findings').map((finding: { code: string }) => [finding.code, finding]));
+  for (const file of readdirSync('src/docs/latest/pages/reference/findings')) {
+    const code = file.replace('.mdx', '').toUpperCase();
+    const { causes, severity, downgradable } = known.get(code) as { causes: string[]; severity: string; downgradable: boolean };
+    await page.goto(`/docs/latest/reference/findings/${code.toLowerCase()}/`);
+    const listed = await page.locator('.cause-list dt').allTextContents();
+    expect(listed.map((cause) => cause.trim()).sort(), code).toEqual([...causes].sort());
+    const fact = (label: string) => page.locator('.facts div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
+    await expect(fact('Severity'), code).toHaveText(severity === 'error' ? 'Error' : 'Warning');
+    await expect(fact('Can be downgraded'), code).toHaveText(downgradable ? 'Yes' : 'No');
+  }
+});
+
+test('a made finding page shows no raw template, and its fix comes before the full explanation', async ({ page }) => {
+  await page.goto('/docs/latest/reference/findings/ae5006/');
+  await expect(page.locator('article pre').first()).toHaveText('The plan <plan id> cannot be read: <cause>.');
+  await expect(page.locator('article h2')).toHaveText(['What you see', 'How to fix it', 'Causes', 'An example that raises it', 'The full explanation']);
+  const explanation = page.locator('details.explanation');
+  await expect(explanation).not.toHaveAttribute('open');
+  await explanation.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(explanation.locator('p').first()).toBeVisible();
+});
+
+test('the list of findings starts with the common ones and jumps to each family', async ({ page }) => {
+  await page.goto('/docs/latest/reference/findings/');
+  await expect(page.locator('article h2').first()).toHaveText('Common findings');
+  await expect(page.locator('.common a')).toHaveCount(readdirSync('src/docs/latest/pages/reference/findings').length);
+  await expect(page.locator('.codes a')).toHaveCount(engine('findings').length);
+  await page.getByRole('link', { name: 'AE5 Planning' }).click();
+  await expect(page.getByRole('heading', { name: 'Planning', exact: true })).toBeInViewport();
 });
 
 test('the menu folds findings and opens the family of the page', async ({ page }) => {

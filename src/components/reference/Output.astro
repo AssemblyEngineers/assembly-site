@@ -1,0 +1,30 @@
+---
+/** What the engine prints. Long lines wrap, as they do in a terminal. A part in <angle brackets> varies. */
+import File from '../File.astro';
+import Files from '../Files.astro';
+
+interface Props {
+  text: string;
+  /** The title of the box. */
+  name?: string;
+}
+
+const { text, name = 'Terminal' } = Astro.props;
+const parts = text.split(/(<[^<>]+>)/);
+---
+
+<Files>
+  <File name={name}>
+    <pre class="code output" data-lang="text" tabindex="0">{parts.map((part, i) => (i % 2 ? <span>{part}</span> : part))}</pre>
+  </File>
+</Files>
+
+<style>
+  .output {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  span {
+    color: var(--code-name);
+  }
+</style>

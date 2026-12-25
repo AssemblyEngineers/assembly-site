@@ -17,7 +17,8 @@ import Diagram from '../../../../../components/Diagram.astro';
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import SharedRow from '../../../../../components/SharedRow.astro';
-import Table from '../../../../../components/Table.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
 
 ## What you see
 
@@ -124,14 +125,10 @@ cells path {
 
 ## What the cause means
 
-<Table label="Causes" cols="22-78" first="cause">
-
-| Cause | Meaning |
-| --- | --- |
-| structure | Two structural elements claim the same block, like overlapping floors. |
-| envelope | Two envelopes assign different contents to the same block. |
-| earth | Two solid fills assign different terrain blocks to the same position. |
-
-</Table>
+<Causes>
+<Cause name="structure">Two structural elements claim the same block, like overlapping floors.</Cause>
+<Cause name="envelope">Two envelopes assign different contents to the same block.</Cause>
+<Cause name="earth">Two solid fills assign different terrain blocks to the same position.</Cause>
+</Causes>
 
 You can also view this reference in your terminal with `ae explain AE3004`.

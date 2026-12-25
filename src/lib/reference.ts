@@ -2,6 +2,8 @@
  * The reference pages of each version, made from the engine's own data. A page
  * in the version's pages folder with the same address takes the place of a made one.
  */
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Doc } from './docs';
 import type { Version } from './versions';
 
@@ -53,6 +55,13 @@ function mustMatch(what: string, file: string, noted: string[], known: string[])
   if (extra.length) throw new Error(`${file} describes the ${what} ${extra.join(', ')}, which the engine doesn't have`);
 }
 
+/** The findings with a page written by hand, whose title and description are in that page. */
+function writtenFindings(version: Version): string[] {
+  const folder = join(process.cwd(), 'src/docs', version.id, 'pages/reference/findings');
+  const files = existsSync(folder) ? readdirSync(folder) : [];
+  return files.filter((file) => /^ae\d{4}\.mdx$/.test(file)).map((file) => file.slice(0, -4).toUpperCase());
+}
+
 type Folder<T> = Record<string, T>;
 const files = {
   commands: import.meta.glob<EngineCommand[]>('../docs/*/engine/commands.json', { eager: true, import: 'default' }),
@@ -61,10 +70,11 @@ const files = {
     '../docs/*/commands.ts',
     { eager: true },
   ),
-  findingNotes: import.meta.glob<{ families: Record<string, string>; findingNotes: Record<string, [string, string]> }>(
-    '../docs/*/findings.ts',
-    { eager: true },
-  ),
+  findingNotes: import.meta.glob<{
+    families: Record<string, string>;
+    findingNotes: Record<string, [string, string]>;
+    nameSlots?: Record<string, string>;
+  }>('../docs/*/findings.ts', { eager: true }),
 };
 
 export const commandUrl = (name: string) => `/docs/latest/reference/commands/${name.replace(/^ae /, '').replaceAll(' ', '-')}/`;
@@ -80,12 +90,15 @@ function read(version: Version) {
   const engineCommands = from(files.commands, 'engine/commands.json');
   const findings = from(files.findings, 'engine/findings.json');
   const { commandNotes, exitStatuses } = from(files.commandNotes, 'commands.ts');
-  const { families, findingNotes } = from(files.findingNotes, 'findings.ts');
+  const { families, findingNotes, nameSlots = {} } = from(files.findingNotes, 'findings.ts');
   const runnable = engineCommands.filter((command) => !command.subcommands.length);
   const folder = `src/docs/${version.id}`;
 
   mustMatch('command', `${folder}/commands.ts`, commandNotes.map(({ name }) => name), runnable.map(({ name }) => name));
-  mustMatch('finding', `${folder}/findings.ts`, [...Object.keys(findingNotes), 'AE3004'], findings.map(({ code }) => code));
+  const written = writtenFindings(version);
+  const twice = written.filter((code) => findingNotes[code]);
+  if (twice.length) throw new Error(`${folder}/findings.ts describes ${twice.join(', ')}, which has a page of its own`);
+  mustMatch('finding', `${folder}/findings.ts`, [...Object.keys(findingNotes), ...written], findings.map(({ code }) => code));
 
   /** The commands that do something, in the order of their pages. */
   const commands: Command[] = commandNotes.map((notes) => ({
@@ -132,7 +145,7 @@ function read(version: Version) {
           { label: 'In the terminal', value: 'ae explain <code>', mono: true },
         ],
       },
-      contents: ['Reading a finding', ...Object.values(families)].map(heading),
+      contents: ['Common findings', 'Reading a finding', ...Object.values(families)].map(heading),
     },
   ];
 
@@ -190,15 +203,21 @@ function read(version: Version) {
           { label: 'Can be downgraded', value: entry.downgradable ? 'Yes' : 'No', mono: false },
         ],
       },
-      contents: ['What you see', 'How to fix it', entry.fixes && 'Automatic fixes', 'Example', 'Details']
-        .filter((text) => typeof text === 'string')
-        .map(heading),
+      contents: [
+        heading('What you see'),
+        heading('How to fix it'),
+        entry.fixes && heading('Automatic fixes'),
+        entry.causes.length > 1 && heading('Causes'),
+        { text: 'An example that raises it', slug: 'example' },
+        { text: 'The full explanation', slug: 'details' },
+      ].filter((entry) => typeof entry === 'object'),
     }));
 
   return {
     commands,
     families,
     exitStatuses,
+    nameSlots,
     docs: [...indexes, ...commandDocs, ...findingDocs],
     /** Every command's name, longest first, so that a search finds `ae fetch registry` before `ae fetch`. */
     names: engineCommands
@@ -206,6 +225,7 @@ function read(version: Version) {
       .filter((name) => name !== 'ae')
       .sort((a, b) => b.length - a.length),
     codes: new Set(findings.map(({ code }) => code)),
+    warnings: new Set(findings.filter(({ severity }) => severity === 'warning').map(({ code }) => code)),
   };
 }
 
@@ -266,9 +286,50 @@ export function pieces(text: string, version: Version, finding?: Finding): Piece
   return found;
 }
 
+/** A finding's message, with what the engine fills in as <words in angle brackets>. A finding's only cause is filled in. */
+export function filledMessage({ code, causes, message }: Finding, version: Version): string {
+  const { nameSlots } = referenceOf(version);
+  const words: Record<string, string> = { name: nameSlots[code] ?? 'name', type: 'block type' };
+  return message.replace('{cause}', causes.length === 1 ? causes[0] : '<cause>').replace(/\{(\w+)\}/g, (_, slot) => `<${words[slot] ?? slot}>`);
+}
+
+/**
+ * What the catalog says each cause is, where it says so in words that stand on their own, such as
+ * "row_length is a row that is longer or shorter than the first". A cause that shares its
+ * definition with others, or whose definition leans on the sentence before, is left out.
+ */
+export function causeMeanings({ causes, explanation }: Finding): Map<string, string> {
+  const any = [...causes].sort((a, b) => b.length - a.length).join('|');
+  const start = new RegExp(`(^|[:;,] | and | or )((?:${any})(?:(?:, and |, | and | or )(?:${any}))*) (?:(is|are|means?) )?`, 'g');
+  /** Another cause that the sentence goes on to, in words the pattern above doesn't know. */
+  const next = new RegExp(`(?:,|,? and) (?:${any})\\b`);
+  const found = new Map<string, string>();
+  for (const sentence of explanation.split(/(?<=\.) (?=[A-Za-z])/)) {
+    const marks: { from: number; to: number; causes: string[] }[] = [];
+    for (const match of sentence.matchAll(start)) {
+      const to = match.index + match[0].length;
+      // After "a is an x," the next one can do without its verb: "b a y, and c a z".
+      if (match[3] || (marks.length && /^(an?|one|two|the|no) /.test(sentence.slice(to))))
+        marks.push({ from: match.index, to, causes: match[2].match(new RegExp(any, 'g'))! });
+    }
+    marks.forEach(({ to, causes }, i) => {
+      const meaning = sentence
+        .slice(to, marks[i + 1]?.from)
+        .replace(/((?<!sha256): |; |, and the finding is |, placed at ).*$/, '')
+        .replace(/[.,;]?( and)?$/, '');
+      const whole = /^(an?|no|the|ids|entries) /.test(meaning) && !leaning.test(meaning);
+      if (causes.length === 1 && whole && !found.has(causes[0]) && !next.test(meaning)) found.set(causes[0], meaning);
+    });
+  }
+  return found;
+}
+
+/** Words that mean something only after the sentence before. */
+const leaning = /\banother (type|form)\b|\bnames several\b|\bany other\b|\bthe two\b|\bno such (file|record)\b|\bholds one$|^the same\b/;
+
 /** Breaks an explanation before each sentence or clause that defines a cause, and wherever it runs long. */
 export function paragraphs(text: string, causes: string[]): string[] {
-  const starts = new RegExp(`^(?:${causes.join('|')})\\b`);
+  const starts = new RegExp(`^(?:For )?(?:${causes.join('|')})\\b`);
   const found: string[] = [];
   for (const sentence of text.split(new RegExp(`(?<=[.]) (?=[A-Z]|(?:${causes.join('|')})\\b)|(?<=;) (?=(?:${causes.join('|')}) (?:is|means)\\b)`))) {
     const last = found.at(-1);
