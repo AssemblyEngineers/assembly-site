@@ -326,7 +326,7 @@ To remove a wall you’ve already applied, change its block to `minecraft:air` a
 
 Some of this the engine checks. The rest is only a request in a text file, and it’s worth knowing which is which.
 
-### The engine checks these
+### What the engine checks
 
 - Nothing outside the site’s `bounds` can be planned.
 - Protected blocks stay as they are. See [protection](/docs/latest/reference/language/protection/).
@@ -334,7 +334,7 @@ Some of this the engine checks. The rest is only a request in a text file, and i
 - An apply stops if the world has changed where the plan would build.
 - A server that isn’t marked as a sandbox needs a saved review of the plan’s renders. If a render changes after the review, you have to review it again.
 
-### Your instructions only ask for these
+### What the engine doesn’t check
 
 - The engine can’t tell an agent from a person. `ae apply` doesn’t stop to ask “are you sure?”
 - Anyone who can read `servers.json` and its key can apply a plan.
