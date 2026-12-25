@@ -1,0 +1,25 @@
+# The water gate, standing on the lake bed.
+cells west_post {
+  box = { min = [94, 56, 82] max = [94, 71, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells east_post {
+  box = { min = [102, 56, 82] max = [102, 71, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells tie {
+  box = { min = [93, 70, 82] max = [103, 70, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells lintel {
+  box = { min = [92, 72, 82] max = [104, 72, 82] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells cap {
+  box = { min = [91, 73, 82] max = [105, 73, 82] }
+  block = "minecraft:blackstone"
+}

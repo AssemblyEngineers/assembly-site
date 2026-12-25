@@ -45,12 +45,40 @@ Pages can use these components:
 - `Table`: a Markdown table with set column widths
 - `Diagram`: a drawing with its Mermaid source
 - `Callout` and `Stills`
+- `PlanViewer`: an example site in 3D beside its source. See [Examples](#examples)
 
 Link to other pages as `/docs/latest/...`. In an older version, those links lead to that version's pages.
 
 Put option names in backticks. Elsewhere, `--` turns into a dash.
 
 The build writes a Markdown copy of each page at the same address with `.md`, and lists the copies in `/llms.txt`.
+
+## Examples
+
+`examples/` holds small sites that the real engine plans. The top of `scripts/examples.mjs` lists what each one's `example.json` can say. A page shows an example with:
+
+```mdx
+<PlanViewer name="teahouse" alt="A teahouse on the shore of a lake." open="teahouse.ae" />
+```
+
+After you add or change an example, export its plan and commit what that writes to `src/data/plans`:
+
+```sh
+export AE=~/engine/ae                       # the engine's program
+export PYTHON=~/venv/bin/python             # with numpy, for examples in the valley
+export EARTHWORKS=~/earthworks.jar          # for examples that use Earthworks
+node scripts/examples.mjs --export teahouse # every example when you name none
+```
+
+Building the site reads those files and runs no engine. It stops when a page shows an example that has no export, or whose files have changed since. The export also draws the picture that shows before the viewer loads, so it needs the Chromium that the tests use.
+
+Without `--export`, the script only checks that every example still plans and reports the findings it should.
+
+- `scripts/blocks.mjs` gives each block its colors and shape. The export stops at a block it doesn't know. Export every example again after a change there.
+- `scripts/export-plan.mjs` cuts the world to the plan's surroundings and packs it. `PlanData` in `src/scripts/plan-viewer-scene.ts` describes the format.
+- `src/scripts/plan-viewer-gl.ts` draws. The exported pictures use it too, so export again after a change to the light or the camera.
+
+Each example's design files are also served as `/examples/<name>.zip`.
 
 ## Reference pages
 
