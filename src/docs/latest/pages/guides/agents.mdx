@@ -98,9 +98,11 @@ Use these for every command. If the world looks out of date, say so and stop.
 4. Run: ae --json plan --snapshot e7a24b --registry 00bcae
 5. Read the findings on the last line. Exit status 0 does not mean there are
    none. Run ae explain on any code you don't know, fix the design, plan again.
-6. When findings is empty, render the plan and look at the picture:
+6. When findings is empty, or holds only warnings you can explain, render the
+   plan and look at the picture:
    ae render <plan> --assets ../assets.zip --view iso --image after
-7. Tell the person the plan id, what it builds, and anything you are unsure of.
+7. Tell the person the plan id, what it builds, any warnings that are left, and
+   anything you are unsure of.
 
 ## Rules of the language that are easy to miss
 - Block state goes in properties, not in the block name:
@@ -123,7 +125,7 @@ Use these for every command. If the world looks out of date, say so and stop.
 - Do not run ae component add.
 - Do not read or edit servers.json or any key.
 - Do not loosen a protection or widen the bounds in site.ae to make a finding
-  go away. Ask.
+  go away. Ask. The same goes for adding a downgrade.
 - Do not edit anything in .ae, data, index or receipts by hand.
 ```
 
@@ -202,18 +204,18 @@ With `--json`, the engine prints one JSON object per line. The last line has the
       "path": "stall.ae"
     },
     {
-      "cause": "newly_floating",
+      "cause": "built_in_air",
       "cells": [[14, -58, 12]],
-      "code": "AE4090",
+      "code": "AE4091",
       "column": 7,
       "line": 80,
-      "message": "The cells of lantern leave a component of blocks with no support.",
+      "message": "The cells of lantern leave a component of blocks in the air.",
       "name": "lantern",
       "path": "stall.ae"
     }
   ],
-  "path": ".ae/plans/p-06b8f448bc426191",
-  "plan_id": "p-06b8f448bc426191"
+  "path": ".ae/plans/p-a6c6c9dca5fbcb0e",
+  "plan_id": "p-a6c6c9dca5fbcb0e"
 }
 ```
 
@@ -222,7 +224,7 @@ With `--json`, the engine prints one JSON object per line. The last line has the
 
 Each finding names the file, the line, and the element. The second one lists the block that floats.
 
-Look at what else is there: a plan id. The engine saved a plan, and the command’s exit status was 0. The plan still can’t be applied, because both findings are errors. That’s why the instructions tell the agent to read `findings`.
+Look at what else is there: a plan id. The engine saved a plan, and the command’s exit status was 0. The plan still can’t be applied, because the first finding is an error. The second is a warning. It wouldn’t stop you, and you’d have a lantern hanging from nothing. That’s why the instructions tell the agent to read `findings`.
 
 `ae explain` says what a code means and what to do about it. It works offline.
 
@@ -230,11 +232,11 @@ Look at what else is there: a plan id. The engine saved a plan, and the command�
 <File name="Terminal">
 
 ```console
-$ ae explain AE4090
-AE4090 physical.unsupported_component
-severity: error
+$ ae explain AE4091
+AE4091 physical.floating_build
+severity: warning
 …
-remedy: Build a support under the component, join it to ground or to a block that stands on ground, or remove it in the same plan. …
+remedy: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.
 ```
 
 </File>
@@ -280,7 +282,7 @@ Same command, and now `findings` is empty:
 
 ### The picture
 
-An empty list means the plan has nothing in it that the engine objects to. It doesn’t mean the stall looks good. For that, somebody has to look.
+An empty list means the engine has nothing to say about the plan. It doesn’t mean the stall looks good. For that, somebody has to look.
 
 <Files>
 <File name="Terminal">
@@ -309,12 +311,13 @@ If your agent can open images, have it look before it hands over. Then look your
 | `AE3004` | Two files claim the same block. Put both elements in one file, or move one of them. |
 | `AE5271` | The site has no block pack. Add it yourself, then have the agent plan again. |
 | It deleted something, and the plan is clean | The old blocks will stay in the world. Have it bring the element back as `minecraft:air`. |
-| `AE4090` | Something floats. Have it query the ground height instead of guessing. |
+| `AE4091` | Its build floats. Have it query the ground height instead of guessing. |
+| `AE4090` | It cleared what holds up something else, such as half a tree. Have it take all of it, or leave it alone. |
 | The same finding again and again | Ask it to run `ae explain` and tell you what the finding means before it edits anything. |
 
 </Table>
 
-The [findings reference](/docs/latest/reference/findings/ae4090/) has a page for each code.
+The [findings reference](/docs/latest/reference/findings/) has a page for each code.
 
 ## When it deletes something
 

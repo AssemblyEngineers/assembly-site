@@ -208,8 +208,8 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-AE4090 newly_floating at teahouse.ae:176:7: The cells of upper_eaves leave a component of blocks with no support.
-planned: .ae/plans/p-4651ff5ff19502e1
+AE4091 built_in_air at teahouse.ae:176:7: The cells of upper_eaves leave a component of blocks in the air.
+planned: .ae/plans/p-1401ddd04cad4dfd
 ```
 
 </File>
@@ -217,19 +217,11 @@ planned: .ae/plans/p-4651ff5ff19502e1
 
 The first line is a <Term>finding</Term>. Read it from left to right: a code, a short name for the problem, where to look, and what’s wrong. Line 176 of `teahouse.ae` is where `upper_eaves` starts. The upper roof doesn’t touch anything.
 
-You still get a plan, so you can look at the problem in 3D as you just did. But the plan is blocked. If you try to apply it, `ae` refuses:
+This one is a warning. Some builds are meant to float, so `ae` would let you apply the plan, and you’d get a roof that hangs in the air. Don’t apply it yet.
 
-<Files>
-<File name="Answer">
+Other findings are errors. You still get a plan to look at, but `ae apply` refuses it with [`AE5002`](/docs/latest/reference/findings/ae5002/) until you fix them.
 
-```text
-AE5002 blocking at .ae/plans/p-4651ff5ff19502e1: The plan p-4651ff5ff19502e1 cannot be applied: blocking.
-```
-
-</File>
-</Files>
-
-The page for [`AE4090`](/docs/latest/reference/findings/ae4090/) explains the finding and how to fix it. Every code has a page like that, and `ae explain AE4090` gives you a short version in the terminal.
+The page for [`AE4091`](/docs/latest/reference/findings/ae4091/) explains the finding and how to fix it. Every code has a page like that, and `ae explain AE4091` gives you a short version in the terminal.
 
 </Step>
 <Step>

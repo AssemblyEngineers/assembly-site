@@ -2,6 +2,7 @@
 import { sectionLabel } from '../data/docs';
 import { allDocs, docLabel, docUrl } from './docs';
 import { glossaryOf, glossaryPage, pageLinks, termId } from './glossary';
+import { referenceOf } from './reference';
 import type { Version } from './versions';
 
 /** An answer written for words that builders search for. */
@@ -51,7 +52,7 @@ export async function searchData(version: Version): Promise<SearchData> {
       title: docLabel(doc),
       group: section === 'reference' ? (group === 'Language' ? 'Design language' : group) : sectionLabel(section),
       text: finding ? title : description || summary,
-      ...(finding && { finding: { code: finding.code, name: doc.entry?.name ?? '' } }),
+      ...(finding && { finding: { code: finding.code, name: referenceOf(version).findingNames.get(finding.code) ?? '' } }),
     };
   });
 

@@ -95,8 +95,8 @@ export const answers: Answer[] = [
   {
     words: ['float', 'floating', 'gravity', 'fall', 'falling'],
     title: 'The engine checks what holds a build up',
-    text: 'A plan reports a build that would float and, with the Vanilla block pack, blocks that would fall. `ae apply` refuses it until you fix them.',
-    pages: ['reference/findings/ae4090', 'reference/findings/ae4160'],
+    text: 'A plan warns you when part of your build floats, and you can apply it anyway. It’s blocked if it would leave something else in the world hanging or, with the Vanilla block pack, if blocks would fall.',
+    pages: ['reference/findings/ae4091', 'reference/findings/ae4090', 'reference/findings/ae4160'],
   },
   {
     words: ['forge', 'neoforge', 'paper', 'spigot', 'bukkit', 'fabric'],

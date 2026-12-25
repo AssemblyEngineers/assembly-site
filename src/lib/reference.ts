@@ -225,6 +225,8 @@ function read(version: Version) {
       .filter((name) => name !== 'ae')
       .sort((a, b) => b.length - a.length),
     codes: new Set(findings.map(({ code }) => code)),
+    /** The engine's name for each finding, by code. */
+    findingNames: new Map(findings.map(({ code, name }) => [code, name])),
     warnings: new Set(findings.filter(({ severity }) => severity === 'warning').map(({ code }) => code)),
   };
 }

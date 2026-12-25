@@ -20,29 +20,29 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 ## What you see
 
-<Output text={"AE5002 blocking at .ae/plans/p-d672af09eb02da15: The plan p-d672af09eb02da15 cannot be applied: blocking."} />
+<Output text={"AE5002 blocking at .ae/plans/p-3098d6e544ef8f68: The plan p-3098d6e544ef8f68 cannot be applied: blocking."} />
 
 The cause after the code tells you why. `blocking` is the one you’ll see most, and it means the plan had an error when you made it. A dry run shows the same finding.
 
 ## An example
 
-This shelter has a roof that floats.
+This clearing stops halfway up a tree.
 
-<PlanViewer name="finding-ae4090-broken" alt="A flat roof of spruce planks hangs in the air, four blocks above a floor of oak planks." open="shelter.ae" />
+<PlanViewer name="finding-ae4090-broken" alt="A square clearing in a meadow. The top of an oak hangs in the air above it, with its trunk gone." open="clearing.ae" />
 
-`ae plan` reports the floating roof and still prints a `planned:` line, so it’s easy to miss that something is wrong.
+`ae plan` reports the treetop left in the air and still prints a `planned:` line, so it’s easy to miss that something is wrong.
 
-<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at shelter.ae:6:7: The cells of roof leave a component of blocks with no support.\nplanned: .ae/plans/p-d672af09eb02da15\n$ ae apply p-d672af09eb02da15 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae/plans/p-d672af09eb02da15: The plan p-d672af09eb02da15 cannot be applied: blocking."} />
+<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at clearing.ae:1:7: The cells of clearing leave a component of blocks with no support.\nplanned: .ae/plans/p-3098d6e544ef8f68\n$ ae apply p-3098d6e544ef8f68 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae/plans/p-3098d6e544ef8f68: The plan p-3098d6e544ef8f68 cannot be applied: blocking."} />
 
 ## How to fix it
 
 A plan never changes after you make it. Whatever the cause, you nearly always fix the reason and then make a new plan.
 
-For `blocking`, scroll up to where you made the plan, or run `ae plan` again. Fix the findings it lists, starting with the first. [AE4090](/docs/latest/reference/findings/ae4090/) explains this one. With posts under the roof, the new plan has no findings and gets an ID of its own.
+For `blocking`, scroll up to where you made the plan, or run `ae plan` again. Fix the errors it lists, starting with the first. Warnings don’t block a plan, and `ae explain` tells you which is which. [AE4090](/docs/latest/reference/findings/ae4090/) explains this one. With the whole tree in the box, the new plan has no findings and gets an ID of its own.
 
-<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae/plans/p-bd998353b5126db3"} />
+<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae/plans/p-480a85483eae01f6"} />
 
-<PlanViewer name="finding-ae4090-fixed" alt="The same shelter with an oak log post under each corner of its roof." open="shelter.ae" />
+<PlanViewer name="finding-ae4090-fixed" alt="The same clearing with the whole oak gone." open="clearing.ae" />
 
 Apply the new ID. The old plan stays blocked, even though you fixed the design.
 

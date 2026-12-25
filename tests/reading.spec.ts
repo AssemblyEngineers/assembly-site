@@ -83,8 +83,10 @@ test.describe('search', () => {
       await expect(hits(page).first()).toContainText('AE3004');
       await expect(groups(page).first()).toHaveText('Findings');
     }
-    await field(page).fill('physical.unsupported');
-    await expect(hits(page).first()).toContainText('AE4090');
+    for (const [name, code] of [['physical.unsupported', 'AE4090'], ['physical.floating_build', 'AE4091'], ['physical.leaf_decay', 'AE4161']]) {
+      await field(page).fill(name);
+      await expect(hits(page).first()).toContainText(code);
+    }
     await field(page).fill('openssl');
     await expect(hits(page).first()).toHaveAttribute('href', '/docs/latest/guides/connect-a-server/#configure-the-mod');
     await expect(hits(page).first().locator('mark').first()).toHaveText(/openssl/);

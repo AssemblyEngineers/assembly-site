@@ -93,7 +93,7 @@ Earthworks is a separate jar, and it needs the vanilla block pack. The [Earthwor
 ```console
 ae component add \
   --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.0.jar
+  --file earthworks-0.1.4.jar
 ```
 
 </File>
@@ -103,7 +103,7 @@ ae component add \
 
 ```text
 added: vanilla_1_20_1 sha256:6e8ff446edd5e4865a86b431d252c118888e618480ece42beeefbd1a28fc579d
-added: earthworks sha256:22f1a417b18a6a192ec89ed4c011a43d309b7b5ddb2b79e5109a78315c09d17b
+added: earthworks sha256:fb5c3cb89bb63fd2548f80d8d9d837c8d60e269e140729f3aa0d9e3d266b4566
 ```
 
 </File>
@@ -189,7 +189,9 @@ The slopes are gentle unless you say otherwise: one block up for every three acr
 
 > Independent terrain checks passed for 1716 columns; cut 829, fill 691, vegetation removed 118, planted 29, retained trees 0.
 
-There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Near the end of the line, you’ll find `"job"` and a long code, which starts with `7fcfada8` for us. Copy all of yours.
+There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Near the end of the line, you’ll find `"job"` and a long code, which starts with `9e355ab9` for us. Copy all of yours.
+
+Until you accept the proposal, `ae plan` stops with `AE3005 absent`, because this ground has no saved result yet.
 
 </Step>
 <Step>

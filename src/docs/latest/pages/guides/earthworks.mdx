@@ -62,6 +62,24 @@ site valley {
 
 The engine writes down which files it loaded in `ae.lock`. Keep that file with your design.
 
+### Update it later
+
+`ae component add` won’t replace a version that’s already in `ae.lock`. It stops with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Take the `earthworks` line out of `ae.lock`, then add the new jar:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file earthworks-<version>.jar
+```
+
+</File>
+</Files>
+
+Going from 0.1.3 to 0.1.4, you keep the ground you’ve already accepted and don’t have to solve it again.
+
+### Pick the right world
+
 Use a world with natural ground. In a superflat world there’s no stone under the soil for Earthworks to copy, and it refuses.
 
 ## Level a pad for a cabin
@@ -182,29 +200,33 @@ The ground and the cabin are now in one plan:
 </Step>
 </Steps>
 
-If you skip the solve, the plan still finishes. It has a warning, and the ground stays where it was:
+If you skip the solve, there’s no plan. A new earthwork holds up the whole site until you’ve solved and accepted it:
 
 <Files>
 <File name="Output">
 
 ```text
-AE5007 sets_no_cells at ground.ae:1:11: hillside wrote nothing: sets_no_cells.
+AE3005 absent at ground.ae:1:11: The solved data for hillside is absent.
+Planning is waiting for a solve.
 ```
 
 </File>
 </Files>
 
-If you change the earthwork after accepting, planning stops until you solve again:
+The same happens if you change the earthwork after accepting, until you solve again:
 
 <Files>
 <File name="Output">
 
 ```text
 AE3005 stale at ground.ae:1:11: The solved data for hillside is stale.
+Planning is waiting for a solve.
 ```
 
 </File>
 </Files>
+
+`ae solve --stale` solves everything that’s waiting, new or changed. You still accept each result yourself.
 
 ## Cut terraces
 

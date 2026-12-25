@@ -38,7 +38,6 @@ The documentation was written without a Minecraft server and without opening Stu
 
 - The output of `ae fetch`, `ae apply`, and `ae rollback` in the first plan guide came from the real `ae` talking to a stand-in server. In the recipes, the output of applies, rollbacks, and `ae index` came from the engine's own tests and source.
 - The Studio guides and the tour of the sample take their labels from Studio's source.
-- The Earthworks pages say 0.1.0, but the examples were solved with 0.1.1. The sample on `/extensions/earthworks/` uses the heights of a flat world, and Earthworks refused a flat world when we tried one.
 - The path of the block pack in `block-states.mdx` and `ae4160.mdx` comes from the installer, and `ae4160.mdx` names version 0.5.0.
 - The 3D viewer was only tried in Chromium. Try Safari, Firefox, and a phone.
 - The links under each page to report a problem or edit it work once this repository is public.

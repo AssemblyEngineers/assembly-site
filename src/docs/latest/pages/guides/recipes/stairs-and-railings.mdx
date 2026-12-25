@@ -14,7 +14,7 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 
-A flight of stairs is one row per step. Each row needs something under it, because blocks that only touch at an edge don’t hold each other up.
+A flight of stairs is one row per step. Each row needs something under it, because the engine doesn’t count blocks that only touch at an edge as holding each other up.
 
 <PlanViewer name="recipe-stairs" alt="A stone porch with three wide steps up its south side and an oak railing around the other three" open="porch.ae" />
 
@@ -36,7 +36,7 @@ AE5271 undescribed_state at porch.ae:17:7: The state of minecraft:stone_brick_st
 
 `facing` is the way you walk to climb. These steps go up toward the north, so they all have `facing = north`. Each step is one block higher and one block closer to the porch than the last.
 
-`fill_low` and `fill_high` are the stone underneath. Leave them out and the steps would float, with [AE4090](/docs/latest/reference/findings/ae4090/).
+`fill_low` and `fill_high` are the stone underneath. Leave them out and the plan warns you that the steps float, with [AE4091](/docs/latest/reference/findings/ae4091/).
 
 If all the stairs in a run are straight, you can skip the pack and write `shape = straight` next to `facing`. Fences would need all four sides written out, so the pack is less work.
 
