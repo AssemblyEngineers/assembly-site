@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { glob } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { select } from 'hast-util-select';
+import { select, selectAll } from 'hast-util-select';
 import { toText } from 'hast-util-to-text';
 import rehypeParse from 'rehype-parse';
 import rehypeRemark from 'rehype-remark';
@@ -30,6 +30,8 @@ const handlers = {
     if (file === undefined || file === 'Diagram' || file === 'Mermaid') return children;
     return [paragraph(`${file}:`), ...children];
   },
+  // The definition of a glossary word, which the word links to.
+  span: (state, node) => (has(node, 'term-tip') ? [] : state.all(node)),
   svg: (_state, node) => (node.properties.ariaLabel ? paragraph(node.properties.ariaLabel) : []),
   button: () => [],
 };
@@ -43,9 +45,9 @@ async function convert(html, site, path) {
   const tree = unified().use(rehypeParse).parse(html);
   const text = (selector) => toText(select(selector, tree)).trim();
   const article = select('article.prose', tree);
-  const facts = select('dl.facts', tree)
-    .children.filter((node) => node.tagName === 'div')
-    .map((node) => `- ${toText(select('dt', node))}: ${toText(select('dd', node))}`);
+  const facts = selectAll('dl.facts > div', tree).map((node) =>
+    `- ${toText(select('dt', node))}: ${toText(select('dd', node))}`,
+  );
   const code = select('.finding-code', tree);
   const title = [code && toText(code), text('h1')].filter(Boolean).join(': ');
   const description = text('.doc-description');
@@ -54,7 +56,7 @@ async function convert(html, site, path) {
   return {
     title,
     description,
-    markdown: `# ${title}\n\n${description}\n\n${facts.join('\n')}\n\nPage: ${new URL(path, site)}\n\n${absolute}`,
+    markdown: `# ${title}\n\n${description}\n\n${facts.length ? `${facts.join('\n')}\n\n` : ''}Page: ${new URL(path, site)}\n\n${absolute}`,
   };
 }
 

@@ -1,0 +1,77 @@
+---
+/** The words of one group of the glossary, each with its meaning and where to read on. */
+import { glossaryOf, pageLinks, termId, versionAt, type TermGroup } from '../lib/glossary';
+import Marked from './reference/Marked.astro';
+
+interface Props {
+  group: TermGroup;
+}
+
+const version = versionAt(Astro.url.pathname);
+const terms = await Promise.all(
+  glossaryOf(version)
+    .filter((term) => term.group === Astro.props.group)
+    .map(async (term) => ({ term, links: (await pageLinks(version, term.pages, term.link)).slice(0, 2) })),
+);
+---
+
+<dl class="glossary">
+  {
+    terms.map(({ term, links }) => (
+      <div id={termId(term)}>
+        <dt>{term.name}</dt>
+        <dd>
+          <p><Marked text={term.text} /></p>
+          {links.length > 0 && (
+            <p class="more" data-pagefind-ignore>
+              {links.map(({ href, name }) => (
+                <><a href={href}>{name}</a>{' '}</>
+              ))}
+            </p>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .glossary > div {
+    display: grid;
+    grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+    gap: 4px 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 16px;
+  }
+  .glossary > div:target {
+    margin: 0 -14px;
+    padding: 16px 14px;
+    border-radius: 4px;
+    background: var(--selected);
+  }
+  dt {
+    color: var(--text);
+  }
+  dd {
+    max-width: 36em;
+    color: var(--soft);
+    line-height: 1.6;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    font-size: 16px;
+  }
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+  @media (max-width: 640px) {
+    .glossary > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

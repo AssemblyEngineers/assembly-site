@@ -1,9 +1,80 @@
 ---
-/** A word from the glossary, explained where it is used. */
+/**
+ * A word from the glossary, explained where it is used. It links to the
+ * glossary, and its definition opens on hover and focus, or on the first tap.
+ */
+import { findTerm, termUrl, versionAt } from '../lib/glossary';
+import Marked from './reference/Marked.astro';
+
 interface Props {
   /** The glossary's name for it, when the text says it differently. */
   name?: string;
 }
+
+const html = (await Astro.slots.render('default')).trim();
+const word = Astro.props.name ?? html.replace(/<[^>]*>/g, '');
+const term = findTerm(versionAt(Astro.url.pathname), word);
+if (!term) throw new Error(`"${word}" on ${Astro.url.pathname} is not in the glossary. Add it to glossary.ts, or name a word that is there.`);
+
+/** A page can explain a word twice, and each explanation needs an id of its own. */
+const counts = ((globalThis as any).termCounts ??= new WeakMap<Request, number>()) as WeakMap<Request, number>;
+const count = (counts.get(Astro.request) ?? 0) + 1;
+counts.set(Astro.request, count);
+const id = `term-${count}`;
 ---
 
-<slot />
+<span class="term" data-term><a href={termUrl(term)} aria-describedby={id} set:html={html} /><span class="term-tip" id={id} role="tooltip" popover="manual" data-pagefind-ignore><Marked text={term.text} /></span></span>
+
+<style is:global>
+  .term {
+    position: relative;
+  }
+  .prose .term > a {
+    color: inherit;
+    text-decoration: underline dotted var(--line-input);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .prose .term > a:hover {
+    color: var(--text);
+    text-decoration-color: var(--link);
+  }
+  .term-tip {
+    width: max-content;
+    max-width: min(340px, calc(100vw - 32px));
+    margin: 0;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--control);
+    box-shadow:
+      0 0 0 1px var(--line-input),
+      0 12px 32px rgb(0 0 0 / 50%);
+    color: var(--soft);
+    font: 400 16px/1.5 var(--sans);
+    letter-spacing: 0;
+    text-align: left;
+    text-wrap: pretty;
+    white-space: normal;
+  }
+  .term-tip:popover-open {
+    position: fixed;
+    inset: auto;
+  }
+  .term-tip[data-tapped]::after {
+    content: 'Tap the word again to open the glossary.' / '';
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  /* Without scripts nothing places it, so it hangs under the line. */
+  @media (scripting: none) {
+    .term:is(:hover, :focus-within) > .term-tip {
+      display: block;
+      position: absolute;
+      inset: 100% auto auto 0;
+      z-index: 4;
+    }
+  }
+</style>

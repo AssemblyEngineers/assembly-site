@@ -9,4 +9,5 @@ interface Props {
 const { name, copy } = Astro.props;
 ---
 
-<div data-file={name} hidden data-copy-text={copy}><slot /></div>
+{/* The search leaves out a diagram's source. */}
+<div data-file={name} hidden data-copy-text={copy} data-pagefind-ignore={name === 'Mermaid' ? '' : undefined}><slot /></div>

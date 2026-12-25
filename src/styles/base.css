@@ -237,9 +237,15 @@ pre,
 }
 
 /* Without scripts, controls that would do nothing go away. */
+.no-js {
+  display: none;
+}
 @media (scripting: none) {
   .needs-js {
     display: none !important;
+  }
+  .no-js {
+    display: revert;
   }
 }
 

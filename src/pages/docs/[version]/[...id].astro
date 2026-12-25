@@ -6,6 +6,7 @@ import FindingPage from '../../../components/reference/FindingPage.astro';
 import DocsBar from '../../../components/DocsBar.astro';
 import DocsNav from '../../../components/DocsNav.astro';
 import OldVersion from '../../../components/OldVersion.astro';
+import PageFoot from '../../../components/PageFoot.astro';
 import VersionLinks from '../../../components/VersionLinks.astro';
 import { sectionLabel } from '../../../data/docs';
 import Base from '../../../layouts/Base.astro';
@@ -34,6 +35,8 @@ const neighbours = [
   { label: 'Previous', ...(previous ? link(previous) : { href: version.base, name: 'Overview' }) },
   ...(next ? [{ label: 'Next', ...link(next) }] : []),
 ];
+/** Names in code are long and have no spaces, so they may break after a dot, a slash or an underscore. */
+const breakable = (value: string) => value.split(/(?<=[./_])(?=\w)/);
 /** Search engines are sent to the latest version of a page. */
 const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
 ---
@@ -55,7 +58,7 @@ const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
     <div class="panel side">
       <div tabindex="0" role="region" aria-label="Section menu"><DocsNav version={version} section={section} current={doc.id} /></div>
     </div>
-    <main id="main" data-pagefind-body data-pagefind-filter={`version:${version.id}`}>
+    <main id="main" data-pagefind-body data-kind={finding ? 'finding' : 'page'} data-pagefind-filter={`kind[data-kind], version:${version.id}`}>
       <header class="panel drafting">
         <div class="intro">
           <div class="intro-text">
@@ -66,9 +69,18 @@ const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
           </div>
           {picture && <img class:list={['wide', picture.size]} src={picture.src} alt="" />}
         </div>
-        <dl class="facts">
-          {facts.map(({ label, value, mono }) => <div><dt>{label}</dt><dd class:list={{ mono }}>{value}</dd></div>)}
-        </dl>
+        {
+          facts.length > 0 && (
+            <dl class="facts">
+              {facts.map(({ label, value, mono }) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd class:list={{ mono }}>{mono ? breakable(value).map((part) => <>{part}<wbr /></>) : value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
       </header>
       <article class="panel prose">
         <VersionLinks version={version}>
@@ -79,6 +91,7 @@ const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
           {doc.index === 'findings' && <FindingIndex version={version} />}
         </VersionLinks>
       </article>
+      <PageFoot doc={doc} />
       <nav class="next" aria-label="Next pages" data-pagefind-ignore>
         {neighbours.map(({ label, href, name }) => <a class="panel" href={href}><span>{label}</span>{name}</a>)}
       </nav>
@@ -91,6 +104,10 @@ const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
     </div>
   </div>
 </Base>
+
+<script>
+  import '../../../scripts/docs-page';
+</script>
 
 <style>
   .menu {
@@ -231,6 +248,7 @@ const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
     box-shadow: 0 0 0 1px var(--line);
   }
   .facts div {
+    min-width: 0;
     padding: 16px 18px;
     background: var(--panel);
   }
@@ -247,6 +265,7 @@ const current = (await allDocs(latest)).find(({ id }) => id === doc.id);
     margin-top: 2px;
     font-size: 16px;
     line-height: 1.4;
+    overflow-wrap: anywhere;
   }
   .facts dd.mono {
     font-size: 15px;

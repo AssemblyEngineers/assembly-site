@@ -44,14 +44,15 @@ test.describe('with two versions', () => {
   });
 
   test('search finds pages of its own version only', async ({ page }) => {
-    const results = page.locator('[data-text-results] a, [data-group] a:visible');
+    const search = page.getByRole('dialog', { name: 'Search the documentation' });
     for (const [version, own, other] of [['latest', 'quokka', 'zygomorphic'], ['0.1', 'zygomorphic', 'quokka']]) {
-      await page.goto(`/docs/${version}/`);
-      await page.getByRole('searchbox').fill(own);
-      await expect(results).toHaveCount(1);
-      await expect(results).toHaveAttribute('href', new RegExp(`^/docs/${version}/`));
-      await page.getByRole('searchbox').fill(other);
-      await expect(page.locator('[data-none]')).toBeVisible();
+      await page.goto(`/docs/${version}/guides/first-plan/`);
+      await page.keyboard.press('/');
+      await search.getByRole('searchbox').fill(own);
+      await expect(search.locator('.hit:visible')).toHaveCount(1);
+      await expect(search.locator('.hit:visible')).toHaveAttribute('href', new RegExp(`^/docs/${version}/`));
+      await search.getByRole('searchbox').fill(other);
+      await expect(search.locator('[data-search-none]')).toBeVisible();
     }
   });
 

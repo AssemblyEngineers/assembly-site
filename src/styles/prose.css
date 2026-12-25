@@ -1,6 +1,8 @@
 /* The body of a documentation page. */
 .prose {
   padding: clamp(28px, 3.6vw, 56px) clamp(20px, 3.6vw, 56px);
+  /* Paths and names in code can be longer than a phone is wide. */
+  overflow-wrap: break-word;
 }
 .prose > * + * {
   margin-top: 20px;
@@ -89,4 +91,77 @@
 .prose .showing p {
   font-size: 17px;
   line-height: 1.55;
+}
+
+/* Places in a command that the reader can fill in, and the form under it (src/scripts/command-values.ts) */
+.fill {
+  cursor: text;
+  text-decoration: underline dashed var(--line-input);
+  text-underline-offset: 4px;
+}
+.fill[data-filled] {
+  color: var(--ground);
+  text-decoration: none;
+}
+.prose .fill-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px 10px 22px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+.fill-form label {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 340px;
+  white-space: nowrap;
+}
+.fill-form input {
+  flex: 1;
+  width: 0;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line-input);
+  color: var(--text);
+  font: 14px/1.5 var(--mono);
+}
+.fill-form input[aria-invalid] {
+  box-shadow: inset 0 0 0 1px var(--building);
+}
+.prose .fill-form p {
+  order: 1;
+  flex: 1 1 100%;
+  color: var(--code-number);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.fill-form button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+}
+.fill-form button:hover {
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .fill-form label {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .fill-form label span {
+    flex: 0 0 96px;
+  }
 }

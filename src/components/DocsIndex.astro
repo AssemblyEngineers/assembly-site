@@ -1,13 +1,15 @@
 ---
-/** The first page of a version's documentation, with the search. */
+/**
+ * The first page of a version's documentation: where to start, and every page.
+ * The slot named project takes a picture of the teahouse, such as a PlanViewer.
+ */
 import CodeBlock from './CodeBlock.astro';
 import DocsBar from './DocsBar.astro';
 import File from './File.astro';
 import Files from './Files.astro';
-import { firstPlan, howPlansWork, insideExtension } from '../data/site';
 import Base from '../layouts/Base.astro';
 import { allDocs, docLabel, docUrl, type Doc } from '../lib/docs';
-import { latest, type Version } from '../lib/versions';
+import { type Version } from '../lib/versions';
 import OldVersion from './OldVersion.astro';
 
 interface Props {
@@ -16,10 +18,21 @@ interface Props {
 
 const { version } = Astro.props;
 const docs = await allDocs(version);
-/** The version's own page at an address of the latest. An old version may not have it. */
-const page = (url: string) => docs.find((doc) => `${latest.base}${doc.id}/` === url);
-const start = page(firstPlan);
-const plans = page(howPlansWork);
+/** The first of these pages that the version has. */
+const page = (...ids: string[]) => ids.map((id) => docs.find((doc) => doc.id === id)).find((doc) => doc !== undefined);
+const link = (doc?: Doc) => doc && docUrl(doc);
+const start = page('guides/first-plan');
+const plans = page('concepts/how-plans-work');
+const extension = page('extensions/inside-an-extension');
+
+/** Where each promise in the introduction leads. */
+const routes = {
+  structures: link(page('guides/teahouse/walls-and-roof', 'guides/gallery', 'guides/first-plan')),
+  terrain: link(page('guides/teahouse/shape-the-ground', 'guides/earthworks')) ?? '/extensions/earthworks/',
+  extensions: link(extension) ?? '/extensions/',
+};
+
+const project = ['walls-and-roof', 'on-the-shore', 'shape-the-ground'].flatMap((name) => page(`guides/teahouse/${name}`) ?? []);
 
 const steps = [
   {
@@ -35,20 +48,19 @@ const steps = [
 ] as const;
 
 const cards = [
-  { doc: start, icon: '/art/icon-plan.svg', text: 'Build a small stone platform from the CLI, apply it, and roll it back.' },
-  { doc: plans, icon: '/art/icon-review.svg', text: 'See how the engine computes, verifies, and applies block changes.' },
-  { doc: page(insideExtension), icon: '/art/icon-agent.svg', text: 'Add a new element kind in Java with a complete working example.' },
-].flatMap(({ doc, ...card }) => (doc ? [{ doc, ...card }] : []));
+  { doc: !project.length && start, icon: '/art/icon-plan.svg' },
+  { doc: page('guides/gallery'), icon: '/art/icon-review.svg' },
+  { doc: page('reference/language'), icon: '/art/icon-draw.svg' },
+  { doc: page('guides/agents'), icon: '/art/icon-agent.svg' },
+  { doc: docs.find((doc) => doc.data.group === 'Use Studio') ?? page('guides/install-studio'), icon: '/marks/assembly-studio-dark.svg' },
+  { doc: extension, icon: '/marks/block-pack-dark.svg' },
+].flatMap(({ doc, icon }) => (doc ? [{ doc, icon }] : []));
 
-/** The index's own grouping. Pages with a card above are listed only while searching. */
+/** Every page by group. Commands, findings and the like stand behind their index. */
 const groupOf = (doc: Doc) =>
   ({ guides: doc.data.group, concepts: 'Concepts', extensions: 'Extensions', reference: 'Reference' })[doc.data.section];
-const carded = new Set(cards.slice(0, 2).map(({ doc }) => doc.id));
-const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
-  name,
-  pages,
-  searchOnly: pages.every((doc) => carded.has(doc.id)),
-}));
+const listed = docs.filter((doc) => doc.data.section !== 'reference' || doc.index || doc.id.split('/').length === 2);
+const groups = [...Map.groupBy(listed, groupOf)].map(([name, pages]) => ({ name, pages }));
 ---
 
 <Base
@@ -58,19 +70,19 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
 >
   <DocsBar version={version} />
   <OldVersion version={version} />
-  <main id="main" data-version={version.id}>
+  <main id="main">
     <section class="panel drafting hero">
       <div class="hero-text">
         <h1>Documentation</h1>
         <p class="lead lead-small">
-          <b>Build Minecraft megaprojects in code.</b> Start with a simple platform you can roll back, then move on to
-          terrain grading, structures, and custom extensions.
+          <b>Build Minecraft megaprojects in code.</b> Start with a simple platform you can roll back, then move on
+          to <a href={routes.structures}>structures</a>, <a href={routes.terrain}>terrain grading</a>, and{' '}
+          <a href={routes.extensions}>custom extensions</a>.
         </p>
         {start && <div><a class="button button-primary" href={docUrl(start)}>Make your first plan</a></div>}
-        <label class="field needs-js">
-          <span class="visually-hidden">Search the documentation</span>
-          <input id="search" type="search" placeholder="Search docs or paste a finding code" autocomplete="off" />
-        </label>
+        <a class="find needs-js" href="#search" id="search" data-search-open>
+          Search the documentation <kbd data-search-keys aria-hidden="true"></kbd>
+        </a>
       </div>
       <Files label="Choose a step">
         {
@@ -86,27 +98,47 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
       </Files>
     </section>
 
-    <div class="idle" data-idle>
-      <section aria-label="Start here" class="cards">
-        {
-          cards.map(({ doc, icon, text }) => (
-            <a class="panel card" href={docUrl(doc)}>
-              <img src={icon} alt="" />
-              <span class="lead lead-small">
-                <b>{doc.data.title}.</b> {text}
-              </span>
-              <span class="card-facts">
-                {doc.data.facts.slice(0, 2).map(({ label, value, mono }) => (
-                  <span>
-                    <span>{label}</span>
-                    <span class:list={{ mono }}>{value}</span>
-                  </span>
-                ))}
-              </span>
-            </a>
-          ))
-        }
-      </section>
+    {
+      project.length > 0 && (
+        <section class="panel project">
+          <div class="project-text">
+            <h2 class="lead">
+              <b>Build a teahouse.</b>
+              {project.length === 3 && ' Walls and a roof first, then a lake shore, then the ground around it.'}
+            </h2>
+            <ol>
+              {project.map((doc) => (
+                <li>
+                  <a href={docUrl(doc)}>
+                    <span>{doc.data.title}</span>
+                    <span>{doc.data.summary}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {Astro.slots.has('project') && (
+            <div class="project-picture">
+              <slot name="project" />
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    <section aria-label="Where to go next" class="cards">
+      {
+        cards.map(({ doc, icon }) => (
+          <a class="panel card" href={docUrl(doc)}>
+            <img src={icon} alt="" />
+            <span class="lead lead-small">
+              <b>{doc.data.title}.</b> {doc.data.summary}.
+            </span>
+          </a>
+        ))
+      }
+    </section>
+
       <section class="panel pipeline">
         <div>
           <h2 class="lead">
@@ -127,20 +159,14 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
           }
         </div>
       </section>
-    </div>
 
-    <div class="groups" aria-live="polite">
+    <div class="groups">
       {
-        groups.map(({ name, pages, searchOnly }) => (
-          <section class="panel" data-group data-search-only={searchOnly ? '' : undefined} hidden={searchOnly}>
+        groups.map(({ name, pages }) => (
+          <section class="panel">
             <h2>{name}</h2>
             {pages.map((doc) => (
-              <a
-                href={docUrl(doc)}
-                hidden={doc.data.section === 'reference' && !doc.index}
-                data-search-only={doc.data.section === 'reference' && !doc.index ? '' : undefined}
-                data-words={[docLabel(doc), doc.data.title, doc.data.summary, name].join(' ').toLowerCase()}
-              >
+              <a href={docUrl(doc)}>
                 <span>{docLabel(doc)}</span>
                 <span>{doc.data.summary}</span>
               </a>
@@ -148,20 +174,9 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
           </section>
         ))
       }
-      <section class="panel" data-text-results hidden>
-        <h2>In the text</h2>
-        <div></div>
-      </section>
     </div>
-    <p class="panel pad" data-none hidden>
-      No pages match that search. Try a command name like plan, or a finding code.
-    </p>
   </main>
 </Base>
-
-<script>
-  import '../scripts/docs-search';
-</script>
 
 <style>
   .hero {
@@ -185,8 +200,28 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
     line-height: 1;
     letter-spacing: -0.045em;
   }
-  .field input {
+  .find {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: 3px;
     background: var(--page);
+    box-shadow: inset 0 0 0 1px var(--line-input);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .find:hover {
+    color: var(--text);
+  }
+  kbd:empty {
+    display: none;
+  }
+  @media (hover: none) {
+    kbd {
+      display: none;
+    }
   }
   .step-picture {
     padding: 12px 16px 0;
@@ -203,20 +238,75 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
     font-size: 14px;
   }
 
-  .idle {
+  .project {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
+    padding: clamp(28px, 4vw, 56px) var(--gutter);
+  }
+  .project-text {
     display: flex;
     flex-direction: column;
-    gap: var(--gap);
+    gap: 24px;
+    min-width: 0;
   }
-  .cards {
+  .project-text h2 {
+    max-width: 24em;
+  }
+  .project-picture {
+    min-width: 0;
+  }
+  ol {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    column-gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: part;
+  }
+  li {
+    counter-increment: part;
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-content: start;
+    gap: 2px 16px;
+    height: 100%;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  li a::before {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    height: 36px;
+    background: #0d1428;
+    box-shadow: inset 0 0 0 1.5px #6f97ff;
+    color: #dbe5ff;
+    font: 15px/1 var(--mono);
+    content: counter(part) / '';
+  }
+  li span:first-child {
+    font-size: 21px;
+    letter-spacing: -0.015em;
+  }
+  li span:last-child {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--gap);
   }
   .card {
+    flex: 1 1 260px;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
     gap: 24px;
     padding: var(--pad-small);
     text-decoration: none;
@@ -228,24 +318,10 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
   .card img {
     align-self: flex-start;
     width: auto;
-    height: 84px;
+    height: 72px;
   }
   .card .lead {
     line-height: 1.35;
-  }
-  .card-facts {
-    margin-top: auto;
-    font-size: 15px;
-  }
-  .card-facts > span {
-    display: flex;
-    gap: 12px;
-    padding: 9px 0;
-    border-top: 1px solid var(--line);
-  }
-  .card-facts > span > span:first-child {
-    flex: 0 0 84px;
-    color: var(--muted);
   }
   .pipeline {
     display: grid;
@@ -285,7 +361,7 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
     font-size: clamp(23px, 2vw, 28px);
     letter-spacing: -0.025em;
   }
-  .groups :global(a) {
+  .groups a {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -295,16 +371,12 @@ const groups = [...Map.groupBy(docs, groupOf)].map(([name, pages]) => ({
     border-top: 1px solid var(--line);
     text-decoration: none;
   }
-  .groups :global(a span:first-child) {
+  .groups a span:first-child {
     flex: 0 0 190px;
   }
-  .groups :global(a span:last-child) {
+  .groups a span:last-child {
     flex: 1 1 230px;
     color: var(--muted);
     font-size: 16px;
-  }
-  .groups :global(mark) {
-    background: none;
-    color: var(--text);
   }
 </style>

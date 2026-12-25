@@ -65,30 +65,6 @@ test('extensions filter by kind and by words', async ({ page }) => {
   await expect(cards).toHaveCount(1);
 });
 
-test('documentation search finds titles, codes and words in the text', async ({ page }) => {
-  await page.goto('/docs/latest/guides/first-plan/');
-  await page.getByRole('link', { name: 'Search the documentation' }).click();
-  const search = page.getByRole('searchbox');
-  await expect(search).toBeFocused();
-
-  await search.fill('ae3004');
-  await expect(page.locator('[data-group] a:visible')).toHaveText(/AE3004/);
-  await expect(page.locator('[data-idle]')).toBeHidden();
-
-  await search.fill('path crossing a floor');
-  await expect(page.locator('[data-text-results] a[href="/docs/latest/reference/findings/ae3004/"]')).toBeVisible();
-
-  for (const unknown of ['zzzz', 'AE9999']) {
-    await search.fill(unknown);
-    await expect(page.locator('[data-none]')).toBeVisible();
-    await search.fill('gravel');
-    await expect(page.locator('[data-none]')).toBeHidden();
-  }
-  await search.fill('');
-  await expect(page.locator('[data-idle]')).toBeVisible();
-  await expect(page.locator('[data-none]')).toBeHidden();
-});
-
 test('smart punctuation leaves option names alone', async ({ page }) => {
   await page.goto('/docs/latest/reference/commands/plan/');
   const options = page.getByRole('region', { name: 'Options' }).locator('td:first-child code');
@@ -114,14 +90,6 @@ test('the menu folds findings and opens the family of the page', async ({ page }
   await expect(menu.locator('details[open]')).toHaveCount(1);
   await expect(menu.locator('[aria-current]')).toHaveText('AE5006');
   await expect(menu.locator('[aria-current]')).toBeInViewport();
-});
-
-test('documentation search lists commands and findings only once asked', async ({ page }) => {
-  await page.goto('/docs/latest/');
-  const links = page.locator('[data-group] a:visible');
-  await expect(links.filter({ hasText: /^AE\d/ })).toHaveCount(0);
-  await page.getByRole('searchbox').fill('would decay');
-  await expect(links).toHaveText(/AE4161/);
 });
 
 test.describe('without scripts', () => {

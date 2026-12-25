@@ -10,6 +10,7 @@ const pages = [
   '/docs/latest/guides/install-studio/',
   '/docs/latest/guides/connect-a-server/',
   '/docs/latest/concepts/how-plans-work/',
+  '/docs/latest/concepts/glossary/',
   '/docs/latest/extensions/inside-an-extension/',
   '/docs/latest/reference/commands/',
   '/docs/latest/reference/commands/plan/',
@@ -19,6 +20,7 @@ const pages = [
   '/docs/latest/reference/findings/ae2004/',
   '/docs/latest/reference/findings/ae8006/',
   '/docs/latest/reference/findings/ae3004/',
+  '/docs/latest/reference/findings/ae4090/',
   '/404.html',
 ];
 
@@ -37,3 +39,34 @@ for (const path of pages) {
     expect(errors).toEqual([]);
   });
 }
+
+test('no page of the documentation cuts text off', async ({ page, request }) => {
+  test.slow();
+  const { pages } = await (await request.get('/docs/latest/search.json')).json();
+  const cut: string[] = [];
+  for (const { url } of pages) {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    const found = await page.evaluate(() => {
+      const main = document.querySelector('main')!;
+      const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const bad = new Set<string>();
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text;
+        const parent = text.parentElement!;
+        if (!text.data.trim() || !parent.checkVisibility() || parent.closest('.visually-hidden')) continue;
+        range.selectNodeContents(text);
+        const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
+        // A box that scrolls may be wider inside. Any other box, up to its panel, has to hold its text.
+        for (let box: Element | null = parent; box && box !== main; box = box.parentElement) {
+          const { overflowX, display } = getComputedStyle(box);
+          if (overflowX === 'auto' || overflowX === 'scroll') break;
+          if (display !== 'inline' && right > box.getBoundingClientRect().right + 1) bad.add(text.data.trim().slice(0, 60));
+        }
+      }
+      return [...bad];
+    });
+    if (found.length) cut.push(`${url}: ${found.join(' | ')}`);
+  }
+  expect(cut).toEqual([]);
+});

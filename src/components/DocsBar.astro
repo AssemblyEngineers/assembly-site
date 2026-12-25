@@ -2,6 +2,7 @@
 import { sections, type SectionId } from '../data/docs';
 import { allDocs, docUrl } from '../lib/docs';
 import type { Version } from '../lib/versions';
+import DocsSearch from './DocsSearch.astro';
 import VersionMenu from './VersionMenu.astro';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
   /** The page's address in its version. None on the index. */
   page?: string;
   current?: SectionId;
-  /** Link to the search on the documentation index. */
+  /** Show the search field. The index has a larger one of its own. */
   search?: boolean;
 }
 
@@ -28,13 +29,16 @@ const tabs = sections.flatMap(({ id, label }) => {
   <VersionMenu version={version} page={page} />
   {
     search && (
-      <search class="needs-js">
-        <a class="find" href={`${version.base}#search`}>
-          Search the documentation
+      <search>
+        <a class="find" href={version.base} data-search-open>
+          <span class="needs-js">Search the documentation</span>
+          <kbd class="needs-js" data-search-keys aria-hidden="true" />
+          <span class="no-js">All documentation pages</span>
         </a>
       </search>
     )
   }
+  <DocsSearch version={version} />
 </div>
 
 <style>
@@ -72,12 +76,14 @@ const tabs = sections.flatMap(({ id, label }) => {
   nav {
     margin-right: auto;
   }
-  search {
+  .bar > search {
     flex: 1 1 220px;
   }
   .find {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     min-height: 44px;
     padding: 0 16px;
     border-radius: 3px;
@@ -90,9 +96,17 @@ const tabs = sections.flatMap(({ id, label }) => {
   .find:hover {
     color: var(--text);
   }
+  kbd:empty {
+    display: none;
+  }
+  @media (hover: none) {
+    kbd {
+      display: none;
+    }
+  }
   @media (min-width: 900px) {
-    search {
-      flex: 0 1 300px;
+    .bar > search {
+      flex: 0 1 320px;
     }
   }
   @media (max-width: 640px) {
