@@ -1,0 +1,310 @@
+---
+title: Shape ground with Earthworks
+description: Level a pad on a hillside, cut terraces, raise hills, and dig a pond, then solve the ground and plan it with your build.
+summary: Pads, terraces, hills, and ponds
+section: guides
+group: Write designs
+order: 2
+facts:
+  - { label: Requires, value: The Earthworks extension }
+  - { label: World, value: Natural ground with rock under it }
+  - { label: You write, value: The shape you want }
+  - { label: It works out, value: Slopes, soil, and plants }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+
+You’ve found the spot for a cabin, and it’s on a slope. You could write a box for every layer of dirt. With Earthworks you write “flat at Y 69 here, and don’t touch the trees over there,” and it works out the ground in between.
+
+Earthworks is an extension. It adds four kinds of element to your design files. An `earthwork` moves ground. A `landform`, a `water_body`, and a `terrace_edge` describe shapes for an `earthwork` to use, and do nothing alone.
+
+<Callout tone="careful" title="Earthworks isn’t published for download yet.">
+  This page shows how it works so you can plan ahead. If you already have the file, everything here runs with it. The [Earthworks page](/extensions/earthworks/) has an overview.
+</Callout>
+
+## Add it to your site
+
+Earthworks needs the block pack for Minecraft 1.20.1. Add both from your site folder, with the names of your own files:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file vanilla-1.20.1.jar --file earthworks-<version>.jar
+```
+
+</File>
+</Files>
+
+Then tell the site to use it:
+
+<Files>
+<File name="site.ae">
+
+```ae
+site valley {
+  language = 1
+  uses = ["earthworks"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
+}
+```
+
+</File>
+</Files>
+
+The engine writes down which files it loaded in `ae.lock`. Keep that file with your design.
+
+Use a world with natural ground. In a superflat world there’s no stone under the soil for Earthworks to copy, and it refuses.
+
+## Level a pad for a cabin
+
+<Steps>
+<Step>
+
+### Write the earthwork
+
+This hillside climbs about ten blocks. We want a flat pad at Y 69 with a cabin on it.
+
+<Files>
+<File name="ground.ae">
+
+```ae
+earthwork hillside {
+  areas = [
+    { box = { min = [16, 58, 126] max = [58, 84, 158] } }
+  ]
+  pads = [
+    { box = { min = [30, 58, 136] max = [42, 84, 148] } level = 69 }
+  ]
+  keep = [
+    { box = { min = [48, 58, 126] max = [58, 84, 158] } }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+}
+```
+
+</File>
+</Files>
+
+`areas` says where ground may move. Nothing outside it changes, and the new ground meets the old at its edge.
+
+`pads` are the flat parts. `level` is the Y of the top layer of ground, so a floor that replaces the grass goes at Y 69, and one laid on top goes at Y 70.
+
+`keep` is ground to leave alone. Here it’s the strip to the east.
+
+`cut_slope` and `fill_slope` set how steep the banks can be. `1` rises one block for each block across. `1/3` is the default, and it’s gentle: one block up for every three across.
+
+Leave room between the pad and the edge of the area. The banks need it.
+
+</Step>
+<Step>
+
+### Solve it
+
+Working out ground takes longer than checking a design, so it’s a separate step. Pass the same <Term>snapshot</Term> and registry that you plan with.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve hillside --component earthworks --solver earthwork \
+  --snapshot a9f24e --registry 00bcae
+```
+
+</File>
+</Files>
+
+The output is one long line of JSON. It includes a summary of what would move:
+
+<Files>
+<File name="Output">
+
+```text
+Independent terrain checks passed for 1419 columns; cut 249, fill 203, vegetation removed 36, planted 13, retained trees 0.
+```
+
+</File>
+</Files>
+
+This is only a proposal. It’s saved in a folder under `.ae/jobs`, and your design still uses the old ground.
+
+</Step>
+<Step>
+
+### Accept it
+
+In Studio, look at the proposal in **Review** and press **Accept**. [Shape ground in Studio](/docs/latest/guides/studio/shape-ground/) shows how.
+
+The command line has no accept command yet. Accepting means saving two files from the job’s folder into your site, so you can copy them. The folder’s name is `job` in the output.
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p data/solved data/stores/earthworks
+cp .ae/jobs/<job>/solution data/solved/hillside.solved
+cp -R .ae/jobs/<job>/store/hillside data/stores/earthworks/
+```
+
+</File>
+</Files>
+
+The two belong together. Always copy both from the same job, and keep the `data` folder with your design.
+
+</Step>
+<Step>
+
+### Plan it
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot a9f24e --registry 00bcae
+```
+
+</File>
+</Files>
+
+The ground and the cabin are now in one plan:
+
+<PlanViewer name="tools-earth-cabin" alt="A small cabin on a level pad cut into a grassy hillside, with stepped banks around it." open="ground.ae" />
+
+</Step>
+</Steps>
+
+If you skip the solve, the plan still finishes. It has a warning, and the ground stays where it was:
+
+<Files>
+<File name="Output">
+
+```text
+AE5007 sets_no_cells at ground.ae:1:11: hillside wrote nothing: sets_no_cells.
+```
+
+</File>
+</Files>
+
+If you change the earthwork after accepting, planning stops until you solve again:
+
+<Files>
+<File name="Output">
+
+```text
+AE3005 stale at ground.ae:1:11: The solved data for hillside is stale.
+```
+
+</File>
+</Files>
+
+## Cut terraces
+
+A pad has one level. `terraces` turns a slope into a flight of them.
+
+<PlanViewer name="tools-earth-terraces" alt="A hillside cut into wide grass terraces that follow the curve of the slope." open="ground.ae" />
+
+`step` is the height between one flat and the next, in blocks. `min_width` is the narrowest flat you’ll accept. The flats follow the shape of the hill. For straight ones, add `shape = axis` and `axis = x` or `axis = z`.
+
+Narrow flats are the usual problem. A steep hill needs a bigger `step`, because there’s less room for each one.
+
+## Raise a hill, sink a hollow
+
+A `landform` is a shape with a name. Draw its outline with `points`, then list it in the `fits` of an earthwork.
+
+<PlanViewer name="tools-earth-hills" alt="A meadow with a rounded knoll beside a shallow round hollow." open="ground.ae" />
+
+`shape` is `hill`, `bowl`, `ridge`, or `valley`. A hill or bowl takes at least three points around its edge. A ridge or valley takes a line of at least two points and a `width`.
+
+Only the X and Z of each point count. The Y is there because a point always has three numbers, so write `0`.
+
+`height` is how far a hill rises or a bowl sinks. The slopes limit it: at `1/2`, a hill needs two blocks across for every block up, on every side. That’s why these are 20 blocks wide for a height of 5.
+
+## Dig a pond
+
+A `water_body` works the same way. It digs a bed, lines it, and fills it with water.
+
+<PlanViewer name="tools-earth-pond" alt="A garden pond with a coarse dirt shore, set into a meadow." open="ground.ae" />
+
+`level` is the Y of the top layer of water, and `depth` is how many blocks deep it gets. The ground around this pond is at Y 66, so water at Y 65 sits one block below the grass.
+
+`shore` is the block for the bed and the bank. Leave it out and you get clay.
+
+For a stream, use `shape = channel` with a line of points and a `width`:
+
+<Files>
+<File name="ground.ae">
+
+```ae
+water_body pond {
+  shape = channel
+  points = [[56, 0, 130], [66, 0, 140], [78, 0, 140]]
+  width = 5
+  level = 65
+  depth = 3
+  shore = "minecraft:coarse_dirt"
+}
+```
+
+</File>
+</Files>
+
+## Leave things alone
+
+There are three ways to hold ground back, from small to large.
+
+- `keep` marks boxes inside an earthwork that must not move.
+- `max_change` caps how far any column may go up or down, in blocks.
+- `shoreline = hold` leaves existing shores as they are. It’s the default.
+
+For blocks that no element may touch, Earthworks or not, use [protection](/docs/latest/reference/language/protection/) in `site.ae`.
+
+Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too. Check the picture before you apply, and put a `keep` box around any you love.
+
+## When it refuses
+
+Earthworks won’t propose ground that breaks your own rules. It stops, and tells you where. On the command line, the finding is `AE8026` with the cause `stopped`, and the explanation is under `reason`:
+
+<Files>
+<File name="Output">
+
+```json
+"stops": [
+  {
+    "box": { "max": [27, 70, 126], "min": [27, 70, 126] },
+    "reason": "The slopes cannot meet here. At X 27, Z 126 the ground must be at least Y 75 to meet Area 1 but no higher than Y 70 to meet Area 1."
+  }
+]
+```
+
+</File>
+</Files>
+
+That one came from the cabin above with both slopes at `1/3`. The hill itself is steeper than that, so there was no way to join up. All the reasons below are real ones too:
+
+<Table label="Reasons Earthworks refuses, and what to change" cols="34-66">
+
+| What it says | What to change |
+| --- | --- |
+| The slopes cannot meet here. | Raise `cut_slope` and `fill_slope`, or make the area bigger. |
+| The terrain exceeds the Fill slope of 1/3. | The hill is steeper than you allow. Raise `fill_slope` to `1/2` or `1`. |
+| Pad 1’s level 69 would move ground in Keep area 1, which must stay at Y 67. | The two overlap. Move the pad or shrink the `keep` box. |
+| Pad 1’s level of 69 is above what Keep area 1’s slopes can reach (highest 68). | Leave more room between them, or lower the pad. |
+| Pad 1’s level 69 would move ground at the edge of Area 1, which must stay at Y 73. | The pad touches the edge. Make the area bigger. |
+| The proposed ground would move 3 blocks, exceeding the Height change limit of 2 blocks. | Raise `max_change`, or pick a level closer to the ground. |
+| The flat at Y 70 in Terrace 1 fits a square of at most 3 by 3 blocks. Minimum flat width is 4 blocks. | Raise `step`, or lower `min_width`. |
+| Rise or depth 5 blocks for knoll with Landform shape Hill is too large for Fill slope 1/3 over 12 available columns. | Make the outline wider, the hill lower, or the slope steeper. |
+| There is a gap in bank containment for pond at Water level Y 67. The bank block here is minecraft:air. | The water would spill. Lower `level` to below the lowest ground around it. |
+| Pad 1’s level 68 would move ground near the shoreline (Existing shorelines is set to Keep the shore), which must stay at Y 65. | Move away from the water, or set `shoreline = change`. |
+
+</Table>
+
+The [Earthworks elements](/docs/latest/guides/earthworks-reference/) page lists every setting and its default.

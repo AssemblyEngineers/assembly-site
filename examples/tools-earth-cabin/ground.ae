@@ -1,0 +1,13 @@
+earthwork hillside {
+  areas = [
+    { box = { min = [16, 58, 126] max = [58, 84, 158] } }
+  ]
+  pads = [
+    { box = { min = [30, 58, 136] max = [42, 84, 148] } level = 69 }
+  ]
+  keep = [
+    { box = { min = [48, 58, 126] max = [58, 84, 158] } }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+}

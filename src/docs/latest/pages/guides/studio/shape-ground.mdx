@@ -1,0 +1,99 @@
+---
+title: Shape ground in Studio
+description: Draw pads, hills, and ponds with the Earthworks tools in Studio, solve them, and accept the new ground.
+summary: Draw a pad or a hill, solve, and accept
+section: guides
+group: Use Studio
+order: 4
+facts:
+  - { label: Requires, value: The Earthworks extension }
+  - { label: Changes, value: Your design files }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import MediaSlot from '../../../../../components/MediaSlot.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Table from '../../../../../components/Table.astro';
+
+The Earthworks extension adds drawing tools to the preview. You draw what you want, it works out the slopes, and you decide whether to keep them.
+
+<MediaSlot label="A pad is drawn on a slope, solved and accepted, and then a plan is compared with the ground as it was" brief="16:9, about 23 seconds" shape="wide" name="earthworks-pad" />
+
+<Callout tone="careful" title="Earthworks isn’t published for download yet.">
+  You need the extension in your site to follow this. [Shape ground with Earthworks](/docs/latest/guides/earthworks/) covers adding it, and what the settings mean.
+</Callout>
+
+When you open the site, Studio asks whether to load the Earthworks module. Choose **Load module**, and the tools appear along the left of the preview.
+
+<Steps>
+<Step>
+
+## Mark the area
+
+Choose **Area** and click two corners on the ground, then set the height. This is the ground Earthworks may change, so leave room around your building for the banks.
+
+Each tool tells you what it wants next at the bottom of the preview. You can click, or type the coordinates. Backspace takes back the last point, and Escape cancels.
+
+</Step>
+<Step>
+
+## Draw a pad
+
+Select the earthwork, choose **Pad**, and click two corners. Then move the pointer up or down to set the level, and click again.
+
+A new pad doesn’t move any ground yet. That happens when you solve.
+
+</Step>
+<Step>
+
+## Solve
+
+Press **Solve** at the top of the window. The proposal appears over the ground in color, with a key that says which part is cut and which is fill. The **Review** pane shows the totals.
+
+If it can’t be done, Studio tells you why and marks the place. The [list of refusals](/docs/latest/guides/earthworks/#when-it-refuses) says what to change for each.
+
+</Step>
+<Step>
+
+## Accept it
+
+Press **Accept** to save the new ground in your site, or **Reject** to drop it. Neither one touches the world. **Undo Accept solve** brings back what you had.
+
+If you move the pad later, solve and accept again.
+
+</Step>
+<Step>
+
+## Plan it
+
+The ground is now part of your design. [Make, review, and apply a plan](/docs/latest/guides/studio/plan-and-apply/) as you would for any other build. **Split** is especially good for ground.
+
+</Step>
+</Steps>
+
+## Draw a hill
+
+<div>
+  <MediaSlot label="The outline of a hill is clicked out on a meadow, its height is changed to 8, and it is solved and accepted" brief="Square, about 20 seconds" shape="square" name="earthworks-hill" />
+</div>
+
+Choose **Landform** and click at least three points around the foot of the hill. Press Enter to finish. Then change `height` in the file, and solve.
+
+## The other tools
+
+<Table label="Earthworks tools in Studio" cols="22-78">
+
+| Tool | What it’s for |
+| --- | --- |
+| Terrace | A box of slope to cut into steps. |
+| Water body | A pond. Draw it the way you draw a hill. |
+| Smoothing area | A box of ground to even out. |
+| Keep area | A box of ground that must not move. |
+| Section | A line to read the heights along. |
+
+</Table>
+
+**Pad**, **Terrace**, **Smoothing area**, and **Keep area** belong to an earthwork, so select one first. If a tool is gray, that’s usually why.
+
+Two more tools are only in **Find action…** (⇧⌘A). **Landform line** draws a ridge or a valley, and **Water body channel** draws a stream.

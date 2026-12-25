@@ -1,0 +1,5 @@
+site market {
+  language = 1
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [31, -40, 31] }
+}
