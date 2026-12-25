@@ -166,6 +166,7 @@ const ae = langs.find(({ name }) => name === 'ae');
   }
   .plan-bar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     min-height: 52px;
     padding: 3px;
@@ -349,7 +350,8 @@ const ae = langs.find(({ name }) => name === 'ae');
   .plan figcaption a {
     text-underline-offset: 3px;
   }
-  @container plan (min-width: 660px) {
+  /* Side by side only where the buttons over the scene fit in its half. */
+  @container plan (min-width: 830px) {
     .plan-parts {
       grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
     }
@@ -368,7 +370,7 @@ const ae = langs.find(({ name }) => name === 'ae');
       font-size: 12.5px;
     }
   }
-  @container plan (max-width: 420px) {
+  @container plan (max-width: 440px) {
     .plan-views button {
       padding: 0 11px;
     }

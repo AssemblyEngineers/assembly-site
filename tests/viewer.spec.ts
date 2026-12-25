@@ -160,3 +160,35 @@ test.describe('without scripts', () => {
     await expect(viewer.getByRole('button')).toHaveCount(0);
   });
 });
+
+test('the bars of a viewer fit at every width', async ({ page }) => {
+  for (const path of ['/docs/latest/', '/docs/latest/guides/gallery/']) {
+    await page.goto(path);
+    await expect(page.locator('.plan').first()).toBeAttached();
+    for (let width = 320; width <= 1680; width += 40) {
+      await page.setViewportSize({ width, height: 900 });
+      const wrong = await page.locator('.plan').evaluateAll((plans) =>
+        plans.flatMap((plan) => {
+          const bar = plan.querySelector('.plan-bar')!;
+          const edge = bar.getBoundingClientRect().right;
+          const out = [...bar.querySelectorAll('button')].filter((button) => button.offsetWidth && button.getBoundingClientRect().right > edge + 0.5);
+          const rows = new Set([...plan.querySelectorAll<HTMLElement>('.files-tabs button')].map((tab) => tab.offsetTop));
+          return [...out.map((button) => button.ariaLabel ?? button.textContent), ...(rows.size > 1 ? ['tabs wrap'] : [])];
+        }),
+      );
+      expect(wrong, `${path} at ${width}`).toEqual([]);
+    }
+  }
+});
+
+test('choosing a file brings its tab into the row', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/docs/latest/guides/gallery/');
+  const row = page.locator('.plan .files-tabs').first();
+  const last = row.getByRole('button').last();
+  await last.focus();
+  await page.keyboard.press('Enter');
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  const fits = await last.evaluate((tab) => tab.getBoundingClientRect().right <= tab.parentElement!.getBoundingClientRect().right + 1);
+  expect(fits).toBe(true);
+});

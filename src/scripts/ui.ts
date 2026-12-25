@@ -40,6 +40,11 @@ for (const box of all<HTMLElement>('[data-files]')) {
   tabs.forEach((tab, chosen) =>
     tab.addEventListener('click', () => {
       press(tabs, chosen);
+      // Only the row of tabs moves. scrollIntoView could move the page as well.
+      const row = tab.parentElement!;
+      const [from, to] = [tab.offsetLeft - row.offsetLeft, tab.offsetLeft - row.offsetLeft + tab.offsetWidth];
+      if (from < row.scrollLeft) row.scrollLeft = from;
+      else if (to > row.scrollLeft + row.clientWidth) row.scrollLeft = to - row.clientWidth;
       files.forEach((file, i) => (file.hidden = i !== chosen));
       refresh();
     }),

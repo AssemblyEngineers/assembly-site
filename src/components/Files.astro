@@ -60,9 +60,25 @@ const files = html.replace(/( data-file="[^"]*") hidden/g, (whole, name) => (at+
     padding: 0 14px;
   }
   .files-tabs {
+    flex: 0 1 auto;
     display: flex;
-    flex-wrap: wrap;
     gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* A line at an edge says that there are more tabs past it. The covers move with the tabs and hide it at the end. */
+    background:
+      linear-gradient(var(--page) 0 0) left / 12px 100% no-repeat local,
+      linear-gradient(var(--page) 0 0) right / 12px 100% no-repeat local,
+      linear-gradient(90deg, var(--selected), transparent) left / 10px 100% no-repeat scroll,
+      linear-gradient(-90deg, var(--selected), transparent) right / 10px 100% no-repeat scroll;
+  }
+  .files-tabs button {
+    flex: none;
+  }
+  .files-tabs button:focus-visible {
+    outline-offset: -3px;
   }
   .files-bar button {
     min-height: 44px;
