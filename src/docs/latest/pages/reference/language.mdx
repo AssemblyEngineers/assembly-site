@@ -130,7 +130,7 @@ There are no loops, variables, functions, or imports. Every number is written wh
 
 ## Deleting an element
 
-When you delete a block from a design, the next plan stops tracking what it built, but doesn’t clear it from the world. To remove something you’ve already applied, [roll it back](/docs/latest/reference/commands/rollback/), or set its `block` to `"minecraft:air"` and apply that before you delete it.
+When you delete a block from a design, the next plan gives up ownership of what it built. The blocks stay in the world. To remove something you’ve already applied, [roll it back](/docs/latest/reference/commands/rollback/), or set its `block` to `"minecraft:air"` and apply that before you delete it.
 
 ## When a file doesn’t read
 
