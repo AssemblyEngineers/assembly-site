@@ -2,6 +2,8 @@
 
 The website and documentation at assemblyengine.org: static pages built with [Astro](https://astro.build) and served by nginx.
 
+The site has not launched. [LAUNCH.md](LAUNCH.md) says what is done, what is left, and what was decided.
+
 ## Work on it
 
 You need Node 22.23.4 or newer and pnpm.

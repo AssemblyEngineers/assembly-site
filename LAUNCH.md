@@ -1,0 +1,51 @@
+# Launching the site
+
+Work on the site paused on 2026-12-24, until Assembly Engine and Studio are more mature. The site is built and tested, but it has not launched. assemblyengine.org shows an under construction page in the meantime.
+
+Delete this file when the site launches.
+
+## What is done
+
+- The home page, the extension pages, and the first documentation pages, including the guides to install Studio, connect a server, and make a first plan
+- The command and finding reference, made from the engine's own data
+- Versions of the documentation, search, and Markdown copies
+- Three Studio films, and the scripts to make them again
+
+The site links to downloads of `ae`, the sync mod, and Studio 0.5.0. None of them has been released, so those links do not work yet.
+
+## Before launch
+
+1. Release `ae` and the sync mod, then Studio. [Releasing](https://github.com/AssemblyEngineers/assembly-studio/blob/main/docs/releasing.md) in assembly-studio has every step.
+2. Bring the site up to date with those releases. See below.
+3. Build the container in GitHub Actions and publish it to GHCR. This repository has no workflow yet. The `Dockerfile` and `nginx/default.conf` are ready.
+4. Replace the under construction page with the container. The hosting notes are with that page, in the homelab repository, under `stacks/zima/assemblyengine`.
+5. Send the pages of docs.assemblyengine.org to the matching pages under `/docs/latest/`, then archive `assembly-docs`.
+6. Make this repository public. Its history becomes public too, so never commit drafts, credentials, or personal details.
+
+## Bring the site up to date
+
+- Run the commands under "Reference pages" and "Versions" in the README. The build stops if a command or finding has no description.
+- Set the versions in `src/docs/latest/downloads.ts` and follow each download link.
+- Follow all three guides from start to finish with the released files, on a new flat world. An ordinary world gave findings that stopped the first plan.
+- Check what the pages say about systems. They say Studio needs a Mac with Apple silicon and macOS 12 or later, and that `ae` has no Windows version. Studio was only tried on macOS 27.
+- Check the extension pages and `src/data/extensions.ts`. Urban Infrastructure is listed as in development.
+- Watch the films next to the current Studio. If it looks different, make them again with `film/README.md`.
+- Rewrite the opening of the home page. It leads with previews and rollback, which only reassure people. Lead with building something huge without placing every block by hand, and with agents that can write the design, as the under construction page does.
+
+## Decisions
+
+- The site is static and runs in its own container on the homelab, not on Cloudflare Pages or Workers.
+- Documentation lives in this repository. The separate documentation site goes away.
+- Addresses name their version. `/docs/` leads to `/docs/latest/`.
+- Menus list only pages that exist.
+- Copy never sells identical output, determinism, or reproducibility. It says what people get.
+- The story on the home page is told as "I" and has no signature.
+
+## After launch
+
+- Write the rest of the documentation pages.
+- Publish a signed index of extensions. Who holds the signing key is not decided.
+
+## Icon
+
+`brand/assembly-engineers.svg` is the picture of the GitHub organization. GitHub only accepts it as a PNG, uploaded in the organization's settings.
