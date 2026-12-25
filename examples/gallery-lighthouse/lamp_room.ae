@@ -1,0 +1,77 @@
+# The lamp room on top of the tower, and the walk around it.
+cells walk_across {
+  box = { min = [127, 86, 74] max = [133, 86, 78] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells walk_along {
+  box = { min = [128, 86, 73] max = [132, 86, 79] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells curb_across {
+  box = { min = [127, 87, 74] max = [133, 87, 78] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells curb_along {
+  box = { min = [128, 87, 73] max = [132, 87, 79] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells curb_inside {
+  box = { min = [128, 87, 74] max = [132, 87, 78] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells lamp_posts {
+  box = { min = [129, 87, 75] max = [131, 89, 77] }
+  block = "minecraft:polished_blackstone"
+}
+
+cells glass_across {
+  box = { min = [129, 87, 76] max = [131, 89, 76] }
+  block = "minecraft:glass"
+}
+
+cells glass_along {
+  box = { min = [130, 87, 75] max = [130, 89, 77] }
+  block = "minecraft:glass"
+}
+
+cells lamp {
+  box = { min = [130, 87, 76] max = [130, 89, 76] }
+  block = "minecraft:ochre_froglight"
+}
+
+# The roof: slabs outside, full blocks inside, one layer smaller each time.
+cells eaves_across {
+  box = { min = [128, 90, 75] max = [132, 90, 77] }
+  block = "minecraft:red_nether_brick_slab"
+}
+
+cells eaves_along {
+  box = { min = [129, 90, 74] max = [131, 90, 78] }
+  block = "minecraft:red_nether_brick_slab"
+}
+
+cells roof {
+  box = { min = [129, 90, 75] max = [131, 90, 77] }
+  block = "minecraft:red_nether_bricks"
+}
+
+cells roof_top {
+  box = { min = [129, 91, 75] max = [131, 91, 77] }
+  block = "minecraft:red_nether_brick_slab"
+}
+
+cells roof_peak {
+  box = { min = [130, 91, 76] max = [130, 91, 76] }
+  block = "minecraft:red_nether_bricks"
+}
+
+cells spike {
+  box = { min = [130, 92, 76] max = [130, 93, 76] }
+  block = "minecraft:lightning_rod"
+}

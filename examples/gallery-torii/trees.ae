@@ -1,0 +1,82 @@
+# Two cherry trees. Persistent leaves never decay, however far the trunk is.
+cells west_tree_trunk {
+  box = { min = [19, -60, 24] max = [19, -54, 24] }
+  block = "minecraft:cherry_log"
+}
+
+cells west_tree_branch {
+  box = { min = [17, -56, 24] max = [21, -56, 24] }
+  block = "minecraft:cherry_log"
+  properties = { axis = x }
+}
+
+cells west_tree_crown_low {
+  box = { min = [15, -55, 23] max = [22, -55, 26] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells west_tree_crown_wide {
+  box = { min = [16, -55, 21] max = [21, -54, 27] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells west_tree_crown_high {
+  box = { min = [17, -54, 22] max = [22, -53, 25] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells west_tree_crown_top {
+  box = { min = [18, -52, 23] max = [20, -52, 24] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells west_tree_petals {
+  box = { min = [16, -60, 23] max = [21, -60, 27] }
+  block = "minecraft:pink_petals"
+  properties = { flower_amount = 3 }
+}
+
+cells east_tree_trunk {
+  box = { min = [46, -60, 40] max = [46, -55, 40] }
+  block = "minecraft:cherry_log"
+}
+
+cells east_tree_branch {
+  box = { min = [44, -57, 40] max = [48, -57, 40] }
+  block = "minecraft:cherry_log"
+  properties = { axis = x }
+}
+
+cells east_tree_crown_low {
+  box = { min = [42, -56, 39] max = [49, -56, 42] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells east_tree_crown_wide {
+  box = { min = [43, -56, 37] max = [48, -55, 43] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells east_tree_crown_high {
+  box = { min = [44, -55, 38] max = [49, -54, 41] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells east_tree_crown_top {
+  box = { min = [45, -53, 39] max = [47, -53, 40] }
+  block = "minecraft:cherry_leaves"
+  properties = { persistent = true }
+}
+
+cells east_tree_petals {
+  box = { min = [43, -60, 39] max = [48, -60, 43] }
+  block = "minecraft:pink_petals"
+  properties = { flower_amount = 3 }
+}

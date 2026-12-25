@@ -1,0 +1,138 @@
+---
+title: See what players changed
+description: 'Compare the world with what you built, find the blocks that differ, and decide which version to keep.'
+summary: Find changes to your build
+section: guides
+group: Work with a world
+order: 17
+facts:
+  - { label: Use, value: 'ae index diff', mono: true }
+  - { label: Needs, value: 'A new snapshot' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+
+Your site remembers every block it placed. When something in the world no longer matches, that’s called <Term>drift</Term>.
+
+<Steps>
+<Step>
+
+## Fetch the world as it is now
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 1 --count-z 1
+```
+
+</File>
+</Files>
+
+Cover everything your site has built. If part of it is missing, the next command can’t say that all is well.
+
+</Step>
+<Step>
+
+## Compare
+
+<Files>
+<File name="Terminal">
+
+```console
+ae index diff --snapshot <new-snapshot-hash>
+```
+
+</File>
+</Files>
+
+If nothing changed, you see `agrees` and a number of blocks:
+
+<Files>
+<File name="Terminal">
+
+```text
+agrees: 256 records
+```
+
+</File>
+</Files>
+
+If something did, you see how much, and which receipts placed those blocks:
+
+<Files>
+<File name="Terminal">
+
+```text
+drifted: 1 of 17 records read, receipts r-000000000001
+```
+
+</File>
+</Files>
+
+</Step>
+<Step>
+
+## Find the blocks
+
+`ae index diff` counts the changes but doesn’t say where they are. To find them, make a plan with the same snapshot and don’t apply it:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <new-snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+If your design is still the one you applied, the plan holds only the blocks that differ from it. Look at it in Studio, or [draw it](/docs/latest/guides/recipes/preview-with-pictures/) with `--image change`.
+
+</Step>
+</Steps>
+
+This finds changes to blocks your site placed. If a player builds something new next to your house, it isn’t reported. The comparison also can’t tell you who changed a block, or when.
+
+## Decide what to keep
+
+To restore your version, apply the plan you just made.
+
+To keep the player’s version, change your design to match it. Then let go of the changed blocks:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae index accept-drift --snapshot <new-snapshot-hash>
+```
+
+</File>
+</Files>
+
+You can’t undo that, so run `ae index diff` with the same snapshot first. Changing the design matters just as much. If you skip it, the next plan puts your version back.
+
+## If you roll back instead
+
+A live server refuses a rollback that has no review record, with [AE6016](/docs/latest/reference/findings/ae6016/). Once it’s reviewed, the rollback leaves blocks that someone changed and lists them. Here it left three:
+
+<Files>
+<File name="Terminal">
+
+```text
+rolled back: receipts/r-000000000002
+left: 0 0 0 changed
+left: 1 0 0 changed
+left: 3 0 0 changed
+```
+
+</File>
+</Files>
+
+On a server marked as a sandbox, the rollback fails with `AE6007 expectation_failed` and the build stays.

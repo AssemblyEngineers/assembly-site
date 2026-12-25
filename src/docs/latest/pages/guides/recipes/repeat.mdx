@@ -1,0 +1,31 @@
+---
+title: Repeat a shape
+description: 'The language has no loops or copies. Draw one long box and cut gaps in it to get a row of anything.'
+summary: Rows, pairs, and grids
+section: guides
+group: Write designs
+order: 12
+facts:
+  - { label: Loops, value: 'None in the language' }
+  - { label: Instead, value: 'Draw long, then cut' }
+---
+
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+
+There’s no way to say “do this eight times”, and no way to copy an element. You can often get there by drawing one big box and cutting the gaps.
+
+<PlanViewer name="recipe-repeat" alt="A flat white roof standing on twelve quartz pillars, in three rows of four" open="colonnade.ae" />
+
+## How it works
+
+`pillars` starts as one solid block of quartz. Two boxes of air cut it into three rows, and three more cut each row into four. That’s twelve pillars from six boxes, and they always line up.
+
+Everything you want to keep goes after the cuts. If `roof` shared any blocks with the gaps, it would have to come last.
+
+A pair is the same idea with one gap. Draw a bar from one side to the other, then clear the middle. The [torii gate in the gallery](/docs/latest/guides/gallery/#torii-gate-and-stone-path) places its lanterns this way.
+
+`adopt = in_place` is there because the gaps are already air. Without it you’d get a harmless [AE5007](/docs/latest/reference/findings/ae5007/) warning for each one.
+
+## When cutting isn’t enough
+
+For a shape that doesn’t line up in rows, write each copy out with its own name and coordinates. A small script or a [coding agent](/docs/latest/guides/agents/) can write them for you, since design files are plain text. [Extensions](/docs/latest/extensions/inside-an-extension/) can add element kinds that repeat things by themselves.

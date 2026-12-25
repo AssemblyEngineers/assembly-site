@@ -1,0 +1,10 @@
+# Everything above the ground, up to the top of the tree.
+cells clearing {
+  box = { min = [84, 67, 156] max = [93, 74, 166] }
+  block = "minecraft:air"
+}
+
+cells floor {
+  box = { min = [84, 66, 156] max = [93, 66, 166] }
+  block = "minecraft:stone_bricks"
+}

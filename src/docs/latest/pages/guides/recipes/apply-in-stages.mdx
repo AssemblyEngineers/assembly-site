@@ -1,0 +1,90 @@
+---
+title: Apply a big build in stages
+description: 'Split a plan with one option. If something fails halfway, the finished stages stay and you continue from there.'
+summary: Split a large plan
+section: guides
+group: Work with a world
+order: 16
+facts:
+  - { label: Option, value: 'ae plan --stage', mono: true }
+  - { label: Largest stage, value: '2,000,000 blocks' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Term from '../../../../../components/Term.astro';
+
+Without stages, a plan goes in as a single step, and if it fails, the server puts back what it had changed. For a very big build you may want smaller steps. Tell `ae plan` how many blocks each <Term>stage</Term> may have:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <snapshot-hash> --registry <registry-hash> --stage 50000
+```
+
+</File>
+</Files>
+
+The plan’s folder now has a `stages.json`. For the 80 blocks of the platform from [your first plan](/docs/latest/guides/first-plan/) and `--stage 30`, it looks like this:
+
+<Files>
+<File name="stages.json">
+
+```json
+{"max_cells":30,"stages":[30,30,20]}
+```
+
+</File>
+</Files>
+
+The engine picks the order. It keeps blocks that belong together, such as the two halves of a door, in the same stage. You can’t choose what goes in which stage.
+
+## Apply it
+
+You still run one command. It applies the stages in order and gives you a receipt for each.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+For a plan with two stages, that prints:
+
+<Files>
+<File name="Terminal">
+
+```text
+applied: receipts/r-000000000001
+applied: receipts/r-000000000002
+```
+
+</File>
+</Files>
+
+If a stage fails, the ones before it stay in the world and the command stops. Fix the cause and run the same command again. It continues with the first stage that isn’t applied yet.
+
+If the cause is a block that changed in the world, the old plan can’t get past it. Fetch a new snapshot and plan again. The new plan leaves out what’s already in place.
+
+## Undo it
+
+Put `--stage` before a receipt to roll back every finished stage, last one first:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback --stage <receipt> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+## Decide the order yourself
+
+If you want to see the foundation before you commit to the tower, make it two plans. Move the files for later parts out of the site’s folder, or don’t write them yet, and apply what you have. Add the next part, fetch a new snapshot, and plan again. Don’t take out something you’ve already applied. That [releases it](/docs/latest/guides/recipes/remove-part-of-a-build/).
