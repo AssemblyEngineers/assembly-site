@@ -270,7 +270,7 @@ test('the foot of a page leads to an issue and to its source', async ({ page, re
   expect(new Set(requests).size).toBe(1);
 
   // A page made from the engine's data has no file to edit.
-  await page.goto('/docs/latest/reference/findings/ae4090/');
+  await page.goto('/docs/latest/reference/findings/ae8006/');
   await expect(foot.getByRole('link')).toHaveCount(1);
   expect((await request.get('/docs/latest/guides/first-plan.md')).ok()).toBe(true);
 });
