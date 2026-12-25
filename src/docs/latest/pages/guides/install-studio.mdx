@@ -11,6 +11,8 @@ facts:
   - { label: Server, value: Not needed for the sample }
 ---
 
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
 import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import { studioForMac } from '../../downloads';
@@ -38,10 +40,62 @@ The first time, macOS says the app was downloaded from the internet and that App
 
 ## Open the sample
 
-Click **Open sample** on the welcome screen. It works offline with a recorded world, so you can edit designs, look around in 3D, and read a plan without a Minecraft server. Your edits last until you quit.
+Click **Open sample** on the welcome screen. A small pavilion opens, with its design files beside a 3D view of the building. It’s a recording, so it works offline and without a Minecraft server.
 
 </Step>
 </Steps>
+
+## Explore the sample
+
+Take a few minutes to see how a line in a file becomes a roof.
+
+<Steps>
+<Step>
+
+### Find the ridge
+
+Click `ridge` in the site tree. The editor scrolls to its lines, and the 3D view outlines the very top of the roof and labels its size: 6 × 1 × 2 blocks.
+
+<Files>
+<File name="pavilion.ae">
+
+```ae
+cells ridge {
+  box = { min = [5, 9, 7] max = [10, 9, 8] }
+  block = "minecraft:prismarine_bricks"
+}
+```
+
+</File>
+</Files>
+
+A box goes from one corner to the opposite one, and both corners count. From x = 5 to x = 10 is six blocks.
+
+</Step>
+<Step>
+
+### Go the other way
+
+Click the wide edge of the roof in the 3D view. The editor jumps to `eaves`. When you wonder what made a part of a building, click it.
+
+</Step>
+<Step>
+
+### Look from the side
+
+Click **Side**. The roof is four flat boxes: `eaves`, `roof_trim`, `roof`, and `ridge`. Each one is a block higher and a bit smaller than the one below. Click **3D** to go back.
+
+</Step>
+<Step>
+
+### Try the editor
+
+Type in `pavilion.ae` as much as you like. Your edits last until you quit. The picture won’t follow them, though, because the sample is a recording. You can’t make a plan from it for the same reason.
+
+</Step>
+</Steps>
+
+To see your own changes, you need a site of your own. [Your first plan](/docs/latest/guides/first-plan/) goes from an empty folder to a platform in a test world. You can turn that plan around right on the page, even before you have a server.
 
 ## Open your own world
 

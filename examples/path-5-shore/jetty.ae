@@ -1,0 +1,82 @@
+# A path from the terrace to the water.
+cells path {
+  box = { min = [97, 65, 102] max = [99, 65, 106] }
+  block = "minecraft:stone_bricks"
+}
+
+# The jetty.
+cells boards {
+  box = { min = [96, 65, 81] max = [100, 65, 101] }
+  block = "minecraft:spruce_planks"
+}
+
+cells board_edge_west {
+  box = { min = [96, 65, 81] max = [96, 65, 101] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells board_edge_east {
+  box = { min = [100, 65, 81] max = [100, 65, 101] }
+  block = "minecraft:dark_oak_planks"
+}
+
+# Piles down to the lake bed. They come up through the boards to hold the lanterns.
+cells pile_west_86 {
+  box = { min = [96, 55, 86] max = [96, 66, 86] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells pile_east_86 {
+  box = { min = [100, 55, 86] max = [100, 66, 86] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells pile_west_92 {
+  box = { min = [96, 55, 92] max = [96, 66, 92] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells pile_east_92 {
+  box = { min = [100, 55, 92] max = [100, 66, 92] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells pile_west_98 {
+  box = { min = [96, 55, 98] max = [96, 66, 98] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells pile_east_98 {
+  box = { min = [100, 55, 98] max = [100, 66, 98] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells lamp_west_86 {
+  box = { min = [96, 67, 86] max = [96, 67, 86] }
+  block = "minecraft:lantern"
+}
+
+cells lamp_east_86 {
+  box = { min = [100, 67, 86] max = [100, 67, 86] }
+  block = "minecraft:lantern"
+}
+
+cells lamp_west_92 {
+  box = { min = [96, 67, 92] max = [96, 67, 92] }
+  block = "minecraft:lantern"
+}
+
+cells lamp_east_92 {
+  box = { min = [100, 67, 92] max = [100, 67, 92] }
+  block = "minecraft:lantern"
+}
+
+cells lamp_west_98 {
+  box = { min = [96, 67, 98] max = [96, 67, 98] }
+  block = "minecraft:lantern"
+}
+
+cells lamp_east_98 {
+  box = { min = [100, 67, 98] max = [100, 67, 98] }
+  block = "minecraft:lantern"
+}
