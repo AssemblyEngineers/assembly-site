@@ -29,6 +29,9 @@
   line-height: 1.65;
   text-wrap: pretty;
 }
+.prose li {
+  color: var(--soft);
+}
 .prose a:not(.button) {
   color: var(--link);
 }

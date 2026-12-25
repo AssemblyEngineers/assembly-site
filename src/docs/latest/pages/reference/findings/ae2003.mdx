@@ -1,0 +1,82 @@
+---
+title: A member is missing, repeated, or unknown
+description: A block in your design is missing a setting it needs, or has one it doesn’t know.
+summary: A member is missing, repeated, or unknown
+section: reference
+group: Findings
+order: 2003
+finding: { code: AE2003, family: AE2xxx, familyName: Names and values }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: Isn’t made }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"AE2003 missing at bench.ae:1:1: The member block is missing.\nAE2003 unknown at bench.ae:3:3: The member blocks is unknown."} />
+
+A member is one `name = value` line inside a block. `missing` points at the block that needs the member, and `unknown` points at the member itself.
+
+## An example
+
+There are two findings above, but only one mistake: `blocks` should be `block`.
+
+<Files>
+<File name="bench.ae">
+
+```ae
+cells bench {
+  box = { min = [4, -60, 6] max = [11, -60, 6] }
+  blocks = "minecraft:spruce_slab"
+}
+```
+
+</File>
+</Files>
+
+The engine doesn’t know `blocks`, so that’s one finding. That also leaves the bench without a `block`, which is the other.
+
+## How to fix it
+
+If you see `missing` and `unknown` together, start with `unknown`. Correcting a misspelled name often clears both.
+
+Otherwise, compare your block with this list. A block needs each required member once, and can only have the members listed.
+
+<Table label="The members of each block" cols="22-36-42">
+
+| Block | Required | Optional |
+| --- | --- | --- |
+| `site` | `language`, `dimension`, `bounds` | `uses` |
+| `cells` | `box`, `block` | `properties`, `adopt` |
+| `protection` | `box` | `allows` |
+| `view` | `look`, `box` | |
+| `owns` | `roles` | |
+| `downgrade` | `code`, `reason` | |
+
+</Table>
+
+Every box, including `bounds`, needs both `min` and `max`. The types an extension adds have members of their own, which its documentation lists.
+
+Here’s the bench with its name corrected.
+
+<PlanViewer name="finding-ae2003-fixed" alt="A row of eight spruce slabs on grass, forming a bench." open="bench.ae" />
+
+## What each cause means
+
+<Causes>
+<Cause name="missing">The block doesn’t have a member it needs. Add it, or look for a misspelled version of it.</Cause>
+<Cause name="unknown">The block doesn’t take a member with this name. Correct the spelling or remove it.</Cause>
+<Cause name="duplicate">The block has the same member more than once, and the engine won’t guess which value you want. Each copy gets a finding. Keep one and delete the rest.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE2003`.

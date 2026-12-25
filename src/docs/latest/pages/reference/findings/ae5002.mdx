@@ -1,0 +1,66 @@
+---
+title: The plan can’t be applied
+description: Something in the plan, or something that happened since you made it, stops the apply.
+summary: The plan can’t be applied
+section: reference
+group: Findings
+order: 5002
+finding: { code: AE5002, family: AE5xxx, familyName: Planning }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae apply, mono: true }
+  - { label: The world, value: Isn’t changed }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+
+## What you see
+
+<Output text={"AE5002 blocking at .ae/plans/p-d672af09eb02da15: The plan p-d672af09eb02da15 cannot be applied: blocking."} />
+
+The cause after the code tells you why. `blocking` is the one you’ll see most, and it means the plan had an error when you made it. A dry run shows the same finding.
+
+## An example
+
+This shelter has a roof that floats.
+
+<PlanViewer name="finding-ae4090-broken" alt="A flat roof of spruce planks hangs in the air, four blocks above a floor of oak planks." open="shelter.ae" />
+
+`ae plan` reports the floating roof and still prints a `planned:` line, so it’s easy to miss that something is wrong.
+
+<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at shelter.ae:6:7: The cells of roof leave a component of blocks with no support.\nplanned: .ae/plans/p-d672af09eb02da15\n$ ae apply p-d672af09eb02da15 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae/plans/p-d672af09eb02da15: The plan p-d672af09eb02da15 cannot be applied: blocking."} />
+
+## How to fix it
+
+A plan never changes after you make it. Whatever the cause, you nearly always fix the reason and then make a new plan.
+
+For `blocking`, scroll up to where you made the plan, or run `ae plan` again. Fix the findings it lists, starting with the first. [AE4090](/docs/latest/reference/findings/ae4090/) explains this one. With posts under the roof, the new plan has no findings and gets an ID of its own.
+
+<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae/plans/p-bd998353b5126db3"} />
+
+<PlanViewer name="finding-ae4090-fixed" alt="The same shelter with an oak log post under each corner of its roof." open="shelter.ae" />
+
+Apply the new ID. The old plan stays blocked, even though you fixed the design.
+
+## What each cause means
+
+<Causes>
+<Cause name="blocking">The plan had an error when it was made. Fix the design and plan again.</Cause>
+<Cause name="empty">The plan doesn’t change anything, often because everything in it is already built. There’s nothing to apply.</Cause>
+<Cause name="owned">The plan would change a block that belongs to an element it doesn’t know about. You probably applied another plan after making this one. Plan again.</Cause>
+<Cause name="protected">A protected area was added after you made the plan, and the plan changes a block inside it. Plan again to see which element it is.</Cause>
+<Cause name="claimed">Another element claimed one of these blocks after you made the plan. Plan again to see which of your elements is affected.</Cause>
+<Cause name="released_since">The plan lets go of an element that you’ve brought back and applied since. Plan again from your current design.</Cause>
+<Cause name="applied">You made the plan in stages, and every stage is already applied. You’re done.</Cause>
+<Cause name="stage_order">A later stage is applied while an earlier one isn’t. Roll back the later stages, last one first, then apply again.</Cause>
+<Cause name="stage_support_changed">Something changed a block from an earlier stage that this stage needs for support. Fetch a new snapshot and plan again.</Cause>
+<Cause name="stage_support_unknown">The server can’t read a block from an earlier stage that this stage needs for support. Wait until it can, then try again.</Cause>
+<Cause name="role_changed">An extension changed how it describes one of its roles. If you make the extension, give the changed role a new name.</Cause>
+<Cause name="dimension_path">The dimension has a name that can’t be used as a folder. You won’t see this with the Overworld, the Nether, or the End.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE5002`.

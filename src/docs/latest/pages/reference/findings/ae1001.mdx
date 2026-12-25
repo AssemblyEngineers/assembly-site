@@ -1,0 +1,98 @@
+---
+title: The file isn’t valid .ae
+description: The engine stopped reading your file because of a typo, such as a missing brace or a stray character.
+summary: The file isn’t valid .ae
+section: reference
+group: Findings
+order: 1001
+finding: { code: AE1001, family: AE1xxx, familyName: Reading files }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: Isn’t made }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"AE1001 unexpected_end at floor.ae:5:1: Expected `}` to close `floor`."} />
+
+The numbers after the file name are the line and column where the engine got stuck: line 5, column 1. The mistake is there or a little before it. Until it’s fixed, no plan is made.
+
+## An example
+
+One closing brace is missing from this file. Can you see where?
+
+<Files>
+<File name="floor.ae">
+
+```ae
+cells floor {
+  box = { min = [3, -60, 4] max = [12, -60, 11]
+  block = "minecraft:oak_planks"
+}
+```
+
+</File>
+</Files>
+<Files>
+<File name="How the engine reads it">
+
+```text
+cells floor {     opens floor
+  box = { ...     opens box
+  block = ...
+}                 closes box
+                  floor is still open
+```
+
+</File>
+</Files>
+
+The brace that should close `box` is missing at the end of line 2. The engine uses the last brace for `box` instead, reaches the end of the file, and finds `floor` still open. That’s why the finding points at line 5 when the mistake is on line 2.
+
+## How to fix it
+
+Go to the line and column in the finding, then read backwards until something looks wrong.
+
+If the message says what it expected, such as a closing brace or a double quote, look for the block, list, or name that was never closed.
+
+If it only says `unexpected_character`, look at the character in that exact place. It’s usually one of these:
+
+<Table label="Common typing mistakes" cols="34-66">
+
+| What’s in the file | What to write |
+| --- | --- |
+| `block: "minecraft:stone"` | An equals sign: `block = "minecraft:stone"` |
+| `'minecraft:stone'` or `“minecraft:stone”` | Straight double quotes, not single or curly ones: `"minecraft:stone"` |
+| `min = [3, -60, 4],` | No comma or semicolon after a member. Commas only go between the items of a list. |
+| `[3 -60, 4]` | A comma between every two numbers: `[3, -60, 4]` |
+| `cells Oak-Floor` | Lowercase letters, digits, and underscores: `cells oak_floor` |
+
+</Table>
+
+Here’s the floor with its brace back.
+
+<PlanViewer name="finding-ae1001-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
+
+Plan again. When the file can be read, the finding is gone and you get either a plan or the next finding. Once it can be read, `ae fmt` also tidies the layout, which makes a missing brace easier to spot next time.
+
+## What each cause means
+
+<Causes>
+<Cause name="unexpected_character">There’s a character the language doesn’t allow in that place, like the ones in the table above.</Cause>
+<Cause name="unexpected_end">The file ends while a block, list, or member is still open. Usually a closing brace or bracket is missing.</Cause>
+<Cause name="integer_out_of_range">A whole number is far too large to store. Look for a digit that was typed or pasted too many times.</Cause>
+<Cause name="invalid_encoding">The file isn’t saved as UTF-8 text. Choose UTF-8 in your editor and save it again.</Cause>
+<Cause name="nested_too_deep">Lists and braces sit inside one another more than 64 levels deep. You’re only likely to see this in a file that a program wrote.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE1001`.

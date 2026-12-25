@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { readdirSync } from 'node:fs';
+
+const written = readdirSync('src/docs/latest/pages/reference/findings').map((file) => file.replace('.mdx', ''));
 
 const pages = [
   '/',
@@ -17,10 +20,9 @@ const pages = [
   '/docs/latest/reference/commands/fetch-snapshot/',
   '/docs/latest/reference/commands/solve/',
   '/docs/latest/reference/findings/',
-  '/docs/latest/reference/findings/ae2004/',
   '/docs/latest/reference/findings/ae8006/',
-  '/docs/latest/reference/findings/ae3004/',
-  '/docs/latest/reference/findings/ae4090/',
+  '/docs/latest/reference/findings/ae3003/',
+  ...written.map((code) => `/docs/latest/reference/findings/${code.toLowerCase()}/`),
   '/404.html',
 ];
 

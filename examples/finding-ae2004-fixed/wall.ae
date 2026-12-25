@@ -1,0 +1,4 @@
+cells wall {
+  box = { min = [2, -60, 8] max = [13, -58, 8] }
+  block = "minecraft:stone_bricks"
+}

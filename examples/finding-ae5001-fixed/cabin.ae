@@ -1,0 +1,11 @@
+cells front {
+  box = { min = [3, -60, 8] max = [12, -57, 8] }
+  block = "minecraft:spruce_planks"
+}
+
+# Written later, so it takes these blocks from the wall.
+cells door {
+  box = { min = [7, -60, 8] max = [7, -59, 8] }
+  block = "minecraft:oak_door"
+  properties = { facing = north }
+}

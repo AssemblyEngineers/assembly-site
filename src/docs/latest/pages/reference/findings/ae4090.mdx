@@ -1,0 +1,75 @@
+---
+title: Part of the build would float
+description: The plan would leave a group of blocks in the air with nothing holding them up.
+summary: Part of the build would float
+section: reference
+group: Findings
+order: 4090
+finding: { code: AE4090, family: AE4xxx, familyName: Physics }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: 'Is made, but can’t be applied' }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+import Term from '../../../../../components/Term.astro';
+
+## What you see
+
+<Output text={"AE4090 newly_floating at shelter.ae:6:7: The cells of roof leave a component of blocks with no support.\nplanned: .ae/plans/p-d672af09eb02da15"} />
+
+A “component” is a group of blocks that touch each other. This one belongs to `roof`, and no chain of touching blocks leads from it to the ground. You still get a plan, so you can look at it, but you can’t apply it.
+
+## An example
+
+This shelter has a floor and a roof. The posts were forgotten.
+
+<PlanViewer name="finding-ae4090-broken" alt="A flat roof of spruce planks hangs in the air, four blocks above a floor of oak planks." open="shelter.ae" />
+
+<BlockPicture
+  alt="Side view. The floor rests on the ground. The roof hangs above it with four empty rows between them."
+  rows={[' xxxxxxxxxx ', '            ', '            ', '            ', '            ', ' oooooooooo ', '############']}
+  names={{ x: 'Floats', o: 'Stands on the ground', '#': 'Ground' }}
+>
+Side view. Nothing joins the roof to the floor.
+</BlockPicture>
+
+Minecraft itself would let this roof hang there. The engine reports it because a floating part is usually a mistake, such as a missing post or a wrong height.
+
+## How to fix it
+
+Look at how much of the build is floating.
+
+<Table label="How to choose a fix" cols="34-66">
+
+| What floats | What to do |
+| --- | --- |
+| One part, such as a roof | Add something under it, or move it until it touches a part that stands. Blocks have to touch by a full side. Touching at a corner or an edge doesn’t count. |
+| The whole build | Your ground is probably at another height. In a flat world, the grass is at Y -61, so build from Y -60. |
+| A part at the edge of your <Term>snapshot</Term> | The engine can’t see what’s holding it up out there. Fetch a larger snapshot and plan again. |
+| Something that was already in the world | Your design cleared what held it up. Leave some of that in place, or remove the rest in the same plan. |
+
+</Table>
+
+Here, four posts carry the roof.
+
+<PlanViewer name="finding-ae4090-fixed" alt="The same shelter with an oak log post under each corner of its roof." open="shelter.ae" />
+
+Plan again. When it worked, the finding is gone and only the `planned:` line is left.
+
+You can’t turn this finding off, even if you want something to float.
+
+## What the cause means
+
+<Causes>
+<Cause name="newly_floating">The group floats once the plan is built, and didn’t before. Islands that were already floating in your world don’t cause it. This is the only cause.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE4090`.

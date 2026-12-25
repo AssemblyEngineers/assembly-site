@@ -1,0 +1,75 @@
+---
+title: The block type isn’t known here
+description: The first word of a block in your design isn’t a type that this file accepts.
+summary: The block type isn’t known here
+section: reference
+group: Findings
+order: 2002
+finding: { code: AE2002, family: AE2xxx, familyName: Names and values }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: Isn’t made }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"AE2002 not_accepted at floor.ae:1:1: The cell block is not accepted: not_accepted."} />
+
+Here, “block” means a piece of your design file, such as `cells floor { … }`, and not a Minecraft block. The message names the word it doesn’t know, which here is `cell`.
+
+## An example
+
+This file says `cell` where the language has `cells`.
+
+<Files>
+<File name="floor.ae">
+
+```ae
+cell floor {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:oak_planks"
+}
+```
+
+</File>
+</Files>
+
+The engine could skip a block it doesn’t know, but then your floor would silently go missing. It stops and asks instead.
+
+## How to fix it
+
+Look at the word in the message and find the row that fits.
+
+<Table label="How to choose a fix" cols="34-66">
+
+| The word is | What to do |
+| --- | --- |
+| A misspelling | Correct it. The types you can always use in a design file are `cells`, `protection`, `view`, `owns`, `downgrade`, and `settings`. |
+| `site` | Move the block to `site.ae`. That file holds one `site` block and nothing else. |
+| `cells` or another type, reported in `site.ae` | Move the block to a design file of its own, such as `floor.ae`. |
+| From an extension | List the extension in `uses` in `site.ae`, such as `uses = ["earthworks"]`. It also has to be [added to the site](/docs/latest/reference/commands/component-add/). |
+
+</Table>
+
+In the example, one letter fixes it.
+
+<PlanViewer name="finding-ae2002-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
+
+## What each cause means
+
+<Causes>
+<Cause name="not_accepted">This file doesn’t accept that type. It’s misspelled, in the wrong file, or from an extension the site doesn’t use.</Cause>
+<Cause name="ambiguous">Two extensions in `uses` both have a type with this name, so the engine can’t tell which one you mean. Keep only one of them in `uses`.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE2002`.

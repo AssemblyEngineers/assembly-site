@@ -2,7 +2,6 @@
 import CodeBlock from '../CodeBlock.astro';
 import File from '../File.astro';
 import Files from '../Files.astro';
-import Table from '../Table.astro';
 import { allDocs, docUrl } from '../../lib/docs';
 import { referenceOf } from '../../lib/reference';
 import type { Version } from '../../lib/versions';
@@ -12,10 +11,30 @@ interface Props {
 }
 
 const { version } = Astro.props;
-const { families } = referenceOf(version);
+const { families, warnings } = referenceOf(version);
 const pages = (await allDocs(version)).filter((doc) => doc.data.finding);
+/** The findings people meet first are the ones with a page written by hand. */
+const common = pages.filter((doc) => doc.written);
 const slug = (text: string) => text.toLowerCase().replaceAll(' ', '-');
 ---
+
+<p>Do you have a code? Its first digit says where to look.</p>
+<ul class="families">
+  {Object.entries(families).map(([family, name]) => <li><a href={`#${slug(name)}`}><code>{family}</code> {name}</a></li>)}
+</ul>
+
+<h2 id="common-findings">Common findings</h2>
+<p>You’ll probably meet these first. Each page has a broken design or command and shows how to fix it.</p>
+<ul class="common">
+  {
+    common.map((doc) => (
+      <li>
+        <a href={docUrl(doc)}><code>{doc.data.finding!.code}</code> <span>{doc.data.title}</span></a>
+        <p>{doc.data.description}</p>
+      </li>
+    ))
+  }
+</ul>
 
 <h2 id="reading-a-finding">Reading a finding</h2>
 <Files>
@@ -35,16 +54,95 @@ const slug = (text: string) => text.toLowerCase().replaceAll(' ', '-');
   Object.entries(families).map(([family, name]) => (
     <>
       <h2 id={slug(name)}>{name}</h2>
-      <Table label={name} cols="22-78" first="cause">
-        <table>
-          <thead><tr><th scope="col">Code</th><th scope="col">What it means</th></tr></thead>
-          <tbody>
-            {pages
-              .filter((doc) => doc.data.finding!.code.startsWith(family))
-              .map((doc) => <tr><td><a href={docUrl(doc)}>{doc.data.finding!.code}</a></td><td>{doc.data.title}</td></tr>)}
-          </tbody>
-        </table>
-      </Table>
+      <ul class="codes">
+        {pages
+          .filter((doc) => doc.data.finding!.code.startsWith(family))
+          .map((doc) => (
+            <li>
+              <a href={docUrl(doc)}>
+                <code>{doc.data.finding!.code}</code>{' '}
+                <span>
+                  {doc.data.title}
+                  {warnings.has(doc.data.finding!.code) && <small> (warning)</small>}
+                </span>
+              </a>
+            </li>
+          ))}
+      </ul>
     </>
   ))
 }
+
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    text-decoration: none;
+  }
+  a:hover span {
+    text-decoration: underline;
+  }
+  code {
+    flex: none;
+    color: var(--code-number);
+    font-size: 15px;
+  }
+  .families {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .families a {
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 3px;
+    background: var(--control);
+    color: var(--soft);
+    font-size: 16px;
+  }
+  .common {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 0 32px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .common li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .common p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .codes {
+    columns: 340px;
+    column-gap: 32px;
+  }
+  .codes li {
+    break-inside: avoid;
+  }
+  .codes a {
+    padding: 6px 0;
+    color: var(--soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  small {
+    color: var(--ground);
+    font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    .codes a {
+      padding: 10px 0;
+    }
+  }
+</style>

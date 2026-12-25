@@ -1,0 +1,108 @@
+---
+title: The live apply needs a review
+description: Before a plan goes to a server that isn’t for testing, someone has to look at pictures of it.
+summary: The live apply needs a review
+section: reference
+group: Findings
+order: 6011
+finding: { code: AE6011, family: AE6xxx, familyName: Applying }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae apply, mono: true }
+  - { label: The world, value: Isn’t changed }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+## What you see
+
+<Output text={"AE6011 no_record at .ae/reviews/p-bd998353b5126db3.json: The live apply of p-bd998353b5126db3 is refused: no_record."} />
+
+Nothing is wrong with your plan. The engine treats every server as live, meaning people play on it, unless `servers.json` says it’s a sandbox. For a live server, it wants a note that someone looked first. It hasn’t contacted the server yet.
+
+## An example
+
+`main` isn’t marked as a sandbox, so applying to it needs a review.
+
+<div class="pair">
+<Files>
+<File name="servers.json">
+
+```json
+{
+  "main": {
+    "port": 28741,
+    "key": "your-key",
+    "sites": ["/Users/you/assembly/cabin"],
+    "sandbox": false
+  }
+}
+```
+
+</File>
+</Files>
+<Files>
+<File name="Terminal">
+
+```console
+ae apply p-bd998353b5126db3 \
+  --servers ../servers.json \
+  --server main
+```
+
+</File>
+</Files>
+</div>
+
+## How to fix it
+
+Is this really a server people play on?
+
+If it’s only for testing, set `sandbox` to `true` in `servers.json` and apply again. Don’t do this to skip the review of a real server.
+
+If it’s a real server, review the plan. First draw it. The textures come from Minecraft’s own client jar, such as `versions/1.20.1/1.20.1.jar` in your Minecraft folder.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae render p-bd998353b5126db3 --assets <client-jar> \
+  --view iso --image change
+```
+
+</File>
+</Files>
+
+<Output text={"rendered: .ae/plans/p-bd998353b5126db3/renders/iso.change.png"} />
+
+Open the picture and check that it shows what you want, where you want it. Then record who looked, and which picture they saw. Write the name in lowercase, because `ae` doesn’t accept capitals here.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae receipt note p-bd998353b5126db3 --by alex \
+  --render .ae/plans/p-bd998353b5126db3/renders/iso.change.png
+```
+
+</File>
+</Files>
+
+<Output text={"noted: .ae/reviews/p-bd998353b5126db3.json"} />
+
+Now run the same `ae apply` command again. The note only counts for this plan. If you change the design, the new plan needs its own.
+
+## What each cause means
+
+<Causes>
+<Cause name="no_record">Nobody has recorded a review of this plan yet.</Cause>
+<Cause name="render_changed">A picture was changed, replaced, or deleted after the review. Draw it again if it’s gone, look at it, and record a new note.</Cause>
+<Cause name="invalid_record">The review file is damaged or belongs to another plan. Record the review again with `ae receipt note`.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE6011`.

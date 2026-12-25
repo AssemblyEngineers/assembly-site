@@ -1,0 +1,14 @@
+---
+/** One cause of a finding inside <Causes>, with what it means in the slot. */
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const parts = name.split('_');
+---
+
+<div id={`cause-${name}`}>
+  <dt><code>{parts.map((part, i) => <>{i > 0 && <>_<wbr /></>}{part}</>)}</code></dt>
+  <dd><slot /></dd>
+</div>

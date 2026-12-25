@@ -1,0 +1,86 @@
+---
+title: A block would fall
+description: Sand, gravel, or another block that falls would have nothing under it.
+summary: A block would fall
+section: reference
+group: Findings
+order: 4160
+finding: { code: AE4160, family: AE4xxx, familyName: Physics }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: 'Is made, but can’t be applied' }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../../components/Callout.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+
+## What you see
+
+<Output text={"AE4160 falling at bridge.ae:11:7: The cells of path leave a falling block with nothing under it.\nplanned: .ae/plans/p-9f4629f66a34b48e"} />
+
+The message names the element, which here is `path`. You get a plan to look at, but you can’t apply it.
+
+<Callout title="Not seeing this?">
+  Only sites with the vanilla block pack get this check, because the pack tells the engine which blocks fall. Without it, you get no warning. See [how to add it](#add-the-vanilla-block-pack).
+</Callout>
+
+## An example
+
+Two stone piers hold up a gravel path. The middle of the path has nothing below it.
+
+<PlanViewer name="finding-ae4160-broken" alt="A gravel path crosses between two stone piers with open air under its middle." open="bridge.ae" />
+
+<BlockPicture
+  alt="Side view. A gravel path rests on two piers. The six columns of gravel between the piers have only air below them."
+  rows={[' oooxxxxxxooo ', ' ooo      ooo ', ' ooo      ooo ', ' ooo      ooo ', '##############']}
+  names={{ x: 'Would fall', o: 'Held up', '#': 'Ground' }}
+>
+Side view. In Minecraft, gravel needs a block below it. Gravel on either side doesn’t hold it.
+</BlockPicture>
+
+## How to fix it
+
+Do you want to keep the block that falls?
+
+To keep it, put something solid under it that doesn’t fall itself, such as planks or stone.
+
+If you only want the look, use a block that stays put. Sandstone can stand in for sand, for example.
+
+Water, lava, fire, and short grass don’t hold sand or gravel up. If your design only clears blocks, look above and beside the space it clears.
+
+A wooden beam under the gravel keeps this path in place.
+
+<PlanViewer name="finding-ae4160-fixed" alt="A gravel path crosses between two stone piers on a beam of spruce planks." open="bridge.ae" />
+
+## Add the vanilla block pack
+
+A block pack describes how Minecraft’s blocks behave. The one for Minecraft 1.20.1 comes with `ae`. Add it from your site’s folder:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file \
+  ~/.local/share/assembly-engine/ae-0.5.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar
+```
+
+</File>
+</Files>
+
+This is where the installer puts the pack unless you chose another folder. When it worked, you see a line that starts with `added: vanilla_1_20_1`. Plan again to run the check.
+
+## What the cause means
+
+<Causes>
+<Cause name="falling">A block that falls, such as sand, gravel, or an anvil, has nothing solid below it. This is the only cause.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE4160`.

@@ -1,0 +1,44 @@
+---
+/** The causes of a finding and what each means: <Cause> entries, beside each other where there's room. */
+---
+
+<dl class="cause-list"><slot /></dl>
+
+<style is:global>
+  .cause-list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .cause-list > div {
+    display: grid;
+    gap: 4px 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 16px;
+  }
+  .cause-list > div:target {
+    background: var(--selected);
+  }
+  .cause-list dt code {
+    color: var(--code-number);
+    font-size: 15px;
+  }
+  .cause-list dd {
+    max-width: 42em;
+    margin: 0;
+    color: var(--soft);
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .cause-list dd p {
+    max-width: none;
+    font: inherit;
+  }
+  .cause-list dd p + p {
+    margin-top: 8px;
+  }
+  @media (min-width: 760px) {
+    .cause-list > div {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+</style>

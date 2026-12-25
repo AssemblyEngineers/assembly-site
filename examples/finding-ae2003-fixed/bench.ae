@@ -1,0 +1,4 @@
+cells bench {
+  box = { min = [4, -60, 6] max = [11, -60, 6] }
+  block = "minecraft:spruce_slab"
+}
