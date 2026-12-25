@@ -1,0 +1,26 @@
+---
+/** An example site from examples/: its plan in 3D beside its design files. */
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import CodeBlock from './CodeBlock.astro';
+import File from './File.astro';
+import Files from './Files.astro';
+
+interface Props {
+  /** The folder in examples/. */
+  name: string;
+  /** What the picture shows, for people who can't see it. */
+  alt: string;
+  /** The design file that shows first. */
+  open?: string;
+}
+
+const { name, open } = Astro.props;
+const folder = join(process.cwd(), 'examples', name);
+if (!existsSync(folder)) throw new Error(`There is no example named ${name}`);
+const names = readdirSync(folder).filter((file) => file.endsWith('.ae')).sort((a, b) => Number(a === 'site.ae') - Number(b === 'site.ae'));
+---
+
+<Files open={Math.max(0, names.indexOf(open ?? ''))}>
+  {names.map((file) => <File name={file}><CodeBlock lang="ae" code={readFileSync(join(folder, file), 'utf8').trimEnd()} /></File>)}
+</Files>
