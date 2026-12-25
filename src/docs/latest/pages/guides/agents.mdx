@@ -37,6 +37,8 @@ Follow [Your first plan](/docs/latest/guides/first-plan/) as far as fetching the
 
 The agent plans against those saved files, so it can work with the server switched off.
 
+Add the vanilla block pack too. Without it, stairs, fences, and panes are refused with `AE5271`. [Block states](/docs/latest/reference/language/block-states/) has the command.
+
 </Step>
 <Step>
 
@@ -105,6 +107,14 @@ Use these for every command. If the world looks out of date, say so and stop.
   block = "minecraft:lantern"
   properties = { hanging = true }
 - Lists have no trailing comma.
+- cells can't place blocks that store data, such as chests, barrels, signs, beds
+  and banners. Leave a space and tell the person to add them by hand.
+- Stairs, fences, panes and walls need the vanilla block pack. If you see AE5271,
+  ask the person to add it.
+- Deleting an element does not remove its blocks from the world. If it was
+  already applied, keep the element, set its block to "minecraft:air", and plan
+  that. Delete the element only after a person has applied it. If there was
+  ground there before, put the ground block back instead of air.
 - Later elements in a file win over earlier ones where they overlap. Two files
   may not claim the same block.
 
@@ -114,7 +124,7 @@ Use these for every command. If the world looks out of date, say so and stop.
 - Do not read or edit servers.json or any key.
 - Do not loosen a protection or widen the bounds in site.ae to make a finding
   go away. Ask.
-- Do not edit anything in .ae or data by hand.
+- Do not edit anything in .ae, data, index or receipts by hand.
 ```
 
 </File>
@@ -232,7 +242,7 @@ remedy: Build a support under the component, join it to ground or to a block tha
 
 ### The fix
 
-A barrel holds items, so Minecraft stores extra data with it. The engine calls that a block entity and doesn’t plan a barrel in a `cells` element. A row of slabs makes a better counter anyway. The lantern moves up one block to touch the awning.
+A barrel holds items, so Minecraft stores extra data with it. The engine calls that a block entity, and `cells` can’t place one. A row of slabs makes a better counter anyway. The lantern moves up one block to touch the awning.
 
 <Files>
 <File name="stall.ae">
@@ -297,12 +307,20 @@ If your agent can open images, have it look before it hands over. Then look your
 | `AE1001` | The file can’t be read. A trailing comma in a list is a common reason. |
 | `AE3001` | Something is outside the bounds. Have it move the build. Only you should change the bounds. |
 | `AE3004` | Two files claim the same block. Put both elements in one file, or move one of them. |
+| `AE5271` | The site has no block pack. Add it yourself, then have the agent plan again. |
+| It deleted something, and the plan is clean | The old blocks will stay in the world. Have it bring the element back as `minecraft:air`. |
 | `AE4090` | Something floats. Have it query the ground height instead of guessing. |
 | The same finding again and again | Ask it to run `ae explain` and tell you what the finding means before it edits anything. |
 
 </Table>
 
 The [findings reference](/docs/latest/reference/findings/ae4090/) has a page for each code.
+
+## When it deletes something
+
+Taking an element out of a design leaves its blocks standing in the world. The site stops keeping track of them, and `findings` is empty, so nothing warns you.
+
+To remove a wall you’ve already applied, change its block to `minecraft:air` and apply that. Then delete the element. An agent will often skip straight to deleting, which is why the instructions spell it out.
 
 ## What stays with you
 
