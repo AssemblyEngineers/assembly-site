@@ -1,0 +1,63 @@
+---
+title: Cut a doorway or a window
+description: 'Make an opening in a wall with a box of air or glass, written after the wall in the same file.'
+summary: Openings in a wall
+section: guides
+group: Write designs
+order: 11
+facts:
+  - { label: Use, value: 'cells', mono: true }
+  - { label: Where, value: 'After the wall, in the same file' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+
+Draw the whole wall first. Then draw the opening over it, further down in the same file. Where two boxes overlap, the later one wins.
+
+<PlanViewer name="recipe-openings" alt="A small brick room with no roof, a doorway in the south wall, and glass windows in the east and west walls" open="shed.ae" />
+
+## How it works
+
+`walls` is a solid block of bricks. `side_windows` is a bar of glass that runs through it from west to east. `inside` then hollows everything out with air. What’s left is four walls, with a window at each end of the bar. `doorway` is more air, one block wide and two high.
+
+For a single window, make the glass one block thick, in the wall where you want it.
+
+For a real door, use the door as the block. It takes its place from the wall, and you don’t need the air.
+
+<Files>
+<File name="shed.ae">
+
+```ae
+cells door {
+  box = { min = [8, -60, 10] max = [8, -59, 10] }
+  block = "minecraft:oak_door"
+  properties = { facing = north }
+}
+```
+
+</File>
+</Files>
+
+`facing = north` is the way you walk in, which fits a door in the south wall.
+
+## If it doesn’t work
+
+If the wall is still solid, the opening comes before it in the file. Move it down.
+
+If the plan says [AE3004](/docs/latest/reference/findings/ae3004/), the opening is in another file. Openings have to be in the file that has the wall.
+
+You’ll probably see warnings like this one:
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5007 nothing_written at shed.ae:16:7: doorway wrote nothing: nothing_written.
+```
+
+</File>
+</Files>
+
+There’s already air where the doorway goes, so it changes nothing in the world. It still keeps the bricks out, and you can apply the plan. To get rid of the warning, add `adopt = in_place` to the opening. Your site then [owns that air](/docs/latest/reference/language/cells/#take-over-whats-already-there), and `ae apply` checks that it’s still empty.

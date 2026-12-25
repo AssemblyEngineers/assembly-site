@@ -1,0 +1,61 @@
+---
+title: Build stairs and railings
+description: 'Stack rows of stairs on a solid fill, and fence off a platform with two boxes.'
+summary: Steps up, and something to hold on to
+section: guides
+group: Write designs
+order: 13
+facts:
+  - { label: Needs, value: 'The vanilla block pack' }
+  - { label: Set, value: 'facing', mono: true }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+
+A flight of stairs is one row per step. Each row needs something under it, because blocks that only touch at an edge don’t hold each other up.
+
+<PlanViewer name="recipe-stairs" alt="A stone porch with three wide steps up its south side and an oak railing around the other three" open="porch.ae" />
+
+## Add the block pack first
+
+Stairs and fences change shape to fit their neighbors. The rules for that are in the vanilla block pack, which you [add to your site once](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack). Without it, this design reports `AE5271` for every stair and fence:
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5271 undescribed_state at porch.ae:17:7: The state of minecraft:stone_brick_stairs cannot be predicted: undescribed_state.
+```
+
+</File>
+</Files>
+
+## The steps
+
+`facing` is the way you walk to climb. These steps go up toward the north, so they all have `facing = north`. Each step is one block higher and one block closer to the porch than the last.
+
+`fill_low` and `fill_high` are the stone underneath. Leave them out and the steps would float, with [AE4090](/docs/latest/reference/findings/ae4090/).
+
+If all the stairs in a run are straight, you can skip the pack and write `shape = straight` next to `facing`. Fences would need all four sides written out, so the pack is less work.
+
+## The railing
+
+`railing` covers the whole porch with fence. `open_middle` then clears everything but the edge, and leaves the south side open for the steps. The plan joins the fences to each other and to the posts.
+
+<Files>
+<File name="porch.ae">
+
+```ae
+cells open_middle {
+  box = { min = [5, -57, 5] max = [11, -57, 8] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+```
+
+</File>
+</Files>
+
+The two posts come from the same trick. `posts` is a row of logs along the front, and the air takes all of it but the ends.

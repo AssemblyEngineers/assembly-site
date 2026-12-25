@@ -1,0 +1,65 @@
+# The rock, from the lake bed up. Its boxes overlap and stop at different places,
+# so the outline is never one straight edge.
+#
+# Lily pads can't float on stone. This clears the ones above the rock.
+cells lily_pads {
+  box = { min = [121, 64, 68] max = [135, 64, 85] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells shelf {
+  box = { min = [121, 59, 73] max = [137, 62, 81] }
+  block = "minecraft:andesite"
+}
+
+cells rock {
+  box = { min = [124, 59, 69] max = [135, 63, 82] }
+  block = "minecraft:stone"
+}
+
+cells rock_west {
+  box = { min = [122, 59, 72] max = [127, 63, 79] }
+  block = "minecraft:cobblestone"
+}
+
+cells rock_south {
+  box = { min = [127, 59, 80] max = [133, 63, 84] }
+  block = "minecraft:andesite"
+}
+
+cells top {
+  box = { min = [125, 64, 70] max = [135, 64, 80] }
+  block = "minecraft:stone"
+}
+
+cells top_west {
+  box = { min = [123, 64, 73] max = [126, 64, 78] }
+  block = "minecraft:cobblestone"
+}
+
+cells top_south {
+  box = { min = [128, 64, 81] max = [132, 64, 82] }
+  block = "minecraft:andesite"
+}
+
+# Loose boulders against the foot of the tower.
+cells boulder_north {
+  box = { min = [127, 65, 70] max = [131, 66, 71] }
+  block = "minecraft:stone"
+}
+
+cells boulder_west {
+  box = { min = [124, 65, 74] max = [125, 66, 77] }
+  block = "minecraft:andesite"
+}
+
+cells boulder_corner {
+  box = { min = [125, 65, 71] max = [126, 65, 72] }
+  block = "minecraft:mossy_cobblestone"
+}
+
+cells boulder_east {
+  box = { min = [134, 65, 71] max = [135, 65, 72] }
+  block = "minecraft:cobblestone"
+}

@@ -1,0 +1,5 @@
+# Starts at the first block outside the walls.
+cells path {
+  box = { min = [9, -61, 15] max = [11, -61, 24] }
+  block = "minecraft:gravel"
+}
