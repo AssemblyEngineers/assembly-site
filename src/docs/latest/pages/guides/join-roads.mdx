@@ -16,7 +16,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="d155c8d1" />
+<Unreleased extension="Roadways" at="f7b8c2cb" />
 
 Roads that touch at the same height join by themselves. Neither one has to name the other, and they can be in different files.
 
@@ -88,9 +88,9 @@ To take a road out, follow [the same steps](/docs/latest/guides/roads/#move-it-o
 
 | What it says | What to change |
 | --- | --- |
-| Roads street and lane are 3 blocks apart … Raise street or lower lane by 2 blocks to join. | Use the numbers it gives you. It has one for joining and one for passing over. |
+| Roads street and lane are 3 blocks apart at (29, -58, 24). Raise street or lower lane by 2 blocks to join. To pass over, raise lane or lower street by 3 blocks. | Pick one of the two, and use its number. |
 | The lane of lane ends short of the lanes of street. | Extend the lane to the middle of the street. |
-| Road b needs a taper of at least 9 blocks … to keep its edges connected to a. | Set a longer `taper` in the wider road’s type, or change the width in two goes. |
+| Road b needs a taper of at least 9 blocks at (32, -61, 30) to keep its edges connected to a. Increase taper or reduce the width change. | Set a longer `taper` in the wider road’s type, or change the width in two goes. |
 | A drive strip ends inside the taper without an opening. | A lane narrows into a path, or gets shut in behind a median. Continue it as a lane. |
 
 </Table>
