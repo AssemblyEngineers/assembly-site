@@ -1,0 +1,389 @@
+---
+title: What a solver can use
+description: What a solver can read, what makes its result out of date, and everything it can hand back to the builder.
+summary: Everything a solver can read and propose
+section: extensions
+group: Authoring part
+order: 2
+facts:
+  - { label: Authoring API, value: 0.2.9 }
+  - { label: Reads, value: 'The snapshot, the design, its store' }
+  - { label: Proposes, value: 'Saved results, files, design changes' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+
+[Write a solver](/docs/latest/extensions/write-a-solver/) shows a whole <Term>solver</Term> and how to run it. This page covers what else a solver can do: look at the ground, read settings, check its own work, and suggest changes to the design.
+
+## An example
+
+This `flowerbed` only plants where there’s grass with nothing on it. It reports each block it had to skip.
+
+<BlockPicture
+  alt="Seen from above. A bed three blocks wide and two deep, with flowers everywhere except in the middle of one row, where a stone lies."
+  rows={['#####', '#ooo#', '#oxo#', '#####']}
+  names={{ o: 'poppy', x: 'a stone in the way', '#': 'grass' }}
+>
+Seen from above. Five flowers, and one block where nothing grows.
+</BlockPicture>
+
+<Files>
+<File name="garden.ae">
+
+```ae
+flowerbed roses {
+  at = { min = [20, 201, 20] max = [22, 201, 21] }
+}
+```
+
+</File>
+<File name="Plant.java">
+
+```java
+package garden.authoring;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Plant implements Solver {
+  private static final Name AT = new Name("at");
+  private static final Name SOLVED = new Name("solved");
+
+  @Override
+  public Outcome solve(Problem problem, Job job) {
+    Element bed = problem.element();
+    Box box = bed.box(AT);
+    var data = new ByteArrayOutputStream();
+    ByteBuffer digest = bed.digest();
+    while (digest.hasRemaining()) data.write(digest.get());
+
+    int planted = 0;
+    var stops = new ArrayList<Stop>();
+    long rows = box.max().z() - box.min().z() + 1;
+    for (long z = box.min().z(); z <= box.max().z(); z++) {
+      if (job.cancelled()) return new Stopped("Cancelled.", List.of());
+      job.progress(z - box.min().z(), rows);
+      for (long x = box.min().x(); x <= box.max().x(); x++) {
+        Position at = new Position(x, box.min().y(), z);
+        boolean grows = grows(problem.world(), at);
+        data.write(grows ? 1 : 0);
+        if (grows) planted++;
+        else stops.add(new Stop("Nothing grows here.", new Box(at, at)));
+      }
+    }
+    if (planted == 0) {
+      return new Stopped(
+          "There is no free grass in this bed.",
+          List.of(new Stop("Move the bed onto grass.", box, new StopSubject(bed.name(), AT))));
+    }
+    return new Solution(
+        SOLVED, ByteBuffer.wrap(data.toByteArray()), "Plants " + planted + " flowers.", stops);
+  }
+
+  private static boolean grows(SnapshotWorld world, Position at) {
+    int x = (int) at.x();
+    int y = (int) at.y();
+    int z = (int) at.z();
+    return world.blockState(x, y, z).block().equals("minecraft:air")
+        && world.blockState(x, y - 1, z).block().equals("minecraft:grass_block");
+  }
+}
+```
+
+</File>
+<File name="Library.java">
+
+```java
+package garden.authoring;
+
+import java.util.List;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.Name;
+
+public final class Library implements Authoring {
+  @Override
+  public void register(AuthoringRegistry registry) {
+    Name flowerbed = new Name("flowerbed");
+    registry.solver(new SolverDeclaration(new Name("plant"), List.of(flowerbed), new Plant()));
+  }
+}
+```
+
+</File>
+<File name="Flowerbed.java">
+
+```java
+package garden;
+
+import java.nio.ByteBuffer;
+import java.util.List;
+import java.util.TreeMap;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Flowerbed implements Lowerer {
+  static final Name AT = new Name("at");
+  static final Name SOLVED = new Name("solved");
+  private final Part flower;
+
+  Flowerbed(Part flower) {
+    this.flower = flower;
+  }
+
+  @Override
+  public List<Form> lower(Element bed) throws LoweringRefusal {
+    if (!bed.has(SOLVED)) throw new LoweringRefusal("missing_solution");
+    ByteBuffer solved = bed.dataFile(SOLVED);
+    ByteBuffer digest = bed.digest();
+    while (digest.remaining() > 0) {
+      if (solved.get() != digest.get()) throw new LoweringRefusal("stale_solution");
+    }
+    var cells = new TreeMap<Position, Part>();
+    Box box = bed.box(AT);
+    for (long z = box.min().z(); z <= box.max().z(); z++) {
+      for (long x = box.min().x(); x <= box.max().x(); x++) {
+        if (solved.get() == 1) cells.put(new Position(x, box.min().y(), z), flower);
+      }
+    }
+    return List.of(new Form.Cells(cells));
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package garden;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Role body = registry.role(
+        new RoleDeclaration(new Name("body"), SpatialClass.BODY, Scope.UNSCOPED));
+    Part flower = Part.of(body, "flower", new BlockState("minecraft:poppy", Map.of()));
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("flowerbed"),
+            List.of(
+                new Member(Flowerbed.AT, Member.Type.BOX),
+                Member.solvedDataFile(Flowerbed.SOLVED)),
+            List.of(),
+            List.of(),
+            new Flowerbed(flower)));
+  }
+}
+```
+
+</File>
+</Files>
+
+The result says `Plants 5 flowers.` and has one stop, "Nothing grows here.", at the stone.
+
+## Read the world
+
+`problem.world()` is the snapshot you solve with. A block outside it is unknown, and asking for one throws an `IllegalStateException`. Without a snapshot, every block is unknown.
+
+<Table label="Questions for the world" cols="24-44-32">
+
+| Call | Answer | Goes stale when |
+| --- | --- | --- |
+| `blockState` | The block and its properties | Either changes |
+| `hasBlockEntity` | Whether the block holds data, as a chest does | It gains or loses that data |
+| `biome` | The biome | It changes |
+| `block` | Only the block’s name | Never |
+
+</Table>
+
+<Callout tone="careful" title="Don’t use block in a solver.">
+  The engine doesn’t record that you asked. We put a stone in a solved bed: with `blockState`, `ae plan` asked for a new solve. With `block`, it planned a flower in place of the stone. Use `blockState(x, y, z).block()`.
+</Callout>
+
+## Read the design
+
+<Table label="Questions about the design" cols="24-44-32">
+
+| Call | Answer | Goes stale when |
+| --- | --- | --- |
+| `element` | Your element | Your lowerer says so, by [its digest](/docs/latest/extensions/write-a-solver/#an-example) |
+| `named` | An element that yours names in a member | Your lowerer says so |
+| `setting` | A setting of the site | The setting changes |
+| `bounds` | The site’s box | The bounds change |
+| `protections` | The protected boxes your element must stay out of | One of those boxes changes |
+| `peers` | [The other elements of a kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind) | One is added, changed, or removed |
+| `otherAreas` | The boxes of the other elements of your kinds | Any of those boxes changes |
+| `intersectingAreaPaths` | Only the ones that touch your boxes | One of those changes, or a new one touches |
+
+</Table>
+
+The two calls about areas only see boxes that you declared with `Member.peerArea`. Prefer `intersectingAreaPaths`, because far-away changes then don’t cost a new solve.
+
+`protections()` leaves out a box whose `allows` names your element. If you never call it, a new protection doesn’t make your result stale, though the plan still respects it.
+
+A setting can be missing, so check before you read it:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Setting spacing = problem.setting(new Name("garden"), new Name("spacing"));
+long blocks = spacing.has() ? spacing.integer() : 1;
+
+Element beside = problem.named(bed.element(new Name("beside")));
+Box other = beside.box(new Name("at"));
+```
+
+</File>
+</Files>
+
+## Check your result
+
+These calls tell you what a plan would say, before the builder sees anything.
+
+<Table label="Checks" cols="24-44-32">
+
+| Call | Answer | Available |
+| --- | --- | --- |
+| `stranded(removed)` | Which blocks would float, fall, or decay if you cleared these? | All versions |
+| `stranded(removed, replacements)` | The same, with other blocks put in their place | Since authoring API 0.2.3 |
+| `defaultBlockState(id)` | All the properties of a block, at their defaults | Since authoring API 0.2.3 |
+| `lower(forms)` | Which blocks would a plan make from these forms? | <Since version="0.2.4" /> |
+
+</Table>
+
+`stranded` needs a snapshot. A result that used any of these goes stale when the answer changes.
+
+`lower` gives either the blocks or the causes for refusing them, such as `outside_bounds`:
+
+<Files>
+<File name="Solver.java">
+
+```java
+switch (problem.lower(forms)) {
+  case Lowered lowered -> use(lowered.cells());
+  case LoweringRefused refused -> {
+    return new Stopped("These blocks don't fit: " + refused.causes(), List.of());
+  }
+}
+```
+
+</File>
+</Files>
+
+It doesn’t look at the world or at other elements. Forms that read the ground, or that hang on another element, throw an `IllegalArgumentException`.
+
+## Report problems
+
+There are two ways to end a solve:
+
+- Return a `Solution` when you have something to propose. Put the places you skipped in its list of stops.
+- Return `Stopped` when you have nothing to propose. The command reports [AE8026](/docs/latest/reference/findings/ae8026/), and the design stays as it was.
+
+A `Stop` has a reason and a box. Add a `StopSubject` to point at the member that the builder should change, as `Plant.java` does with `at`. It has to exist, or the whole solve fails.
+
+If your code throws, or returns null, the solve fails too. Keep that for bugs, and use `Stopped` for anything the builder can fix.
+
+## Take your time
+
+Call `job.progress(done, total)` as you go, or `job.progress(done)` if you don’t know the total. Check `job.cancelled()` between steps, and return soon after it turns true. Whatever you return then is thrown away.
+
+## Hand back more than one result
+
+The longest form of `Solution` takes everything at once. The builder accepts or refuses it as a whole.
+
+<Files>
+<File name="Solver.java">
+
+```java
+return new Solution(
+    new Name("solved"), data, "Plants 18 flowers.", stops,
+    List.of(after),                                        // files for the store
+    edits,                                                 // changes to the design
+    List.of(new SolvedMember(new Name("notes"), notes)));  // other solved members
+```
+
+</File>
+</Files>
+
+### Several solved members
+
+An element can have more than one `Member.solvedDataFile`. Fill the first in the usual way and the others with `SolvedMember` (<Since version="0.2.6" />). A member you leave out keeps the file it has.
+
+### Files for next time
+
+The store holds files that only your solvers read. Use it for something slow to work out that the next solve can start from.
+
+<Files>
+<File name="Solver.java">
+
+```java
+StoreName file = new StoreName(Optional.of(bed.name()), "counts.bin");
+Optional<ByteBuffer> before = problem.storeFile(file);
+StoreFile after = new StoreFile(file, counts);
+```
+
+</File>
+</Files>
+
+Leave the owner empty for a file that all your elements share. They’re saved in the site, in `data/stores/`, once the builder accepts.
+
+A changed store doesn’t make a saved result stale. If the lowerer needs something, put it in a solved member.
+
+One solve can propose 1,024 files of up to 64 MiB each, and 256 MiB together.
+
+### Changes to the design
+
+A solver can also propose edits to the design files (<Since version="0.2.5" />):
+
+<Table label="Design edits" cols="24-44-32">
+
+| Edit | What it does | Good to know |
+| --- | --- | --- |
+| `Members` | Sets members of your own element | One per solution |
+| `NewElement` | Adds an element | Does nothing if one of that name and kind exists |
+| `GuardBox` | Adds or moves a protection that lets your element in | Other elements in the box may need a new solve |
+| `RemoveGuard` | Removes such a protection | Only one that allows your element |
+
+</Table>
+
+<Files>
+<File name="Solver.java">
+
+```java
+List<Edit> changes = List.of(new Edit(new Name("rows"), "3"));
+ByteBuffer digest = problem.digestWith(changes);
+// Save this digest at the start of the result, instead of bed.digest().
+
+List<DesignEdit> edits = List.of(
+    new DesignEdit.Members(changes),
+    new DesignEdit.NewElement(
+        "garden", new Name("hedge"), new Name("roses_hedge"),
+        List.of(new Edit(new Name("along"), "[[1, -60, 12], [6, -60, 12]]"))),
+    new DesignEdit.GuardBox(new Name("roses_guard"), box));
+```
+
+</File>
+</Files>
+
+Changing your own element changes its digest, so the result would be stale as soon as it’s accepted. `digestWith` gives the digest it will have afterwards. If you call `digest()` and forget `digestWith`, the engine refuses the solution.
+
+An edit can’t touch `site.ae` or the files of a library.
