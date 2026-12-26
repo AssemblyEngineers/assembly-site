@@ -283,6 +283,36 @@ export const glossary: Term[] = [
     text: 'Values an extension reads for the whole site, such as how steep a cut may be. They go in a `settings` block.',
     pages: ['reference/language/settings'],
   },
+  {
+    name: 'form',
+    group: 'extensions',
+    text: 'What an extension returns to describe a shape, such as a filled box or a cross-section along a path. The engine turns forms into blocks.',
+    pages: ['extensions/shapes'],
+  },
+  {
+    name: 'role',
+    group: 'extensions',
+    text: 'What a block is for in its element, such as a curb or a post. It helps decide which block wins where shapes overlap.',
+    pages: ['extensions/shapes', 'reference/language/owns'],
+  },
+  {
+    name: 'slot',
+    group: 'extensions',
+    text: 'A row of places along an element where other elements can go, such as the lamps on a road.',
+    pages: ['extensions/paths-and-sections'],
+  },
+  {
+    name: 'kit',
+    group: 'extensions',
+    text: 'A file with the blocks and cross-sections an extension builds with. Swap the kit, and the same road looks different.',
+    pages: ['reference/language/kits', 'extensions/kits-and-libraries'],
+  },
+  {
+    name: 'library',
+    group: 'extensions',
+    text: 'Designs and files that come along with an extension, such as its default kits.',
+    pages: ['extensions/kits-and-libraries'],
+  },
 
   // Shaping the ground
   {
