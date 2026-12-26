@@ -1,6 +1,6 @@
 ---
 title: What changed in the APIs
-description: What each release of the authoring and extension APIs added, what to look out for, and which version to declare.
+description: What each release of the authoring, extension, and Studio APIs added, what to look out for, and which version to declare.
 summary: Each API release, what it added, and what it needs
 section: extensions
 group: Share it
@@ -8,6 +8,7 @@ order: 2
 facts:
   - { label: Authoring API, value: 0.2.9 }
   - { label: Extension API, value: 0.5.25 }
+  - { label: Studio API, value: 2.1.0 }
   - { label: Published on, value: GitHub Packages }
 ---
 
@@ -18,7 +19,7 @@ import Table from '../../../../components/Table.astro';
 
 ## Declare the version you need
 
-Assembly Engine has two APIs for extensions. The extension API is for the engine part, and the authoring API is for solvers and drawing tools. Each has its own version, and you declare both in `component.json`:
+There are three APIs for extensions. The extension API is for the engine part, the authoring API is for solvers and drawing tools, and the Studio API is for [Studio modules](/docs/latest/extensions/studio-module/). Each has its own version, and you declare the ones you use in `component.json`:
 
 <Files>
 <File name="component.json">
@@ -34,6 +35,10 @@ Assembly Engine has two APIs for extensions. The extension API is for the engine
     "api": "0.2.9",
     "entry": "paths.authoring.Library",
     "exports": []
+  },
+  "studio": {
+    "api": "2.1.0",
+    "entry": "paths.studio.PathsStudio"
   }
 }
 ```
@@ -41,16 +46,17 @@ Assembly Engine has two APIs for extensions. The extension API is for the engine
 </File>
 </Files>
 
-Declare the version of the newest call you use. A lower one lets more engines use your extension, and every newer engine on this page still loads it.
+Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.1.0 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, and 2.1.0.
 
-An engine that’s too old for your extension fails in a different place for each API:
+An engine or a Studio that’s too old for your extension fails in a different place for each API:
 
-<Table label="What an older engine reports" cols="34-66">
+<Table label="What an older engine or Studio reports" cols="34-66">
 
-| What you declared | What happens on an older engine |
+| What you declared | What happens on an older version |
 | --- | --- |
 | An extension API it doesn’t have | `ae component add` refuses the jar with [AE8006](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`. |
 | An authoring API it doesn’t have | The extension is added, but then no extension on the site can solve, not only yours. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
+| A Studio API it doesn’t have | The engine adds the extension and uses its other parts. Studio leaves the module out and says “This version of paths doesn’t work with Studio.” |
 | A lower authoring API than you use | The solver starts, then stops at the missing call with `AE8026` and `solver_failed`. The job’s result names the call in a `NoSuchMethodError`. |
 
 </Table>
@@ -86,6 +92,36 @@ December 25, 2026. Works with extension API 0.5.25.
 - `ToolInputRefused` takes a text, so a tool can say why it refuses an input. The text is 1 to 200 characters on one line.
 
 If a picked element’s files change while the tool is open, the tool isn’t told.
+
+## Studio API 2.1.0
+
+December 25, 2026. Loads modules for 1.6.0 and later.
+
+- `Selection.dataFile` gives the data file that a member of the selected element names, [such as its kit](/docs/latest/extensions/studio-panels/#open-a-kit).
+- `runHostAction` can open a kit that you name, or add a section to it. `hostActionUnavailableReason` tells you why it can’t.
+- The test kit has `setDataFile`, `kitActionRuns`, and `kitActionReason` to test both.
+
+`runHostAction("kit.open")` without a kit now asks which one to open.
+
+## Studio API 2.0.0
+
+December 25, 2026. Loads modules for 1.6.0 and later, except those that add a kit format.
+
+- `Jobs.startSurvey` [starts a survey](/docs/latest/extensions/studio-jobs/#start-a-survey), and `Jobs.solveOutOfDate` solves everything that’s out of date.
+- [Overlays](/docs/latest/extensions/studio-viewport/#the-shapes) can have labels, outlines, dashed lines, and parts that people can click.
+- [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) can have bands and markers, and hear about clicks.
+- `Camera.seeThrough` shows an element through the ground around it.
+- `runHostAction` runs Studio’s own kit commands.
+- The [test kit](/docs/latest/extensions/test-a-studio-module/) reads back what a module drew, plays surveys, and makes pictures.
+
+These affect modules for earlier versions too:
+
+- `StudioContext.kitFormat` is gone. Ship your kits as `.aekit` files, which Studio opens by itself.
+- `Jobs.start` shows what will run and waits for the person to start it.
+- Lines and shapes also show in the Top and Side views.
+- Studio has about 45 new shortcuts. A module that uses one of them doesn’t load.
+
+Three changes can stop your code from compiling. A `switch` over `Viewport.Primitive` needs cases for `Outline`, `Label`, and `Pickable`. A record pattern on `Viewport.Line` needs a fifth part. A `ProfileSource` with its own `element`, `bands`, `markers`, `selectedAt`, or `picked` has to match the new methods.
 
 ## Authoring API 0.2.6
 

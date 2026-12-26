@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { version, api = 'authoring' } = Astro.props;
+const name = api === 'studio' ? 'Studio' : api;
 ---
 
-<a href={releaseUrl(versionAt(Astro.url.pathname).id, api, version)}>Since {api} API {version}</a>
+<a href={releaseUrl(versionAt(Astro.url.pathname).id, api, version)}>Since {name} API {version}</a>

@@ -1,8 +1,8 @@
-/** Finds a release of the authoring or extension API on a version's "What changed" page. */
+/** Finds a release of the authoring, extension, or Studio API on a version's "What changed" page. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export type Api = 'authoring' | 'extension';
+export type Api = 'authoring' | 'extension' | 'studio';
 
 const page = 'extensions/what-changed';
 

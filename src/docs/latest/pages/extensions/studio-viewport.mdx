@@ -1,0 +1,285 @@
+---
+title: Draw in the preview
+description: Draw lines, boxes, and labels over the build, let people click them, and show a side view as a chart.
+summary: Overlays, clickable marks, tools, and profiles
+section: extensions
+group: Studio part
+order: 3
+facts:
+  - { label: Studio API, value: 2.1.0 }
+  - { label: Shows in, value: '3D, Top, and Side' }
+  - { label: Coordinates, value: The world’s own }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+An overlay is a drawing on top of the build. This one outlines the selected path, measures it, and marks where another path crosses:
+
+<img src="/art/studio-crossings.png" width="860" height="480" alt="A path seen from above as a pink outline, with a dashed line along its middle labeled 14 blocks. A green square marks the crossing. A key names the path, the length and the crossing." />
+
+The pictures on this page were drawn by the [test kit](/docs/latest/extensions/test-a-studio-module/). Studio draws the same things over the blocks.
+
+## Draw an overlay
+
+<Files>
+<File name="Crossings.java">
+
+```java
+package paths.studio;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.assemblyengine.studio.api.*;
+import org.assemblyengine.studio.api.Viewport.*;
+
+/** Draws the selected path and the places where others cross it. */
+final class Crossings {
+  private final StudioContext context;
+  private final Garden garden;
+  private Overlay overlay = new Overlay(List.of());
+
+  Crossings(StudioContext context, Garden garden) {
+    this.context = context;
+    this.garden = garden;
+  }
+
+  void register(List<Registration> registrations) {
+    garden.listen(() -> overlay = draw());
+    registrations.add(context.overlay("crossings", () -> overlay));
+  }
+
+  private Overlay draw() {
+    var selected = garden.selected();
+    if (selected.isEmpty()) return new Overlay(List.of());
+    var path = selected.get();
+    var low = low(path.box());
+    var high = high(path.box());
+    double middle = (low.z() + high.z()) / 2;
+
+    var shapes = new ArrayList<Primitive>();
+    shapes.add(new Outline(low, high, "cad-selection", "stroke-selection", LineStyle.SOLID));
+    shapes.add(
+        new Line(
+            new Workspace.Point(low.x(), low.y() + 0.5, middle),
+            new Workspace.Point(high.x(), low.y() + 0.5, middle),
+            "cad-dimension",
+            "stroke-hairline",
+            LineStyle.DASHED));
+    shapes.add(
+        new Label(
+            new Workspace.Point(low.x() + 2.5, low.y() + 0.5, middle),
+            Math.round(high.x() - low.x()) + " blocks",
+            "cad-dimension",
+            "ui-caption"));
+
+    for (var other : garden.paths()) {
+      if (other.equals(path) || !crosses(path.box(), other.box())) continue;
+      var from = low(shared(path.box(), other.box()));
+      var to = high(shared(path.box(), other.box()));
+      shapes.add(
+          new Pickable(
+              List.of(
+                  new ShadedColumn(from, to, "earth-fill"),
+                  new Outline(from, to, "earth-fill", "stroke-selection", LineStyle.SOLID)),
+              "Show the crossing with " + other.name(),
+              () -> lookAt(from, to)));
+    }
+    return new Overlay(
+        shapes,
+        List.of(
+            new LegendEntry("Path", "cad-selection"),
+            new LegendEntry("Length", "cad-dimension"),
+            new LegendEntry("Crossing", "earth-fill")),
+        "Crossings of " + path.name());
+  }
+
+  private void lookAt(Workspace.Point from, Workspace.Point to) {
+    var middle =
+        new Workspace.Point((from.x() + to.x()) / 2, from.y(), (from.z() + to.z()) / 2);
+    var eye = new Workspace.Point(middle.x() + 6, middle.y() + 8, middle.z() + 6);
+    context.camera().requestMove(new Workspace.CameraPlace(eye, middle));
+  }
+
+  static boolean crosses(Jobs.Box a, Jobs.Box b) {
+    return a.min().x() <= b.max().x() && b.min().x() <= a.max().x()
+        && a.min().y() <= b.max().y() && b.min().y() <= a.max().y()
+        && a.min().z() <= b.max().z() && b.min().z() <= a.max().z();
+  }
+
+  private static Jobs.Box shared(Jobs.Box a, Jobs.Box b) {
+    return new Jobs.Box(
+        new Jobs.Cell(
+            Math.max(a.min().x(), b.min().x()),
+            Math.max(a.min().y(), b.min().y()),
+            Math.max(a.min().z(), b.min().z())),
+        new Jobs.Cell(
+            Math.min(a.max().x(), b.max().x()),
+            Math.min(a.max().y(), b.max().y()),
+            Math.min(a.max().z(), b.max().z())));
+  }
+
+  static Workspace.Point low(Jobs.Box box) {
+    return new Workspace.Point(box.min().x(), box.min().y(), box.min().z());
+  }
+
+  /** A box names whole blocks, so its far corner is one block further on in the world. */
+  static Workspace.Point high(Jobs.Box box) {
+    return new Workspace.Point(box.max().x() + 1, box.max().y() + 1, box.max().z() + 1);
+  }
+}
+```
+
+</File>
+</Files>
+
+`Garden` reads the paths from the design file. It’s on [the page about files and changes](/docs/latest/extensions/studio-jobs/#read-the-design).
+
+Studio asks for the overlay whenever it redraws, so have it ready. Here `draw` runs when the garden changes, and Studio only gets the finished result. To clear a drawing, give an overlay without shapes.
+
+People can switch your overlay off in the key over the preview. It’s named after your ID, so `crossings` reads “Crossings”.
+
+### The shapes
+
+<Table label="Shapes in an overlay" cols="22-78">
+
+| Shape | What it draws |
+| --- | --- |
+| `Line` | A straight line, solid or dashed. |
+| `Outline` | The twelve edges of a box. |
+| `ShadedColumn` | A see-through box. |
+| `Shape` | A flat, filled polygon. |
+| `Label` | One line of text at a point. |
+| `Pickable` | Any of the others, made clickable. |
+
+</Table>
+
+`Outline`, `Label`, `Pickable`, and dashed lines are newer than the rest. <Since api="studio" version="2.0.0" />.
+
+<Callout title="Remember the far edge.">
+  A design’s box names whole blocks. A drawing uses points in the world, and block 14 ends at 15. Add one to the higher corner, as `high` does, or the drawing comes out a block short.
+</Callout>
+
+### Make something clickable
+
+Wrap shapes in a `Pickable` with a description and what to do. The description is the tooltip, and people who use the keyboard choose the item by it. Say what a click does, such as “Show the crossing with north_south”.
+
+## Show a section
+
+A profile is a chart of heights along a distance, such as a road seen from the side. Studio shows it in its **Profile** pane:
+
+<img src="/art/studio-profile.png" width="860" height="360" alt="A chart of a path from 0 to 14 blocks. The paving is a green band at height −60. A warning mark shows north_south crossing at 6.5, and a post shows the footbridge above at 11." />
+
+You supply lines, filled bands, and markers. Studio draws the axes and the key:
+
+<Files>
+<File name="Section.java">
+
+```java
+@Override
+public List<Line> lines() {
+  return garden.selected().stream().map(path -> run("Surface", path, path)).toList();
+}
+
+@Override
+public List<Band> bands() {
+  return garden.selected().stream()
+      .map(path -> {
+        var top = run("Paving", path, path).points();
+        var bottom = top.stream().map(p -> new Point(p.distance(), p.height() - 1)).toList();
+        return new Band("Paving", top, bottom, "cad-plan-write");
+      })
+      .toList();
+}
+
+@Override
+public List<Marker> markers() {
+  var found = new ArrayList<Marker>();
+  garden.selected().ifPresent(path -> {
+    for (var other : garden.paths()) {
+      var box = other.box();
+      if (other.equals(path) || !Crossings.crosses(flat(path.box()), flat(box))) continue;
+      double middle = (box.min().x() + box.max().x() + 1) / 2.0 - path.box().min().x();
+      boolean level = box.min().y() == path.box().min().y();
+      found.add(
+          new Marker(
+              other.name(),
+              middle,
+              path.box().min().y() + 1,
+              Math.max(box.min().y(), path.box().min().y()) + 1,
+              other.name(),
+              level ? MarkerState.WARNING : MarkerState.NORMAL,
+              Optional.of(box)));
+    }
+  });
+  return found;
+}
+
+@Override
+public Registration listen(Runnable changed) {
+  listeners.add(changed);
+  return () -> listeners.remove(changed);
+}
+```
+
+</File>
+</Files>
+
+When something changes, call the listener that Studio gave you in `listen`. Without that call, the old chart stays.
+
+A marker has one of four states: `NORMAL`, `MOVED`, `SKIPPED`, or `WARNING`. If it has cells, clicking it also frames them in the 3D view. `element` ties the chart to one element, so the chart follows the selection.
+
+## Move the camera
+
+```java
+context.camera().requestMove(new Workspace.CameraPlace(eye, target));
+```
+
+Only do this when somebody asked for it, such as by clicking one of your marks.
+
+`camera().seeThrough("east_west")` draws the ground in front of an element partly clear, until you close the registration. Anyone who turns see-through off in Studio has the last word. <Since api="studio" version="2.0.0" />.
+
+## Offer a drawing tool
+
+If your authoring part has a drawing tool, a module can put it on the toolbar and hear when somebody finishes a drawing:
+
+```java
+Viewport.ToolRegistration draw =
+    context.tool(
+        new Viewport.Tool(
+            "draw-path",
+            "Draw a path",
+            "Drag out a new path in the preview.",
+            "pencil",
+            "draw_path",
+            "start-drawing-path",
+            Optional::empty,
+            true));
+registrations.add(draw);
+registrations.add(draw.listenFinished(finished -> System.out.println("Drew " + finished.points())));
+```
+
+`draw_path` is the tool’s name in the authoring part. Studio makes the action `start-drawing-path` for you, and you can use that ID in your toolbar group.
+
+For a member that Studio can already draw, such as a box, you don’t need a tool of your own:
+
+```java
+registrations.add(
+    context.shapeTool(
+        new Contributions.ShapeTool(
+            "redraw-path", "Redraw path", "Drag out a new box for the selected path.", "area", Set.of("path"), "at")));
+```
+
+The action can run when one `path` is selected.
+
+## Help people choose
+
+Two more things make Studio’s own fields better for your elements:
+
+- `context.pictures` shows small drawings where a setting asks for an element. You say which settings have pictures, and give a `Picture` made of strokes for each element.
+- `context.levelRanges` tells Studio which heights a level can reach, so people can’t pick one that won’t solve. If you can’t tell, answer with `UncheckedLevel` and a reason instead of guessing.
+
+Both are asked while somebody is choosing, so answer from what you already know.
