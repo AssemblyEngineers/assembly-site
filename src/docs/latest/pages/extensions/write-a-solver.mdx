@@ -7,7 +7,7 @@ group: Authoring part
 order: 1
 facts:
   - { label: Language, value: Java 25 }
-  - { label: Authoring API, value: 0.2.9 }
+  - { label: Authoring API, value: 0.2.10 }
   - { label: Runs during, value: 'ae solve' }
   - { label: Result, value: 'A proposal to review' }
 ---
@@ -288,6 +288,7 @@ Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it)
 | `ownBlocks` | Which of these blocks did my element build? | <Since version="0.2.9" /> |
 | `builders` | Which of these blocks did another element build, and which element? | <Since version="0.2.8" /> |
 | `peers` | What are the other elements of this kind? | <Since version="0.2.9" /> |
+| `namedBy` | Which elements name mine? | <Since version="0.2.10" /> |
 
 </Table>
 
@@ -345,6 +346,38 @@ There are limits:
 - A solve that asks about a kind can’t add a new element of that kind to the design. The engine refuses the change.
 - A solver may also change its own element. If that change depends on its peers, two elements can keep setting each other off and never settle.
 - The saved answers add up when every element asks about all the others: about 18 MB for 500 elements, and 74 MB for 1,000.
+
+### See which elements name yours
+
+A sprinkler that says `waters = roses` names the flowerbed, but the flowerbed doesn’t know about it. `namedBy` takes the name of the member and tells you who’s there:
+
+<Files>
+<File name="garden.ae">
+
+```ae
+flowerbed roses {
+  at = { min = [2, -60, 2] max = [5, -60, 4] }
+}
+
+sprinkler north {
+  waters = roses
+  at = { min = [3, -59, 3] max = [3, -59, 3] }
+}
+```
+
+</File>
+<File name="Solver.java">
+
+```java
+List<Name> sprinklers = problem.namedBy(new Name("waters"));  // [north]
+```
+
+</File>
+</Files>
+
+You only get names, from any extension’s elements. To read values too, use `peers` for a kind of your own. A `cells` element never counts, and neither does a name inside a record.
+
+The result goes out of date when an element starts or stops naming yours, and at no other change to those elements. A solve that asks can’t add a new element that names yours in the same member.
 
 ## Set the version
 

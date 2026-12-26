@@ -6,7 +6,7 @@ section: extensions
 group: Share it
 order: 2
 facts:
-  - { label: Authoring API, value: 0.2.9 }
+  - { label: Authoring API, value: 0.2.10 }
   - { label: Extension API, value: 0.5.25 }
   - { label: Studio API, value: 2.1.0 }
   - { label: Published on, value: GitHub Packages }
@@ -56,7 +56,7 @@ An engine or a Studio that’s too old for your extension fails in a different p
 | --- | --- |
 | An extension API it doesn’t have | `ae component add` refuses the jar with [AE8006](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`. |
 | An authoring API it doesn’t have | The extension is added, but then no extension on the site can solve, not only yours. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
-| A Studio API it doesn’t have | The engine adds the extension and uses its other parts. Studio leaves the module out and says “This version of paths doesn’t work with Studio.” |
+| A Studio API it doesn’t have | The engine adds the extension and uses its other parts. Studio leaves the module out and says “This version of paths doesn’t work with Studio.” The notice’s details list the version your module wants and the ones Studio has. |
 | A lower authoring API than you use | The solver starts, then stops at the missing call with `AE8026` and `solver_failed`. The job’s result names the call in a `NoSuchMethodError`. |
 
 </Table>
@@ -64,8 +64,19 @@ An engine or a Studio that’s too old for your extension fails in a different p
 The last one is easy to miss, because everything works on your own newer engine. Check your calls against this page before you share the jar.
 
 <Callout tone="careful" title="ae --version doesn’t show the API versions.">
-  It says `ae 0.5.0` on the engines of authoring API 0.2.7, 0.2.8, and 0.2.9 alike. Tell people which release your extension needs.
+  It says `ae 0.5.0` on the engines of authoring API 0.2.7 to 0.2.10 alike. Tell people which release your extension needs.
 </Callout>
+
+## Authoring API 0.2.10
+
+December 26, 2026. Works with extension API 0.5.25.
+
+- `Problem.namedBy` tells a solver [which elements name its own](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours).
+- `DesignEdit.GuardBox` can [let more elements through a protection](/docs/latest/extensions/solver-toolbox/#protections) than the solved one.
+
+A record pattern on `GuardBox` needs a fourth part before it compiles again. Extensions that are already built keep working.
+
+Saved results are smaller when a solver reads a lot of ground. This engine still reads the older ones, but an older engine calls the new ones [AE3005](/docs/latest/reference/findings/ae3005/) `invalid`, and solving there doesn’t replace them. To go back, delete the files in `data/solved/` that it names, then solve again.
 
 ## Authoring API 0.2.9
 

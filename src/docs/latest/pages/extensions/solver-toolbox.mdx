@@ -6,7 +6,7 @@ section: extensions
 group: Authoring part
 order: 2
 facts:
-  - { label: Authoring API, value: 0.2.9 }
+  - { label: Authoring API, value: 0.2.10 }
   - { label: Reads, value: 'The snapshot, the design, its store' }
   - { label: Proposes, value: 'Saved results, files, design changes' }
 ---
@@ -230,6 +230,7 @@ The result says `Plants 5 flowers.` and has one stop, "Nothing grows here.", at 
 | `bounds` | The site’s box | The bounds change |
 | `protections` | The protected boxes your element must stay out of | One of those boxes changes |
 | `peers` | [The other elements of a kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind) | One is added, changed, or removed |
+| `namedBy` | [The names of the elements that name yours](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours) in a member | An element starts or stops naming yours |
 | `otherAreas` | The boxes of the other elements of your kinds | Any of those boxes changes |
 | `intersectingAreaPaths` | Only the ones that touch your boxes | One of those changes, or a new one touches |
 
@@ -360,7 +361,7 @@ A solver can also propose edits to the design files (<Since version="0.2.5" />):
 | --- | --- | --- |
 | `Members` | Sets members of your own element | One per solution |
 | `NewElement` | Adds an element | Does nothing if one of that name and kind exists |
-| `GuardBox` | Adds or moves a protection that lets your element in | Other elements in the box may need a new solve |
+| `GuardBox` | Adds or moves a protection that lets your element in, [and others](#protections) | Other elements in the box may need a new solve |
 | `RemoveGuard` | Removes such a protection | Only one that allows your element |
 
 </Table>
@@ -387,3 +388,37 @@ List<DesignEdit> edits = List.of(
 Changing your own element changes its digest, so the result would be stale as soon as it’s accepted. `digestWith` gives the digest it will have afterwards. If you call `digest()` and forget `digestWith`, the engine refuses the solution.
 
 An edit can’t touch `site.ae` or the files of a library.
+
+### Protections
+
+A `GuardBox` can let more elements in than your own (<Since version="0.2.10" />). This one lets in every sprinkler that waters the bed:
+
+<Files>
+<File name="Solver.java">
+
+```java
+List<Name> sprinklers = problem.namedBy(new Name("waters"));
+new DesignEdit.GuardBox(new Name("roses_guard"), box, Optional.empty(), sprinklers);
+```
+
+</File>
+<File name="garden.ae">
+
+```ae
+protection roses_guard {
+  box = { min = [2, -60, 2] max = [5, -59, 4] }
+  allows = [roses, north]
+}
+```
+
+</File>
+</Files>
+
+If the protection exists, the missing names go at the end of its `allows`. The edit never takes a name out, because somebody may have added it by hand.
+
+Tell the people who use your extension about these two cases, because they have to change the list themselves:
+
+- When somebody adds a sprinkler that builds in there, `ae solve` stops with [AE5001](/docs/latest/reference/findings/ae5001/) before your solver runs. They have to add its name to `allows` first.
+- When somebody deletes or renames an element, its old name stays in the list, and everything stops with [AE2490](/docs/latest/reference/findings/ae2490/) until they take it out.
+
+Name the protection after your element. Any element in `allows` can have its solver move or remove the protection, so two solvers shouldn’t share one.
