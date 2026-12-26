@@ -253,8 +253,22 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | The planned change cannot replace minecraft:water \{level=0\} with minecraft:gray_concrete. | The edge of the road is in water. Move it away from the shore. |
 | The lane surface breaks here. | The kit uses something you can’t drive on, such as a torch, for the lanes. Pick a full block. |
 | The kit plain_stone lacks the role edge. | Use a kit for roads. The ones for bridges name other things. |
+| The host file exceeds 16 MiB. Split the road. | The road is too big to save. End it partway, and start another at the same point. |
 
 </Table>
+
+One road that stops ends the whole `ae solve --stale`. The message names it. To carry on with another road while you fix that one, solve it by name:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve lawn_lane --component roadways --solver road \
+  --snapshot a9f24e --registry 00bcae
+```
+
+</File>
+</Files>
 
 A <Term>station</Term> is one step along the road, counted from 0. If a tree stands on the road itself, the road fells it.
 
