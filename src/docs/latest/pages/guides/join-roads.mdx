@@ -16,7 +16,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="f3883b1c" />
+<Unreleased extension="Roadways" at="d155c8d1" />
 
 Roads that touch at the same height join by themselves. Neither one has to name the other, and they can be in different files.
 
@@ -74,7 +74,9 @@ You can do it at both ends. A short, wide road between two narrow ones makes roo
 
 Move the line, then solve, accept, and apply as usual. If you move the lane along the street, the old mouth closes and a new one opens. The street puts its own sidewalk back.
 
-<Callout tone="careful" title="Join side roads before you build the street.">A new mouth in a built street stops the solve if grass or a flower grew under the raised sidewalk there. It says “Returning minecraft:grass at 74, 67, 137 would block the lane of pond_lane.” An earthwork doesn’t help, whatever the message says. Try a spot a few blocks along, or design the street with its side roads from the start. Roads with nothing raised, such as `std_lane`, don’t have this problem.</Callout>
+You can add a lane to a street that’s already built, too. Grass and flowers that grew under the sidewalk stay away from the lane, and come back when you take the roads out.
+
+<Callout tone="careful" title="In tall grass, build the street first.">Where two-block tall grass grows along a street with raised sidewalks, build the street on its own. Then add the lane, solve, and build again. If you accept the street but add the lane before you build it, the solve stops with “Only high_street can restore this layer.” Take the lane out, build the street, and add the lane again. If you built both together and later move the lane away and back to its first spot, both roads get stuck with “Returning minecraft:tall_grass … would block the lane of pond_lane.”</Callout>
 
 When you accept a change to a road that others touch, solve again until nothing is left to solve. The review also tells you if a neighbor needs another turn.
 
