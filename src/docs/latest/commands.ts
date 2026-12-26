@@ -174,7 +174,10 @@ export const commandNotes: CommandNotes[] = [
     contacts: 'No',
     example: 'ae solve --stale',
     usage: ['ae solve (<element> --component <id> --solver <name> | --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
-    notes: ['Name one element with its component and solver, or use `--stale` to solve everything that is waiting. The result is a proposal: your site doesn’t change until you accept it.'],
+    notes: [
+      'Name one element with its component and solver, or use `--stale` to solve everything that is waiting. The result is a proposal: your site doesn’t change until you accept it.',
+      'Most errors in your design stop a solve before it starts. Errors about what would stand once the plan is built don’t, because the solve may be what fixes them: `AE4090`, `AE4160`, `AE4161`, `AE4170`, `AE4171`, `AE4173`, and `AE5004`. They still keep you from applying the plan.',
+    ],
   },
   {
     name: 'ae assets build',

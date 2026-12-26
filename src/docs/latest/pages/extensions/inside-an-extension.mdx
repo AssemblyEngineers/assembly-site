@@ -163,7 +163,53 @@ Both APIs are published on GitHub Packages. Use `compileOnly` dependencies so th
 
 ```kotlin
 compileOnly("org.assemblyengine:extension-api:0.5.25")
-compileOnly("org.assemblyengine:authoring-api:0.2.7")
+compileOnly("org.assemblyengine:authoring-api:0.2.8")
+```
+
+</File>
+</Files>
+
+## Ask who built a block
+
+A solver sees the blocks in the snapshot, but a block alone doesn’t say where it came from. A lamp on an old bridge may belong to another element, which will move it by itself. Or somebody placed it by hand, and it should stay.
+
+`builders` tells them apart. Give it positions, and it names the element that built each block:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Map<Position, Builder> builders = problem.builders(positions);
+
+Builder builder = builders.get(position);
+if (builder != null) {
+  Name element = builder.element();
+  boolean solvedLater = builder.followsTarget();
+}
+```
+
+</File>
+</Files>
+
+`followsTarget` is true when `ae solve --stale` solves that element after yours.
+
+A position is missing from the answer when no other element of the design is known to have built the block. That includes blocks placed by hand, blocks an element adopted, and your own element’s blocks. It also happens while an apply is unfinished, or when the site’s records can’t be read. So a missing answer doesn’t prove that somebody placed the block.
+
+An answer isn’t permission to take the block. The usual rules for overlapping elements still apply.
+
+The answers are saved with the solution. If another element takes over one of those blocks, or the named element leaves the design, `ae plan` asks for a new solve.
+
+This needs authoring API 0.2.8. Ask for it in `component.json`, so that an older engine refuses the extension instead of failing in the middle of a solve:
+
+<Files>
+<File name="component.json">
+
+```json
+"authoring": {
+  "api": "0.2.8",
+  "entry": "piers.authoring.Library",
+  "exports": []
+}
 ```
 
 </File>
