@@ -111,6 +111,8 @@ uses = ["earthworks", "urban_infrastructure"]
 | What it says | What to change |
 | --- | --- |
 | The tunnel shallow has 1 block of ground over its lining at station 0, at [97, 70, 70], and needs 2. | Go deeper, or use `std_covered`. |
+| The tunnel tunnel_1 runs through a void for 43 stations, from station 0 to 42, and max_void of std_bored is 32. | Go deeper if the path is near the surface. If it’s a real cave, go around it, or raise `max_void`. |
+| The top of wall_1 would step 10 blocks down from station 69 to station 70, and max_step is 1. | End the wall where the slope ends. |
 | The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
 | The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
 | A wall is no dam and no quay, and this kind does not build what holds water. | Pick another type. |

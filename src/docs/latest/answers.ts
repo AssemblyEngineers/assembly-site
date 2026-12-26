@@ -88,7 +88,7 @@ export const answers: Answer[] = [
     words: ['bridge', 'tunnel', 'viaduct', 'retaining', 'lamp', 'lamps'],
     title: 'Urban Infrastructure builds bridges, walls, and tunnels',
     text: 'You draw a path, and this extension finds the ground and works out the rest. It isn’t released yet, but you can read the guide.',
-    pages: ['guides/infrastructure', 'guides/design-a-bridge', 'guides/walls-and-tunnels', 'guides/infrastructure-reference'],
+    pages: ['guides/infrastructure', 'guides/design-a-bridge', 'guides/walls-and-tunnels', 'guides/studio/build-a-bridge', 'guides/infrastructure-reference'],
     link: ['/extensions/', 'Extensions'],
   },
   {
