@@ -6,16 +6,18 @@ section: guides
 group: Bridges, walls, and tunnels
 order: 2
 facts:
-  - { label: Written for, value: 'Urban Infrastructure, before its first release' }
+  - { label: Written for, value: Urban Infrastructure }
   - { label: You need, value: A site from Build a bridge }
   - { label: You write, value: 'Design files, no code' }
 ---
 
-import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Urban Infrastructure" at="b4c0868" />
 
 `std_arch` isn’t special. It’s a `bridge_type` element in a design file, and the engine reads yours the same way. If you can describe a bridge as lines with things between them, you can write it down.
 

@@ -1,0 +1,18 @@
+---
+/**
+ * Says that a page describes an extension nobody can get yet. Take it off the
+ * page at the release. LAUNCH.md says to look for it before the site launches.
+ */
+import Callout from './Callout.astro';
+
+interface Props {
+  /** The extension's name. */
+  extension: string;
+  /** The commit the page was written against. */
+  at: string;
+}
+
+const { extension, at } = Astro.props;
+---
+
+<Callout tone="careful" title="Not released yet.">This page describes {extension} at <code>{at}</code>. Details can still change.</Callout>
