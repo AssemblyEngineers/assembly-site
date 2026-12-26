@@ -6,7 +6,7 @@ section: extensions
 group: Share it
 order: 2
 facts:
-  - { label: Authoring API, value: 0.2.10 }
+  - { label: Authoring API, value: 0.2.11 }
   - { label: Extension API, value: 0.5.25 }
   - { label: Studio API, value: 2.1.0 }
   - { label: Published on, value: GitHub Packages }
@@ -64,8 +64,18 @@ An engine or a Studio that’s too old for your extension fails in a different p
 The last one is easy to miss, because everything works on your own newer engine. Check your calls against this page before you share the jar.
 
 <Callout tone="careful" title="ae --version doesn’t show the API versions.">
-  It says `ae 0.5.0` on the engines of authoring API 0.2.7 to 0.2.10 alike. Tell people which release your extension needs.
+  It says `ae 0.5.0` on the engines of authoring API 0.2.7 to 0.2.11 alike. Tell people which release your extension needs.
 </Callout>
+
+## Authoring API 0.2.11
+
+December 26, 2026. Works with extension API 0.5.25.
+
+- `SurveyProblem.kitTakes` tells a survey [whether a kit may hold a block](/docs/latest/extensions/surveys/#check-a-block-before-it-goes-in-a-kit).
+
+Studio doesn’t use this engine yet, and surveys only start from Studio. Until it does, don’t declare 0.2.11 in an extension that you share.
+
+A test class that implements `SurveyProblem` needs the new method before it compiles again. Extensions that are already built keep working, and so do saved results from 0.2.10.
 
 ## Authoring API 0.2.10
 
