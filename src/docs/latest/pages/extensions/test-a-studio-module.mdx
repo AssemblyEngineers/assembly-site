@@ -203,7 +203,7 @@ Panel.java:1: unknown color token: red
 ## What it can’t tell you
 
 - A solve only starts and gets cancelled. It never finishes or proposes a file, so you can’t test a solve’s preview. A survey’s preview works.
-- `siteFiles().list(".")` finds nothing in the test kit, while Studio lists the site’s top folder. Use an empty string in both.
+- `siteFiles().list(".")` finds nothing in the test kit, while Studio lists the site’s top folder. Use an empty string in both. The test kit also lists the files in folders below, and Studio lists only one level.
 - It takes any icon name, and doesn’t know Studio’s own shortcuts. Studio refuses a wrong icon or a shortcut that’s taken.
 - An Inspector section’s content isn’t made. To test it, create your own class and look at its component.
 - The pictures aren’t Studio’s own drawing. Fonts and spacing differ.
