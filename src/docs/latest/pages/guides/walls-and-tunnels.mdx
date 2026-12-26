@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="f23c1414" />
+<Unreleased extension="Urban Infrastructure" at="817d9761" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -140,7 +140,7 @@ uses = ["earthworks", "urban_infrastructure"]
 </File>
 </Files>
 
-`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together. This site writes an element of Earthworks itself, so `uses` names it too.
+`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This site writes an element of Earthworks itself, so `uses` names it too.
 
 <Callout tone="careful" title="Tunnels end flush for now.">
   There’s no portal yet. The lining stops at the end of the path, and digging the way in is up to you.
