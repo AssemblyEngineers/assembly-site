@@ -5,7 +5,7 @@ import MediaSlot from '../components/MediaSlot.astro';
 import StageControls from '../components/StageControls.astro';
 import StageImages from '../components/StageImages.astro';
 import type { Stage } from '../components/stages';
-import { firstPlan, insideExtension, installCli, installStudio } from '../data/site';
+import { firstPlan, extensionGuide, installCli, installStudio } from '../data/site';
 import Base from '../layouts/Base.astro';
 
 const stages: Stage[] = [
@@ -219,7 +219,7 @@ const firstStep = 1;
         <p>Anyone can write an extension. The repository is open.</p>
         <div class="row">
           <a class="button" href="/extensions/">Browse extensions</a>
-          <a class="button" href={insideExtension}>Write an extension</a>
+          <a class="button" href={extensionGuide}>Write an extension</a>
         </div>
       </div>
     </section>

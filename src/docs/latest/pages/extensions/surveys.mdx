@@ -149,15 +149,17 @@ hedge yard {
 </File>
 </Files>
 
+For a second one to read, [download the sample project](/samples/paths.zip). Its `find_path` looks for a paved path in the box, and it has the Studio button that starts it.
+
 ## Start it from Studio
 
-There’s no `ae` command for surveys. Your extension needs a Studio module that starts the survey and passes on the box and the settings. The proposal then opens in Studio’s review, and nothing changes until the builder accepts it.
+There’s no `ae` command for surveys. Your extension needs a [Studio module](/docs/latest/extensions/studio-module/) that [starts the survey](/docs/latest/extensions/studio-jobs/#start-a-survey) and passes on the box and the settings. The proposal then opens in Studio’s review, and nothing changes until the builder accepts it.
 
 A request can have up to 64 boxes. `problem.boxes()` lists them in order.
 
 ## Ask for settings
 
-A survey can take up to 32 settings:
+A survey can take up to 32 settings. You declare them like [the members of an element](/docs/latest/extensions/members-and-settings/), but with these types:
 
 <Table label="Types of settings" cols="22-78">
 

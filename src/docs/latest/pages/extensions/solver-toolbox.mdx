@@ -235,11 +235,11 @@ The result says `Plants 5 flowers.` and has one stop, "Nothing grows here.", at 
 
 </Table>
 
-The two calls about areas only see boxes that you declared with `Member.peerArea`. Prefer `intersectingAreaPaths`, because far-away changes then don’t cost a new solve.
+The two calls about areas only see boxes that you declared with [`Member.peerArea`](/docs/latest/extensions/members-and-settings/). Prefer `intersectingAreaPaths`, because far-away changes then don’t cost a new solve.
 
 `protections()` leaves out a box whose `allows` names your element. If you never call it, a new protection doesn’t make your result stale, though the plan still respects it.
 
-A setting can be missing, so check before you read it:
+A [setting](/docs/latest/extensions/members-and-settings/#settings-for-the-whole-site) can be missing, so check before you read it:
 
 <Files>
 <File name="Solver.java">
@@ -266,7 +266,7 @@ These calls tell you what a plan would say, before the builder sees anything.
 | `stranded(removed)` | Which blocks would float, fall, or decay if you cleared these? | All versions |
 | `stranded(removed, replacements)` | The same, with other blocks put in their place | Since authoring API 0.2.3 |
 | `defaultBlockState(id)` | All the properties of a block, at their defaults | Since authoring API 0.2.3 |
-| `lower(forms)` | Which blocks would a plan make from these forms? | <Since version="0.2.4" /> |
+| `lower(forms)` | Which blocks would a plan make from these [forms](/docs/latest/extensions/shapes/#forms)? | <Since version="0.2.4" /> |
 
 </Table>
 

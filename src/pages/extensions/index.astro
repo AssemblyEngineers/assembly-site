@@ -1,7 +1,7 @@
 ---
 import CodeBlock from '../../components/CodeBlock.astro';
 import { extensions, kindLabels } from '../../data/extensions';
-import { insideExtension } from '../../data/site';
+import { extensionGuide } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 
 const filters = [['all', 'All'], ...Object.entries(kindLabels)];
@@ -88,7 +88,7 @@ const descriptor = `{
           for elements, an authoring module for solvers, and a Studio module for UI tools.
         </h2>
         <CodeBlock lang="json" code={descriptor} />
-        <div><a class="button" href={insideExtension}>Read the extension guide</a></div>
+        <div><a class="button" href={extensionGuide}>Read the extension guide</a></div>
       </div>
     </section>
   </main>

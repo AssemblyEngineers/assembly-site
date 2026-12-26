@@ -75,7 +75,7 @@ export const glossary: Term[] = [
     name: 'role',
     group: 'design',
     text: 'A name for one part of what an element builds. `owns` lists the roles an element should build, and leaves out the rest.',
-    pages: ['reference/language/owns'],
+    pages: ['reference/language/owns', 'extensions/shapes'],
   },
   {
     name: 'downgrade',
@@ -87,7 +87,7 @@ export const glossary: Term[] = [
     name: 'kit',
     group: 'design',
     text: 'A text file, ending in `.aekit`, that holds the look of a structure: its blocks and its cross-sections, drawn with letters. An extension that supports kits builds with the one you name.',
-    pages: ['reference/language/kits', 'reference/findings/ae2600'],
+    pages: ['reference/language/kits', 'reference/findings/ae2600', 'extensions/kits-and-libraries'],
   },
 
   // What the engine reads
@@ -300,6 +300,36 @@ export const glossary: Term[] = [
     group: 'extensions',
     text: 'Designs and files that come along with an extension, such as its default kits.',
     pages: ['extensions/kits-and-libraries'],
+  },
+  {
+    name: 'digest',
+    group: 'extensions',
+    text: 'A short value that the engine works out from an element’s members. A saved result holds it, so that a change to the element shows.',
+    pages: ['extensions/write-a-solver', 'extensions/solver-toolbox'],
+  },
+  {
+    name: 'survey',
+    group: 'extensions',
+    text: 'Code in an extension that looks at a box in the world and proposes new elements or files for the design.',
+    pages: ['extensions/surveys', 'extensions/studio-jobs'],
+  },
+  {
+    name: 'drawing tool',
+    group: 'extensions',
+    text: 'Code in an extension that lets you draw or reshape an element in Studio with the mouse.',
+    pages: ['extensions/drawing-tools'],
+  },
+  {
+    name: 'Studio module',
+    group: 'extensions',
+    text: 'The part of an extension that adds panes, buttons, and drawings to Studio.',
+    pages: ['extensions/studio-module'],
+  },
+  {
+    name: 'overlay',
+    group: 'extensions',
+    text: 'A drawing over the build in Studio’s preview, such as an outline or a label. It’s never built.',
+    pages: ['extensions/studio-viewport'],
   },
 
   // Shaping the ground

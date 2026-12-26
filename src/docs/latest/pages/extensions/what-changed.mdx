@@ -88,8 +88,8 @@ Findings about blocks that would float or fall no longer keep a solve from start
 
 December 25, 2026. Works with extension API 0.5.25.
 
-- `Session.pickElements` gives a drawing tool the elements that somebody picked, with their values and data files. Before, it only got their names, through `pick`. The engine still calls `pick` when it can’t hand over an element, such as a `cells` element, so handle both.
-- `ToolInputRefused` takes a text, so a tool can say why it refuses an input. The text is 1 to 200 characters on one line.
+- [`Session.pickElements`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) gives a drawing tool the elements that somebody picked, with their values and data files. Before, it only got their names, through `pick`. The engine still calls `pick` when it can’t hand over an element, such as a `cells` element, so handle both.
+- [`ToolInputRefused`](/docs/latest/extensions/drawing-tools/#say-no) takes a text, so a tool can say why it refuses an input. The text is 1 to 200 characters on one line.
 
 If a picked element’s files change while the tool is open, the tool isn’t told.
 
@@ -127,7 +127,7 @@ Three changes can stop your code from compiling. A `switch` over `Viewport.Primi
 
 December 24, 2026. Works with extension API 0.5.25.
 
-- One solve can fill several solved members of its element. Put the extra ones in `Solution.others`, each as a `SolvedMember`. The builder accepts or refuses them together, and a member you leave out keeps its file.
+- One solve can fill [several solved members](/docs/latest/extensions/solver-toolbox/#several-solved-members) of its element. Put the extra ones in `Solution.others`, each as a `SolvedMember`. The builder accepts or refuses them together, and a member you leave out keeps its file.
 
 `ae solve --stale` now finds the solver by the element’s kind, so give each kind one solver. Two for the same kind are refused with [AE8029](/docs/latest/reference/findings/ae8029/) and the cause `ambiguous_solver`.
 
@@ -137,14 +137,14 @@ December 23, 2026.
 
 New in the authoring API:
 
-- A solver can propose changes to the design along with its result. A `DesignEdit` changes its element’s values, adds an element, or adds, moves, or removes a protection.
-- `Problem.digestWith` gives the digest that the element will have once those changes are accepted. If you save the digest in your result and also change the element, save this one.
-- `AuthoringRegistry.survey` registers a survey. It starts from boxes in the world instead of an element, and proposes new data files and elements.
-- `RangeLine` tells an editor where each station of a range is in the world. A tool returns it in its `State`.
+- A solver can [propose changes to the design](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) along with its result. A `DesignEdit` changes its element’s values, adds an element, or adds, moves, or removes a protection.
+- [`Problem.digestWith`](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) gives the digest that the element will have once those changes are accepted. If you save the digest in your result and also change the element, save this one.
+- `AuthoringRegistry.survey` registers [a survey](/docs/latest/extensions/surveys/). It starts from boxes in the world instead of an element, and proposes new data files and elements.
+- [`RangeLine`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) tells an editor where each station of a range is in the world. A tool returns it in its `State`.
 
 New in the extension API:
 
-- `Brace` can fill the steps in a slanted line. Without that, two of its blocks may only touch at an edge or a corner, and the plan counts them as floating.
+- [`Brace`](/docs/latest/extensions/paths-and-sections/#braces) can fill the steps in a slanted line. Without that, two of its blocks may only touch at an edge or a corner, and the plan counts them as floating.
 
 ## Authoring API 0.2.4 and extension API 0.5.24
 
@@ -152,15 +152,15 @@ December 22, 2026.
 
 New in the authoring API:
 
-- `Problem.lower` gives a solver the blocks that a plan would make from its forms, so it can check a result before proposing it.
+- [`Problem.lower`](/docs/latest/extensions/solver-toolbox/#check-your-result) gives a solver the blocks that a plan would make from its forms, so it can check a result before proposing it.
 
 New in the extension API:
 
-- [Kits](/docs/latest/reference/language/kits/). Declare a member with `Member.kitFile`, and read it with `Element.kit`.
-- Defaults for members that name an element or a data file. Set `defaultElement` or `defaultDataFile`, and read them with `elementOrDefault`, `dataFileOrDefault`, or `kitOrDefault`.
-- Names that only count inside one element, with `Member.definesName`, `Member.refersToName`, and `Member.openName`.
+- [Kits](/docs/latest/extensions/kits-and-libraries/#read-a-kit). Declare a member with `Member.kitFile`, and read it with `Element.kit`.
+- [Defaults](/docs/latest/extensions/members-and-settings/#defaults) for members that name an element or a data file. Set `defaultElement` or `defaultDataFile`, and read them with `elementOrDefault`, `dataFileOrDefault`, or `kitOrDefault`.
+- [Names that only count inside one element](/docs/latest/extensions/members-and-settings/#names-inside-an-element), with `Member.definesName`, `Member.refersToName`, and `Member.openName`.
 - `Element.dataFileDigest` changes when a data file does. Save it in your result, and your lowerer can tell when the file is no longer the one you solved with.
-- `Form.Span` marks a stretch that can’t stand by itself, and `Form.Carrier` names the element that carries it. If nothing does, the plan stops with [AE4173](/docs/latest/reference/findings/ae4173/).
+- `Form.Span` marks a stretch that can’t stand by itself, and `Form.Carrier` [names the element that carries it](/docs/latest/extensions/rules-and-reports/#say-who-carries-it). If nothing does, the plan stops with [AE4173](/docs/latest/reference/findings/ae4173/).
 - A report contributor can see which blocks a plan replaces, and `BlockState.property` reads one property of a block.
 
 Two of these can stop your code from compiling. A test class that implements `Element` needs the new methods, and a `switch` over `MemberPresentation.Scalar` without a default needs cases for `ElementValue` and `DataFileValue`.

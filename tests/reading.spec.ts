@@ -88,8 +88,11 @@ test.describe('search', () => {
       await expect(hits(page).first()).toContainText(code);
     }
     await field(page).fill('openssl');
-    await expect(hits(page).first()).toHaveAttribute('href', '/docs/latest/guides/connect-a-server/#configure-the-mod');
-    await expect(hits(page).first().locator('mark').first()).toHaveText(/openssl/);
+    for (const section of ['guides/connect-a-server/#configure-the-mod', 'extensions/share-an-extension/#sign-it']) {
+      const hit = dialog(page).locator(`.hit[href="/docs/latest/${section}"]`);
+      await expect(hit).toBeVisible();
+      await expect(hit.locator('mark').first()).toHaveText(/openssl/i);
+    }
     for (const unknown of ['zzzz', 'AE9999']) {
       await field(page).fill(unknown);
       await expect(dialog(page).locator('[data-search-none]', { hasText: 'Nothing matches' })).toBeVisible();

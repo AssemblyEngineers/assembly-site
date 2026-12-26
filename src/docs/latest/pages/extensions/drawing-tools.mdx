@@ -294,7 +294,7 @@ Pack it like [a solver](/docs/latest/extensions/write-a-solver/#pack-it).
 
 ## In Studio
 
-Add the extension to a site, and the tool shows up in Studio under a name made from yours: `draw_hedge` becomes "Draw hedge". You don’t need a Studio module for that. With one, you can choose the title and icon yourself and put the tool in the toolbar.
+Add the extension to a site, and the tool shows up in Studio under a name made from yours: `draw_hedge` becomes "Draw hedge". You don’t need a Studio module for that. With [a module of your own](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool), you can choose the title and icon yourself and put the tool in the toolbar.
 
 To start on a new element, the tool must list exactly one kind. A tool for several kinds only works on an element that’s selected.
 
@@ -341,7 +341,7 @@ Throw `ToolInputRefused` from a gesture, a pick, or a range that you can’t use
 
 ## Pick an element and a stretch of it
 
-A gate goes in a hedge, from one block along it to another. That takes a pick and a range:
+A gate goes in a hedge, from one block along it to another. That takes a pick and a range. The [path](/docs/latest/extensions/paths-and-sections/) turns the hedge’s corners into blocks:
 
 <Files>
 <File name="Library.java">
