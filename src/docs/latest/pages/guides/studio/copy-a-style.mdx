@@ -1,0 +1,126 @@
+---
+title: Copy a bridge’s style
+description: Turn a bridge that’s already built into a kit and a bridge type with Copy style in Studio, then use them on another bridge.
+summary: Reuse the look of a bridge you like
+section: guides
+group: Use Studio
+order: 6
+facts:
+  - { label: Requires, value: The Urban Infrastructure extension }
+  - { label: You need, value: A built bridge you like }
+  - { label: Changes, value: 'Your design files, not the world' }
+---
+
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Table from '../../../../../components/Table.astro';
+import Unreleased from '../../../../../components/Unreleased.astro';
+
+<Unreleased extension="Urban Infrastructure" at="9cd2ec05" />
+
+Copy style looks at a bridge in the world and writes a [kit](/docs/latest/reference/language/kits/) and a [bridge type](/docs/latest/guides/design-a-bridge/) from it. It works on a bridge that somebody built by hand, too. The original stays as it is.
+
+It reads straight bridges that run along X or Z. On a bridge that bends or slants, it reads one straight part of at least 12 blocks and tells you which. It doesn’t copy walls or tunnels yet.
+
+<Steps>
+<Step>
+
+## Name the style
+
+If you already know which bridge should get the new style, select that one first. Studio then offers it the style at the end.
+
+Choose **Copy style** in the toolbar, below **Kit**, or in **Find action…** (⇧⌘A). Type a name with small letters, digits, and underscores. The kit and the type both get it.
+
+With something selected, you can also choose where to look:
+
+- **Around the selection** copies what you selected. It has to be a structure that’s solved and built.
+- **Draw a box** is for any other bridge.
+
+Press **Copy style**.
+
+</Step>
+<Step>
+
+## Put a box around the bridge
+
+Click two opposite corners on the ground, then drag up or down to set the height. The box starts only a few blocks below your clicks, so it can miss the feet of a tall bridge. If it does, type the first corner instead: X, Y, and Z of the lowest corner, and then the width, length, and height.
+
+Leave other builds out of the box. Studio reads the world snapshot named at the top of the window, so the bridge has to be in it.
+
+Check the size on the card and press **Run survey**.
+
+</Step>
+<Step>
+
+## Check what it found
+
+The **Review** pane lists the new kit and the new type. Before you accept them:
+
+1. Open **Details** and read the notes. They count the blocks that the copy leaves out, adds, or swaps, and say where some of them are.
+2. Press **Open kit** to see the deck and its blocks. You can’t edit the kit until you accept it.
+
+The notes start like this one, for a bridge on tall legs:
+
+```text
+Proposes the kit style_1 and the bridge type style_1
+from the bridge that runs from (4, 12, 16) to
+(72, 12, 16), 69 blocks long. A new bridge takes the
+type with width = 9 and the kit.
+```
+
+Press **Accept** to save both, or **Reject** to drop them. They’re yours to edit after that.
+
+</Step>
+<Step>
+
+## Use it on another bridge
+
+If you had one bridge selected at the start, Studio asks whether to use the style on it. Press **Review change** and accept the change. For any other bridge, write the two settings yourself:
+
+```ae
+bridge north_bridge {
+  path = [[8, 12, 44], [68, 12, 44]]
+  width = 9
+  type = style_1
+  kit = "kits/style_1.aekit"
+}
+```
+
+Then [solve it](/docs/latest/guides/studio/build-a-bridge/#solve) like any bridge.
+
+</Step>
+</Steps>
+
+## If the width is different
+
+A copied kit has one deck, as wide as the original. If your bridge has another width, Studio’s question says so:
+
+```text
+arch is 5 wide, and style_1 draws a deck 9 wide.
+Set width = 9, or add a section deck_5 to the kit.
+```
+
+Studio never changes the width for you. To keep your own, select the bridge once it uses the new kit, and add the section with [**Section**](/docs/latest/guides/studio/build-a-bridge/#the-other-tools).
+
+## What it leaves out
+
+- Lamps don’t come along on a new bridge. A lamp that repeats goes into the kit as a part, and you [place it with **Fixtures**](/docs/latest/guides/studio/build-a-bridge/#add-lamps).
+- Signs, barrels, beds, and other blocks that hold data are left out, and so are rails on the deck.
+- Stone, andesite, sandstone, logs, and leaves also occur in nature, so they’re taken for ground. A bridge built mostly of them copies badly or not at all. Stone bricks and planks are fine.
+
+## When it stops
+
+If it can’t make a type that stands up, it stops and saves nothing. The message says why, and **Show** takes you to the place.
+
+<Table label="Reasons Copy style stops, and what to do" cols="56-44">
+
+| What it says | What to do |
+| --- | --- |
+| A kit of this site cannot hold the block fixturemod:lattice_railing at (6, 6, 14). A block that joins its neighbors needs a block pack that says how. | Add a block pack that knows this block. The Vanilla pack knows Minecraft’s own fences and stairs. |
+| Nothing built stands in the box: it holds only air, water, ground and what grows. | Check where the box is, and that the bridge is in the snapshot. |
+| Copy style reads bridges along x or z so far, and no stretch of this deck that runs so is 12 blocks long. It leaves such a line on a slant or a bend. | Pick a bridge with a longer straight part. |
+| The box holds what looks like a wall. Copy style copies only bridges so far. If it is a bridge, say kind = bridge. | Studio has no field for `kind` yet, so this one can’t be copied there. |
+| An element is already named arch. | Pick another name. |
+| Accept or reject the proposed style first. | An earlier style still waits in **Review**. |
+
+</Table>
