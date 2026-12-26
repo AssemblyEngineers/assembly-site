@@ -1,0 +1,355 @@
+---
+title: Work with other elements
+description: Let one element read another, say who holds what up, and stop a plan that breaks your own rules.
+summary: Reading, carrying, checking, and reporting
+section: extensions
+group: Engine part
+order: 5
+facts:
+  - { label: Reads, value: 'Declared with the element kind' }
+  - { label: Rules run, value: 'When a plan is made' }
+  - { label: Reports go in, value: 'The plan’s reports folder' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+Big builds are made of parts that depend on each other. A pier has to meet the bridge, and the bridge needs a pier. This page shows how elements find that out from each other instead of from the world.
+
+## An example
+
+A `bridge` is only a deck. Each `pier` names the bridge it carries, reads how high the deck is, and fills the space down to the ground.
+
+<Files>
+<File name="river.ae">
+
+```ae
+bridge crossing {
+  at = { min = [1, -56, 6] max = [14, -56, 8] }
+}
+
+pier west {
+  carries = crossing
+  x = 4
+}
+
+pier east {
+  carries = crossing
+  x = 11
+}
+```
+
+</File>
+<File name="Bridge.java">
+
+```java
+package bridges;
+
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.read.Value;
+import org.assemblyengine.extension.api.space.*;
+
+final class Bridge implements Lowerer {
+  static final Name AT = new Name("at");
+  static final Name DECK = new Name("deck");
+  private final Part deck;
+
+  Bridge(Part deck) {
+    this.deck = deck;
+  }
+
+  @Override
+  public List<Form> lower(Element bridge) {
+    Box at = bridge.box(AT);
+    return List.of(
+        new Form.Solid(at, deck),
+        new Form.Feature(DECK, new Value.OfBox(at)),
+        new Form.Span(at, "the deck needs a pier every 8 blocks"));
+  }
+}
+```
+
+</File>
+<File name="Pier.java">
+
+```java
+package bridges;
+
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.read.Value;
+import org.assemblyengine.extension.api.space.*;
+
+final class Pier implements Lowerer {
+  static final Name CARRIES = new Name("carries");
+  static final Name X = new Name("x");
+  private final Part stone;
+
+  Pier(Part stone) {
+    this.stone = stone;
+  }
+
+  @Override
+  public List<Form> lower(Element pier) {
+    Box deck = ((Value.OfBox) pier.feature(CARRIES, Bridge.DECK)).box();
+    long x = pier.integer(X);
+    long under = deck.min().y() - 1;
+    return List.of(
+        // The pier goes from just under the deck down to the ground.
+        new Form.Columns(
+            new Box(
+                new Position(x, under - 6, deck.min().z()), new Position(x, under, deck.max().z())),
+            stone,
+            List.of()),
+        // It carries the deck for 4 blocks on either side.
+        new Form.Carrier(
+            pier.element(CARRIES),
+            new Box(
+                new Position(x - 4, deck.min().y(), deck.min().z()),
+                new Position(x + 4, deck.max().y(), deck.max().z()))));
+  }
+}
+```
+
+</File>
+<File name="Headroom.java">
+
+```java
+package bridges;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.rule.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Headroom implements PositionedRule {
+  @Override
+  public List<Problem> problems(Element bridge, WorldView world) {
+    Box at = bridge.box(Bridge.AT);
+    var blocked = new ArrayList<Position>();
+    for (long x = at.min().x(); x <= at.max().x(); x++) {
+      for (long z = at.min().z(); z <= at.max().z(); z++) {
+        for (long y = at.max().y() + 1; y <= at.max().y() + 2; y++) {
+          if (!world.block((int) x, (int) y, (int) z).equals("minecraft:air")) {
+            blocked.add(new Position(x, y, z));
+          }
+        }
+      }
+    }
+    if (blocked.size() == 0) return List.of();
+    return List.of(new Problem("nobody can walk here, leave 2 blocks of air", blocked));
+  }
+}
+```
+
+</File>
+<File name="Size.java">
+
+```java
+package bridges;
+
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.read.Facet;
+import org.assemblyengine.extension.api.report.*;
+import org.assemblyengine.extension.api.space.Box;
+
+final class Size implements ReportContributor {
+  @Override
+  public Report contribute(Element bridge, Facet planned) {
+    Box deck = planned.bounds();
+    long length = deck.max().x() - deck.min().x() + 1;
+    return new Report.Obj(Map.of("length", new Report.Int(length)));
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package bridges;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.read.Read;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Part deck = part(registry, "deck", SpatialClass.SURFACE, "minecraft:spruce_planks");
+    Part stone = part(registry, "pier", SpatialClass.BODY, "minecraft:stone_bricks");
+    Name bridge = new Name("bridge");
+
+    registry.elementKind(
+        new ElementKind(
+            bridge,
+            List.of(new Member(Bridge.AT, Member.Type.BOX)),
+            List.of(new Member(Bridge.DECK, Member.Type.BOX)),
+            List.of(),
+            new Bridge(deck)));
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("pier"),
+            List.of(
+                new Member(Pier.CARRIES, Member.Type.ELEMENT), new Member(Pier.X, Member.Type.INTEGER)),
+            List.of(),
+            List.of(new Read.OfFeature(Pier.CARRIES, Bridge.DECK)),
+            new Pier(stone)));
+
+    registry.rule(new RuleDeclaration(bridge, new Name("headroom"), 2, new Headroom()));
+    registry.report(new ReportDeclaration(bridge, new Name("bridges"), new Size()));
+  }
+
+  private static Part part(Registry registry, String name, SpatialClass spatialClass, String block) {
+    Role role = registry.role(new RoleDeclaration(new Name(name), spatialClass, Scope.UNSCOPED));
+    return Part.of(role, name, new BlockState(block, Map.of()));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "bridges",
+  "api": "0.5.25",
+  "entry": "bridges.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Side view. A deck fourteen blocks long on two piers, each four blocks tall, that stand on the ground."
+  rows={['++++++++++++++', '   o      o   ', '   o      o   ', '   o      o   ', '   o      o   ', '##############']}
+  names={{ '+': 'Bridge', o: 'Pier', '#': 'Ground' }}
+>
+Side view. If you raise the bridge, the piers grow with it.
+</BlockPicture>
+
+## Read another element
+
+The pier can read the deck because three things line up:
+
+1. `bridge` declares a feature called `deck`, and its lowerer returns `Form.Feature` with the value.
+2. `pier` has an `ELEMENT` member, `carries`.
+3. `pier` declares the read: `new Read.OfFeature(CARRIES, DECK)`.
+
+The engine then lowers the bridge first. A read you didn’t declare isn’t available.
+
+<Table label="Things you can read" cols="24-44-32">
+
+| Declare | What you get | Call |
+| --- | --- | --- |
+| `OfFeature` | A box, an integer, or a block name that the element publishes | `feature` |
+| `OfFacet` | The blocks the element sets for one role | `facet` |
+| `OfComposedFacet` | The same, but only the blocks it keeps where elements overlap | `composedFacet` |
+| `OfDigest` | A short code that changes when the element does | `digestOf` |
+
+</Table>
+
+## Say who carries it
+
+The bridge returns a `Span`: these blocks don’t stand by themselves. The pier returns a `Carrier`: I hold up this part of that element. If part of a span has no carrier, the plan stops, with your label at the end. <Since api="extension" version="0.5.24" />
+
+Without the east pier, you get this:
+
+<Files>
+<File name="Output">
+
+```text
+AE4173 uncarried at river.ae:1:8: No element carries this span of crossing: the deck needs a pier every 8 blocks
+```
+
+</File>
+</Files>
+
+This is about the design, not the world. An old pier that’s no longer in the design doesn’t count, even while its blocks are still standing.
+
+## Check your own rules
+
+A rule looks at the finished build, just before the plan is written. It sees your element and the blocks around it, and returns a list of problems. `Headroom` wants two blocks of air above the deck. If someone builds a beam there, the plan stops:
+
+<Files>
+<File name="Output">
+
+```text
+AE4360 failed at river.ae:1:8: bridges/headroom: nobody can walk here, leave 2 blocks of air
+```
+
+</File>
+</Files>
+
+- Use `PositionedRule` to name the blocks as well. Plain `Rule` only returns text.
+- The number in `RuleDeclaration` is how far from its own blocks a rule may look, from 1 to 16. A rule that looks further ends the plan with an error.
+- Builders can’t turn your rule into a warning, so only stop what’s really wrong.
+
+### Conditions without code
+
+Two common checks need no rule. You declare them, and the engine does the work:
+
+<Files>
+<File name="Entry.java">
+
+```java
+// Every post has to stand on sand.
+registry.supportCondition(
+    new SupportCondition(
+        new Name("fence"), post, Side.DOWN,
+        List.of("minecraft:sand"), SupportCondition.SturdyFace.DOES_NOT_MEET));
+
+// A fence has to end at another fence, or at stone.
+registry.seamCondition(
+    new SeamCondition(
+        new Name("fence"), List.of(new Name("fence")), List.of("minecraft:stone")));
+```
+
+</File>
+</Files>
+
+<Table label="Conditions" cols="22-78">
+
+| Condition | What it checks |
+| --- | --- |
+| `SupportCondition` | Each block of a role leans on the right block, or on the element’s own. Otherwise it’s [AE4171](/docs/latest/reference/findings/ae4171/). |
+| `SeamCondition` | The element meets the right thing at its ends. Otherwise it’s [AE4170](/docs/latest/reference/findings/ae4170/). |
+
+</Table>
+
+The ends are the two ends of a `Sweep`. For any other shape, return a `Form.Terminal` for each end. With no ends at all, the plan stops with [AE4172](/docs/latest/reference/findings/ae4172/).
+
+Builders can turn AE4170, AE4171, and AE4173 into warnings with a [`downgrade`](/docs/latest/reference/language/downgrade/) block and a reason.
+
+## Add a report
+
+A `ReportContributor` writes your own numbers into the plan, for people and tools to read. The one in the example measures the deck:
+
+<Files>
+<File name="reports/bridges.bridges.json">
+
+```json
+{"crossing":{"length":14}}
+```
+
+</File>
+</Files>
+
+The file’s name is your extension’s name and the report’s name. The report only covers blocks that this plan changes. If the bridge is already built, it isn’t in there.
+
+To count what goes away, use the `contribute` with three arguments. Its last one holds the blocks that the plan replaces. <Since api="extension" version="0.5.24" />
