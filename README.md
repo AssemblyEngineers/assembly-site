@@ -94,6 +94,8 @@ node scripts/sync-engine.mjs ../assembly-engine
 
 The order, descriptions and examples of commands are in `src/docs/latest/commands.ts`, and the titles of findings in `src/docs/latest/findings.ts`. The build stops when either misses something the engine has, or describes something it doesn't. An `.mdx` file at the same address, such as `reference/commands/plan.mdx`, takes the place of a made page.
 
+The same command records the versions of the authoring and extension APIs. The build stops when `extensions/what-changed.mdx` has no heading for one of them, so write its entry then. Elsewhere, mark a newer call with `<Since version="0.2.9" />` or `<Since api="extension" version="0.5.24" />`, which links to the entry.
+
 A finding has either a title in `findings.ts` or a written page, never both. The written ones are listed first on the page of all findings.
 
 ## Versions

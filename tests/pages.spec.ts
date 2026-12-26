@@ -16,6 +16,7 @@ const pages = [
   '/docs/latest/concepts/glossary/',
   '/docs/latest/extensions/inside-an-extension/',
   '/docs/latest/extensions/write-a-solver/',
+  '/docs/latest/extensions/what-changed/',
   '/docs/latest/reference/commands/',
   '/docs/latest/reference/commands/plan/',
   '/docs/latest/reference/commands/fetch-snapshot/',

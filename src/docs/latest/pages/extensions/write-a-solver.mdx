@@ -16,6 +16,7 @@ import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 
@@ -276,13 +277,13 @@ Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it)
 
 `problem.world()` gives the blocks in the snapshot. These questions tell you what they mean:
 
-<Table label="Questions for the problem" cols="28-72">
+<Table label="Questions for the problem" cols="24-44-32">
 
-| Call | Answer |
-| --- | --- |
-| `ownBlocks` | Which of these blocks did my element build? |
-| `builders` | Which of these blocks did another element build, and which element? |
-| `peers` | What are the other elements of this kind? |
+| Call | Answer | Available |
+| --- | --- | --- |
+| `ownBlocks` | Which of these blocks did my element build? | <Since version="0.2.9" /> |
+| `builders` | Which of these blocks did another element build, and which element? | <Since version="0.2.8" /> |
+| `peers` | What are the other elements of this kind? | <Since version="0.2.9" /> |
 
 </Table>
 
@@ -341,6 +342,6 @@ There are limits:
 
 ## Set the version
 
-`builders` needs authoring API 0.2.8. `ownBlocks` and `peers` need 0.2.9. Set the version in `component.json` under `authoring`, as in the example.
+In `component.json`, under `authoring`, declare the version of the newest call you use. The example uses `peers`, so it declares 0.2.9.
 
-An older engine still adds the extension, but it won’t run the solver, and it can’t use results that were solved with a newer one. `ae solve --stale` then reports [AE8029](/docs/latest/reference/findings/ae8029/) with the cause `no_solver`. If you name the element and the solver, `ae solve` reports [AE8026](/docs/latest/reference/findings/ae8026/) with `unknown_solver`.
+The engine doesn’t check this when you add the extension. A wrong version only shows up when somebody with an older engine solves. [What changed in the APIs](/docs/latest/extensions/what-changed/#declare-the-version-you-need) shows the errors, and what each release added.

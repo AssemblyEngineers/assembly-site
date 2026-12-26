@@ -169,6 +169,8 @@ compileOnly("org.assemblyengine:authoring-api:0.2.9")
 </File>
 </Files>
 
+Newer versions add calls that older engines don’t have. [What changed in the APIs](/docs/latest/extensions/what-changed/) lists them, and says which version to declare in `component.json`.
+
 The engine part can only use a short list of Java’s own classes and methods. `List`, `ArrayList`, and `TreeMap` are on it, but `HashMap` isn’t. If your code uses anything else, `ae component add` refuses the jar and names it:
 
 <Files>

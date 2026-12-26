@@ -1,0 +1,14 @@
+---
+/** The API release that a call first came in, linked to its entry on the "What changed" page. */
+import { releaseUrl, type Api } from '../lib/api-releases';
+import { versionAt } from '../lib/glossary';
+
+interface Props {
+  version: string;
+  api?: Api;
+}
+
+const { version, api = 'authoring' } = Astro.props;
+---
+
+<a href={releaseUrl(versionAt(Astro.url.pathname).id, api, version)}>Since {api} API {version}</a>

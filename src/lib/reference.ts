@@ -4,6 +4,7 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { releaseUrl } from './api-releases';
 import type { Doc } from './docs';
 import type { Version } from './versions';
 
@@ -70,6 +71,10 @@ const files = {
     '../docs/*/commands.ts',
     { eager: true },
   ),
+  source: import.meta.glob<{ api: { authoring: string; extension: string } }>('../docs/*/engine/source.json', {
+    eager: true,
+    import: 'default',
+  }),
   findingNotes: import.meta.glob<{
     families: Record<string, string>;
     findingNotes: Record<string, [string, string]>;
@@ -95,6 +100,11 @@ function read(version: Version) {
   const folder = `src/docs/${version.id}`;
 
   mustMatch('command', `${folder}/commands.ts`, commandNotes.map(({ name }) => name), runnable.map(({ name }) => name));
+  // Stops the build when the page of API releases is missing one the engine has.
+  const { api } = from(files.source, 'engine/source.json');
+  releaseUrl(version.id, 'authoring', api.authoring);
+  releaseUrl(version.id, 'extension', api.extension);
+
   const written = writtenFindings(version);
   const twice = written.filter((code) => findingNotes[code]);
   if (twice.length) throw new Error(`${folder}/findings.ts describes ${twice.join(', ')}, which has a page of its own`);

@@ -33,7 +33,14 @@ const findings = Object.entries(read('contracts/findings.json'))
   .map(([code, finding]) => ({ code, ...finding }))
   .sort((a, b) => a.code.localeCompare(b.code));
 const commit = git('rev-parse', 'HEAD');
+const apiVersion = (name) => {
+  const file = `engine/${name}-api/build.gradle.kts`;
+  const found = /^version = "([\d.]+)"$/m.exec(readFileSync(join(engine, file), 'utf8'));
+  if (!found) throw new Error(`${file} has no version`);
+  return found[1];
+};
+const api = { authoring: apiVersion('authoring'), extension: apiVersion('extension') };
 write('commands', commands);
 write('findings', findings);
-write('source', { repository: 'AssemblyEngineers/assembly-engine', commit });
-console.log(`${commands.length} commands and ${findings.length} findings from ${commit.slice(0, 8)}`);
+write('source', { repository: 'AssemblyEngineers/assembly-engine', commit, api });
+console.log(`${commands.length} commands and ${findings.length} findings from ${commit.slice(0, 8)}, authoring API ${api.authoring}, extension API ${api.extension}`);
