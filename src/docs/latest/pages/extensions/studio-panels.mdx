@@ -6,7 +6,7 @@ section: extensions
 group: Studio part
 order: 2
 facts:
-  - { label: Studio API, value: 2.1.0 }
+  - { label: Studio API, value: 2.2.0 }
   - { label: Toolbar groups, value: One per module }
   - { label: Looks, value: 'Dark, light, and high contrast' }
 ---
@@ -102,6 +102,7 @@ A field never saves by itself. When somebody presses Enter, `onCommit` gets the 
 | `number` | A whole number, with a unit and a range. It takes sums such as `64+3`. |
 | `ratio` | A slope, such as `1/4`. |
 | `coordinate`, `box` | One position, or two corners. |
+| `text` | One line of text. <Since api="studio" version="2.2.0" /> |
 | `segmented` | A few choices side by side. |
 | `menu` | More choices, each with a line that says what it does. |
 | `referenceList` | A list of elements, with search and picking in the preview. |
@@ -109,6 +110,40 @@ A field never saves by itself. When somebody presses Enter, `onCommit` gets the 
 | `row` | A label beside a field. |
 
 </Table>
+
+## Ask a question
+
+Sometimes an action needs an answer before it can start. This one asks what to call a new path:
+
+```java
+/** Asks what to call the path, then starts the survey. */
+private void askName() {
+  var name = context.controls().text("Name", "found");
+  context.ask(
+      new Contributions.Question(
+          "Find a path",
+          context.controls().row("Name", name.component()).component(),
+          "Draw a box",
+          () -> refusal(name.value()),
+          () -> survey(name.value())));
+}
+
+private Optional<String> refusal(String name) {
+  if (!name.matches("[a-z][a-z0-9_]*"))
+    return Optional.of("Start with a small letter, then use small letters, digits, and _.");
+  if (garden.paths().stream().anyMatch(path -> path.name().equals(name)))
+    return Optional.of("There’s already a path called " + name + ".");
+  return Optional.empty();
+}
+```
+
+Studio shows your content in its own small dialog, with your button and **Cancel**. Enter confirms and Escape cancels. People can keep working in the rest of Studio while it’s open.
+
+- `refusal` works like the reason of an action. While it returns a sentence, the button is off and the sentence stands under it. An error on one of your fields does the same.
+- Studio asks for the refusal again whenever a field or the selection changes. If it depends on something else, such as the design, call `context.refreshActionAvailability()`.
+- The last method runs once, after the dialog closes. If the person cancels, nothing runs.
+
+You can have one question open at a time, and asking another cancels the first. The selection can change while the dialog is open, so keep what you’re asking about in a variable. <Since api="studio" version="2.2.0" />
 
 ## Use Studio’s colors
 

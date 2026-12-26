@@ -6,7 +6,7 @@ section: extensions
 group: Studio part
 order: 4
 facts:
-  - { label: Studio API, value: 2.1.0 }
+  - { label: Studio API, value: 2.2.0 }
   - { label: Changes to the design, value: Always reviewed or undoable }
   - { label: Changes to the world, value: Not possible }
 ---
@@ -201,17 +201,21 @@ If you change something else while a result is open, use `data.onDecision` to pu
 A [survey](/docs/latest/extensions/surveys/) starts from a box in the world. Studio lets the person draw it, or takes the box around the selection:
 
 ```java
-private void survey() {
+private void survey(String name) {
   follow(
       context
           .jobs()
           .startSurvey(
               new Jobs.SurveyRequest(
-                  "find_path", Jobs.SurveyArea.DRAWN_BOX, Map.of("name", "found"), "found.ae")));
+                  "find_path", Jobs.SurveyArea.DRAWN_BOX, Map.of("name", name), "found.ae")));
 }
 ```
 
 `find_path` is in [the sample project](/samples/paths.zip). You give the survey’s name, where the box comes from, its settings, and the design file for new elements. That file can’t be `site.ae` or anything in `data/`. <Since api="studio" version="2.0.0" />
+
+The sample gets the name by [asking a question](/docs/latest/extensions/studio-panels/#ask-a-question) first.
+
+If the survey stops, Studio lists each place where it stopped with a **Show** button. It moves the camera there and outlines the box, so you don’t have to.
 
 ## Suggest an edit
 

@@ -2,10 +2,12 @@ package paths.studio;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.awt.Container;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.assemblyengine.studio.api.*;
 import org.assemblyengine.studio.testkit.*;
@@ -63,6 +65,31 @@ class PathsStudioTest {
         assertEquals(Optional.of("Select one path first."), studio.runAction("solve")));
     select(studio, "east_west");
     SwingUtilities.invokeAndWait(() -> assertEquals(Optional.empty(), studio.runAction("solve")));
+  }
+
+  @Test
+  void asksForANameBeforeTheSurvey() throws Exception {
+    select(studio, "east_west");
+    SwingUtilities.invokeAndWait(() -> studio.runAction("find-path"));
+    SwingUtilities.invokeAndWait(() -> {
+      var question = studio.openQuestion().orElseThrow();
+      var name = nameField(question.content());
+
+      name.setText("north_south");
+      assertThrows(AssertionError.class, studio::confirmQuestion);
+
+      name.setText("old_road");
+      studio.confirmQuestion();
+      assertEquals(1, studio.startedSurveys().size());
+    });
+  }
+
+  private static JTextField nameField(Container content) {
+    for (var child : content.getComponents()) {
+      if (child instanceof JTextField field) return field;
+      if (child instanceof Container inner && nameField(inner) != null) return nameField(inner);
+    }
+    return null;
   }
 
   @Test

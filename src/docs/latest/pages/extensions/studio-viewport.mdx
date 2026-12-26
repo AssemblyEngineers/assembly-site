@@ -6,7 +6,7 @@ section: extensions
 group: Studio part
 order: 3
 facts:
-  - { label: Studio API, value: 2.1.0 }
+  - { label: Studio API, value: 2.2.0 }
   - { label: Shows in, value: '3D, Top, and Side' }
   - { label: Coordinates, value: The world’s own }
 ---
@@ -282,4 +282,4 @@ Two more things make Studio’s own fields better for your elements:
 - `context.pictures` shows small drawings where a setting asks for an element. You say which settings have pictures, and give a `Picture` made of strokes for each element.
 - `context.levelRanges` tells Studio which heights a level can reach, so people can’t pick one that won’t solve. If you can’t tell, answer with `UncheckedLevel` and a reason instead of guessing.
 
-Both are asked while somebody is choosing, so answer from what you already know.
+Both are asked while somebody is choosing, so answer from what you already know. If a picture takes time to load, load it in the background, then register `context.pictures` again. Never register from inside `pictures` or `picture`, or Studio keeps asking without end.

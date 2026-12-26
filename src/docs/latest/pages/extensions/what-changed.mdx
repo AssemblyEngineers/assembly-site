@@ -8,7 +8,7 @@ order: 2
 facts:
   - { label: Authoring API, value: 0.2.11 }
   - { label: Extension API, value: 0.5.25 }
-  - { label: Studio API, value: 2.1.0 }
+  - { label: Studio API, value: 2.2.0 }
   - { label: Published on, value: GitHub Packages }
 ---
 
@@ -37,7 +37,7 @@ There are three APIs for extensions. The extension API is for the engine part, t
     "exports": []
   },
   "studio": {
-    "api": "2.1.0",
+    "api": "2.2.0",
     "entry": "paths.studio.PathsStudio"
   }
 }
@@ -46,7 +46,7 @@ There are three APIs for extensions. The extension API is for the engine part, t
 </File>
 </Files>
 
-Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.1.0 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, and 2.1.0.
+Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.2.0 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, and 2.2.0.
 
 An engine or a Studio that’s too old for your extension fails in a different place for each API:
 
@@ -113,6 +113,16 @@ December 25, 2026. Works with extension API 0.5.25.
 - [`ToolInputRefused`](/docs/latest/extensions/drawing-tools/#say-no) takes a text, so a tool can say why it refuses an input. The text is 1 to 200 characters on one line.
 
 If a picked element’s files change while the tool is open, the tool isn’t told.
+
+## Studio API 2.2.0
+
+December 26, 2026. Loads modules for 1.6.0 and later.
+
+- `StudioContext.ask` [asks the person a question](/docs/latest/extensions/studio-panels/#ask-a-question) in Studio’s own dialog.
+- `Controls.text` makes a field for one line of text.
+- The [test kit](/docs/latest/extensions/test-a-studio-module/#play-the-person) has `openQuestion`, `confirmQuestion`, and `cancelQuestion`.
+
+Studio now shows where a survey stopped, with no change to your module. Modules that are already built keep working.
 
 ## Studio API 2.1.0
 

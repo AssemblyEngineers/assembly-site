@@ -42,7 +42,7 @@ final class Solving {
                 Optional.of("area"),
                 Optional.empty(),
                 Optional::empty,
-                this::survey)));
+                this::askName)));
   }
 
   private Optional<String> whyNot() {
@@ -55,13 +55,33 @@ final class Solving {
     follow(context.jobs().start(Jobs.Request.forElement("pave", path.name())));
   }
 
-  private void survey() {
+  /** Asks what to call the path, then starts the survey. */
+  private void askName() {
+    var name = context.controls().text("Name", "found");
+    context.ask(
+        new Contributions.Question(
+            "Find a path",
+            context.controls().row("Name", name.component()).component(),
+            "Draw a box",
+            () -> refusal(name.value()),
+            () -> survey(name.value())));
+  }
+
+  private Optional<String> refusal(String name) {
+    if (!name.matches("[a-z][a-z0-9_]*"))
+      return Optional.of("Start with a small letter, then use small letters, digits, and _.");
+    if (garden.paths().stream().anyMatch(path -> path.name().equals(name)))
+      return Optional.of("There’s already a path called " + name + ".");
+    return Optional.empty();
+  }
+
+  private void survey(String name) {
     follow(
         context
             .jobs()
             .startSurvey(
                 new Jobs.SurveyRequest(
-                    "find_path", Jobs.SurveyArea.DRAWN_BOX, Map.of("name", "found"), "found.ae")));
+                    "find_path", Jobs.SurveyArea.DRAWN_BOX, Map.of("name", name), "found.ae")));
   }
 
   private void follow(Jobs.OwnedJob started) {

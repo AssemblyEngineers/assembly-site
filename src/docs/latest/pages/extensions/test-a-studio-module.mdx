@@ -6,7 +6,7 @@ section: extensions
 group: Studio part
 order: 5
 facts:
-  - { label: Test kit, value: studio-testkit 2.1.0 }
+  - { label: Test kit, value: studio-testkit 2.2.0 }
   - { label: Needs, value: JUnit and a JDK }
   - { label: Opens a window, value: Never }
 ---
@@ -26,10 +26,12 @@ package paths.studio;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.awt.Container;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.assemblyengine.studio.api.*;
 import org.assemblyengine.studio.testkit.*;
@@ -90,6 +92,31 @@ class PathsStudioTest {
   }
 
   @Test
+  void asksForANameBeforeTheSurvey() throws Exception {
+    select(studio, "east_west");
+    SwingUtilities.invokeAndWait(() -> studio.runAction("find-path"));
+    SwingUtilities.invokeAndWait(() -> {
+      var question = studio.openQuestion().orElseThrow();
+      var name = nameField(question.content());
+
+      name.setText("north_south");
+      assertThrows(AssertionError.class, studio::confirmQuestion);
+
+      name.setText("old_road");
+      studio.confirmQuestion();
+      assertEquals(1, studio.startedSurveys().size());
+    });
+  }
+
+  private static JTextField nameField(Container content) {
+    for (var child : content.getComponents()) {
+      if (child instanceof JTextField field) return field;
+      if (child instanceof Container inner && nameField(inner) != null) return nameField(inner);
+    }
+    return null;
+  }
+
+  @Test
   void closesCleanly() {
     StudioModuleChecks.assertClosesCleanly(new PathsStudio());
   }
@@ -107,7 +134,7 @@ class PathsStudioTest {
 ```kotlin
 dependencies {
   testImplementation(studio.output)
-  testImplementation("org.assemblyengine:studio-testkit:2.1.0")
+  testImplementation("org.assemblyengine:studio-testkit:2.2.0")
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -155,11 +182,14 @@ Background work waits until you call `runBackgroundTasks()`, from the test’s o
 | `pickOverlayItem` | Clicking something you drew |
 | `pickProfileMarker`, `pickProfileDistance` | Clicking the profile |
 | `finishTool` | Finishing a drawing with your tool |
+| `openQuestion`, `confirmQuestion`, `cancelQuestion` | Reading your question, and answering it |
 | `startedSurveys` | The surveys you started, to draw the box, propose files, and decide |
 | `proposedChanges` | The edits you suggested |
 | `useTheme` | Switching to `dark`, `light`, or `hc` |
 
 </Table>
+
+`confirmQuestion` fails the test if the question has a refusal or a field shows an error, just as the button would be off. To type an answer, set the text of the field in the question’s content.
 
 ## Check that it cleans up
 
