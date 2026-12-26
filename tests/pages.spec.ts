@@ -15,6 +15,7 @@ const pages = [
   '/docs/latest/concepts/how-plans-work/',
   '/docs/latest/concepts/glossary/',
   '/docs/latest/extensions/inside-an-extension/',
+  '/docs/latest/extensions/write-a-solver/',
   '/docs/latest/reference/commands/',
   '/docs/latest/reference/commands/plan/',
   '/docs/latest/reference/commands/fetch-snapshot/',

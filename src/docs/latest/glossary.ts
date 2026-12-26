@@ -268,7 +268,7 @@ export const glossary: Term[] = [
     aka: ['solve'],
     group: 'extensions',
     text: 'The part of an extension that works out something too large to write by hand, such as the shape of graded ground. Its result is a proposal.',
-    pages: ['reference/commands/solve'],
+    pages: ['reference/commands/solve', 'extensions/write-a-solver'],
   },
   {
     name: 'proposal',

@@ -1,0 +1,346 @@
+---
+title: Write a solver
+description: A solver works out the hard part of an element once, saves the result, and lets the builder review it before it goes in the design.
+summary: Work out an element ahead of the plan, with a working example
+section: extensions
+group: Build one
+order: 2
+facts:
+  - { label: Language, value: Java 25 }
+  - { label: Authoring API, value: 0.2.9 }
+  - { label: Runs during, value: 'ae solve' }
+  - { label: Result, value: 'A proposal to review' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+
+## When you need one
+
+Most elements don’t need a <Term>solver</Term>. Your lowerer reads the element and returns its blocks, as in [Inside an extension](/docs/latest/extensions/inside-an-extension/).
+
+Write a solver when the lowerer can’t do the job alone:
+
+- The work takes too long to repeat for every plan.
+- The result depends on the world, or on other elements of the same kind.
+- The builder should look at the result before it counts.
+
+The solver saves its result in a file. From then on, the lowerer only reads that file.
+
+## An example
+
+This extension adds a `path` element. Where two paths cross, only one of them should pave the crossing. The solver decides which one: the path whose name comes first.
+
+<BlockPicture
+  alt="Seen from above. One path runs from west to east without a gap. The other runs from north to south and leaves out the blocks where they cross."
+  rows={['      +++       ', '      +++       ', '      +++       ', ' oooooooooooooo ', ' oooooooooooooo ', ' oooooooooooooo ', '      +++       ', '      +++       ', '      +++       ']}
+  names={{ o: 'east_west', '+': 'north_south' }}
+>
+Seen from above. `east_west` paves the crossing, and `north_south` stops on either side.
+</BlockPicture>
+
+<Files>
+<File name="garden.ae">
+
+```ae
+path east_west {
+  at = { min = [1, -60, 6] max = [14, -60, 8] }
+}
+
+path north_south {
+  at = { min = [6, -60, 1] max = [8, -60, 14] }
+}
+```
+
+</File>
+<File name="Pave.java">
+
+```java
+package paths.authoring;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+import java.util.List;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Pave implements Solver {
+  private static final Name PATH = new Name("path");
+  private static final Name AT = new Name("at");
+  private static final Name SOLVED = new Name("solved");
+
+  @Override
+  public Outcome solve(Problem problem, Job job) {
+    Element path = problem.element();
+
+    // Where two paths cross, the one whose name comes first paves the crossing.
+    List<Box> taken = problem.peers(PATH).stream()
+        .filter(other -> other.name().text().compareTo(path.name().text()) < 0)
+        .map(other -> other.box(AT))
+        .toList();
+
+    Box box = path.box(AT);
+    ByteArrayOutputStream data = new ByteArrayOutputStream();
+    ByteBuffer digest = path.digest();
+    while (digest.hasRemaining()) data.write(digest.get());
+    for (long z = box.min().z(); z <= box.max().z(); z++) {
+      for (long x = box.min().x(); x <= box.max().x(); x++) {
+        Position block = new Position(x, box.min().y(), z);
+        data.write(taken.stream().anyMatch(other -> contains(other, block)) ? 0 : 1);
+      }
+    }
+    return new Solution(
+        SOLVED, ByteBuffer.wrap(data.toByteArray()), "Paves " + path.name().text() + ".", List.of());
+  }
+
+  private static boolean contains(Box box, Position cell) {
+    return box.min().x() <= cell.x() && cell.x() <= box.max().x()
+        && box.min().y() <= cell.y() && cell.y() <= box.max().y()
+        && box.min().z() <= cell.z() && cell.z() <= box.max().z();
+  }
+}
+```
+
+</File>
+<File name="Library.java">
+
+```java
+package paths.authoring;
+
+import java.util.List;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.Name;
+
+public final class Library implements Authoring {
+  @Override
+  public void register(AuthoringRegistry registry) {
+    Name path = new Name("path");
+    registry.solver(new SolverDeclaration(new Name("pave"), List.of(path), new Pave()));
+  }
+}
+```
+
+</File>
+<File name="Path.java">
+
+```java
+package paths;
+
+import java.nio.ByteBuffer;
+import java.util.List;
+import java.util.TreeMap;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Path implements Lowerer {
+  static final Name AT = new Name("at");
+  static final Name SOLVED = new Name("solved");
+  private final Part paving;
+
+  Path(Part paving) {
+    this.paving = paving;
+  }
+
+  @Override
+  public List<Form> lower(Element path) throws LoweringRefusal {
+    if (!path.has(SOLVED)) throw new LoweringRefusal("missing_solution");
+    ByteBuffer solved = path.dataFile(SOLVED);
+
+    // The solver wrote the path's digest first. It differs once the path has changed.
+    ByteBuffer digest = path.digest();
+    while (digest.remaining() > 0) {
+      if (solved.get() != digest.get()) throw new LoweringRefusal("stale_solution");
+    }
+
+    // Then comes one byte for each block of the box: 1 to pave it, 0 to leave it.
+    var cells = new TreeMap<Position, Part>();
+    Box box = path.box(AT);
+    for (long z = box.min().z(); z <= box.max().z(); z++) {
+      for (long x = box.min().x(); x <= box.max().x(); x++) {
+        if (solved.get() == 1) cells.put(new Position(x, box.min().y(), z), paving);
+      }
+    }
+    return List.of(new Form.Cells(cells));
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package paths;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Role body = registry.role(
+        new RoleDeclaration(new Name("body"), SpatialClass.BODY, Scope.UNSCOPED));
+    Part paving = Part.of(body, "path", new BlockState("minecraft:stone_bricks", Map.of()));
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("path"),
+            List.of(new Member(Path.AT, Member.Type.BOX), Member.solvedDataFile(Path.SOLVED)),
+            List.of(),
+            List.of(),
+            new Path(paving)));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "paths",
+  "api": "0.5.25",
+  "entry": "paths.Entry",
+  "requires": [],
+  "exports": [],
+  "authoring": {
+    "api": "0.2.9",
+    "entry": "paths.authoring.Library",
+    "exports": []
+  }
+}
+```
+
+</File>
+</Files>
+
+`Pave` is the solver, and `Library` registers it. Both belong to the authoring part. `Path` and `Entry` are the engine part.
+
+Two things in `Path.java` make the solve work:
+
+- `missing_solution` and `stale_solution` tell the engine that the element is waiting for a solve. Use exactly these words.
+- The file starts with the element’s digest, a short code that changes when the element does. That’s how the lowerer notices an old result.
+
+### Pack it
+
+The authoring part is a jar of its own inside the extension’s jar, always at the same place:
+
+<Files>
+<File name="paths.jar">
+
+```text
+component.json
+paths/Entry.class
+paths/Path.class
+META-INF/assembly/authoring.jar
+```
+
+</File>
+</Files>
+
+### Run it
+
+Add the jar to a site, put `uses = ["paths"]` in its `site` block, and write the two paths. Then solve with the same snapshot and registry that you plan with:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file paths.jar
+ae solve --stale --snapshot e7a24b --registry 00bcae
+```
+
+</File>
+<File name="Output">
+
+```text
+solved: east_west, proposal in .ae/jobs/5e530c7e…/result.json
+solved: north_south, proposal in .ae/jobs/a8d9cf87…/result.json
+review set: accept or refuse these proposals together in a client
+```
+
+</File>
+</Files>
+
+Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it), the site plans. If you then move one path, `ae plan` asks for a new solve of both, because the other path asked about it.
+
+## What a solver can ask
+
+`problem.world()` gives the blocks in the snapshot. These questions tell you what they mean:
+
+<Table label="Questions for the problem" cols="28-72">
+
+| Call | Answer |
+| --- | --- |
+| `ownBlocks` | Which of these blocks did my element build? |
+| `builders` | Which of these blocks did another element build, and which element? |
+| `peers` | What are the other elements of this kind? |
+
+</Table>
+
+The engine saves the answers with the result. When an answer changes, the result is out of date and `ae plan` asks for a new solve.
+
+### Tell whose block it is
+
+A lamp on an old bridge may belong to another element, which will move it by itself. Or somebody placed it by hand, and it should stay. `ownBlocks` and `builders` tell them apart:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Set<Position> own = problem.ownBlocks(blocks);
+Map<Position, Builder> others = problem.builders(blocks);
+
+if (own.contains(block)) {
+  // This element built it.
+} else if (others.containsKey(block)) {
+  Name element = others.get(block).element();
+  boolean solvedLater = others.get(block).followsTarget();
+} else {
+  // Nobody is known to have built it. Leave it alone.
+}
+```
+
+</File>
+</Files>
+
+`followsTarget` is true when `ae solve --stale` solves that element after yours.
+
+No answer doesn’t prove that somebody placed the block. The engine also gives none in these cases:
+
+- An element <Term>adopted</Term> the block, or it was already there when the plan was made.
+- Your element was renamed, or was left out of the design for a while. `ownBlocks` never gets its earlier blocks back.
+- An <Term>apply</Term> is unfinished, or the site’s records can’t be read.
+
+An answer isn’t permission to take a block. The usual rules for overlapping elements still apply.
+
+<Callout title="One extra solve after an apply">
+  If you ask about a block that your own plan then writes, the result is out of date once after you apply that plan. Solve one more time, and it settles.
+</Callout>
+
+### See the other elements of a kind
+
+`peers` lists every element of a kind except your own, with its values, defaults, and inherited settings. The kind has to be one that your extension registers.
+
+Neither element names the other, so neither waits for the other’s solve. In the example, both paths work out the same crossing on their own.
+
+There are limits:
+
+- You can’t read another element’s files or its result. Work from what the builder wrote.
+- A solve that asks about a kind can’t add a new element of that kind to the design. The engine refuses the change.
+- A solver may also change its own element. If that change depends on its peers, two elements can keep setting each other off and never settle.
+- The saved answers add up when every element asks about all the others: about 18 MB for 500 elements, and 74 MB for 1,000.
+
+## Set the version
+
+`builders` needs authoring API 0.2.8. `ownBlocks` and `peers` need 0.2.9. Set the version in `component.json` under `authoring`, as in the example.
+
+An older engine still adds the extension, but it won’t run the solver, and it can’t use results that were solved with a newer one. `ae solve --stale` then reports [AE8029](/docs/latest/reference/findings/ae8029/) with the cause `no_solver`. If you name the element and the solver, `ae solve` reports [AE8026](/docs/latest/reference/findings/ae8026/) with `unknown_solver`.
