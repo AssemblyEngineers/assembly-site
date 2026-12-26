@@ -235,7 +235,9 @@ A road can’t build a bridge for itself yet. End it at the bank, and start a [b
 
 ## When a solve stops
 
-These are all real:
+Before a road is offered to you, the solve looks at the finished blocks. Lanes have to be unbroken, clear overhead, and never step up more than one block at a time. The road also has to leave water and other people’s blocks alone.
+
+If something’s wrong, it stops and saves nothing. These are all real:
 
 <Table label="Reasons a road stops, and what to change" cols="56-44">
 
@@ -248,13 +250,16 @@ These are all real:
 | minecraft:stone blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
 | road b would take Position[x=67, y=66, z=139] from a | Two roads share a block. Keep them apart. |
 | A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
+| The planned change cannot replace minecraft:oak_planks with minecraft:gray_concrete. | Somebody’s build is in the way. Move the road, or make it narrower. |
+| The planned change cannot replace minecraft:water {level=0} with minecraft:gray_concrete. | The edge of the road is in water. Move it away from the shore. |
+| The lane surface breaks here. | The kit uses something you can’t drive on, such as a torch, for the lanes. Pick a full block. |
 | The kit plain_stone lacks the role edge. | Use a kit for roads. The ones for bridges name other things. |
 
 </Table>
 
 A <Term>station</Term> is one step along the road, counted from 0. If a tree stands on the road itself, the road fells it.
 
-The lanes never step up more than one block at a time. Sidewalks can, where a street climbs, so walk along them once it’s built.
+The rule about steps is only for lanes. Where a street climbs, the step up to a sidewalk can be more than one block, so walk along it once it’s built.
 
 ## Move it or take it out
 
