@@ -1,0 +1,297 @@
+---
+title: Paths and sections
+description: Draw something once in cross-section, and the engine runs it along a route, around corners, with lamps at even distances.
+summary: Roads, walls, and anything that follows a route
+section: extensions
+group: Engine part
+order: 3
+facts:
+  - { label: Form, value: Form.Sweep }
+  - { label: Good for, value: 'Roads, walls, and rails' }
+  - { label: Curves, value: 'On level ground' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+
+Roads, walls, and hedges are the same shape repeated along a route. You describe that shape once, as seen looking along the route, and a `Sweep` does the rest.
+
+## An example
+
+A `walk` has three blocks of bricks between two curbs, and rounds its corners. A separate `lamp` element puts lamps along it.
+
+<Files>
+<File name="garden.ae">
+
+```ae
+walk lane {
+  route = [[2, -60, 3], [11, -60, 3], [11, -60, 14]]
+}
+
+lamp lane_lamps {
+  on = lane
+  slot = lamps
+}
+```
+
+</File>
+<File name="Walk.java">
+
+```java
+package walks;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Walk implements Lowerer {
+  static final Name ROUTE = new Name("route");
+  static final Member RADIUS = Member.optional(new Name("radius"), Member.Type.INTEGER);
+  private static final Name LEFT_CURB = new Name("left_curb");
+  private final Part paving;
+  private final Part curb;
+
+  Walk(Part paving, Part curb) {
+    this.paving = paving;
+    this.curb = curb;
+  }
+
+  @Override
+  public List<Form> lower(Element walk) throws LoweringRefusal {
+    List<Position> route = walk.positions(ROUTE);
+    if (route.size() < 2) throw new LoweringRefusal("a walk needs two points or more");
+
+    var anchors = new ArrayList<Anchor>();
+    var radii = new ArrayList<Long>();
+    for (int i = 0; i < route.size(); i++) {
+      boolean end = i == 0 || i == route.size() - 1;
+      anchors.add(new Anchor.At(route.get(i)));
+      radii.add(end ? 0 : walk.integerOrDefault(RADIUS));
+    }
+
+    // Looking along the route: a curb on each side, and three blocks of paving between them.
+    List<Section> profile =
+        List.of(
+            new Section(-2, 0, 0, curb, Optional.of(LEFT_CURB)),
+            new Section(-1, 0, paving),
+            new Section(0, 0, paving),
+            new Section(1, 0, paving),
+            new Section(2, 0, curb));
+
+    // Every 6 blocks, a place for a lamp on top of the left curb.
+    Slot lamps = new Slot(new Name("lamps"), 0, 1, 6, Optional.of(LEFT_CURB));
+    return List.of(new Form.Sweep(anchors, radii, profile, List.of(lamps)));
+  }
+}
+```
+
+</File>
+<File name="Lamp.java">
+
+```java
+package walks;
+
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Lamp implements PartLowerer {
+  private final Part post;
+  private final Part light;
+
+  Lamp(Part post, Part light) {
+    this.post = post;
+    this.light = light;
+  }
+
+  @Override
+  public Map<Position, Part> lower(Element lamp) {
+    return Map.of(new Position(0, 0, 0), post, new Position(0, 1, 0), light);
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package walks;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Part paving = part(registry, "paving", SpatialClass.SURFACE, "minecraft:bricks");
+    Part curb = part(registry, "curb", SpatialClass.EDGE, "minecraft:stone_bricks");
+    Part post = part(registry, "post", SpatialClass.FIXTURE, "minecraft:cobblestone_wall");
+    Part light = part(registry, "light", SpatialClass.FIXTURE, "minecraft:lantern");
+
+    registry.elementKind(
+        new ElementKind(
+                new Name("walk"),
+                List.of(new Member(Walk.ROUTE, Member.Type.POSITIONS), Walk.RADIUS),
+                List.of(),
+                List.of(),
+                new Walk(paving, curb))
+            .withPresentation(
+                new MemberPresentation.Kind(
+                    List.of(
+                        Walk.RADIUS.withPresentation(
+                            MemberPresentation.builder().defaultValue(4).minimum(1).build())),
+                    List.of())));
+
+    registry.partKind(new PartKind(new Name("lamp"), List.of(), new Lamp(post, light)));
+  }
+
+  private static Part part(Registry registry, String name, SpatialClass spatialClass, String block) {
+    Role role = registry.role(new RoleDeclaration(new Name(name), spatialClass, Scope.UNSCOPED));
+    return Part.of(role, name, new BlockState(block, Map.of()));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "walks",
+  "api": "0.5.25",
+  "entry": "walks.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Seen from above. A brick path runs east, turns south in a smooth curve and has a curb on both sides. Four lamps stand on the outer curb."
+  rows={['xooooooo    ', '+++++++xoo  ', '+++++++++oo ', '++++++++++o ', 'ooooooo+++xo', '      oo+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++x', '       o+++o', '       o+++o']}
+  names={{ '+': 'Bricks', o: 'Curb', x: 'Lamp' }}
+>
+Seen from above. The engine rounds the corner and fills the gaps that a curve would leave.
+</BlockPicture>
+
+## Sections
+
+A `Section` is one strip of the shape. It has a distance across, a height, and a part:
+
+- Across counts to the right of the route, looking the way it runs. Left is negative.
+- Height counts up from the route. `Section.run` covers a range of heights, for a wall.
+- A name lets slots and braces find the strip.
+
+Where strips overlap, the [same rules](/docs/latest/extensions/shapes/#when-forms-overlap) apply as for any other form.
+
+## Corners
+
+Give each point of the route a radius. The first and last are always 0.
+
+With any radius above 0, the engine walks the route so that each block shares a side with the next. With none, it draws straight lines, and on a diagonal the blocks only touch at their edges. Pass `Path.Laying.WALKED` if you want sharp corners without those gaps.
+
+A walked route has to be level, and each curve needs enough room. If not, the builder gets this:
+
+<Files>
+<File name="Output">
+
+```text
+AE3003 unfit_path at garden.ae:1:6: lane cannot be lowered: unfit_path.
+```
+
+</File>
+</Files>
+
+That doesn’t say much, so check the route yourself and refuse it with a better message. `Path` is the same code the engine uses. `fitsAt` tells you whether a strip fits, and `cells` gives you its blocks.
+
+## Slots and part kinds
+
+A `Slot` is a row of points along the route where other elements can put things. A part kind is the element that goes there. You register it with `partKind`, and its lowerer returns a few blocks around one point.
+
+The engine adds two members to every part kind. `on` names the element, and `slot` names the row:
+
+<Files>
+<File name="garden.ae">
+
+```ae
+lamp lane_lamps {
+  on = lane
+  slot = lamps
+}
+```
+
+</File>
+</Files>
+
+Draw the part facing east. The engine turns it to face along the route at each point.
+
+<Callout title="Follow the outer curb.">
+  A slot’s spacing counts blocks of the route. On the inside of a curve, the points move closer together, and two lamps can end up side by side.
+</Callout>
+
+## Change the shape along the way
+
+Instead of one profile, give the sweep keys. A `Key` has a place on the route and its own sections. Between two keys, sections with the same name and part move smoothly from one to the other:
+
+<BlockPicture
+  alt="Side view of a wall that is two blocks high at both ends and rises to six blocks in the middle."
+  rows={['      o      ', '    ooooo    ', '   ooooooo   ', ' ooooooooooo ', 'ooooooooooooo', 'ooooooooooooo', '#############']}
+  names={{ o: 'Wall', '#': 'Ground' }}
+>
+Side view. Three keys: 2 blocks high at the start, 6 in the middle, and 2 at the end.
+</BlockPicture>
+
+<Files>
+<File name="Arch.java">
+
+```java
+List<Key> keys = List.of(
+    new Key(new Place.Fraction(new Rational(0, 1)), List.of(Section.run(0, 0, 1, wall))),
+    new Key(new Place.Fraction(new Rational(1, 2)), List.of(Section.run(0, 0, 5, wall))),
+    new Key(new Place.Fraction(new Rational(1, 1)), List.of(Section.run(0, 0, 1, wall))));
+```
+
+</File>
+</Files>
+
+## Braces
+
+A `Brace` draws slanted lines between two named sections, for a truss or a railing. You choose how far each line reaches along the route, and how often one starts.
+
+<BlockPicture
+  alt="Side view of a truss. Two beams with slanted lines between them. Extra blocks fill the steps of each line."
+  rows={['oooooooooooooooo', '   +x+     +x   ', '  x+ +x   x+    ', ' x+   +x x+     ', 'oooooooooooooooo', '################']}
+  names={{ o: 'Beam', x: 'Brace', '+': 'Joint', '#': 'Ground' }}
+>
+Side view. Without the joints, the blocks of a brace only touch at their edges.
+</BlockPicture>
+
+<Files>
+<File name="Truss.java">
+
+```java
+Brace up = new Brace(
+    new Brace.End(bottom), new Brace.End(top),
+    4, 8, 0, // reaches 4 blocks along, every 8 blocks, starting at 0
+    new Brace.Parts(strut),
+    Optional.of(new Brace.Parts(joint)));
+```
+
+</File>
+</Files>
+
+Leave the joints out, and the plan counts the slanted blocks and the top beam as floating, with [AE4091](/docs/latest/reference/findings/ae4091/). Joints are new. <Since api="extension" version="0.5.25" />.
+
+`Brace.Parts` can also take four parts, for level, gentle, diagonal, and steep lines. Keys and braces both go in the longest `Sweep` constructor.
