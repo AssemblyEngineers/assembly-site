@@ -17,6 +17,7 @@ const pages = [
   '/docs/latest/guides/walls-and-tunnels/',
   '/docs/latest/guides/infrastructure-reference/',
   '/docs/latest/guides/roads/',
+  '/docs/latest/guides/join-roads/',
   '/docs/latest/guides/design-a-road/',
   '/docs/latest/guides/roads-reference/',
   '/docs/latest/guides/studio/build-a-bridge/',

@@ -21,13 +21,13 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="9b03efde" />
+<Unreleased extension="Roadways" at="f3883b1c" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
 What a road looks like is up to you. A type lists the strips across it, such as lanes, curbs, and sidewalks. Six types come with the extension, and they’re examples to copy. [Design your own road](/docs/latest/guides/design-a-road/) makes a garden walk with none of them.
 
-<Callout title="What it can’t do yet.">Roads can’t meet or cross each other, so keep them apart. A road also can’t cross water or a deep dip by itself. [End it at a bridge](#cross-water) instead.</Callout>
+<Callout title="What it can’t do yet.">A road can’t cross water or a deep dip by itself. [End it at a bridge](#cross-water) instead. Junctions with signals and roundabouts are still to come.</Callout>
 
 ## Add it to your site
 
@@ -108,16 +108,16 @@ ae solve --stale --snapshot a9f24e --registry 00bcae
 
 ```text
 Road lawn_lane. Length 66 blocks. Tightest curve 8 blocks.
-Steepest climb 0/1. Fill 0 blocks. Cut 369 blocks.
-Needs an earthwork. Empty fixture slots on lawn_lane include
-left, right. AEUI 4 cannot publish them until fixture sections
-are available.
+Steepest climb 0/1. Fill 0 blocks. Cut 369 blocks, all
+replaced by the deck. No earthwork needed. Empty fixture slots
+on lawn_lane include left, right. Fixtures can't use these slots
+yet. Give the fixtures their own path.
 ```
 
 </File>
 </Files>
 
-Two parts of that summary sound worse than they are. The cut is the grass that the road replaces, so on level ground you don’t need an earthwork. The part about slots means that lamps can’t stand on the road itself yet.
+The cut is the grass that the road replaces. If the summary says “Needs an earthwork” instead, [shape the ground](#climb-a-hill) too. The part about slots means that lamps can’t stand on the road itself yet. They can stand beside it.
 
 </Step>
 <Step>
@@ -185,9 +185,7 @@ This street climbs seven blocks and turns on the way. The [earthwork](/docs/late
 
 A road only builds itself. List it in the `fits` of an earthwork, and the earthwork shapes the ground on both sides to match. `ae solve --stale` does the road first and the ground after it.
 
-Write the earthwork before you solve. Without one, a road with lanes stops as soon as it cuts into a hill. A raised road is left hanging in the air, and your plan warns about that with [`AE4091`](/docs/latest/reference/findings/ae4091/).
-
-<Callout tone="careful" title="Paths don’t stop.">A road with no lanes, such as `std_path`, goes straight into a hill and ends up buried. Nothing warns you yet, so always give a path on a slope an earthwork.</Callout>
+Write the earthwork before you solve. Without one, a road stops as soon as it cuts into a hill. A raised road is left hanging in the air, and your plan warns about that with [`AE4091`](/docs/latest/reference/findings/ae4091/).
 
 The street climbs evenly from each corner to the next. To choose where a climb starts, put a corner there. The second point does that here, and its `radius` is 0 because the street doesn’t turn.
 
@@ -233,9 +231,11 @@ A road can’t build a bridge for itself yet. End it at the bank, and start a [b
 
 <PlanViewer name="road-bridge" alt="A dark gray lane crosses a lawn and runs up to the end of a stone bridge over a blue lake." open="roads.ae" />
 
+The bank dips by a block under the last few blocks of this lane, so its summary asks for an earthwork. The example leaves that out.
+
 ## When a solve stops
 
-Before a road is offered to you, the solve looks at the finished blocks. Lanes have to be unbroken, clear overhead, and never step up more than one block at a time. The road also has to leave water and other people’s blocks alone.
+Before a road is offered to you, the solve looks at the finished blocks. Lanes have to be unbroken, clear overhead, and never step up more than one block at a time. On a road without lanes, that goes for the walks. The road also has to leave water and other people’s blocks alone.
 
 If something’s wrong, it stops and saves nothing. These are all real:
 
@@ -247,8 +247,7 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
 | Road r hangs over water at stations 7 to 53. | [End the road at a bridge](#cross-water). |
 | Road r hangs over low ground at stations 0 to 36. | Lower the road, or raise `max_fill` and add an earthwork. |
-| minecraft:stone blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
-| road b would take Position[x=67, y=66, z=139] from a | Two roads share a block. Keep them apart. |
+| minecraft:dirt blocks the walk within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
 | A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
 | The planned change cannot replace minecraft:oak_planks with minecraft:gray_concrete. | Somebody’s build is in the way. Move the road, or make it narrower. |
 | The planned change cannot replace minecraft:water \{level=0\} with minecraft:gray_concrete. | The edge of the road is in water. Move it away from the shore. |
@@ -259,11 +258,13 @@ If something’s wrong, it stops and saves nothing. These are all real:
 
 A <Term>station</Term> is one step along the road, counted from 0. If a tree stands on the road itself, the road fells it.
 
-The rule about steps is only for lanes. Where a street climbs, the step up to a sidewalk can be more than one block, so walk along it once it’s built.
+[Join and move roads](/docs/latest/guides/join-roads/#when-a-meeting-stops) has the ones for roads that touch.
+
+The rule about steps doesn’t cover sidewalks beside a lane. Where a street climbs, the step up to a sidewalk can be more than one block, so walk along it once it’s built.
 
 ## Move it or take it out
 
-Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Felled trees don’t.
+Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
 To take a road out, don’t delete it from your design. Add one line:
 
@@ -283,7 +284,7 @@ road lawn_lane {
 </File>
 </Files>
 
-Take the road out of any earthwork or lamps that name it, too. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. After that you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it.
+Take the road out of any earthwork or lamps that name it, too. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. After that you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
 Renaming a road works the same way. Add it under the new name, and give the old one `remove = yes`.
 

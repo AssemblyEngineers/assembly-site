@@ -4,7 +4,7 @@ description: Every setting of roads and road types, the fields of strips and pai
 summary: Every setting and its default
 section: guides
 group: Roads
-order: 3
+order: 4
 facts:
   - { label: Written for, value: Roadways }
   - { label: Elements, value: 'road and road_type' }
@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="9b03efde" />
+<Unreleased extension="Roadways" at="f3883b1c" />
 
 These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -48,6 +48,8 @@ After a solve, a road also has `solved`, `formation`, and `detail` values. The e
 | `lines` | Lines painted along the strips. | None |
 | `min_radius` | The smallest radius a corner can have, in blocks. | `0` |
 | `max_grade` | The steepest climb, in blocks per station. | `1/6` |
+| `rank` | Which road wins [where two of them meet](/docs/latest/guides/join-roads/#who-builds-what) with the same kind of strip. The higher one does. | `0` |
+| `taper` | How many blocks the road takes to [narrow at an end](/docs/latest/guides/join-roads/#change-the-width). | `8` |
 | `step` | The kit’s role for the low side of each step. | `step` |
 | `railing` | The kit’s role for railings. Nothing uses it yet, but the kit must have it. | `railing` |
 
@@ -98,7 +100,7 @@ These go in `settings roadways`, in any design file except `site.ae`.
 
 </Table>
 
-Roads also read `clear_over_road` from `settings urban_infrastructure`. It’s the headroom over the lanes, 4 blocks unless you change it.
+Roads also read `clear_over_road` from `settings urban_infrastructure`. It’s the headroom over the lanes, or over the walks of a road without lanes. It’s 4 blocks unless you change it.
 
 ## Not in use yet
 
@@ -109,7 +111,6 @@ The engine accepts these, but they don’t change what gets built. They’re for
 | Setting | What it’s for |
 | --- | --- |
 | `structures`, `bridge_type`, and `tunnel_type` of a road | Bridges and tunnels that a road proposes |
-| `rank` and `taper` of a type | Which road wins where two meet, and how a wide one narrows |
 | `tunnel_railings` of a type | Railings in tunnels |
 | `drive_on` for the site | Which side people drive on |
 
@@ -117,5 +118,5 @@ The engine accepts these, but they don’t change what gets built. They’re for
 
 Leave these out, because they stop the solve:
 
-- `junction` elements, for crossings, signals, and roundabouts. One of them stops `ae solve --stale` for the whole site with `AE8029`.
+- `junction` and `interchange` elements, for signals, roundabouts, and ramps between big roads. One of them stops `ae solve --stale` for the whole site with `AE8029`.
 - `follows` and `move` in a road, for following a planned route.

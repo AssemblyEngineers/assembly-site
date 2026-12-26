@@ -1,0 +1,11 @@
+road high_street {
+  line = [[46, 66, 142], [86, 66, 142]]
+  width = 13
+  type = std_street
+}
+
+road pond_lane {
+  line = [[66, 66, 120], [66, 66, 142]]
+  width = 7
+  type = std_lane
+}

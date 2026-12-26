@@ -1,0 +1,96 @@
+---
+title: Join and move roads
+description: Join a lane to a street, change a road’s width along the way, and move or remove a road that’s already built.
+summary: Crossings, side roads, and new widths
+section: guides
+group: Roads
+order: 2
+facts:
+  - { label: Written for, value: Roadways }
+  - { label: You need, value: A site from Build a road }
+  - { label: You write, value: 'Two roads that touch' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Roadways" at="f3883b1c" />
+
+Roads that touch at the same height join by themselves. Neither one has to name the other, and they can be in different files.
+
+## Join a lane to a street
+
+<PlanViewer name="road-meet" alt="A gray lane runs across a lawn and opens into the side of a street. The raised sidewalk and the curb of the street stop on both sides of the opening." open="roads.ae" />
+
+End the lane on the middle of the street, as here. The lane opens the sidewalk and the curb, and the white line stops at the mouth. For a crossing, carry on to the other side.
+
+`ae solve --stale` solves both roads. When you change one of them, it solves the other again too.
+
+If the lane only reaches the sidewalk, the solve stops and tells you to extend it. If it ends before it touches the street at all, you get two separate roads and no warning.
+
+### Who builds what
+
+Each block that two roads share goes to one of them:
+
+1. Lanes win over edges, and edges win over walks.
+2. If both are the same, the type with the higher `rank` wins.
+3. If that’s the same too, the name that comes first in the alphabet wins.
+
+So a lane always gets through a curb. A `std_path` doesn’t. It ends at the sidewalk, and nothing paints a crosswalk for it.
+
+### Mind the height
+
+<Table label="What happens at each difference in height" cols="40-60">
+
+| Between the two roads | What happens |
+| --- | --- |
+| 0 or 1 block | They join. |
+| 2 blocks, up to `clear_over_road` | The solve stops, and says how far to raise or lower one of them. |
+| More than that | One passes over the other. |
+
+</Table>
+
+`clear_over_road` is 4 unless you [change it](/docs/latest/guides/roads-reference/#settings-for-the-whole-site). A raised sidewalk on the lower road needs its own room on top of that.
+
+A road can’t hold itself up over another one. Take it across on a [bridge](/docs/latest/guides/roads/#cross-water), and look in the plan that no support stands on the road below.
+
+## Change the width
+
+A road has one width from end to end. To change it, end one road and start the next at the same point, going the same way:
+
+<PlanViewer name="road-width" alt="A street with raised sidewalks and a dashed line narrows in small steps until it’s as wide as the plain lane that continues from its end." open="roads.ae" />
+
+The wider road does the narrowing, over its last 8 blocks. Sidewalks and medians that the other road doesn’t have close on the way. For a longer or shorter stretch, set `taper` in [your own type](/docs/latest/guides/design-a-road/#start-from-one-that-exists).
+
+Both roads need the same X, Y, and Z at that point. If they meet at an angle or one block apart in height, they join like any other roads, and neither gets narrower.
+
+You can do it at both ends. A short, wide road between two narrow ones makes room for a turn lane.
+
+<Callout title="Lanes need somewhere to go.">A `std_lane` can’t narrow straight into a `std_path` yet, because the solve wants every lane to lead to another lane. A path can continue as a path of another width.</Callout>
+
+## Change roads that are built
+
+Move the line, then solve, accept, and apply as usual. If you move the lane along the street, the old mouth closes and a new one opens. The street puts its own sidewalk back.
+
+<Callout tone="careful" title="Join side roads before you build the street.">A new mouth in a built street stops the solve if grass or a flower grew under the raised sidewalk there. It says “Returning minecraft:grass at 74, 67, 137 would block the lane of pond_lane.” An earthwork doesn’t help, whatever the message says. Try a spot a few blocks along, or design the street with its side roads from the start. Roads with nothing raised, such as `std_lane`, don’t have this problem.</Callout>
+
+When you accept a change to a road that others touch, solve again until nothing is left to solve. The review also tells you if a neighbor needs another turn.
+
+To take a road out, follow [the same steps](/docs/latest/guides/roads/#move-it-or-take-it-out) as for a road on its own. The roads that it touched close the gap. After you delete it from your design, solve once more, because they have to notice that it’s gone.
+
+## When a meeting stops
+
+<Table label="Reasons a meeting stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| Roads street and lane are 3 blocks apart … Raise street or lower lane by 2 blocks to join. | Use the numbers it gives you. It has one for joining and one for passing over. |
+| The lane of lane ends short of the lanes of street. | Extend the lane to the middle of the street. |
+| Road b needs a taper of at least 9 blocks … to keep its edges connected to a. | Set a longer `taper` in the wider road’s type, or change the width in two goes. |
+| A drive strip ends inside the taper without an opening. | A lane narrows into a path, or gets shut in behind a median. Continue it as a lane. |
+
+</Table>
+
+If one road passes over the other but hangs in the air, your plan warns about it with [`AE4091`](/docs/latest/reference/findings/ae4091/). [Build a road](/docs/latest/guides/roads/#when-a-solve-stops) lists the stops that any road can have.

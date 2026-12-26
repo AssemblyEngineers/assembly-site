@@ -4,7 +4,7 @@ description: Write a road type from nothing, choose its blocks with a kit, and c
 summary: Choose the strips, lines, and blocks
 section: guides
 group: Roads
-order: 2
+order: 3
 facts:
   - { label: Written for, value: Roadways }
   - { label: You need, value: A site from Build a road }
@@ -17,7 +17,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="9b03efde" />
+<Unreleased extension="Roadways" at="f3883b1c" />
 
 A road type is a list of strips from left to right. That’s all `std_street` is, and the engine treats yours the same way. It doesn’t have to be for cars, or look like a street at all.
 
@@ -57,13 +57,13 @@ Left and right are as you walk along the road’s `line`, from its first point t
 
 | Use | What it’s for |
 | --- | --- |
-| `drive` | Lanes. The solve keeps them connected and clear overhead. |
+| `drive` | Lanes. The solve keeps them connected and clear overhead. [Where roads meet](/docs/latest/guides/join-roads/#who-builds-what), they go first. |
 | `walk` | Paths and sidewalks |
 | `edge` | Everything in between, such as a curb, a hedge, or a median |
 
 </Table>
 
-A road needs no `drive` strip. Without one, the solve doesn’t check the headroom, so [give it an earthwork](/docs/latest/guides/roads/#climb-a-hill) wherever it cuts into a slope.
+A road needs no `drive` strip. Without one, the solve checks the headroom over the `walk` strips instead. It never checks it over an `edge`, so that’s the place for a hedge or a planter.
 
 One strip can leave out its `width`, and it gets whatever is left. Our walk is 9 wide, so the track gets 3. `up = 1` raises the hedge one block above the path.
 
