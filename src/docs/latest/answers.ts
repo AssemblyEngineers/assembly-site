@@ -85,11 +85,10 @@ export const answers: Answer[] = [
     link: earthworksPage,
   },
   {
-    words: ['bridge', 'tunnel', 'sewer'],
-    missing: true,
-    title: 'There’s no released bridge or tunnel element',
-    text: 'The Urban Infrastructure extension will add them, but it’s still in development. Until then, build them from `cells`.',
-    pages: cellsPages,
+    words: ['bridge', 'tunnel', 'viaduct', 'retaining', 'lamp', 'lamps'],
+    title: 'Urban Infrastructure builds bridges, walls, and tunnels',
+    text: 'You draw a path, and this extension finds the ground and works out the rest. You can write your own types of bridge too.',
+    pages: ['guides/infrastructure', 'guides/design-a-bridge', 'guides/walls-and-tunnels', 'guides/infrastructure-reference'],
     link: ['/extensions/', 'Extensions'],
   },
   {

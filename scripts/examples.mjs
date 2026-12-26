@@ -1,11 +1,12 @@
 /**
  * Runs the example sites in examples/ through the real engine.
  *
- *   node scripts/examples.mjs [--keep] [--export] [name ...]
+ *   node scripts/examples.mjs [--keep] [--solve] [--export] [name ...]
  *
  * Each example is a folder of design files with an example.json:
  *   title     what it is called
- *   world     flat, or valley, the made-up lake of film/world.py
+ *   world     flat, valley, the made-up lake of film/world.py, or works, the hill and
+ *             gorge of scripts/works-world.mjs
  *   pack      true when the site needs the vanilla block pack, for stairs, fences and walls.
  *             The page that shows it has to tell the reader to add the pack.
  *   findings  the codes its plan must report. None when left out.
@@ -13,8 +14,13 @@
  *             it is the side where the ground is lowest.
  *
  * AE names the engine's program, or film/local.env does as ENGINE. EARTHWORKS
- * names the Earthworks jar for sites that use it. --keep leaves the planned
+ * names the Earthworks jar for sites that use it, and INFRASTRUCTURE the Urban
+ * Infrastructure jar. --keep leaves the planned
  * sites in place and prints where they are.
+ *
+ * --solve solves what is out of date, accepts all of it, and saves the results in
+ * the example's data folder. Commit those too. Use it after a new release of an
+ * extension, with ae.lock deleted from the example.
  *
  * --export also writes what the pages show of each plan to src/data/plans,
  * through scripts/export-plan.mjs. Commit those files: building the site reads
@@ -22,11 +28,13 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { exampleFiles, exampleNames } from '../src/lib/example-files.mjs';
 import { exportPlan } from './export-plan.mjs';
+import { worksWorld } from './works-world.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const local = join(root, 'film/local.env');
@@ -75,30 +83,67 @@ function addWorld(world, site) {
   if (world === 'valley') {
     const python = process.env.PYTHON || 'python3';
     execFileSync(python, [join(root, 'film/world.py'), site, source], { stdio: ['ignore', 'ignore', 'inherit'] });
-  } else if (world === 'flat') {
+  } else if (world === 'flat' || world === 'works') {
     const { blocks, biomes } = JSON.parse(readFileSync(source, 'utf8'));
     const vanilla = Object.fromEntries(Object.entries(blocks).filter(([, block]) => block.mod === 'minecraft'));
     save(join(site, '.ae/registry'), { game: '1.20.1', mods: { minecraft: '1.20.1' }, blocks: vanilla, biomes });
-    save(join(site, '.ae/snapshots'), flatWorld());
+    save(join(site, '.ae/snapshots'), world === 'flat' ? flatWorld() : worksWorld());
   } else throw new Error(`There is no world named ${world}`);
 }
 
+/** Solves everything out of date, accepts it, and keeps the results with the example. */
+function solveAll(name, site, world) {
+  const run = spawnSync(engine, ['solve', '--stale', ...world], { cwd: site, encoding: 'utf8' });
+  const jobs = join(site, '.ae/jobs');
+  const results = (existsSync(jobs) ? readdirSync(jobs) : [])
+    .map((job) => join(jobs, job, 'result.json'))
+    .filter((file) => existsSync(file))
+    .map((file) => JSON.parse(readFileSync(file, 'utf8')));
+  const stop = results.find(({ outcome }) => outcome !== 'done');
+  if (stop || run.status) throw new Error(`${name} did not solve:\n${stop?.report?.summary ?? ''}\n${run.stdout}${run.stderr}`);
+  const save = ({ oldUri, newUri }) => {
+    mkdirSync(dirname(fileURLToPath(newUri)), { recursive: true });
+    copyFileSync(fileURLToPath(oldUri), fileURLToPath(newUri));
+  };
+  for (const { report, edit } of results) {
+    console.log(`     ${report.summary}`);
+    for (const change of edit?.documentChanges ?? []) {
+      if (change.kind === 'solvedFile') save(change);
+      else if (change.kind === 'solverStore') change.files.forEach(save);
+      else throw new Error(`${name} proposes a ${change.kind}, which this script can't accept`);
+    }
+  }
+  const example = join(root, 'examples', name);
+  cpSync(join(site, 'data'), join(example, 'data'), { recursive: true });
+  copyFileSync(join(site, 'ae.lock'), join(example, 'ae.lock'));
+}
+
 /** Plans an example in a folder of its own, without some of its files if asked, and returns what the engine said. */
-export function planExample(name, without = []) {
+export function planExample(name, without = [], solve = false) {
   const example = JSON.parse(readFileSync(join(root, 'examples', name, 'example.json'), 'utf8'));
   const site = join(mkdtempSync(join(tmpdir(), 'ae-example-')), name);
   cpSync(join(root, 'examples', name), site, { recursive: true });
   for (const file of without) rmSync(join(site, file));
   addWorld(example.world, site);
-  if (/uses\s*=.*"earthworks"/.test(readFileSync(join(site, 'site.ae'), 'utf8')) && !existsSync(join(site, '.ae/components'))) {
-    if (!process.env.EARTHWORKS) throw new Error(`Set EARTHWORKS to the Earthworks jar to plan ${name}`);
+  const uses = /uses\s*=\s*\[(.*)\]/.exec(readFileSync(join(site, 'site.ae'), 'utf8'))?.[1] ?? '';
+  const jars = [
+    [/"(earthworks|urban_infrastructure)"/, 'EARTHWORKS'],
+    [/"urban_infrastructure"/, 'INFRASTRUCTURE'],
+  ].filter(([wanted]) => wanted.test(uses));
+  if (jars.length && !existsSync(join(site, '.ae/components'))) {
+    const files = jars.map(([, variable]) => {
+      if (!process.env[variable]) throw new Error(`Set ${variable} to the jar of the extension to plan ${name}`);
+      return process.env[variable];
+    });
     rmSync(join(site, 'ae.lock'), { force: true });
-    execFileSync(engine, ['component', 'add', '--file', packJar, '--file', process.env.EARTHWORKS], { cwd: site, stdio: 'pipe' });
+    execFileSync(engine, ['component', 'add', ...[packJar, ...files].flatMap((file) => ['--file', file])], { cwd: site, stdio: 'pipe' });
   }
   if (example.pack && !existsSync(join(site, '.ae/components')))
     execFileSync(engine, ['component', 'add', '--file', packJar], { cwd: site, stdio: 'pipe' });
   const only = (folder) => readdirSync(join(site, '.ae', folder)).find((file) => file.endsWith('.json')).slice(0, -5);
-  const args = ['--json', 'plan', '--snapshot', only('snapshots'), '--registry', only('registry')];
+  const world = ['--snapshot', only('snapshots'), '--registry', only('registry')];
+  if (solve) solveAll(name, site, world);
+  const args = ['--json', 'plan', ...world];
   const run = spawnSync(engine, args, { cwd: site, encoding: 'utf8' });
   const events = run.stdout.split('\n').filter(Boolean).map((line) => JSON.parse(line));
   // A refused site has findings and no plan.
@@ -133,11 +178,12 @@ if (process.argv[1] === import.meta.filename) {
   const words = process.argv.slice(2);
   const keep = words.includes('--keep');
   const publish = words.includes('--export');
+  const solve = words.includes('--solve');
   const names = words.filter((word) => !word.startsWith('--'));
   let failed = 0;
   for (const name of names.length ? names : exampleNames()) {
     try {
-      const { example, site, snapshot, findings, plan } = planExample(name);
+      const { example, site, snapshot, findings, plan } = planExample(name, [], solve);
       const found = [...new Set(findings.map(({ code }) => code))].sort();
       const wanted = [...(example.findings ?? [])].sort();
       const ok = String(found) === String(wanted);

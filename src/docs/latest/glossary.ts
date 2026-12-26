@@ -293,7 +293,7 @@ export const glossary: Term[] = [
     name: 'slot',
     group: 'extensions',
     text: 'A row of places along an element where other elements can go, such as the lamps on a road.',
-    pages: ['extensions/paths-and-sections'],
+    pages: ['guides/infrastructure', 'extensions/paths-and-sections'],
   },
   {
     name: 'library',
@@ -376,6 +376,21 @@ export const glossary: Term[] = [
     text: 'Cut is ground taken away, and fill is ground added.',
     pages: ['guides/earthworks'],
     link: ['/extensions/earthworks/', 'Earthworks'],
+  },
+
+  // Bridges, walls, and tunnels
+  {
+    name: 'structure type',
+    aka: ['bridge type', 'wall type', 'tunnel type'],
+    group: 'ground',
+    text: 'The shape of a bridge, wall, or tunnel, written as an element in a design file. A kit gives it its blocks.',
+    pages: ['guides/design-a-bridge', 'guides/infrastructure-reference'],
+  },
+  {
+    name: 'station',
+    group: 'ground',
+    text: 'One step along the path of a bridge, wall, or tunnel, counted from 0. On a straight run it’s one block.',
+    pages: ['guides/infrastructure'],
   },
 
   // Tools

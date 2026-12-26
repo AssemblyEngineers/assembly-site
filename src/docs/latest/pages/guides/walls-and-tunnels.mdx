@@ -1,0 +1,138 @@
+---
+title: Build walls and tunnels
+description: Hold back a terrace, fence a yard, bore through a hill, and run a passage under a street with Urban Infrastructure.
+summary: Hold back a hill, or go through it
+section: guides
+group: Bridges, walls, and tunnels
+order: 3
+facts:
+  - { label: Written for, value: 'Urban Infrastructure, before its first release' }
+  - { label: You need, value: A site from Build a bridge }
+  - { label: You write, value: 'A path, and the width of a tunnel' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+
+Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
+
+## Walls
+
+This terrace ends in a bare cut. One wall holds it, and another one stands free around a yard:
+
+<PlanViewer name="infra-wall" alt="A grass terrace held by a gray stone wall that gets taller along its length, beside a low white wall around a corner." open="walls.ae" />
+
+The path of a wall is the front of its top. The front is on your right as you walk along the path, and the ground it holds is on your left. If your wall faces the wrong way, write the points in the opposite order.
+
+By default the top follows the ground behind it, and the Y of your points doesn’t matter. Set `top_height`, or `top = line`, when you want to choose the height yourself. The wall goes down to rock by itself.
+
+<Table label="Wall types that come with the extension" cols="24-76">
+
+| Type | What it’s for |
+| --- | --- |
+| `std_retaining` | Holds a cut or a terrace. The default |
+| `std_headwall` | Closes the ground around the end of a passage |
+| `std_barrier` | Stands free, three blocks high |
+
+</Table>
+
+You’ll also find `std_quay` and `std_dam` in the library. Walls can’t hold water back yet, so a solve with either one stops.
+
+A wall doesn’t move ground. To fill the space behind one, list it in the `fits` of an [earthwork](/docs/latest/guides/earthworks/).
+
+## Tunnels
+
+<PlanViewer name="infra-tunnel" alt="A grassy hill with a steep stone face at the end, and the square mouth of a tunnel in it." open="tunnel.ae" />
+
+The path is the floor you walk on, and `clear_width` is the space between the walls. This one bends twice on its way through the hill. It gets a lining, a rib every 6 blocks, and a lamp in the roof every 8.
+
+The summary of a solve says how much ground is left above the roof, and where it’s thinnest:
+
+<Files>
+<File name="Output">
+
+```text
+A bored tunnel of std_bored, 105 blocks long. The least cover is 4 blocks, at station 0, [28, 79, 8].
+```
+
+</File>
+</Files>
+
+A tunnel needs at least 2 blocks of solid ground above its roof, all the way along. With 7 blocks of clear height and a roof two thick, the ground has to be at least 11 blocks above the floor. That includes both ends, so start and stop at a steep face. A gentle slope is too thin near the mouth.
+
+Caves are fine. The lining runs straight through one of up to 32 blocks as a tube.
+
+### Under a street
+
+For a passage that’s too shallow to bore, use `std_covered`. It builds a box in the ground, and an earthwork puts the ground back over it:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+tunnel underpass {
+  path = [[125, 59, 64], [125, 59, 94]]
+  clear_width = 5
+  type = std_covered
+}
+
+earthwork cover {
+  areas = [{ box = { min = [112, 45, 56] max = [138, 90, 102] } }]
+  fits = [underpass]
+}
+```
+
+</File>
+<File name="site.ae">
+
+```ae
+uses = ["earthworks", "urban_infrastructure"]
+```
+
+</File>
+</Files>
+
+`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together. This site writes an element of Earthworks itself, so `uses` names it too.
+
+<Callout tone="careful" title="Tunnels end flush for now.">
+  There’s no portal yet. The lining stops at the end of the path, and digging the way in is up to you.
+</Callout>
+
+## When a solve stops
+
+<Table label="Reasons a wall or tunnel stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| The tunnel shallow has 1 block of ground over its lining at station 0, at [97, 70, 70], and needs 2. | Go deeper, or use `std_covered`. |
+| The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
+| The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
+| A wall is no dam and no quay, and this kind does not build what holds water. | Pick another type. |
+
+</Table>
+
+## Make your own
+
+The types are elements like the ones for bridges. Copy one from the [library folder](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type), rename it, and change it. This wall is three blocks thick and leans back one block for every four up:
+
+<Files>
+<File name="types.ae">
+
+```ae
+wall_type fortress {
+  part = wall
+  thick = 3
+  batter = 1/4
+  coping = coping
+  footing = footing
+  faces = back
+}
+```
+
+</File>
+</Files>
+
+The [list of settings](/docs/latest/guides/infrastructure-reference/) has every field of `wall_type` and `tunnel_type`.

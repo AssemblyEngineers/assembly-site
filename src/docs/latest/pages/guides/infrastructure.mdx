@@ -1,0 +1,293 @@
+---
+title: Build a bridge
+description: Cross a lake with the Urban Infrastructure extension, light the bridge, and swap its whole design with one line.
+summary: Cross a lake, add lamps, change the design
+section: guides
+group: Bridges, walls, and tunnels
+order: 1
+facts:
+  - { label: Written for, value: 'Urban Infrastructure, before its first release' }
+  - { label: You write, value: The path of the deck }
+  - { label: It works out, value: 'Piers, footings, and steps' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Term from '../../../../components/Term.astro';
+
+You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
+
+It adds bridges, walls, tunnels, and rows of things such as lamps. What a bridge looks like isn’t fixed. Its shape is a short list of parts in a design file, and the ones that come with the extension are examples written that way. Once you’ve built this bridge, you can [design your own](/docs/latest/guides/design-a-bridge/).
+
+<Callout tone="careful" title="Urban Infrastructure isn’t released yet.">
+  This page follows the version in development, and details can still change.
+</Callout>
+
+## Add it to your site
+
+It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Add all three from your site folder:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file vanilla-1.20.1.jar \
+  --file earthworks-<version>.jar --file urban_infrastructure-<version>.jar
+```
+
+</File>
+</Files>
+
+If you leave Earthworks out, it stops with `AE8006 unknown_requirement`. Your site only has to name the one you use:
+
+<Files>
+<File name="site.ae">
+
+```ae
+site valley {
+  language = 1
+  uses = ["urban_infrastructure"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
+}
+```
+
+</File>
+</Files>
+
+## Cross a lake
+
+<Steps>
+<Step>
+
+### Draw the path
+
+<Files>
+<File name="bridge.ae">
+
+```ae
+bridge lake_bridge {
+  path = [[72, 67, 54], [72, 70, 72], [72, 70, 98], [72, 67, 116]]
+  width = 7
+  in_water = yes
+}
+```
+
+</File>
+<File name="settings.ae">
+
+```ae
+settings urban_infrastructure {
+  clear_over_water = 3
+}
+```
+
+</File>
+</Files>
+
+Each point of `path` is the middle of the deck, and its Y is the block you walk on. This one climbs three blocks from the shore, runs level over the lake, and comes back down.
+
+`width` is 5, 7, or 9 with the kits that come with it. `in_water = yes` lets the piers stand in the lake. Without it, the solve stops and says so.
+
+A bridge keeps 6 blocks clear above water and 4 above a road. This is a low footbridge, so `settings.ae` asks for 3. Settings go in a file of their own, not in `site.ae`.
+
+</Step>
+<Step>
+
+### Solve it
+
+Finding the ground under a bridge takes longer than checking a design, so it’s a separate step. Pass the same <Term>snapshot</Term> and registry that you plan with:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve --stale --snapshot a9f24e --registry 00bcae
+```
+
+</File>
+<File name="Output">
+
+```text
+solved: lake_bridge, proposal in .ae/jobs/<job>/result.json
+review set: accept or refuse these proposals together in a client
+```
+
+</File>
+</Files>
+
+`--stale` solves everything that’s new or changed. The result has a summary, and for this bridge it starts with `7 spans, the longest 7 stations`. A <Term>station</Term> is one step along the path. On a straight run it’s one block.
+
+</Step>
+<Step>
+
+### Accept it
+
+In Studio, open the proposal in **Review** and press **Accept**. On the command line, copy the results into your site:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p data/solved data/stores/urban_infrastructure
+cp .ae/jobs/<job>/solution data/solved/lake_bridge.solved
+cp .ae/jobs/<job>/solution.formation data/solved/lake_bridge.formation
+cp -R .ae/jobs/<job>/store/lake_bridge data/stores/urban_infrastructure/
+```
+
+</File>
+</Files>
+
+Take all three from the same job, and keep the `data` folder with your design. The last one remembers the ground under the bridge, so that it can come back if you move the bridge later.
+
+</Step>
+<Step>
+
+### Light it
+
+`fixtures` repeats a small part along something. Give it the bridge, a place on the bridge, and a part:
+
+<Files>
+<File name="bridge.ae">
+
+```ae
+fixtures lamps {
+  carries = lake_bridge
+  slot = parapet
+  part = lamp_single
+  every = 8
+  faces = road
+}
+```
+
+</File>
+</Files>
+
+A slot is a row of places that the bridge offers. This one runs along the top of both parapets. `faces = road` turns each lamp’s arm toward the deck.
+
+Solve and accept again, then plan:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot a9f24e --registry 00bcae
+```
+
+</File>
+</Files>
+
+<PlanViewer name="infra-first" alt="A gray stone bridge on piers across a blue lake, with wooden lamp posts along both sides and a cherry tree at the near end." open="bridge.ae" />
+
+</Step>
+</Steps>
+
+## Swap the whole design
+
+The bridge above never said what kind it is, so it got the default, `std_piers`. Name another <Term name="structure type">type</Term> to change its shape, and another `kit` to change its blocks. The path stays as it is:
+
+<PlanViewer name="infra-truss" alt="The same crossing as a white truss bridge, with a zigzag of gray concrete on each side and no piers in the lake." open="bridge.ae" />
+
+A truss needs no pier in the middle, so `in_water` is gone. Solve again after any change like this.
+
+The lamps are gone too. A truss has a slot named `chord` and none named `parapet`, and the solve says so:
+
+<Files>
+<File name="Output">
+
+```text
+The element lamps names slot parapet, which lake_bridge does not have. Its slots are chord_left, chord_right.
+```
+
+</File>
+</Files>
+
+### Types that come with it
+
+<Table label="Bridge types that come with the extension" cols="24-44-32">
+
+| Type | What it is | Longest span |
+| --- | --- | --- |
+| `std_piers` | A pier every 8 blocks. The default | Any length |
+| `std_bents` | Two legs and a beam every 12, with room for a road below | Any length |
+| `std_beam` | One beam, for a stream | 16 |
+| `std_truss` | One span between two trusses | 96 |
+| `std_arch` | One span under two arches | 320 |
+| `std_suspension` | Two towers, with cables between them | 512 |
+
+</Table>
+
+Here are the two longest over a gorge. The arch wears the default stone, and the other one wears concrete:
+
+<PlanViewer name="infra-arch" alt="A gray stone arch bridge over a gorge. Two arches rise above the deck and thin hangers hold it." open="bridge.ae" />
+
+<PlanViewer name="infra-suspension" alt="A white suspension bridge over the same gorge, with two tall towers, cables, and a heavy block at each end." open="bridge.ae" />
+
+Both need high banks. The arches start 9 blocks below the deck, and over our lake they’d end up in the water.
+
+These six are a start and not the full range. Each is a few lines in a file that you can open, copy, and change. [Design your own bridge](/docs/latest/guides/design-a-bridge/) builds one from nothing.
+
+### Kits that come with it
+
+<Table label="Kits that come with the extension" cols="44-56">
+
+| Write this in `kit` | What you get |
+| --- | --- |
+| `"urban_infrastructure:kits/plain_stone.aekit"` | Stone bricks, andesite, and dark wood. The default |
+| `"urban_infrastructure:kits/modern_concrete.aekit"` | White and gray concrete, with glass parapets |
+
+</Table>
+
+`fixtures` has a `kit` too. Give it the same one, or your lamps won’t match.
+
+## Curve and climb
+
+A corner is sharp unless you round it. `radius` takes one number for each corner between the ends:
+
+<Files>
+<File name="bridge.ae">
+
+```ae
+bridge hill_turn {
+  path = [[32, 72, 100], [96, 79, 100], [96, 85, 60]]
+  radius = [20]
+  width = 7
+}
+```
+
+</File>
+</Files>
+
+A bridge can climb and turn at once. The steepest climb is 1 block in 6, and `max_grade` changes that. `max_grade = 1/4` is steep, but people can still walk up it.
+
+## When a solve stops
+
+A solve stops before it does damage or builds something that can’t stand. It says where, why, and often what to do. All of these are real:
+
+<Table label="Reasons a bridge stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
+| at station 17, the bridge leaves 5 blocks clear over water, which needs 6. | Raise the path, or lower `clear_over_water`. |
+| at station 25, a cap would be too low over water. | Raise the path. `std_bents` has a beam under the deck. |
+| no layout keeps every span within max_span, 16, of the type std_beam: one span would be 20 stations. | Pick a type with a longer span, or one with repeated piers. |
+| The leaves at X 34, Y 77, Z 85 cannot be cut from the cells to clear, because a player placed that block (persistent=true). | Somebody planted that tree. Move the path, or take the tree down yourself. |
+
+</Table>
+
+Trees that grew by themselves are different. If one is in the way, the bridge fells the whole tree. The summary says how many, so check it before you accept.
+
+## Change your mind later
+
+Move the path, solve, accept, and apply. The bridge goes up in its new place, and the ground comes back where it stood. Felled trees don’t come back.
+
+Two things need care:
+
+- Deleting the element from your design leaves the blocks in the world. To take a bridge away, [undo the plans](/docs/latest/reference/commands/rollback/) that built it.
+- After you undo a plan, put `data/` back the way it was before that solve. Otherwise the next solve thinks the bridge is still there. Keeping your site in Git makes that easy.

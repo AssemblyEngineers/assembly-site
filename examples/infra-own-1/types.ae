@@ -1,0 +1,8 @@
+bridge_type lake_arches {
+  floating = yes
+  abutments = none
+  guides = [
+    { name = girder side = both across = 1 part = beam },
+    { name = arch side = both across = 1 up = 1 share_middle = 1/5 deep = 2 part = rib }
+  ]
+}
