@@ -1,0 +1,146 @@
+---
+title: Add panes and actions
+description: Give your extension a pane, buttons with shortcuts, and its own fields in the Inspector, all in Studio’s look.
+summary: Panes, buttons, shortcuts, and fields
+section: extensions
+group: Studio part
+order: 2
+facts:
+  - { label: Studio API, value: 2.1.0 }
+  - { label: Toolbar groups, value: One per module }
+  - { label: Looks, value: 'Dark, light, and high contrast' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+The samples are from one module for the `path` element. It lists the paths in the selected path’s file:
+
+<img src="/art/studio-pane.png" width="840" height="176" alt="A dark pane with three lines: east_west, 14 by 3 at Y −60, in bold, then north_south, 3 by 14, and footbridge, 2 by 12 at Y −55." />
+
+## Add a pane
+
+A pane is a Swing component with an ID, a title, and a side of the window:
+
+```java
+registrations.add(
+    context.pane(new Contributions.Pane("paths", "Paths", "right", this::pane)));
+```
+
+The side is `left`, `center`, `bottom`, or `right`. It’s only where the pane starts. People can move it.
+
+Studio adds a command that opens the pane. It calls your factory when it shows the pane, so give it a method and not a finished component.
+
+## Add an action
+
+An action is something a person can run. It shows up in the command palette, and you can put it on the toolbar too:
+
+```java
+registrations.add(
+    context.action(
+        new Contributions.Action(
+            "show-path",
+            "Show path",
+            "Move the camera above the selected path.",
+            Optional.of("fit"),
+            Optional.of("primary alt shift P"),
+            this::whyNot,
+            this::showPath)));
+```
+
+The fifth value is an optional shortcut. `primary` means ⌘ on a Mac and Ctrl elsewhere. If Studio or another of your actions already uses the shortcut, your module doesn’t load, so only give shortcuts to things people do all day.
+
+### Say when it can’t run
+
+Before an action runs, Studio asks why it can’t. Return a sentence, or nothing if it can:
+
+```java
+private Optional<String> whyNot() {
+  return garden.selected().isPresent() ? Optional.empty() : Optional.of("Select one path first.");
+}
+```
+
+Write the sentence as the next step to take. Studio shows it with the button. When the answer changes for a reason that Studio can’t see, such as a file you finished reading, call `context.refreshActionAvailability()`.
+
+### Put it on the toolbar
+
+```java
+registrations.add(
+    context.toolbar(
+        new Contributions.ToolbarGroup("paths-tools", "Paths", List.of("show-path", "solve"))));
+```
+
+You get one group, after Studio’s own buttons. Name actions by their IDs, in order.
+
+### Icons
+
+Use the name of one of Studio’s icons, such as `solve`, `area`, `fit`, `pencil`, `dimension`, `elevation`, or `water`. A name that Studio doesn’t have stops your module from loading.
+
+## Add a field to the Inspector
+
+An Inspector section appears below Studio’s own fields for the selected element. `context.controls()` has fields that look and work like Studio’s:
+
+```java
+height = context.controls().number("Height", 0, "Y");
+height.setRange(-64, 319);
+height.onCommit(this::proposeHeight);
+heightRow = context.controls().row("Height", height.component()).component();
+
+registrations.add(
+    context.inspector(new Contributions.InspectorSection("height", "Path", this::height)));
+```
+
+A field never saves by itself. When somebody presses Enter, `onCommit` gets the new value. Send it to the design, and call `setValue` once the design has it. To refuse a value, call `setInvalidMessage` with the reason.
+
+<Table label="Fields you can use" cols="22-78">
+
+| Call | What it makes |
+| --- | --- |
+| `number` | A whole number, with a unit and a range. It takes sums such as `64+3`. |
+| `ratio` | A slope, such as `1/4`. |
+| `coordinate`, `box` | One position, or two corners. |
+| `segmented` | A few choices side by side. |
+| `menu` | More choices, each with a line that says what it does. |
+| `referenceList` | A list of elements, with search and picking in the preview. |
+| `valueSource` | A mark that says whether a value is set here or comes from the site. |
+| `row` | A label beside a field. |
+
+</Table>
+
+## Use Studio’s colors
+
+Studio has a dark, a light, and a high contrast theme. Ask `context.tokens()` for colors, fonts, and spacing by name, and ask again when the theme changes:
+
+```java
+registrations.add(context.tokens().listen(this::refresh));
+```
+
+These are the names you’ll need most:
+
+<Table label="Common color, font, and size names" cols="22-78">
+
+| For | Names |
+| --- | --- |
+| Text | `text-primary`, `text-secondary`, `warning-text`, `danger-text` |
+| Backgrounds | `surface-panel`, `surface-raised` |
+| Drawings | `cad-selection`, `cad-dimension`, `cad-protection`, `earth-cut`, `earth-fill` |
+| Fonts | `ui-body`, `ui-title`, `ui-small`, `ui-caption`, `code` |
+| Sizes | `space-4`, `space-8`, `space-12`, `stroke-hairline`, `stroke-selection` |
+
+</Table>
+
+## Open a kit
+
+If your elements use a kit, a button can open it in Studio’s own kit editor:
+
+```java
+String kit = context.selection().dataFile("north_gate", "kit").orElseThrow();
+context.runHostAction("kit.open", kit);
+```
+
+`dataFile` can be empty at first, because Studio asks the engine for it. Your selection listener is called when it arrives. `hostActionUnavailableReason` tells you why a kit command can’t run right now, in words you can return from your own action.
+
+Other commands you can run this way are `kit.new`, `kit.new-section`, `kit.duplicate-section`, `kit.rename-section`, `kit.delete-section`, and `kit.add-role`. Naming the kit works for `kit.open` and `kit.new-section`. <Since api="studio" version="2.1.0" />.
