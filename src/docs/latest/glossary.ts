@@ -290,22 +290,10 @@ export const glossary: Term[] = [
     pages: ['extensions/shapes'],
   },
   {
-    name: 'role',
-    group: 'extensions',
-    text: 'What a block is for in its element, such as a curb or a post. It helps decide which block wins where shapes overlap.',
-    pages: ['extensions/shapes', 'reference/language/owns'],
-  },
-  {
     name: 'slot',
     group: 'extensions',
     text: 'A row of places along an element where other elements can go, such as the lamps on a road.',
     pages: ['extensions/paths-and-sections'],
-  },
-  {
-    name: 'kit',
-    group: 'extensions',
-    text: 'A file with the blocks and cross-sections an extension builds with. Swap the kit, and the same road looks different.',
-    pages: ['reference/language/kits', 'extensions/kits-and-libraries'],
   },
   {
     name: 'library',

@@ -36,7 +36,7 @@ A module can’t change the world or read server keys through the API. Plans, ap
 
 ## A complete module
 
-This module adds a pane that names whatever is selected. The other Studio pages build on it, for the `path` element from [Write a solver](/docs/latest/extensions/write-a-solver/).
+This module adds a pane that names whatever is selected. The other Studio pages build on it, for the `path` element from [Write a solver](/docs/latest/extensions/write-a-solver/). [Download the whole project](/samples/paths.zip) to see how it all fits together.
 
 <Files>
 <File name="PathsStudio.java">
@@ -135,18 +135,7 @@ Studio can call `close` after a `start` that failed halfway, so don’t assume e
 
 ## Build and pack it
 
-Compile against the API and leave it out of your jar. Studio provides it.
-
-<Files>
-<File name="build.gradle.kts">
-
-```kotlin
-compileOnly("org.assemblyengine:studio-api:2.1.0")
-testImplementation("org.assemblyengine:studio-testkit:2.1.0")
-```
-
-</File>
-</Files>
+[Set up a project](/docs/latest/extensions/set-up-a-project/) has a build that compiles the module and packs it. Studio provides the API, so leave it out of your jar.
 
 The Studio part is a jar of its own inside the extension’s jar, always at the same place:
 

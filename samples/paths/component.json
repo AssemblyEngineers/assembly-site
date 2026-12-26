@@ -1,0 +1,16 @@
+{
+  "id": "paths",
+  "api": "0.5.25",
+  "entry": "paths.Entry",
+  "requires": [],
+  "exports": [],
+  "authoring": {
+    "api": "0.2.9",
+    "entry": "paths.authoring.Library",
+    "exports": []
+  },
+  "studio": {
+    "api": "2.1.0",
+    "entry": "paths.studio.PathsStudio"
+  }
+}

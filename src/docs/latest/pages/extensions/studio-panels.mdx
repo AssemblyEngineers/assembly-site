@@ -134,7 +134,7 @@ These are the names you’ll need most:
 
 ## Open a kit
 
-If your elements use a kit, a button can open it in Studio’s own kit editor:
+If your elements [use a kit](/docs/latest/extensions/kits-and-libraries/), a button can open it in Studio’s own kit editor:
 
 ```java
 String kit = context.selection().dataFile("north_gate", "kit").orElseThrow();
@@ -143,4 +143,4 @@ context.runHostAction("kit.open", kit);
 
 `dataFile` can be empty at first, because Studio asks the engine for it. Your selection listener is called when it arrives. `hostActionUnavailableReason` tells you why a kit command can’t run right now, in words you can return from your own action.
 
-Other commands you can run this way are `kit.new`, `kit.new-section`, `kit.duplicate-section`, `kit.rename-section`, `kit.delete-section`, and `kit.add-role`. Naming the kit works for `kit.open` and `kit.new-section`. <Since api="studio" version="2.1.0" />.
+Other commands you can run this way are `kit.new`, `kit.new-section`, `kit.duplicate-section`, `kit.rename-section`, `kit.delete-section`, and `kit.add-role`. Naming the kit works for `kit.open` and `kit.new-section`. <Since api="studio" version="2.1.0" />

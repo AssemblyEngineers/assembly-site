@@ -96,7 +96,7 @@ class PathsStudioTest {
 
   @Test
   void usesStudiosColors() throws Exception {
-    TokenLint.assertUsesTokens(Path.of("full"));
+    TokenLint.assertUsesTokens(Path.of("src/studio/java"));
   }
 }
 ```
@@ -106,8 +106,11 @@ class PathsStudioTest {
 
 ```kotlin
 dependencies {
-  compileOnly("org.assemblyengine:studio-api:2.1.0")
+  testImplementation(studio.output)
   testImplementation("org.assemblyengine:studio-testkit:2.1.0")
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {
@@ -119,7 +122,9 @@ tasks.test {
 </File>
 </Files>
 
-This tests the module from the other Studio pages. All four tests pass.
+Add this to the build from [Set up a project](/docs/latest/extensions/set-up-a-project/), and `mavenCentral()` to its repositories.
+
+This tests the module from the other Studio pages. [Download the whole project](/samples/paths.zip) to run it yourself with `gradle test`.
 
 ## Keep to the threads
 

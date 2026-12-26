@@ -157,7 +157,7 @@ People can switch your overlay off in the key over the preview. It’s named aft
 
 </Table>
 
-`Outline`, `Label`, `Pickable`, and dashed lines are newer than the rest. <Since api="studio" version="2.0.0" />.
+`Outline`, `Label`, `Pickable`, and dashed lines are newer than the rest. <Since api="studio" version="2.0.0" />
 
 <Callout title="Remember the far edge.">
   A design’s box names whole blocks. A drawing uses points in the world, and block 14 ends at 15. Add one to the higher corner, as `high` does, or the drawing comes out a block short.
@@ -240,11 +240,11 @@ context.camera().requestMove(new Workspace.CameraPlace(eye, target));
 
 Only do this when somebody asked for it, such as by clicking one of your marks.
 
-`camera().seeThrough("east_west")` draws the ground in front of an element partly clear, until you close the registration. Anyone who turns see-through off in Studio has the last word. <Since api="studio" version="2.0.0" />.
+`camera().seeThrough("east_west")` draws the ground in front of an element partly clear, until you close the registration. Anyone who turns see-through off in Studio has the last word. <Since api="studio" version="2.0.0" />
 
 ## Offer a drawing tool
 
-If your authoring part has a drawing tool, a module can put it on the toolbar and hear when somebody finishes a drawing:
+If your authoring part has a [drawing tool](/docs/latest/extensions/drawing-tools/), a module can put it on the toolbar and hear when somebody finishes a drawing:
 
 ```java
 Viewport.ToolRegistration draw =

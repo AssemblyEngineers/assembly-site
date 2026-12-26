@@ -84,6 +84,10 @@ Without `--export`, the script only checks that every example still plans and re
 
 Each example's design files are also served as `/examples/<name>.zip`.
 
+## Samples
+
+`samples/paths` is the extension that the solver and Studio pages build, as a Gradle project. The site serves it as `/samples/paths.zip`. After a change to it or to the code on those pages, keep both the same and run `gradle jar test` in it.
+
 ## Reference pages
 
 The pages for commands and findings are made from the engine's own data in `src/docs/latest/engine`. Bring it up to date from a clean checkout of the engine:

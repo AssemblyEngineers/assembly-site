@@ -167,7 +167,7 @@ The state is `pending`, `running`, or `cancelling`, and it ends as `done`, `stop
 
 `start` throws an `IllegalStateException` if a job is already running or the engine isn’t available. Catch it and show its message in your pane. Otherwise Studio only says that your extension couldn’t finish the action.
 
-To solve everything that’s out of date, call `context.jobs().solveOutOfDate()`. Studio picks the order and shows the results, so there’s no job to follow. <Since api="studio" version="2.0.0" />.
+To solve everything that’s out of date, call `context.jobs().solveOutOfDate()`. Studio picks the order and shows the results, so there’s no job to follow. <Since api="studio" version="2.0.0" />
 
 ## Show the result before they decide
 
@@ -198,7 +198,7 @@ If you change something else while a result is open, use `data.onDecision` to pu
 
 ## Start a survey
 
-A survey starts from a box in the world. Studio lets the person draw it, or takes the box around the selection:
+A [survey](/docs/latest/extensions/surveys/) starts from a box in the world. Studio lets the person draw it, or takes the box around the selection:
 
 ```java
 private void survey() {
@@ -211,7 +211,7 @@ private void survey() {
 }
 ```
 
-You give the survey’s name, where the box comes from, its settings, and the design file for new elements. That file can’t be `site.ae` or anything in `data/`. <Since api="studio" version="2.0.0" />.
+You give the survey’s name, where the box comes from, its settings, and the design file for new elements. That file can’t be `site.ae` or anything in `data/`. <Since api="studio" version="2.0.0" />
 
 ## Suggest an edit
 
