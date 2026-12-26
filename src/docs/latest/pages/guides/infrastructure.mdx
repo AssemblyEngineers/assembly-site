@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="817d9761" />
+<Unreleased extension="Urban Infrastructure" at="43d2558f" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -263,6 +263,32 @@ bridge hill_turn {
 
 A bridge can climb and turn at once. The steepest climb is 1 block in 6, and `max_grade` changes that. `max_grade = 1/4` is steep, but people can still walk up it.
 
+The legs keep their size in a bend and on a slant. They stay square to the blocks of the world, and don’t turn with the bridge. Where there’s no room for that, such as for a pier as wide as a slanted deck, they follow the line and get a stepped outline.
+
+## Cross a road or a tunnel
+
+Name a road that the bridge passes over. Its supports then stay off the road, and the space above it stays clear:
+
+<Files>
+<File name="bridge.ae">
+
+```ae
+bridge over_the_lane {
+  path = [[46, 72, 142], [86, 72, 142]]
+  width = 7
+  crosses = [lane]
+}
+```
+
+</File>
+</Files>
+
+The summary says which supports moved: `The support wanted at station 17 stands at station 16: lane is in the way, with the clear height over it.`
+
+Don’t name a tunnel or a cellar below the bridge. One block of natural ground on top of it is enough for the bridge to pass over. If a repeated support would come down on it, the support moves along.
+
+The bridge only sees a tunnel once it’s in the world, so build the tunnel first. If you build both at once, the next solve may move a support that’s already built.
+
 ## When a solve stops
 
 A solve stops before it does damage or builds something that can’t stand. It says where, why, and often what to do. All of these are real:
@@ -276,6 +302,7 @@ A solve stops before it does damage or builds something that can’t stand. It s
 | at station 25, a cap would be too low over water. | Raise the path. `std_bents` has a beam under the deck. |
 | no layout keeps every span within max_span, 16, of the type std_beam: one span would be 20 stations. | Pick a type with a longer span, or one with repeated piers. |
 | The leaves at X 34, Y 77, Z 85 cannot be cut from the cells to clear, because a player placed that block (persistent=true). | Somebody planted that tree. Move the path, or take the tree down yourself. |
+| at station 17, the minecraft:light_gray_concrete at [63, 66, 139] is neither known natural ground nor named in crosses. | Something is built under the bridge. If it’s a road, [name it in `crosses`](#cross-a-road-or-a-tunnel). Otherwise move the path. |
 
 </Table>
 
