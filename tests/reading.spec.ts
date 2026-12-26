@@ -111,7 +111,7 @@ test.describe('search', () => {
   });
 
   for (const [word, answer] of [
-    ['road', 'Assembly Engine has no road element'],
+    ['road', 'Roadways lays roads, streets, and paths'],
     ['spheres', 'Assembly Engine has no sphere'],
     ['cylinder', 'Assembly Engine has no circle or cylinder'],
     ['stairs', 'Assembly Engine has no staircase element'],

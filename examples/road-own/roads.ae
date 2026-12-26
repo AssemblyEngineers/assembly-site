@@ -1,0 +1,7 @@
+road lake_walk {
+  line = [[46, 66, 120], [80, 66, 120], [92, 66, 132]]
+  radius = [12]
+  width = 9
+  type = garden_walk
+  kit = "kits/garden.aekit"
+}

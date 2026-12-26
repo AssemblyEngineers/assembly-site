@@ -1,0 +1,121 @@
+---
+title: Road elements
+description: Every setting of roads and road types, the fields of strips and painted lines, and the site’s road settings.
+summary: Every setting and its default
+section: guides
+group: Roads
+order: 3
+facts:
+  - { label: Written for, value: Roadways }
+  - { label: Elements, value: 'road and road_type' }
+---
+
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Roadways" at="9b03efde" />
+
+These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
+
+A station is one step along the road, counted from 0. On a straight run it’s one block.
+
+## road
+
+<Table label="Settings of road" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `line` | The corners in order, from 2 to 1,024 of them. Each Y is the road’s own block. | Required |
+| `width` | The whole width in blocks, an odd number. | Required |
+| `type` | The `road_type` to use. | Required |
+| `radius` | How round each corner is, in blocks. One number for each corner between the ends, and 0 is sharp. | Sharp |
+| `kit` | The blocks. | `"roadways:kits/plain.aekit"` |
+| `min_radius` | The smallest radius allowed on this road. | The type’s |
+| `max_grade` | The steepest climb allowed on this road, in blocks per station. | The type’s |
+| `remove` | `yes` [takes the road out](/docs/latest/guides/roads/#move-it-or-take-it-out) of the world. | `no` |
+
+</Table>
+
+After a solve, a road also has `solved`, `formation`, and `detail` values. The extension looks after them. Don’t write them yourself.
+
+## road_type
+
+<Table label="Settings of road_type" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `strips` | What’s across the road, from left to right. | Required |
+| `lines` | Lines painted along the strips. | None |
+| `min_radius` | The smallest radius a corner can have, in blocks. | `0` |
+| `max_grade` | The steepest climb, in blocks per station. | `1/6` |
+| `step` | The kit’s role for the low side of each step. | `step` |
+| `railing` | The kit’s role for railings. Nothing uses it yet, but the kit must have it. | `railing` |
+
+</Table>
+
+### Fields of a strip
+
+<Table label="Fields of a strip" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `name` | A name that no other strip of the type has. | Required |
+| `use` | `drive`, `walk`, or `edge`. | Required |
+| `paint` | The kit’s role for this strip. | Required |
+| `width` | How wide it is in blocks. One strip can leave it out. | What the others leave |
+| `up` | How many blocks it’s raised. | `0` |
+
+</Table>
+
+If every strip has a `width`, they must add up to the road’s.
+
+### Fields of a painted line
+
+<Table label="Fields of a painted line" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `on_strip` | The strip to paint. | Required |
+| `at` | How far across the strip, from 0 on the left to 1 on the right. | Required |
+| `paint` | The kit’s role for the paint. | Required |
+| `on` | How many stations to paint. | `1` |
+| `off` | How many to skip after that. 0 makes a solid line. | `0` |
+
+</Table>
+
+Where two lines share a block, the later one in the list wins.
+
+## Settings for the whole site
+
+These go in `settings roadways`, in any design file except `site.ae`.
+
+<Table label="Settings for the whole site" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `max_fill` | How far above the ground a road can be, in blocks. | `6` |
+| `max_cut` | How far below it. | `8` |
+
+</Table>
+
+Roads also read `clear_over_road` from `settings urban_infrastructure`. It’s the headroom over the lanes, 4 blocks unless you change it.
+
+## Not in use yet
+
+The engine accepts these, but they don’t change what gets built. They’re for work that’s still to come.
+
+<Table label="Settings that do nothing yet" cols="40-60">
+
+| Setting | What it’s for |
+| --- | --- |
+| `structures`, `bridge_type`, and `tunnel_type` of a road | Bridges and tunnels that a road proposes |
+| `rank` and `taper` of a type | Which road wins where two meet, and how a wide one narrows |
+| `tunnel_railings` of a type | Railings in tunnels |
+| `drive_on` for the site | Which side people drive on |
+
+</Table>
+
+Leave these out, because they stop the solve:
+
+- `junction` elements, for crossings, signals, and roundabouts. One of them stops `ae solve --stale` for the whole site with `AE8029`.
+- `follows` and `move` in a road, for following a planned route.

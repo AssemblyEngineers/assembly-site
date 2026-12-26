@@ -1,0 +1,12 @@
+kit garden {
+  version = 1
+  roles = {
+    paving = "minecraft:smooth_sandstone"
+    inlay = "minecraft:cherry_planks"
+    hedge = "minecraft:moss_block"
+    gravel = "minecraft:packed_mud"
+    step = "minecraft:smooth_sandstone_slab[type=bottom]"
+    railing = "minecraft:sandstone_wall"
+  }
+  legend = { p = paving i = inlay h = hedge g = gravel s = step r = railing }
+}

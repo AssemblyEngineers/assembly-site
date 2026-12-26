@@ -14,8 +14,8 @@
  *             it is the side where the ground is lowest.
  *
  * AE names the engine's program, or film/local.env does as ENGINE. EARTHWORKS
- * names the Earthworks jar for sites that use it, and INFRASTRUCTURE the Urban
- * Infrastructure jar. --keep leaves the planned
+ * names the Earthworks jar for sites that use it, INFRASTRUCTURE the Urban
+ * Infrastructure jar, and ROADWAYS the Roadways jar. --keep leaves the planned
  * sites in place and prints where they are.
  *
  * --solve solves what is out of date, accepts all of it, and saves the results in
@@ -95,7 +95,13 @@ function addWorld(world, site) {
 function solveAll(name, site, world) {
   const run = spawnSync(engine, ['solve', '--stale', ...world], { cwd: site, encoding: 'utf8' });
   const jobs = join(site, '.ae/jobs');
-  const results = (existsSync(jobs) ? readdirSync(jobs) : [])
+  const ids = existsSync(jobs) ? readdirSync(jobs) : [];
+  // Elements can share a store, and each one adds to what the one before it saved.
+  // The review lists them in that order.
+  const review = ids.map((job) => join(jobs, job, 'review.json')).find((file) => existsSync(file));
+  const order = review ? JSON.parse(readFileSync(review, 'utf8')).jobs : [];
+  const results = ids
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b))
     .map((job) => join(jobs, job, 'result.json'))
     .filter((file) => existsSync(file))
     .map((file) => JSON.parse(readFileSync(file, 'utf8')));
@@ -127,8 +133,9 @@ export function planExample(name, without = [], solve = false) {
   addWorld(example.world, site);
   const uses = /uses\s*=\s*\[(.*)\]/.exec(readFileSync(join(site, 'site.ae'), 'utf8'))?.[1] ?? '';
   const jars = [
-    [/"(earthworks|urban_infrastructure)"/, 'EARTHWORKS'],
-    [/"urban_infrastructure"/, 'INFRASTRUCTURE'],
+    [/"(earthworks|urban_infrastructure|roadways)"/, 'EARTHWORKS'],
+    [/"(urban_infrastructure|roadways)"/, 'INFRASTRUCTURE'],
+    [/"roadways"/, 'ROADWAYS'],
   ].filter(([wanted]) => wanted.test(uses));
   if (jars.length && !existsSync(join(site, '.ae/components'))) {
     const files = jars.map(([, variable]) => {

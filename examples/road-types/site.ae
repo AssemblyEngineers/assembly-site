@@ -1,0 +1,6 @@
+site yard {
+  language = 1
+  uses = ["roadways"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [63, -30, 63] }
+}

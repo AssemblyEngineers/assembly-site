@@ -10,12 +10,10 @@ const earthworksPage = ['/extensions/earthworks/', 'Earthworks'] as const;
 
 export const answers: Answer[] = [
   {
-    words: ['road', 'path', 'street', 'highway', 'pavement', 'sidewalk'],
-    missing: true,
-    title: 'Assembly Engine has no road element',
-    text: 'Fill the road with `cells`, one box for each straight piece. The Earthworks extension can level the ground under it.',
-    pages: ['guides/earthworks', ...cellsPages],
-    link: earthworksPage,
+    words: ['road', 'path', 'street', 'highway', 'pavement', 'sidewalk', 'lane', 'freeway', 'curb'],
+    title: 'Roadways lays roads, streets, and paths',
+    text: 'You write the corners, and this extension curves the road, steps it up hills, and paints the lines. It isn’t released yet, but you can read the guide. Until then, fill a road with `cells`, one box for each straight piece.',
+    pages: ['guides/roads', 'guides/design-a-road', 'guides/roads-reference', 'reference/language/cells'],
   },
   {
     words: ['sphere', 'ball', 'dome', 'globe'],

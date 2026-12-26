@@ -1,0 +1,305 @@
+---
+title: Build a road
+description: Lay a lane with the Roadways extension, light it, take a street up a hillside, and end a road at a bridge.
+summary: Lay a lane, then climb a hill
+section: guides
+group: Roads
+order: 1
+facts:
+  - { label: Written for, value: Roadways }
+  - { label: You write, value: 'The corners, a width, and a type' }
+  - { label: It works out, value: 'Curves, steps, and markings' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Roadways" at="9b03efde" />
+
+You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
+
+What a road looks like is up to you. A type lists the strips across it, such as lanes, curbs, and sidewalks. Six types come with the extension, and they’re examples to copy. [Design your own road](/docs/latest/guides/design-a-road/) makes a garden walk with none of them.
+
+<Callout title="What it can’t do yet.">Roads can’t meet or cross each other, so keep them apart. A road also can’t cross water or a deep dip by itself. [End it at a bridge](#cross-water) instead.</Callout>
+
+## Add it to your site
+
+Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file vanilla-1.20.1.jar \
+  --file earthworks-<version>.jar \
+  --file urban_infrastructure-<version>.jar \
+  --file roadways-<version>.jar
+```
+
+</File>
+</Files>
+
+In `site.ae`, name the ones whose elements you write. The lamps below come from Urban Infrastructure:
+
+<Files>
+<File name="site.ae">
+
+```ae
+site valley {
+  language = 1
+  uses = ["urban_infrastructure", "roadways"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
+}
+```
+
+</File>
+</Files>
+
+## Lay a lane
+
+<Steps>
+<Step>
+
+### Write the corners
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road lawn_lane {
+  line = [[52, 66, 142], [88, 66, 142], [88, 66, 112]]
+  radius = [8]
+  width = 7
+  type = std_lane
+}
+```
+
+</File>
+</Files>
+
+Each point of `line` is the middle of the road. Its Y is the road’s own block, so on level ground use the Y of the grass. The road replaces that block.
+
+`radius` has one number for each corner between the ends. `std_lane` needs at least 4. `width` counts everything from edge to edge, and it has to be odd.
+
+</Step>
+<Step>
+
+### Solve it
+
+Use the <Term>snapshot</Term> and registry that you plan with:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve --stale --snapshot a9f24e --registry 00bcae
+```
+
+</File>
+<File name="Summary">
+
+```text
+Road lawn_lane. Length 66 blocks. Tightest curve 8 blocks.
+Steepest climb 0/1. Fill 0 blocks. Cut 369 blocks.
+Needs an earthwork. Empty fixture slots on lawn_lane include
+left, right. AEUI 4 cannot publish them until fixture sections
+are available.
+```
+
+</File>
+</Files>
+
+Two parts of that summary sound worse than they are. The cut is the grass that the road replaces, so on level ground you don’t need an earthwork. The part about slots means that lamps can’t stand on the road itself yet.
+
+</Step>
+<Step>
+
+### Accept it
+
+In Studio, open the proposal in **Review** and press **Accept**. On the command line, copy the results into your site:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p data/solved data/stores/roadways
+cp .ae/jobs/<job>/solution data/solved/lawn_lane.detail
+cp .ae/jobs/<job>/solution.solved data/solved/lawn_lane.solved
+cp .ae/jobs/<job>/solution.formation data/solved/lawn_lane.formation
+cp .ae/jobs/<job>/store/ground.* data/stores/roadways/
+```
+
+</File>
+</Files>
+
+All your roads share the two `ground` files, which remember what was there before. If you solved several roads at once, copy the `ground` files of the last road that `ae solve` printed. It has everything from the ones before it.
+
+Keep the `data` folder with your design. If part of it goes missing, the next solve stops.
+
+</Step>
+<Step>
+
+### Light it
+
+`fixtures` from Urban Infrastructure can follow a road. The lane reaches 3 blocks to each side of its middle, so `offset = 5` puts the lamps on the grass beside it:
+
+<Files>
+<File name="lamps.ae">
+
+```ae
+fixtures lane_lamps {
+  carries = lawn_lane
+  side = both
+  offset = 5
+  part = lamp_single
+  every = 12
+  faces = road
+}
+```
+
+</File>
+</Files>
+
+Solve and accept the lamps too, then plan:
+
+<PlanViewer name="road-first" alt="A dark gray lane with light edges turns a corner on a lawn between cherry trees, with wooden lamp posts on both sides." open="roads.ae" />
+
+Four of the twelve places stay empty. One is under a tree, one is too close to the road in the bend, and two have no level ground. The summary counts them.
+
+</Step>
+</Steps>
+
+## Climb a hill
+
+This street climbs seven blocks and turns on the way. The [earthwork](/docs/latest/guides/earthworks/) cuts the hillside back to make room:
+
+<PlanViewer name="road-climb" alt="A street with sidewalks and a dashed white line climbs from a lawn and curves up into a grassy hillside, which is cut back in steps beside it." open="roads.ae" />
+
+A road only builds itself. List it in the `fits` of an earthwork, and the earthwork shapes the ground on both sides to match. `ae solve --stale` does the road first and the ground after it.
+
+Write the earthwork before you solve. Without one, a road with lanes stops as soon as it cuts into a hill. A raised road is left hanging in the air, and your plan warns about that with [`AE4091`](/docs/latest/reference/findings/ae4091/).
+
+<Callout tone="careful" title="Paths don’t stop.">A road with no lanes, such as `std_path`, goes straight into a hill and ends up buried. Nothing warns you yet, so always give a path on a slope an earthwork.</Callout>
+
+The street climbs evenly from each corner to the next. To choose where a climb starts, put a corner there. The second point does that here, and its `radius` is 0 because the street doesn’t turn.
+
+A road stands on the ground while it’s at most 6 blocks above it or 8 below. Change those limits in a settings file:
+
+<Files>
+<File name="settings.ae">
+
+```ae
+settings roadways {
+  max_fill = 10
+  max_cut = 12
+}
+```
+
+</File>
+</Files>
+
+## Types that come with it
+
+<PlanViewer name="road-types" alt="Six short roads on grass: a brick path, a lane, a street with sidewalks, an avenue with a green middle strip, a freeway, and a ramp." open="roads.ae" />
+
+<Table label="Road types that come with the extension" cols="22-34-14-14-16">
+
+| Type | What’s across it | Width shown | Smallest radius | Steepest climb |
+| --- | --- | --- | --- | --- |
+| `std_path` | One walk | 3 | Any | 1 in 3 |
+| `std_lane` | Lanes and two edges | 7 | 4 | 1 in 6 |
+| `std_street` | Lanes, curbs, and sidewalks | 13 | 6 | 1 in 8 |
+| `std_avenue` | Two roadways, a planted median, and sidewalks | 21 | 12 | 1 in 10 |
+| `std_freeway` | Lanes and shoulders | 13 | 48 | 1 in 16 |
+| `std_ramp` | Lanes and two edges | 7 | 16 | 2 in 25 |
+
+</Table>
+
+You can use any of them at another odd width. The lanes take up the difference, or the walk on `std_path`. On `std_avenue` only the right-hand lanes do.
+
+One road can break its type’s limits. Write `min_radius` or `max_grade` in the road itself.
+
+## Cross water
+
+A road can’t build a bridge for itself yet. End it at the bank, and start a [bridge](/docs/latest/guides/infrastructure/) one block further on, at the same height and width:
+
+<PlanViewer name="road-bridge" alt="A dark gray lane crosses a lawn and runs up to the end of a stone bridge over a blue lake." open="roads.ae" />
+
+## When a solve stops
+
+These are all real:
+
+<Table label="Reasons a road stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| The radius 0 at corner 2 is below min_radius 4. | Add `radius`, with a number for each corner between the ends. |
+| The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
+| Road r hangs over water at stations 7 to 53. | [End the road at a bridge](#cross-water). |
+| Road r hangs over low ground at stations 0 to 36. | Lower the road, or raise `max_fill` and add an earthwork. |
+| minecraft:stone blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
+| road b would take Position[x=67, y=66, z=139] from a | Two roads share a block. Keep them apart. |
+| A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
+| The kit plain_stone lacks the role edge. | Use a kit for roads. The ones for bridges name other things. |
+
+</Table>
+
+A <Term>station</Term> is one step along the road, counted from 0. If a tree stands on the road itself, the road fells it.
+
+The lanes never step up more than one block at a time. Sidewalks can, where a street climbs, so walk along them once it’s built.
+
+## Move it or take it out
+
+Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Felled trees don’t.
+
+To take a road out, don’t delete it from your design. Add one line:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road lawn_lane {
+  line = [[52, 66, 142], [88, 66, 142], [88, 66, 112]]
+  radius = [8]
+  width = 7
+  type = std_lane
+  remove = yes
+}
+```
+
+</File>
+</Files>
+
+Take the road out of any earthwork or lamps that name it, too. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. After that you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it.
+
+Renaming a road works the same way. Add it under the new name, and give the old one `remove = yes`.
+
+## In Studio
+
+The tools are in the **Roadways** group of the toolbar, and in **Find action…** (⇧⌘A).
+
+1. Choose **Road** and click the corners, or type each one as X, Y, and Z. Finish the line and save the edit. You get a `std_lane`, 7 wide, with a radius of 4 at each corner.
+2. Set the type and the width in the Inspector. It shows the strips from left to right, and the limits.
+3. Press **Solve**, look at the result in **Review**, and accept it. If the solve stops, **Show stop** in the Inspector takes you to the place.
+
+The Y of each corner is the road’s own block. On a lawn, check in the Inspector that it’s the Y of the grass and not the block above it.
+
+<Table label="More Roadways tools in Studio" cols="22-78">
+
+| Tool | What it does |
+| --- | --- |
+| Type | Opens the type of the selected road. A type that came with the extension is locked, so give it a new name and press **Copy type**. |
+| Kit | Opens the road’s kit, and offers a copy if it’s locked. |
+| Solve stale | Solves everything that’s new or changed. |
+
+</Table>
+
+After a solve, the Inspector also shows the tightest curve, the steepest climb, and which stretches stand on the ground.

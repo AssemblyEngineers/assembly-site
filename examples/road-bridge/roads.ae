@@ -1,0 +1,5 @@
+road south_lane {
+  line = [[72, 67, 117], [72, 66, 123], [72, 66, 144]]
+  width = 7
+  type = std_lane
+}

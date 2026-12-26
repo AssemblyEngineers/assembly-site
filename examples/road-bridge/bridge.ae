@@ -1,0 +1,5 @@
+bridge lake_bridge {
+  path = [[72, 67, 54], [72, 70, 72], [72, 70, 98], [72, 67, 116]]
+  width = 7
+  in_water = yes
+}

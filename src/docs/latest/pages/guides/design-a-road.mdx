@@ -1,0 +1,176 @@
+---
+title: Design your own road
+description: Write a road type from nothing, choose its blocks with a kit, and copy one that comes with Roadways.
+summary: Choose the strips, lines, and blocks
+section: guides
+group: Roads
+order: 2
+facts:
+  - { label: Written for, value: Roadways }
+  - { label: You need, value: A site from Build a road }
+  - { label: You write, value: 'Design files, no code' }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Roadways" at="9b03efde" />
+
+A road type is a list of strips from left to right. That’s all `std_street` is, and the engine treats yours the same way. It doesn’t have to be for cars, or look like a street at all.
+
+This one is a garden walk, with a wide path, a low hedge, and a dirt track:
+
+<PlanViewer name="road-own" alt="A pale sandstone path with pink inlays curves past a lake under cherry trees. A low moss hedge runs between it and a brown dirt track." open="types.ae" />
+
+The type says what goes where, and the kit says which blocks to use. The road only names them both.
+
+## Lay out the strips
+
+<Files>
+<File name="types.ae">
+
+```ae
+road_type garden_walk {
+  max_grade = 1/4
+  strips = [
+    { name = path use = walk width = 5 paint = paving },
+    { name = bed use = edge width = 1 up = 1 paint = hedge },
+    { name = track use = walk paint = gravel }
+  ]
+  lines = [
+    { on_strip = path at = 1/2 paint = inlay on = 1 off = 3 }
+  ]
+}
+```
+
+</File>
+</Files>
+
+Left and right are as you walk along the road’s `line`, from its first point to its last. If the hedge should be on the other side, turn the list around.
+
+`use` says what a strip is for:
+
+<Table label="What a strip can be for" cols="22-78">
+
+| Use | What it’s for |
+| --- | --- |
+| `drive` | Lanes. The solve keeps them connected and clear overhead. |
+| `walk` | Paths and sidewalks |
+| `edge` | Everything in between, such as a curb, a hedge, or a median |
+
+</Table>
+
+A road needs no `drive` strip. Without one, the solve doesn’t check the headroom, so [give it an earthwork](/docs/latest/guides/roads/#climb-a-hill) wherever it cuts into a slope.
+
+One strip can leave out its `width`, and it gets whatever is left. Our walk is 9 wide, so the track gets 3. `up = 1` raises the hedge one block above the path.
+
+## Paint a line
+
+A line runs along one strip. `at` says how far across it, where 0 is the left side and 1 is the right. `1/2` is the middle.
+
+`on = 1` and `off = 3` paint one block and skip the next three. For a solid line, use `off = 0`. In a bend the pattern can look uneven, because the path goes diagonally there.
+
+## Choose the blocks
+
+`paint` names a role, and a [kit](/docs/latest/reference/language/kits/) gives each role a block:
+
+<Files>
+<File name="data/kits/garden.aekit">
+
+```ae
+kit garden {
+  version = 1
+  roles = {
+    paving = "minecraft:smooth_sandstone"
+    inlay = "minecraft:cherry_planks"
+    hedge = "minecraft:moss_block"
+    gravel = "minecraft:packed_mud"
+    step = "minecraft:smooth_sandstone_slab[type=bottom]"
+    railing = "minecraft:sandstone_wall"
+  }
+  legend = { p = paving i = inlay h = hedge g = gravel s = step r = railing }
+}
+```
+
+</File>
+<File name="roads.ae">
+
+```ae
+road lake_walk {
+  line = [[46, 66, 120], [80, 66, 120], [92, 66, 132]]
+  radius = [12]
+  width = 9
+  type = garden_walk
+  kit = "kits/garden.aekit"
+}
+```
+
+</File>
+</Files>
+
+Every kit for a road needs `step` and `railing`, even if the road is level. `step` is the slab that softens a climb. If the kit is missing something, the solve tells you what:
+
+<Files>
+<File name="Output">
+
+```text
+The kit plain lacks the role gravelly.
+```
+
+</File>
+</Files>
+
+Pick blocks that don’t occur in the ground around the road. Earthworks looks at the block to tell a road from the terrain, so a path of plain dirt or stone can confuse it.
+
+Without a `kit`, a road uses the plain one. It has these roles:
+
+<Table label="Roles in the plain kit" cols="26-74">
+
+| Role | Block |
+| --- | --- |
+| `surface` | Bricks |
+| `asphalt` | Gray concrete |
+| `edge` | Light gray concrete |
+| `curb` | Polished andesite |
+| `sidewalk` | Smooth stone |
+| `planter` | Green concrete |
+| `line` | White concrete |
+| `step` | A polished andesite slab |
+| `railing` | A stone brick wall |
+
+</Table>
+
+## Start from one that exists
+
+You can’t change the types that come with Roadways, but you can copy them. Here’s `std_street` under a new name, with a solid line:
+
+<Files>
+<File name="types.ae">
+
+```ae
+road_type market {
+  rank = 2
+  min_radius = 6
+  max_grade = 1/8
+  strips = [
+    { name = walk_left use = walk width = 2 up = 1 paint = sidewalk },
+    { name = curb_left use = edge width = 1 paint = curb },
+    { name = lanes use = drive paint = asphalt },
+    { name = curb_right use = edge width = 1 paint = curb },
+    { name = walk_right use = walk width = 2 up = 1 paint = sidewalk }
+  ]
+  lines = [
+    { on_strip = lanes at = 1/2 paint = line on = 3 off = 0 }
+  ]
+}
+```
+
+</File>
+</Files>
+
+Write `type = market` in a road to use it. In Studio, select a road, choose **Type**, and press **Copy type**.
+
+When you change a type or a kit, every road that uses it has to be solved again. `ae solve --stale` finds them. [Road elements](/docs/latest/guides/roads-reference/) lists everything a type can say.
