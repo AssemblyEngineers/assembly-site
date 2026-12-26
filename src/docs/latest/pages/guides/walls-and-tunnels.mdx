@@ -1,6 +1,6 @@
 ---
 title: Build walls and tunnels
-description: Hold back a terrace, fence a yard, bore through a hill, and run a passage under a street with Urban Infrastructure.
+description: Hold back a terrace or a lake, fence a yard, bore through a hill, and run a passage under a street with Urban Infrastructure.
 summary: Hold back a hill, or go through it
 section: guides
 group: Bridges, walls, and tunnels
@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b4c0868" />
+<Unreleased extension="Urban Infrastructure" at="f23c1414" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -39,12 +39,54 @@ By default the top follows the ground behind it, and the Y of your points doesn�
 | `std_retaining` | Holds a cut or a terrace. The default |
 | `std_headwall` | Closes the ground around the end of a passage |
 | `std_barrier` | Stands free, three blocks high |
+| `std_quay` | Edges a lake or a harbor, with ground behind it |
+| `std_dam` | Holds a lake up across a valley |
 
 </Table>
 
-You’ll also find `std_quay` and `std_dam` in the library. Walls can’t hold water back yet, so a solve with either one stops.
-
 A wall doesn’t move ground. To fill the space behind one, list it in the `fits` of an [earthwork](/docs/latest/guides/earthworks/).
+
+## Hold back water
+
+`std_quay` and `std_dam` are built without a gap, so a lake can end at them. The lake is a [`water_body`](/docs/latest/guides/earthworks/#dig-a-pond) of Earthworks. List the wall and the water in the `fits` of the same earthwork:
+
+<PlanViewer name="infra-dam" alt="A wide stone dam across a grassy valley. Behind it a lake fills the valley, and in front the valley is dry." open="dam.ae" />
+
+`ae solve --stale` does the wall first and the lake after it. Accept them together.
+
+Put the water on the left of a dam’s path and on the right of a quay’s. A quay needs ground behind it:
+
+<PlanViewer name="infra-quay" alt="A square pond in a meadow. One side is a low stone quay whose edge sticks out over the water." open="quay.ae" />
+
+### Tie in the ends
+
+Water mustn’t get around the wall, so run both ends into ground that’s higher than the water. The bank there has to be at least 4 blocks thick. If an end is open, the solve stops and names the first gap. This is what you get if the dam above starts at X 106 instead of 94:
+
+<Files>
+<File name="Output">
+
+```text
+The start of the wall valley_dam is open: [105, 69, 177]
+past it holds minecraft:air, the first of 16 open cells
+up to Y 70. Take the line on, or write water_level = 68.
+```
+
+</File>
+</Files>
+
+Either one fixes it. Without a `water_level`, the wall has to hold water up to the block under its coping, here Y 70. The lake in this example is only at 68, so the lower level is enough.
+
+The solve looks 4 blocks past each end and no further. It also doesn’t see a wall that’s only planned, so build one wall before you run another into it.
+
+### Fit the lake to the wall
+
+- End a lake’s outline right at the face of a dam. One block short leaves a gap in the bank, and one block too far runs into the dam. The earthwork stops at both.
+- A lake can run past the ends of a `std_quay`, as this one does, or stop short of them.
+- Keep the lake’s `level` at or below what the wall holds. The summary of the wall’s solve says how high that is, but nothing warns you if the lake is higher.
+- If you lower a lake that runs past a built quay, write the new level as the quay’s `water_level` too. To raise it again, raise the lake and apply, then take `water_level` out.
+- If you move the wall, move the edge of the lake with it.
+
+If you delete the wall from the design, its blocks stay in the world and go on holding the water.
 
 ## Tunnels
 
@@ -115,7 +157,10 @@ uses = ["earthworks", "urban_infrastructure"]
 | The top of wall_1 would step 10 blocks down from station 69 to station 70, and max_step is 1. | End the wall where the slope ends. |
 | The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
 | The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
-| A wall is no dam and no quay, and this kind does not build what holds water. | Pick another type. |
+| The start of the wall valley_dam is open: [105, 69, 177] past it holds minecraft:air. | Run the path further into the bank, or write the lower `water_level` that it suggests. |
+| The water_level of valley_dam is 75, and the wall can hold water up to Y 70 at the most. | Write 70 or less, or raise the wall. |
+| There is a gap in bank containment for reservoir at Water level Y 68. | The lake’s outline stops short of the wall, or the ground around it is too low. |
+| Water body points for reservoir would put water at Y 68 in a cell that a structure fills to seal water. | The lake’s outline runs into the dam. End it at the face. |
 
 </Table>
 

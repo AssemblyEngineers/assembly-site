@@ -1,8 +1,8 @@
 /**
  * The ground of the infrastructure examples, 144 by 192 blocks. From north to
  * south: a hill with a steep face at each end for a tunnel, a terrace with a
- * cut edge for a wall, a gorge for long bridges, and a stream for a short one.
- * The meadow between them is at y = 70.
+ * cut edge for a wall, a gorge for long bridges, and a stream for a short one,
+ * with a dry valley for a dam beside it. The meadow between them is at y = 70.
  */
 const MEADOW = 70;
 const MIN_Y = -64;
@@ -23,6 +23,7 @@ function ground(x, z) {
   if (x >= 20 && x <= 89 && z >= 62 && z <= 85) height += 4 + 6 * ramp(x, 28, 80);
   if (z >= 108 && z <= 149) height -= 25 * ridge(x, 58, 86, 14);
   if (z >= 154) height -= 9 * ridge(x, 60, 75, 6);
+  height -= 6 * ridge(x, 110, 120, 8) * ramp(z, 152, 164);
   return MEADOW + Math.round(height);
 }
 

@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b4c0868" />
+<Unreleased extension="Urban Infrastructure" at="f23c1414" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -72,7 +72,8 @@ A wall takes these from its type. Write one here to change it for this wall only
 | `top_height` | How far the top is above the path. It wins over the other two. | The type’s |
 | `returns` | How far the wall turns back at an end where the ground falls away. `0` is never. | The type’s |
 | `faces` | `back` holds the ground behind the wall. `none` stands free. | The type’s |
-| `holds` | `nothing` or `water`. A solve stops on `water`. | The type’s |
+| `holds` | `nothing` or `water`. With `water`, a lake [can end at the wall](/docs/latest/guides/walls-and-tunnels/#hold-back-water). | The type’s |
+| `water_level` | The Y of the highest water it holds. Only for a wall with `holds = water`. | The block under its coping, where the top is lowest |
 | `max_step` | The most blocks the top may step up at once. | `1` |
 
 </Table>
@@ -294,7 +295,7 @@ A slot on both sides makes two, such as `parapet_left` and `parapet_right`. Name
 | `returns` | How far it turns back at its ends. | `3` |
 | `top`, `top_up`, `top_height` | Where the top is, as for a [wall](#wall). | `crest`, `0`, and none |
 | `faces` | `back` or `none`. | `none` |
-| `holds` | `nothing` or `water`. | `nothing` |
+| `holds` | `nothing` or `water`. With `water`, the kit needs full blocks for the wall, since water gets past slabs and stairs. | `nothing` |
 
 </Table>
 
