@@ -3,8 +3,8 @@ title: What changed in the APIs
 description: What each release of the authoring and extension APIs added, what to look out for, and which version to declare.
 summary: Each API release, what it added, and what it needs
 section: extensions
-group: Build one
-order: 3
+group: Share it
+order: 2
 facts:
   - { label: Authoring API, value: 0.2.9 }
   - { label: Extension API, value: 0.5.25 }
@@ -50,7 +50,7 @@ An engine that’s too old for your extension fails in a different place for eac
 | What you declared | What happens on an older engine |
 | --- | --- |
 | An extension API it doesn’t have | `ae component add` refuses the jar with [AE8006](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`. |
-| An authoring API it doesn’t have | The extension is added, but its solvers are missing. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
+| An authoring API it doesn’t have | The extension is added, but then no extension on the site can solve, not only yours. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
 | A lower authoring API than you use | The solver starts, then stops at the missing call with `AE8026` and `solver_failed`. The job’s result names the call in a `NoSuchMethodError`. |
 
 </Table>

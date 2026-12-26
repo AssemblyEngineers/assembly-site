@@ -2,7 +2,7 @@
 export const sections = [
   { id: 'guides', label: 'Guides', groups: ['Start here', 'Build a teahouse', 'Write designs', 'Shape the ground', 'Work with a world', 'Use Studio', 'Work with agents'] },
   { id: 'concepts', label: 'Concepts', groups: ['How it works', 'Trust'] },
-  { id: 'extensions', label: 'Extensions', groups: ['Build one', 'Share it', 'Made by us'] },
+  { id: 'extensions', label: 'Extensions', groups: ['Start here', 'Engine part', 'Authoring part', 'Studio part', 'Share it'] },
   { id: 'reference', label: 'Reference', groups: ['Language', 'Commands', 'Findings', 'Formats'] },
 ] as const;
 
