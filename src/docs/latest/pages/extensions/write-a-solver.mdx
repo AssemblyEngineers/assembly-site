@@ -30,6 +30,8 @@ Write a solver when the lowerer can’t do the job alone:
 - The result depends on the world, or on other elements of the same kind.
 - The builder should look at the result before it counts.
 
+To let people draw an element, [write a drawing tool](/docs/latest/extensions/drawing-tools/) instead. To make new elements from what’s in the world, [write a survey](/docs/latest/extensions/surveys/).
+
 The solver saves its result in a file. From then on, the lowerer only reads that file.
 
 ## An example
@@ -290,6 +292,8 @@ Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it)
 </Table>
 
 The engine saves the answers with the result. When an answer changes, the result is out of date and `ae plan` asks for a new solve.
+
+[What a solver can use](/docs/latest/extensions/solver-toolbox/) covers the rest: settings, protections, checks, and proposing changes to the design.
 
 ### Tell whose block it is
 

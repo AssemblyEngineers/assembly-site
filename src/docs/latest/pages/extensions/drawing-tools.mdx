@@ -1,0 +1,403 @@
+---
+title: Write a drawing tool
+description: A drawing tool lets a builder draw your element in Studio and drag its corners, while you write the design file for them.
+summary: Let people draw your element in Studio
+section: extensions
+group: Authoring part
+order: 3
+facts:
+  - { label: Authoring API, value: 0.2.9 }
+  - { label: Runs in, value: 'Studio, while somebody draws' }
+  - { label: Result, value: 'An edit to the design file' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+With a drawing tool, people can click out a line, drag a corner, or pick another element, and see the result at once. Your code turns each step into values for the design file.
+
+## Without any code
+
+If your element has a box or a list of positions, you can offer grips for it with a declaration alone:
+
+<Files>
+<File name="Library.java">
+
+```java
+registry.tool(
+    ToolDeclaration.handles(
+        new Name("reshape_bed"),
+        List.of(new Name("flowerbed")),
+        List.of(new Handle(new Name("at"), List.of(Axis.X, Axis.Z), 1000))));
+```
+
+</File>
+</Files>
+
+The handle has the name of the member it edits. This one moves east, west, north, and south, but not up or down. It snaps to 1000 thousandths, which is one whole block.
+
+That’s enough to reshape an element that’s already there. To draw a new one, write a tool.
+
+## An example
+
+This tool draws a `hedge`. The builder clicks at least two corners, and can then drag, add, or remove them.
+
+<BlockPicture
+  alt="Seen from above. A hedge runs eight blocks east, then turns and runs two blocks south."
+  rows={['##########', '#oooooooo#', '########o#', '########o#', '##########']}
+  names={{ o: 'hedge', '#': 'grass' }}
+>
+Seen from above. Three clicks: the start, the corner, and the end.
+</BlockPicture>
+
+<Files>
+<File name="DrawHedge.java">
+
+```java
+package garden.authoring;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.space.Position;
+
+final class DrawHedge implements Tool {
+  static final Name ALONG = new Name("along");
+
+  @Override
+  public Session begin(Element hedge) {
+    return new Drawing(hedge.positions(ALONG));
+  }
+
+  @Override
+  public Session scratch(Name kind, Name name) {
+    return new Drawing(List.of());
+  }
+
+  private static final class Drawing implements Session {
+    private List<Position> corners;
+
+    Drawing(List<Position> corners) {
+      this.corners = new ArrayList<>(corners);
+    }
+
+    @Override
+    public State state() {
+      var handles = new ArrayList<HandlePoint>();
+      for (int i = 0; i < corners.size(); i++) {
+        Position at = corners.get(i);
+        var point = new Point(at.x() * 1000, at.y() * 1000, at.z() * 1000);
+        handles.add(new HandlePoint(ALONG, i, point, Optional.empty()));
+      }
+      List<OverlayMark> marks =
+          corners.size() < 2 ? List.of() : List.of(new OverlayLine(corners, OverlayStyle.PROPOSED));
+      return new State(handles, commit(), marks);
+    }
+
+    /// The builder drew the whole line.
+    @Override
+    public State gesture(GestureInput input) {
+      List<Position> drawn = ((SequenceInput) input).points();
+      if (drawn.stream().mapToLong(Position::y).distinct().count() > 1) {
+        throw new ToolInputRefused("Draw the hedge on level ground.");
+      }
+      corners = new ArrayList<>(drawn);
+      return state();
+    }
+
+    /// The builder dragged, added, or removed one corner.
+    @Override
+    public State move(Name handle, int index, Point to) {
+      corners.set(index, cell(to));
+      return state();
+    }
+
+    @Override
+    public State insert(Name handle, int index, Point at) {
+      corners.add(index, cell(at));
+      return state();
+    }
+
+    @Override
+    public State remove(Name handle, int index) {
+      corners.remove(index);
+      return state();
+    }
+
+    @Override
+    public Proposal commit() {
+      String text = corners.stream()
+          .map(at -> "[" + at.x() + ", " + at.y() + ", " + at.z() + "]")
+          .collect(Collectors.joining(", ", "[", "]"));
+      return new Proposal(List.of(new Edit(ALONG, text)));
+    }
+
+    @Override
+    public void cancel() {}
+
+    private static Position cell(Point point) {
+      return new Position(
+          Math.floorDiv(point.x(), 1000),
+          Math.floorDiv(point.y(), 1000),
+          Math.floorDiv(point.z(), 1000));
+    }
+  }
+}
+```
+
+</File>
+<File name="Library.java">
+
+```java
+package garden.authoring;
+
+import java.util.List;
+import java.util.Optional;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.*;
+
+public final class Library implements Authoring {
+  @Override
+  public void register(AuthoringRegistry registry) {
+    registry.tool(
+        new ToolDeclaration(
+            new Name("draw_hedge"),
+            List.of(new Name("hedge")),
+            List.of(new Handle(DrawHedge.ALONG, List.of(Axis.X, Axis.Z), 1000)),
+            new DrawHedge(),
+            List.of(),
+            List.of(),
+            Optional.of(new SequenceGesture(2, 64, false))));
+  }
+}
+```
+
+</File>
+<File name="Hedge.java">
+
+```java
+package garden;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeMap;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Hedge implements Lowerer {
+  static final Name ALONG = new Name("along");
+  static final Name HEIGHT = new Name("height");
+  private final Part leaves;
+
+  Hedge(Part leaves) {
+    this.leaves = leaves;
+  }
+
+  @Override
+  public List<Form> lower(Element hedge) throws LoweringRefusal {
+    List<Position> corners = hedge.positions(ALONG);
+    if (corners.size() < 2) throw new LoweringRefusal("A hedge needs two corners.");
+    long height = hedge.has(HEIGHT) ? hedge.integer(HEIGHT) : 2;
+    List<Long> sharp = new ArrayList<>();
+    for (Position corner : corners) sharp.add(0L);
+
+    var cells = new TreeMap<Position, Part>();
+    for (Path.Cell cell : new Path(corners, sharp).cells(0)) {
+      Position at = cell.at();
+      for (long up = 0; up < height; up++) {
+        cells.put(new Position(at.x(), at.y() + up, at.z()), leaves);
+      }
+    }
+    return List.of(new Form.Cells(cells));
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package garden;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Role body = registry.role(
+        new RoleDeclaration(new Name("body"), SpatialClass.BODY, Scope.UNSCOPED));
+    Part leaves = Part.of(body, "hedge", new BlockState("minecraft:moss_block", Map.of()));
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("hedge"),
+            List.of(
+                new Member(Hedge.ALONG, Member.Type.POSITIONS),
+                Member.optional(Hedge.HEIGHT, Member.Type.INTEGER)),
+            List.of(),
+            List.of(),
+            new Hedge(leaves)));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "garden",
+  "api": "0.5.25",
+  "entry": "garden.Entry",
+  "requires": [],
+  "exports": [],
+  "authoring": {
+    "api": "0.2.7",
+    "entry": "garden.authoring.Library",
+    "exports": []
+  }
+}
+```
+
+</File>
+</Files>
+
+`Library` declares what the tool accepts. `DrawHedge` starts a session each time somebody uses it: `begin` for an element that exists, `scratch` for a new one.
+
+When the builder is done, the design file has a new element:
+
+<Files>
+<File name="garden.ae">
+
+```ae
+hedge south {
+  along = [[2, -60, 12], [9, -60, 12], [9, -60, 14]]
+}
+```
+
+</File>
+</Files>
+
+Pack it like [a solver](/docs/latest/extensions/write-a-solver/#pack-it).
+
+## In Studio
+
+Add the extension to a site, and the tool shows up in Studio under a name made from yours: `draw_hedge` becomes "Draw hedge". You don’t need a Studio module for that. With one, you can choose the title and icon yourself and put the tool in the toolbar.
+
+To start on a new element, the tool must list exactly one kind. A tool for several kinds only works on an element that’s selected.
+
+## What a tool can accept
+
+<Table label="Input" cols="24-44-32">
+
+| Declare | The builder | Your session gets |
+| --- | --- | --- |
+| `Handle` | Drags, adds, or removes a point | `move`, `insert`, `remove` |
+| `SequenceGesture` | Clicks out a line or an outline | `gesture`, with all the points |
+| `BoxGesture` | Draws a box | `gesture`, with two corners |
+| `Pick` | Picks elements of the kinds you list | `pickElements` or `pick` |
+| `ToolRange` | Gives a start and an end | `range` |
+
+</Table>
+
+The engine checks each input against your declaration first. A line with too few points never reaches your code.
+
+Handles count in thousandths of a block, so convert both ways, as `cell` and `state` do in the example. Gestures are in whole blocks.
+
+## Return the whole state
+
+Every call returns a `State` with everything in it, not only what changed: all the handles, the proposal, and the marks to show. Number the points of a handle from 0 without gaps.
+
+The proposal is a list of edits, one for each member you set. An `Edit` holds the value as you’d write it in the design file. `Edit.word`, `Edit.words`, and `Edit.string` write names and text for you.
+
+A drawing isn’t always finished. Take away points in the example, and the proposal is a hedge with one corner or none. `Hedge.java` refuses that with a message instead of failing on it.
+
+## Show marks
+
+Marks help the builder see what they’re doing. They’re never built.
+
+- `OverlayLine` and `OverlayOutline` follow a list of points, and `OverlayColumn` goes straight up.
+- Each has a style: `GUIDE`, `PROPOSED`, or `WARNING`.
+
+## Say no
+
+Throw `ToolInputRefused` from a gesture, a pick, or a range that you can’t use. Studio shows your text, and the session goes on as it was. The text is up to 200 characters on one line (<Since version="0.2.7" />).
+
+<Callout tone="careful" title="Check first, then change.">
+  The engine doesn’t undo what your session did before it refused. Any other exception ends the session, and so does refusing a `move`, `insert`, or `remove`. `cancel` isn’t called then.
+</Callout>
+
+## Pick an element and a stretch of it
+
+A gate goes in a hedge, from one block along it to another. That takes a pick and a range:
+
+<Files>
+<File name="Library.java">
+
+```java
+registry.tool(
+    new ToolDeclaration(
+        new Name("place_gate"),
+        List.of(new Name("gate")),
+        List.of(),
+        new PlaceGate(),
+        List.of(new Pick(new Name("in"), List.of(new Name("hedge")), 1, 1)),
+        List.of(new ToolRange(new Name("stretch")))));
+```
+
+</File>
+<File name="PlaceGate.java">
+
+```java
+@Override
+public State pickElements(Name pick, List<Element> elements) {
+  Element hedge = elements.getFirst();
+  List<Position> corners = hedge.positions(new Name("along"));
+  List<Long> sharp = Collections.nCopies(corners.size(), 0L);
+  line = new Path(corners, sharp).cells(0).stream().map(Path.Cell::at).toList();
+  edits.clear();
+  edits.add(Edit.word(IN, hedge.name()));
+  return state();
+}
+
+@Override
+public State range(Name range, Rational from, Rational to) {
+  if (line.isEmpty()) throw new ToolInputRefused("Pick a hedge first.");
+  if (from.denominator() != 1 || to.denominator() != 1
+      || from.numerator() < 0 || to.numerator() >= line.size()) {
+    throw new ToolInputRefused("This hedge runs from 0 to " + (line.size() - 1) + ".");
+  }
+  edits.removeIf(edit -> !edit.member().equals(IN));
+  edits.add(new Edit(new Name("from"), Long.toString(from.numerator())));
+  edits.add(new Edit(new Name("to"), Long.toString(to.numerator())));
+  return state();
+}
+
+@Override
+public State state() {
+  List<RangeLine> lines =
+      line.isEmpty() ? List.of() : List.of(new RangeLine(STRETCH, 0, line));
+  return new State(List.of(), commit(), List.of(), lines);
+}
+```
+
+</File>
+</Files>
+
+`pickElements` (<Since version="0.2.7" />) gives you the elements with their values. For some it can’t, such as `cells`, and the engine calls `pick` with only their names. If you list a kind like that, write both.
+
+The elements are as they were when the session began. Changes made since then don’t show.
+
+`RangeLine` (<Since version="0.2.5" />) says which block each number stands for, so the builder can click the hedge instead of typing. Follow the middle of the path, because a line to one side can jump at a corner, and the engine refuses that. One state can hold 65,536 blocks of lines. Leave the line out if yours is longer.
