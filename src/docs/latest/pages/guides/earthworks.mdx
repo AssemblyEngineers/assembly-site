@@ -193,7 +193,7 @@ ae plan --snapshot a9f24e --registry 00bcae
 </File>
 </Files>
 
-The ground and the cabin are now in one plan:
+The ground and the cabin are now in one plan. Before you apply it, read [what happens to the ground afterwards](#change-the-ground-after-youve-built-on-it).
 
 <PlanViewer name="tools-earth-cabin" alt="A small cabin on a level pad cut into a grassy hillside, with stepped banks around it." open="ground.ae" />
 
@@ -292,6 +292,44 @@ There are three ways to hold ground back, from small to large.
 For blocks that no element may touch, Earthworks or not, use [protection](/docs/latest/reference/language/protection/) in `site.ae`.
 
 Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too. Check the picture before you apply, and put a `keep` box around any you love.
+
+## Change the ground after you’ve built on it
+
+Get the ground right before you apply. You can solve it as often as you like until then, and also afterwards while nothing stands on it. Once something does, the earthwork can stop for now, and `ae plan` stops with it, even if you haven’t changed anything:
+
+<Files>
+<File name="Output">
+
+```text
+AE3005 stale at ground.ae:1:11: The solved data for hillside is stale.
+Planning is waiting for a solve.
+```
+
+</File>
+</Files>
+
+The solve then gives one of these reasons:
+
+<Table label="Reasons an earthwork stops after you’ve built on it" cols="46-54">
+
+| What it says | Why |
+| --- | --- |
+| The survey found a built or unknown block in Area 1: minecraft:dark_oak_planks. | A building stands in the area, such as the cabin above. Earthworks can’t tell that it’s yours. Bridges and roads listed in `fits` are fine. |
+| This block changed since the Saved solution was accepted. | The earthwork laid grass under a road, and it’s dirt now. The game does that to grass with a solid block on top. |
+
+</Table>
+
+To go on with the building or the road, let go of the earthwork:
+
+1. Copy your whole site folder somewhere safe.
+2. Delete the earthwork from your design, and its file from `data/solved`. For the cabin that’s `hillside.solved`. Leave `data/stores` alone.
+3. Run `ae solve --stale` if a road or bridge was in its `fits`, and accept the result. Then plan as usual.
+
+The ground stays as it is. From then on it doesn’t follow the road if you move it. Don’t put the earthwork back without its solved file, because it stops then, too.
+
+For a new build, you can avoid the first reason with two sites: one for the ground, and one for the building. Apply the ground, update the snapshot, and plan the building from its own folder.
+
+We tried this with the cabin and with a road, on copies of a world where we changed the grass to dirt by hand. We haven’t tried it with a bridge, or on a running server.
 
 ## When it refuses
 

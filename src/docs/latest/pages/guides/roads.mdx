@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="3a50f677" />
+<Unreleased extension="Roadways" at="d8a79d88" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -225,7 +225,7 @@ The road cannot replace minecraft:air
 
 To get out, undo your edit and put `data/` back the way it was before it. If you’ve already applied the change, [roll back](/docs/latest/reference/commands/rollback/) its plan first, and fetch a new snapshot. If the street was never built, you can also put `data/` back the way it was before the street’s first solve, and solve the new shape from scratch.
 
-Taking the street out works. Laying it again in the same place stops while the earthwork still holds the ground there.
+You can [take the street out](#move-it-or-take-it-out) and lay it again in the same place. A road on raised ground has [one more way to get stuck](/docs/latest/guides/earthworks/#change-the-ground-after-youve-built-on-it), in the ground itself.
 
 ## Types that come with it
 
@@ -321,7 +321,9 @@ road lawn_lane {
 </File>
 </Files>
 
-Take the road out of any earthwork or lamps that name it, too. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. After that you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it. If the road touched another one, solve once more after that.
+Take it out of any lamps that name it, too, but leave it in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
+
+If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
 Renaming a road works the same way. Add it under the new name, and give the old one `remove = yes`.
 
