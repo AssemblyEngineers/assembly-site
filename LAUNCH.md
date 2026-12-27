@@ -17,8 +17,13 @@ The site links to downloads of `ae`, the sync mod, and Studio 0.5.0. None of the
 
 1. Release `ae` and the sync mod, then Studio. [Releasing](https://github.com/AssemblyEngineers/assembly-studio/blob/main/docs/releasing.md) in assembly-studio has every step.
 2. Bring the site up to date with those releases. See below.
-3. Build the container in GitHub Actions and publish it to GHCR. This repository has no workflow yet. The `Dockerfile` and `nginx/default.conf` are ready.
-4. Replace the under construction page with the container. The hosting notes are with that page, in the homelab repository, under `stacks/zima/assemblyengine`.
+3. In the Cloudflare dashboard, look at the settings of the assemblyengine.org zone that rewrite pages, such as email obfuscation and Rocket Loader, and turn them off. The content security policy blocks the scripts they add.
+4. Put the site on Cloudflare Workers:
+   1. Make a `release` branch from the commit to launch. `main` goes to QA on every push, so it must not be the branch that Cloudflare deploys.
+   2. Add the `routes` line in `wrangler.jsonc`. The route answers before the tunnel does, so the DNS record stays.
+   3. Connect the repository to the Worker `assembly-site` under Workers Builds. The production branch is `release`, the build command is `pnpm check && pnpm build && pnpm check:site`, and the deploy command is `pnpm worker:deploy`. Turn preview builds off, because previews are public.
+   4. Run the tests on the live site: `SITE_URL=https://assemblyengine.org pnpm test`. Play a film in Safari.
+   To go back to the under construction page, delete the route. Once the site has settled, retire that page in the homelab repository, under `stacks/zima/assemblyengine`.
 5. Send the pages of docs.assemblyengine.org to the matching pages under `/docs/latest/`, then archive `assembly-docs`.
 6. Make this repository public. Its history becomes public too, so never commit drafts, credentials, or personal details.
 
@@ -45,7 +50,8 @@ The documentation was written without a Minecraft server and without opening Stu
 
 ## Decisions
 
-- The site is static and runs in its own container on the homelab, not on Cloudflare Pages or Workers.
+- The public site runs on Cloudflare Workers, so it stays up when the homelab doesn't. This changed on 2026-12-27; before that, the plan was a container on the homelab. QA stays in the container, because only the tailnet may see it.
+- The Worker keeps the answer to `Accept: text/markdown`. Those requests count toward the daily limit of the free plan, which is far more than the site needs.
 - Documentation lives in this repository. The separate documentation site goes away.
 - Addresses name their version. `/docs/` leads to `/docs/latest/`.
 - Menus list only pages that exist.

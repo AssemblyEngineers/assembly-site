@@ -37,10 +37,10 @@ test('robots and search engines find the pages', async ({ request }) => {
   expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>https://assemblyengine.org${page}/</loc>`);
 });
 
-/* The rest is nginx's work, which the preview server doesn't do. */
-test.describe('from nginx', () => {
+/* The rest is the work of nginx or the Worker, which the preview server doesn't do. */
+test.describe('from the server', () => {
   test.beforeEach(async ({ request }) => {
-    test.skip(!(await request.get('/healthz')).ok(), 'needs the container');
+    test.skip(!(await request.get('/healthz')).ok(), 'needs the container or the Worker');
   });
   const markdown = { headers: { Accept: 'text/markdown, text/html, */*' } };
 
@@ -85,6 +85,20 @@ test.describe('from nginx', () => {
     const answer = await request.get('/docs/latest/guides/nothing/');
     expect(answer.status()).toBe(404);
     expect(answer.headers()['content-type']).toContain('text/html');
+  });
+
+  test('a film can be had in parts, which Safari needs', async ({ request }) => {
+    const html = await (await request.get('/docs/latest/guides/studio/shape-ground/')).text();
+    const film = html.match(/\/_astro\/[^"]+\.mp4/)![0];
+    const whole = await (await request.get(film)).body();
+    for (const [range, part] of [['0-1', whole.subarray(0, 2)], ['100-', whole.subarray(100)], ['-50', whole.subarray(-50)]] as const) {
+      const answer = await request.get(film, { headers: { Range: `bytes=${range}` } });
+      expect(answer.status()).toBe(206);
+      expect(answer.headers()['content-range']).toMatch(new RegExp(`/${whole.length}$`));
+      expect((await answer.body()).equals(part)).toBe(true);
+      expect(answer.headers()['cache-control']).toContain('immutable');
+    }
+    expect((await request.get(film, { headers: { Range: `bytes=${whole.length}-` } })).status()).toBe(416);
   });
 
   test('tools can find the skill', async ({ request }) => {

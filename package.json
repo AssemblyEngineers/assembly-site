@@ -13,7 +13,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:site": "node scripts/check-site.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "worker": "pnpm --allow-build=esbuild --allow-build=workerd dlx wrangler@4.177.0 dev --port 8787",
+    "worker:deploy": "pnpm --allow-build=esbuild --allow-build=workerd dlx wrangler@4.177.0 deploy"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.1",

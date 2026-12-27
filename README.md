@@ -1,6 +1,6 @@
 # assembly-site
 
-The website and documentation at assemblyengine.org: static pages built with [Astro](https://astro.build) and served by nginx.
+The website and documentation at assemblyengine.org: static pages built with [Astro](https://astro.build). QA serves them with nginx, and the public site will use Cloudflare Workers.
 
 The site has not launched. [LAUNCH.md](LAUNCH.md) says what is done, what is left, and what was decided.
 
@@ -32,7 +32,17 @@ docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 assembly-site
 SITE_URL=http://127.0.0.1:8080 pnpm test
 ```
 
-Testing the container also tests `nginx/default.conf`. Its content security policy refuses inline styles and scripts, so don't use `style` attributes.
+Testing the container also tests `nginx/default.conf`, which QA uses. Its content security policy refuses inline styles and scripts, so don't use `style` attributes.
+
+## Run the Worker
+
+```sh
+pnpm build
+pnpm worker                         # Cloudflare's runtime, on this computer
+SITE_URL=http://127.0.0.1:8787 pnpm test
+```
+
+`wrangler.jsonc` and `worker/` do for the public site what `nginx/default.conf` does for QA. When you change a header or an address in one, change the other, and run the tests on both. `pnpm worker:deploy` publishes, so it belongs to the launch in `LAUNCH.md`.
 
 ## Add a documentation page
 
@@ -57,7 +67,7 @@ The build writes a Markdown copy of each page at the same address with `.md`. `s
 
 The skill for coding agents is `src/skills/assembly-engine/SKILL.md`. The build packs it with the copies of the language, recipe and command pages, and lists it in `/.well-known/agent-skills/index.json`. Its last two lists of rules are also in the `AGENTS.md` of the guide "Work with an agent", and `pnpm check:site` stops when the two differ.
 
-nginx answers `Accept: text/markdown` with a page's copy. `tests/agents.spec.ts` tests that only against the container or QA, since the preview server ignores the header.
+nginx and the Worker answer `Accept: text/markdown` with a page's copy. `tests/agents.spec.ts` tests that only against the container, the Worker, or QA, since the preview server ignores the header.
 
 ## Glossary and search
 
