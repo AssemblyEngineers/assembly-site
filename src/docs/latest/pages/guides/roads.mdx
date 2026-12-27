@@ -21,13 +21,13 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="5158ce57" />
+<Unreleased extension="Roadways" at="197c88e5" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
 What a road looks like is up to you. A type lists the strips across it, such as lanes, curbs, and sidewalks. Six types come with the extension, and they’re examples to copy. [Design your own road](/docs/latest/guides/design-a-road/) makes a garden walk with none of them.
 
-<Callout title="What it can’t do yet.">A road can’t cross water or a deep dip by itself. [End it at a bridge](#cross-water) instead. Junctions with signals and roundabouts are still to come.</Callout>
+<Callout title="What it can’t do yet.">A road can’t cross water or a deep dip by itself. [End it at a bridge](#cross-water) instead.</Callout>
 
 ## Add it to your site
 
@@ -203,6 +203,8 @@ settings roadways {
 
 </File>
 </Files>
+
+<Callout tone="careful" title="Get the bend right before you accept it.">A street that climbs around a bend, like this one, solves only once. After that, every change stops with “The road must give back the recorded original here.” Until that’s fixed, [roll back](/docs/latest/reference/commands/rollback/) the plan that built it, put `data/` back the way it was before the solve, and then change the street.</Callout>
 
 ## Types that come with it
 

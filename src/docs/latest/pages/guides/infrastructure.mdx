@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="9cd2ec05" />
+<Unreleased extension="Urban Infrastructure" at="f2246b8d" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -313,6 +313,8 @@ Trees that grew by themselves are different. If one is in the way, the bridge fe
 Move the path, solve, accept, and apply. The bridge goes up in its new place, and the ground comes back where it stood. Felled trees don’t come back.
 
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
+
+After you update the extension, run `ae solve --stale` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is.
 
 Some things need care:
 

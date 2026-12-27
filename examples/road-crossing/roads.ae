@@ -1,0 +1,11 @@
+road high_street {
+  line = [[44, 66, 145], [86, 66, 145]]
+  width = 13
+  type = std_street
+}
+
+junction school {
+  roads = [high_street]
+  at = [65, 66, 145]
+  type = school_zone
+}

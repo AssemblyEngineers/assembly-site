@@ -1,19 +1,19 @@
 ---
 title: Road elements
-description: Every setting of roads and road types, the fields of strips and painted lines, and the site’s road settings.
+description: Every setting of roads, junctions, and their types, and the site’s road settings.
 summary: Every setting and its default
 section: guides
 group: Roads
-order: 4
+order: 5
 facts:
   - { label: Written for, value: Roadways }
-  - { label: Elements, value: 'road and road_type' }
+  - { label: Elements, value: 'road, road_type, junction, and junction_type' }
 ---
 
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="5158ce57" />
+<Unreleased extension="Roadways" at="197c88e5" />
 
 These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -87,6 +87,98 @@ If every strip has a `width`, they must add up to the road’s.
 
 Where two lines share a block, the later one in the list wins.
 
+## junction
+
+A [junction](/docs/latest/guides/junctions/) gives the place where roads meet a design of its own.
+
+<Table label="Settings of junction" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `roads` | Every road that meets there. One road makes a crossing in the middle of a block. | Required |
+| `at` | Where they meet, as X, Y, and Z. The Y is the roads’ own block. | Required |
+| `type` | The `junction_type` to use. | Required |
+| `kit` | The blocks and parts. It needs the roles of all the roads. | `"roadways:kits/plain.aekit"` |
+| `remove` | `yes` takes it out, and leaves the plain meeting. | `no` |
+
+</Table>
+
+After a solve it also has `solved` and `formation` values. Don’t write them yourself.
+
+## junction_type
+
+<Table label="Settings of junction_type" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `corner` | How round the curb is between two arms, in blocks. 0 is sharp. | `0` |
+| `marks` | Bands painted across each arm. | None |
+| `parts` | Things from the kit that stand beside each arm. | None |
+| `ring` | One ring of lanes, for a roundabout. | None |
+| `island` | The strips inside the ring, from the outside in. A ring needs at least one. | None |
+
+</Table>
+
+### Fields of a mark
+
+<Table label="Fields of a mark" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `name` | A name that no other mark of the type has. | Required |
+| `back` | How far from the edge of the junction it starts, at least 1. | Required |
+| `deep` | How far it goes along the road. | Required |
+| `lanes` | `all`, or `entering` for only the lanes that lead in. | `all` |
+| `on` | How many blocks to paint across the road. | `1` |
+| `off` | How many to skip after that. 0 makes a solid line. | `0` |
+| `paint` | The kit’s role for the paint. | Required |
+| `up` | `1` raises the whole band by a block. Only with `lanes = all`. | `0` |
+
+</Table>
+
+### Fields of a part
+
+<Table label="Fields of a part" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `part` | The name of the part in the kit. | Required |
+| `back` | How far from the edge of the junction it stands, at least 1. | Required |
+| `side` | `near` is where traffic arrives, `far` is across from it, and `both` is both. | `near` |
+
+</Table>
+
+### Fields of a ring
+
+<Table label="Fields of a ring" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `shape` | `round` or `square`. | `round` |
+| `radius` | From the middle to the last block of the island. | Required |
+| `lanes` | How many lanes go around. | `1` |
+| `width` | How wide each lane is. | Required |
+| `walk` | How wide the sidewalk around the outside is. | `0` |
+| `splitter` | How wide the raised divider at each arm is. | `0` |
+| `paint` | The kit’s role for the lanes. | Required |
+| `curb` | The role for both curbs and the dividers. | Required |
+| `sidewalk` | The role for the sidewalk. Write it when `walk` is more than 0, and only then. | None |
+
+</Table>
+
+### Fields of an island strip
+
+<Table label="Fields of an island strip" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `width` | How wide it is. Every strip needs one except the last. | What the others leave |
+| `paint` | The kit’s role for it. | Required |
+| `up` | How many blocks it’s raised. | `0` |
+| `part` | A part of the kit for the middle. Only on the last strip. | None |
+
+</Table>
+
 ## Settings for the whole site
 
 These go in `settings roadways`, in any design file except `site.ae`.
@@ -97,6 +189,7 @@ These go in `settings roadways`, in any design file except `site.ae`.
 | --- | --- | --- |
 | `max_fill` | How far above the ground a road can be, in blocks. | `6` |
 | `max_cut` | How far below it. | `8` |
+| `drive_on` | The side people drive on, `right` or `left`. It moves the stop lines and signals of [junctions](/docs/latest/guides/junctions/#drive-on-the-left). | `right` |
 
 </Table>
 
@@ -112,12 +205,10 @@ The engine accepts these, but they don’t change what gets built. They’re for
 | --- | --- |
 | `structures`, `bridge_type`, and `tunnel_type` of a road | Bridges and tunnels that a road proposes |
 | `tunnel_railings` of a type | Railings in tunnels |
-| `drive_on` for the site | Which side people drive on |
 
 </Table>
 
 Leave these out, because they stop the solve:
 
 - `interchange` elements, for ramps between big roads. One of them stops `ae solve --stale` for the whole site with `AE8029`.
-- Crosswalks, signals, and roundabouts in a `junction_type`. A `junction` solves only if its type sets nothing but `corner`, which rounds the curbs where the roads meet.
 - `follows` and `move` in a road, for following a planned route.

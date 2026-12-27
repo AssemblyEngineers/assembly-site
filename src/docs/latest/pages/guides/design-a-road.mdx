@@ -4,7 +4,7 @@ description: Write a road type from nothing, choose its blocks with a kit, and c
 summary: Choose the strips, lines, and blocks
 section: guides
 group: Roads
-order: 3
+order: 4
 facts:
   - { label: Written for, value: Roadways }
   - { label: You need, value: A site from Build a road }
@@ -17,7 +17,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="5158ce57" />
+<Unreleased extension="Roadways" at="197c88e5" />
 
 A road type is a list of strips from left to right. That’s all `std_street` is, and the engine treats yours the same way. It doesn’t have to be for cars, or look like a street at all.
 
@@ -140,6 +140,7 @@ Without a `kit`, a road uses the plain one. It has these roles:
 | `line` | White concrete |
 | `step` | A polished andesite slab |
 | `railing` | A stone brick wall |
+| `red`, `amber`, and `face` | Red and yellow concrete, and an observer, for signals |
 
 </Table>
 

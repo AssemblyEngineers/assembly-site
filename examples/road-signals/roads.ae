@@ -1,0 +1,17 @@
+road high_street {
+  line = [[44, 66, 145], [86, 66, 145]]
+  width = 13
+  type = std_street
+}
+
+road mill_street {
+  line = [[65, 66, 124], [65, 66, 166]]
+  width = 13
+  type = std_street
+}
+
+junction market {
+  roads = [high_street, mill_street]
+  at = [65, 66, 145]
+  type = std_signals
+}
