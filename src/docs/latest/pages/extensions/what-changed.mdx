@@ -8,7 +8,7 @@ order: 2
 facts:
   - { label: Authoring API, value: 0.2.11 }
   - { label: Extension API, value: 0.5.25 }
-  - { label: Studio API, value: 2.2.0 }
+  - { label: Studio API, value: 2.2.1 }
   - { label: Published on, value: GitHub Packages }
 ---
 
@@ -37,7 +37,7 @@ There are three APIs for extensions. The extension API is for the engine part, t
     "exports": []
   },
   "studio": {
-    "api": "2.2.0",
+    "api": "2.2.1",
     "entry": "paths.studio.PathsStudio"
   }
 }
@@ -46,7 +46,7 @@ There are three APIs for extensions. The extension API is for the engine part, t
 </File>
 </Files>
 
-Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.2.0 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, and 2.2.0.
+Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.2.1 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, 2.2.0, and 2.2.1.
 
 An engine or a Studio that’s too old for your extension fails in a different place for each API:
 
@@ -113,6 +113,17 @@ December 25, 2026. Works with extension API 0.5.25.
 - [`ToolInputRefused`](/docs/latest/extensions/drawing-tools/#say-no) takes a text, so a tool can say why it refuses an input. The text is 1 to 200 characters on one line.
 
 If a picked element’s files change while the tool is open, the tool isn’t told.
+
+## Studio API 2.2.1
+
+December 26, 2026. Loads modules for 1.6.0 and later.
+
+- Listing a file with `SiteFiles.list` is safe now. Before, it could close a file that something else had open, so a save elsewhere in Studio could fail. If your module [lists a path to see whether it’s a folder](/docs/latest/extensions/studio-module/#dont-block-the-window), declare 2.2.1.
+- In the test kit, listing a file fails with `NotDirectoryException`, as it does in Studio. Before, you got an empty list, so a test that counted on that fails now.
+- `list(".")` gives the site’s top folder in the test kit too.
+- There are two new [icons](/docs/latest/extensions/studio-panels/#icons), `canal-lock` and `weir`.
+
+There are no new calls. Modules that are already built keep working.
 
 ## Studio API 2.2.0
 

@@ -22,11 +22,11 @@ dependencies {
   compileOnly("org.assemblyengine:extension-api:0.5.25")
   "authoringCompileOnly"("org.assemblyengine:extension-api:0.5.25")
   "authoringCompileOnly"("org.assemblyengine:authoring-api:0.2.9")
-  "studioCompileOnly"("org.assemblyengine:studio-api:2.2.0")
+  "studioCompileOnly"("org.assemblyengine:studio-api:2.2.1")
 
   // The tests run the Studio part without Studio.
   testImplementation(studio.output)
-  testImplementation("org.assemblyengine:studio-testkit:2.2.0")
+  testImplementation("org.assemblyengine:studio-testkit:2.2.1")
   testImplementation(platform("org.junit:junit-bom:6.1.3"))
   testImplementation("org.junit.jupiter:junit-jupiter")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -7,7 +7,7 @@ group: Studio part
 order: 1
 facts:
   - { label: Language, value: Java 25 and Swing }
-  - { label: Studio API, value: 2.2.0 }
+  - { label: Studio API, value: 2.2.1 }
   - { label: Runs in, value: The Studio app }
   - { label: Permissions, value: The same as Studio’s }
 ---
@@ -110,7 +110,7 @@ public final class PathsStudio implements StudioModule {
     "exports": []
   },
   "studio": {
-    "api": "2.2.0",
+    "api": "2.2.1",
     "entry": "paths.studio.PathsStudio"
   }
 }
@@ -186,6 +186,8 @@ registrations.add(
 ```
 
 Get `files` before the background work starts, as here. Close the registration when you no longer want the answer. Always handle the failure: nobody else will tell the user.
+
+`files.list("data")` gives the paths in one folder, files and folders alike. To find out which one a path is, list it: a file fails with `NotDirectoryException`. Declare Studio API 2.2.1 if you do that. In an older Studio, listing a file could make a save somewhere else fail.
 
 ## Next
 
