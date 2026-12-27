@@ -314,12 +314,14 @@ The solve then gives one of these reasons:
 
 | What it says | Why |
 | --- | --- |
-| The survey found a built or unknown block in Area 1: minecraft:dark_oak_planks. | A building stands in the area, such as the cabin above. Earthworks can’t tell that it’s yours. Bridges and roads listed in `fits` are fine. |
+| The survey found a built or unknown block in Area 1: minecraft:dark_oak_planks. | Something you built stands in the area, such as the cabin above, or a road that isn’t in `fits`. Earthworks can’t tell that it’s yours. |
 | This block changed since the Saved solution was accepted. | The earthwork laid grass under a road, and it’s dirt now. The game does that to grass with a solid block on top. |
 
 </Table>
 
-To go on with the building or the road, let go of the earthwork:
+If the first reason names a block of your road, add the road to the earthwork’s `fits`. Do that even if it only crosses the area and needs no ground of its own. Then run `ae solve --stale`, accept, and apply. The plan may lay new soil under the road.
+
+A building made of `cells` can’t go in `fits`. For that, and for the second reason, let go of the earthwork:
 
 1. Copy your whole site folder somewhere safe.
 2. Delete the earthwork from your design, and its file from `data/solved`. For the cabin that’s `hillside.solved`. Leave `data/stores` alone.
@@ -327,7 +329,7 @@ To go on with the building or the road, let go of the earthwork:
 
 The ground stays as it is. From then on it doesn’t follow the road if you move it. Don’t put the earthwork back without its solved file, because it stops then, too.
 
-For a new build, you can avoid the first reason with two sites: one for the ground, and one for the building. Apply the ground, update the snapshot, and plan the building from its own folder.
+For a new building, you can avoid all this with two sites: one for the ground, and one for the building. Apply the ground, update the snapshot, and plan the building from its own folder.
 
 We tried this with the cabin and with a road, on copies of a world where we changed the grass to dirt by hand. We haven’t tried it with a bridge, or on a running server.
 
