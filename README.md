@@ -51,7 +51,13 @@ Link to other pages as `/docs/latest/...`. In an older version, those links lead
 
 Put option names in backticks. Elsewhere, `--` turns into a dash.
 
-The build writes a Markdown copy of each page at the same address with `.md`, and lists the copies in `/llms.txt`.
+## What agents read
+
+The build writes a Markdown copy of each page at the same address with `.md`. `src/lib/markdown-copies.mjs` makes them from the finished HTML, so a new component may need a handler there. The index at `/llms.txt`, and the one of each version at `/docs/<version>.md`, come from `src/lib/agent-index.ts`.
+
+The skill for coding agents is `src/skills/assembly-engine/SKILL.md`. The build packs it with the copies of the language, recipe and command pages, and lists it in `/.well-known/agent-skills/index.json`. Its last two lists of rules are also in the `AGENTS.md` of the guide "Work with an agent", and `pnpm check:site` stops when the two differ.
+
+nginx answers `Accept: text/markdown` with a page's copy. `tests/agents.spec.ts` tests that only against the container or QA, since the preview server ignores the header.
 
 ## Glossary and search
 

@@ -83,6 +83,7 @@ export const commandNotes: CommandNotes[] = [
     example: 'ae render <plan> --assets <archive> --view iso --image after',
     notes: [
       'The `top` and `iso` views always exist. A `view` block in your design adds another. `--orbit`, `--tilt`, `--distance`, and `--shift` move the camera, and never replace the picture from the view’s own position.',
+      '`iso` looks from the southeast. `--orbit 45` faces the south side, 135 the west, 225 the north, and 315 the east.',
       'A view that can’t be drawn is recorded as a finding, and the command still exits with status 0.',
     ],
   },
@@ -97,6 +98,7 @@ export const commandNotes: CommandNotes[] = [
     notes: [
       'You can shorten the plan’s id to any prefix that matches only one plan.',
       'A server that `servers.json` doesn’t mark as a sandbox needs a review first. Record one with `ae receipt note`.',
+      'If someone changed a block in the plan’s way since your snapshot, the apply stops with `AE6007` and the cause `expectation_failed`, and puts back anything it had written. Fetch a new snapshot, plan again, and apply that plan. A plan that has errors or is out of date is refused with `AE5002` before anything is sent.',
     ],
   },
   {

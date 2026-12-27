@@ -61,13 +61,15 @@ Now the design can forget about it. Delete `porch` from the file. The next plan 
 </Step>
 </Steps>
 
+If you’ve already deleted the element, write it again with the same name and box, and start from the first step. A new snapshot lets the plan see what’s still there.
+
 If the porch had replaced part of the ground, you’ll have a hole. Fill it with the block that used to be there instead of air. If something rested on the porch, the plan tells you. For a part of your own design it’s the warning [AE4091](/docs/latest/reference/findings/ae4091/), and for anything else it’s the error [AE4090](/docs/latest/reference/findings/ae4090/).
 
 This also works for part of an element. Write a box of air after it in the same file, as you would for [a doorway](/docs/latest/guides/recipes/doorways-and-windows/). In that case, leave the air in the design. If you delete it, the next plan fills the gap again.
 
 ## Roll it back
 
-A <Term>rollback</Term> restores what was there before, down to the last flower. It takes back everything in one apply, though, so it fits best when the part you regret went in by itself.
+A <Term>rollback</Term> restores what was there before, down to the last flower. It takes back everything in one apply, and you can’t roll back only a part, so it fits best when the piece you regret went in by itself. For anything smaller, use air.
 
 <Files>
 <File name="Terminal">
@@ -78,6 +80,8 @@ ae rollback <receipt> --servers ../servers.json --server sandbox
 
 </File>
 </Files>
+
+A server that isn’t marked as a sandbox needs [a review of the rollback](/docs/latest/reference/commands/receipt-note/) first.
 
 Delete the element from the design as well, or the next plan builds it again.
 

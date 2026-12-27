@@ -37,7 +37,7 @@ Values are words or whole numbers, without quotes. One `cells` block has one sta
 
 ## Lock the vanilla block pack
 
-The engine doesn’t know by itself how fences join or stairs turn corners. Those rules are in the vanilla block pack, which comes with `ae` but isn’t part of a site until you add it. Do that once, from the site’s folder. It writes the pack into `ae.lock`.
+The engine doesn’t know by itself how fences join or stairs turn corners. Those rules are in the vanilla block pack, which comes with `ae` but isn’t part of a site until you add it. Do that once, from the site’s folder. It writes the pack into `ae.lock`, so if you see `vanilla_1_20_1` in there, your site already has it.
 
 <Files>
 <File name="Terminal">
@@ -75,7 +75,7 @@ You can also get past [AE5271](/docs/latest/reference/findings/ae5271/) by writi
 | Stairs | The way you’d walk to climb them. The tall side is on that side. |
 | Doors | The way you’d walk to go in from outside. A closed door sits on the edge nearest to you. |
 | Fence gates | The way you’d walk through. The opposite direction looks the same while it’s closed. |
-| Wall torches, ladders | Away from the wall they’re on. |
+| Wall torches, ladders | Away from the wall they’re on. A torch on a wall is its own block, `minecraft:wall_torch`. |
 
 </Table>
 

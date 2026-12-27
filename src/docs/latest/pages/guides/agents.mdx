@@ -67,6 +67,38 @@ A folder boundary only helps if the agent respects it. If your agent has a setti
 </Step>
 <Step>
 
+### Give it the documentation
+
+An agent that has never seen a `.ae` file will guess at the language, so give it the reference. The `assembly-engine` skill has the whole language, the recipes, and every command as plain text, and works without a network. Agents that support [Agent Skills](https://agentskills.io) load it when they need it. Run this from the site folder:
+
+<Files>
+<File name="Codex and others">
+
+```console
+curl -O https://assemblyengine.org/.well-known/agent-skills/assembly-engine.zip
+mkdir -p .agents/skills
+unzip assembly-engine.zip -d .agents/skills/assembly-engine
+rm assembly-engine.zip
+```
+
+</File>
+<File name="Claude Code">
+
+```console
+curl -O https://assemblyengine.org/.well-known/agent-skills/assembly-engine.zip
+mkdir -p .claude/skills
+unzip assembly-engine.zip -d .claude/skills/assembly-engine
+rm assembly-engine.zip
+```
+
+</File>
+</Files>
+
+If yours doesn’t support skills, skip this step. The instructions in the next one tell it where the documentation is. [What agents can read](#what-agents-can-read) lists the other ways in.
+
+</Step>
+<Step>
+
 ### Add the instructions
 
 Save this file in the site folder under the name your agent reads. Many read `AGENTS.md`. Replace the two hashes with your own: they’re the file names in `.ae/snapshots` and `.ae/registry`, and the first six characters are enough.
@@ -81,6 +113,7 @@ The .ae files here describe a Minecraft build. You write them and make plans.
 A person looks at the plans and applies them.
 
 ## Learn the language
+- Use the assembly-engine skill if you have it. It holds the language reference.
 - Index of the documentation: https://assemblyengine.org/llms.txt
 - Every documentation page has a Markdown copy at the same address plus .md.
 - Look up a finding with: ae explain <code>
@@ -324,6 +357,24 @@ The [findings reference](/docs/latest/reference/findings/) has a page for each c
 Taking an element out of a design leaves its blocks standing in the world. The site stops keeping track of them, and `findings` is empty, so nothing warns you.
 
 To remove a wall you’ve already applied, change its block to `minecraft:air` and apply that. Then delete the element. An agent will often skip straight to deleting, which is why the instructions spell it out.
+
+## What agents can read
+
+This documentation is written for people, and agents get the same pages in a form that costs them less to read. If your agent asks for an address, give it one of these.
+
+<Table label="Addresses for agents" cols="40-60">
+
+| Address | What it is |
+| --- | --- |
+| [`/llms.txt`](https://assemblyengine.org/llms.txt) | Every page with a line about it, and the few facts to know first. Start here. |
+| Any page with `.md` in place of the last slash | That page as Markdown. The link at the foot of each page opens it. |
+| [`findings.json`](https://assemblyengine.org/docs/latest/findings.json) | Every finding, with its causes and its fix, for a script or a tool. |
+| [`commands.json`](https://assemblyengine.org/docs/latest/commands.json) | Every command, with its arguments and options. |
+| [`/.well-known/agent-skills/index.json`](https://assemblyengine.org/.well-known/agent-skills/index.json) | The skill, for tools that look for skills on a website. |
+
+</Table>
+
+An agent that asks for Markdown with the header `Accept: text/markdown` gets it at a page’s ordinary address too, so you can paste a link from your browser.
 
 ## What stays with you
 

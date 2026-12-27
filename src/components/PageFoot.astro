@@ -1,5 +1,5 @@
 ---
-/** Under a page: a way to say it wasn't clear, and to edit it. Both open GitHub, and only when clicked. */
+/** Under a page: a way to say it wasn't clear, its Markdown copy, and a way to edit it. */
 import { siteRepository } from '../data/site';
 import { docLabel, docUrl, type Doc } from '../lib/docs';
 import { versionName } from '../lib/versions';
@@ -30,7 +30,10 @@ const edit = doc.written && `${siteRepository}/edit/main/src/docs/${doc.version.
 
 <aside class="panel" aria-label="About this page" data-pagefind-ignore>
   <p>Was this page clear? <a href={report.href}>Tell us what wasn’t</a></p>
-  {edit && <a href={edit}>Edit this page</a>}
+  <p>
+    <a href={`${doc.version.base}${doc.id}.md`}>Read as Markdown</a>
+    {edit && <a href={edit}>Edit this page</a>}
+  </p>
 </aside>
 
 <style>
@@ -48,7 +51,7 @@ const edit = doc.written && `${siteRepository}/edit/main/src/docs/${doc.version.
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    column-gap: 10px;
+    column-gap: 20px;
   }
   a {
     display: inline-flex;
