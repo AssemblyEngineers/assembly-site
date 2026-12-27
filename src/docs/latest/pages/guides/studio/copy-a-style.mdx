@@ -16,11 +16,11 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="0309c72c" />
+<Unreleased extension="Urban Infrastructure" at="26047a1e" />
 
 Copy style looks at a bridge in the world and writes a [kit](/docs/latest/reference/language/kits/) and a [bridge type](/docs/latest/guides/design-a-bridge/) from it. It works on a bridge that somebody built by hand, too. The original stays as it is.
 
-It reads straight bridges that run along X or Z. On a bridge that bends or slants, it reads one straight part of at least 12 blocks and tells you which. It doesn’t copy walls or tunnels yet.
+It reads straight bridges that run along X or Z, and are level or climb evenly from one end to the other. A bridge that goes up and comes down again copies badly for now. On a bridge that bends or slants, it reads one straight part of at least 12 blocks and tells you which. It doesn’t copy walls or tunnels yet.
 
 <Steps>
 <Step>
@@ -43,7 +43,7 @@ Press **Copy style**.
 
 ## Put a box around the bridge
 
-Click two opposite corners on the ground, then drag up or down to set the height. The box starts only a few blocks below your clicks, so it can miss the feet of a tall bridge. If it does, type the first corner instead: X, Y, and Z of the lowest corner, and then the width, length, and height.
+Click two opposite corners on the ground, then drag up or down to set the height. Make it reach the ground at both ends of the bridge. The legs in between can go deeper than the box, because Studio follows them down by itself. To set the box exactly, type the first corner: X, Y, and Z of the lowest corner, and then the width, length, and height.
 
 Leave other builds out of the box. Studio reads the world snapshot named at the top of the window, so the bridge has to be in it.
 
@@ -56,7 +56,7 @@ Check the size on the card and press **Run survey**.
 
 The **Review** pane lists the new kit and the new type. Before you accept them:
 
-1. Open **Details** and read the notes. They count the blocks that the copy leaves out, adds, or swaps, and say where some of them are.
+1. Open **Details** and read the notes. Look for the line “the type draws 1101 of the 1109 blocks found as they are”. If the two numbers are far apart, the copy won’t look like the original. The lines after it say what’s missing, and where.
 2. Press **Open kit** to see the deck and its blocks. You can’t edit the kit until you accept it.
 
 The notes start like this one, for a bridge on tall legs:
@@ -104,9 +104,26 @@ Studio never changes the width for you. To keep your own, select the bridge once
 
 ## What it leaves out
 
-- Lamps don’t come along on a new bridge. A lamp that repeats goes into the kit as a part, and you [place it with **Fixtures**](/docs/latest/guides/studio/build-a-bridge/#add-lamps).
+- Lamps don’t come along on a new bridge, but you can [put them back](#put-the-lamps-back). A lamp that stands at every support is the exception. It counts as part of the support.
 - Signs, barrels, beds, and other blocks that hold data are left out, and so are rails on the deck.
 - Stone, andesite, sandstone, logs, and leaves also occur in nature, so they’re taken for ground. A bridge built mostly of them copies badly or not at all. Stone bricks and planks are fine.
+
+## Put the lamps back
+
+A lamp that repeats goes into the kit as a part, and its places go into the type as a slot. The notes name both, usually `lamp`. Write a `fixtures` for it once the new bridge is solved:
+
+```ae
+fixtures north_lamps {
+  carries = north_bridge
+  kit = "kits/style_1.aekit"
+  slot = lamp
+  part = lamp
+}
+```
+
+Name the copied kit here too. Leave out `every`, because the slot already has the right places. If you use **Fixtures** in Studio, it writes `every = 8`, so delete that line, or most of the lamps can go missing.
+
+Lamps with an arm come as two parts, `lamp` and `lamp_2`, one for each side. Write two `fixtures`, one with `slot = lamp_left` and `part = lamp`, the other with `slot = lamp_2_right` and `part = lamp_2`. If the arms point away from the road, swap left and right.
 
 ## When it stops
 
@@ -119,7 +136,8 @@ If it can’t make a type that stands up, it stops and saves nothing. The messag
 | A kit of this site cannot hold the block fixturemod:lattice_railing at (6, 6, 14). A block that joins its neighbors needs a block pack that says how. | Add a block pack that knows this block. The Vanilla pack knows Minecraft’s own fences and stairs. |
 | Nothing built stands in the box: it holds only air, water, ground and what grows. | Check where the box is, and that the bridge is in the snapshot. |
 | Copy style reads bridges along x or z so far, and no stretch of this deck that runs so is 12 blocks long. It leaves such a line on a slant or a bend. | Pick a bridge with a longer straight part. |
-| The box holds what looks like a wall. Copy style copies only bridges so far. If it is a bridge, say kind = bridge. | Studio has no field for `kind` yet, so this one can’t be copied there. |
+| The box holds what looks like a wall. Copy style copies only bridges so far. | If you meant a bridge, draw the box around it alone, with its deck and its supports. |
+| The layer that can be walked lies on the ground, so it is no bridge. | The box is around a road or a terrace. Draw it around the bridge. |
 | An element is already named arch. | Pick another name. |
 | Accept or reject the proposed style first. | An earlier style still waits in **Review**. |
 

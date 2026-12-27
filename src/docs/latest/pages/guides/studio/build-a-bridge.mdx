@@ -15,7 +15,7 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="0309c72c" />
+<Unreleased extension="Urban Infrastructure" at="26047a1e" />
 
 You click two points, one on each bank. Urban Infrastructure works out the piers, and Studio shows you where each one stands.
 
@@ -109,7 +109,7 @@ fixtures fixtures_1 {
 }
 ```
 
-Solve and accept the lamps like the bridge. A bridge with `type = std_truss` has no parapet, so write `slot = chord` there.
+Solve and accept the lamps like the bridge. A bridge with `type = std_truss` has no parapet, so write `slot = chord` there. If the bridge’s type gives the slot a `spacing` of its own, delete `every`.
 
 ## Draw a wall or a tunnel
 

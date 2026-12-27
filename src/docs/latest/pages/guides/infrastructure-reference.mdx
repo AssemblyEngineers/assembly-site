@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="0309c72c" />
+<Unreleased extension="Urban Infrastructure" at="26047a1e" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -282,8 +282,13 @@ Give each one a `section` or a `part`.
 | `across`, `up` | Moves it outward and up. | `0` and `0` |
 | `every` | Draws it only this far apart. | Every station |
 | `long` | How many stations each one covers, with `every`. | `1` |
+| `spacing` | How `every` is laid out. `even` fits the bridge, with one at each end. `fixed` keeps `every` exact. | `even` |
+| `start` | The station of the first one, with `spacing = fixed`. | `0` |
+| `into_deck` | `yes` lets it replace the lower blocks of the deck, for a beam that reaches up into it. The surface stays. Only for bridges. | `no` |
 
 </Table>
+
+To keep a drawing on the supports, give both the same `every`, `spacing`, `start`, and `long`. Write `long` on both, because a support’s default is `2`.
 
 ### Slots
 
@@ -295,10 +300,14 @@ Give each one a `section` or a `part`.
 | `follows` | The guide or support it runs along. | Required |
 | `across`, `up` | Moves it outward and up. `up = 1` is on top. | `0` and `0` |
 | `every` | How far apart its places are. | `1` |
+| `spacing` | How `every` is laid out, as for a section. | Counts from the start of the line |
+| `start` | The station of the first place, with `spacing = fixed`. | `0` |
 
 </Table>
 
 A slot on both sides makes two, such as `parapet_left` and `parapet_right`. Name either one, or write `parapet` for both.
+
+If a slot has `spacing`, leave `every` out of the `fixtures` that use it. They then take every place. With `every = 8`, they only take the places that are also a multiple of 8.
 
 ## wall_type
 
