@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="f2246b8d" />
+<Unreleased extension="Urban Infrastructure" at="76f7d90b" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -264,6 +264,35 @@ bridge hill_turn {
 A bridge can climb and turn at once. The steepest climb is 1 block in 6, and `max_grade` changes that. `max_grade = 1/4` is steep, but people can still walk up it.
 
 The legs keep their size in a bend and on a slant. They stay square to the blocks of the world, and don’t turn with the bridge. Where there’s no room for that, such as for a pier as wide as a slanted deck, they follow the line and get a stepped outline.
+
+## Light a street
+
+`fixtures` can follow a road, too. Say how far from the middle the lamps stand:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road high_street {
+  line = [[44, 66, 145], [86, 66, 145]]
+  width = 13
+  type = std_street
+}
+
+fixtures street_lamps {
+  carries = high_street
+  side = both
+  offset = 5
+  part = lamp_single
+  every = 12
+  faces = road
+}
+```
+
+</File>
+</Files>
+
+These stand on the sidewalks and face the lanes. A place in a lane is skipped, and the solve says so.
 
 ## Cross a road or a tunnel
 

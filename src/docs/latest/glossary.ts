@@ -381,9 +381,9 @@ export const glossary: Term[] = [
   // Bridges, walls, tunnels, and roads
   {
     name: 'structure type',
-    aka: ['bridge type', 'wall type', 'tunnel type'],
+    aka: ['bridge type', 'wall type', 'tunnel type', 'lock type'],
     group: 'ground',
-    text: 'The shape of a bridge, wall, or tunnel, written as an element in a design file. A kit gives it its blocks.',
+    text: 'The shape of a bridge, wall, tunnel, or lock, written as an element in a design file. A kit gives it its blocks.',
     pages: ['guides/design-a-bridge', 'guides/infrastructure-reference'],
   },
   {

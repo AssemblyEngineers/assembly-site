@@ -16,6 +16,8 @@ const pages = [
   '/docs/latest/guides/design-a-bridge/',
   '/docs/latest/guides/walls-and-tunnels/',
   '/docs/latest/guides/infrastructure-reference/',
+  '/docs/latest/guides/locks/',
+  '/docs/latest/extensions/urban-infrastructure/',
   '/docs/latest/guides/roads/',
   '/docs/latest/guides/join-roads/',
   '/docs/latest/guides/junctions/',

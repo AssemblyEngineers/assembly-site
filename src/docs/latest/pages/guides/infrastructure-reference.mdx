@@ -1,19 +1,19 @@
 ---
 title: Infrastructure elements
-description: Every setting of bridges, walls, tunnels, and fixtures, and every field of the types that shape them.
+description: Every setting of bridges, walls, tunnels, locks, and fixtures, and every field of the types that shape them.
 summary: Every setting and its default
 section: guides
 group: Bridges, walls, and tunnels
-order: 4
+order: 5
 facts:
   - { label: Written for, value: Urban Infrastructure }
-  - { label: Elements, value: 'Four that build, three types' }
+  - { label: Elements, value: 'Five that build, four types' }
 ---
 
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="f2246b8d" />
+<Unreleased extension="Urban Infrastructure" at="76f7d90b" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -88,11 +88,33 @@ The default type is `std_retaining`.
 | --- | --- | --- |
 | `clear_width` | The space between the walls, up to 65. | Required with `path`, unless the type has it |
 | `min_cover` | The least solid ground above the roof. | The type’s |
-| `crosses` | Elements the tunnel passes under. | None |
+| `crosses` | [Roads the tunnel passes under](/docs/latest/guides/walls-and-tunnels/#under-a-street). | None |
 
 </Table>
 
 The default type is `std_bored`.
+
+## lock
+
+A chamber [between two levels of water](/docs/latest/guides/locks/).
+
+<Table label="Settings of lock" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `path` | Two points, one at the upper water and one at the lower, in either order. | Required |
+| `upper`, `lower` | The `water_body` at each end. | The water in the world |
+| `clear_width` | The water between the walls, from 1 to 64 blocks. | The type’s |
+| `chamber` | The level inside, `lower` or `upper`. | `lower` |
+| `gates` | `solid`, or `none` to leave both openings free. | `solid` |
+| `type` | The sizes, a `lock_type`. | `std_lock` |
+| `kit` | The blocks. | Plain stone |
+| `section` | A drawing in the kit to take the blocks from. | `lock` |
+| `keep` | Boxes that nothing may be built in. | None |
+
+</Table>
+
+Its slots are `upper_gate` and `lower_gate`.
 
 ## fixtures
 
@@ -335,3 +357,19 @@ It also takes `guides`, `points`, `supports`, `braces`, `sections`, and `slots`.
 It also takes `guides`, `points`, `braces`, `sections`, and `slots`. For a tunnel, the `base` of a guide is `floor` or `crown`, and guides have no `over`.
 
 You can write `portal`, `portal_form`, `portal_up`, `portal_out`, `portal_section`, and `portal_long` too, but portals aren’t built yet.
+
+## lock_type
+
+<Table label="Fields of lock_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `clear_width` | The water between the walls. | `5` |
+| `gate_thick` | How thick each gate is, along the path. | `1` |
+| `thick` | How thick the walls are. | `2` |
+| `margin` | How far walls and gates stand above the upper water. | `1` |
+| `bearing` | What the walls go down to, `rock` or `ground`. | `rock` |
+
+</Table>
+
+The blocks come from the `lock` section of the kit. A kit of your own needs one too: a wall beside a middle column, with the floor, the sill, and the gate above each other in the middle.
