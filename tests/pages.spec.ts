@@ -22,6 +22,7 @@ const pages = [
   '/docs/latest/guides/roads-reference/',
   '/docs/latest/guides/studio/build-a-bridge/',
   '/docs/latest/guides/studio/copy-a-style/',
+  '/docs/latest/guides/studio/street-grid/',
   '/docs/latest/concepts/how-plans-work/',
   '/docs/latest/concepts/glossary/',
   '/docs/latest/extensions/inside-an-extension/',
