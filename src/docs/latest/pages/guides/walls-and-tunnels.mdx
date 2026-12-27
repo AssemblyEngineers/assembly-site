@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="c5123be9" />
+<Unreleased extension="Urban Infrastructure" at="2c06c2ae" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -90,7 +90,7 @@ If you delete the wall from the design, its blocks stay in the world and go on h
 
 ## Tunnels
 
-<PlanViewer name="infra-tunnel" alt="A grassy hill with a steep stone face at the end, and the square mouth of a tunnel in it." open="tunnel.ae" />
+<PlanViewer name="infra-tunnel" alt="A grassy hill with a steep stone face at the end. A square tunnel mouth stands in it, framed by a low stone wall." open="tunnel.ae" />
 
 The path is the floor you walk on, and `clear_width` is the space between the walls. This one bends twice on its way through the hill. It gets a lining, a rib every 6 blocks, and a lamp in the roof every 8.
 
@@ -101,18 +101,45 @@ The summary of a solve says how much ground is left above the roof, and where it
 
 ```text
 A bored tunnel of std_bored, 105 blocks long. The least cover is 4 blocks, at station 0, [28, 79, 8].
+The near portal stands at station 0 of the line.
+The far portal stands at station 104 of the line.
 ```
 
 </File>
 </Files>
 
-A tunnel needs at least 2 blocks of solid ground above its roof, all the way along. With 7 blocks of clear height and a roof two thick, the ground has to be at least 11 blocks above the floor. That includes both ends, so start and stop at a steep face. A gentle slope is too thin near the mouth.
+A tunnel needs at least 2 blocks of solid ground above its roof. With 7 blocks of clear height and a roof two thick, that makes 11 blocks from the floor to the top of the ground. Where the hill is lower at an end of your path, the tunnel starts further in.
 
 Caves are fine. The lining runs straight through one of up to 32 blocks as a tube.
 
+### Dig the way in
+
+Each open end gets a portal, a wall that frames the mouth. You don’t say where. The solve finds the first place with enough ground above it, puts the portal there, and leaves the rest of your path open. An earthwork digs that part out:
+
+<PlanViewer name="infra-portal" alt="A wooded hillside with a cutting dug into it. At its end, a stone wall frames the square mouth of a tunnel." open="tunnel.ae" />
+
+This path starts on the meadow, and the portal stands 22 stations in. The other end stops inside the hill, so it gets no portal. If your path starts at a steep face, as in the first tunnel, there’s nothing to dig and you don’t need the earthwork.
+
+The earthwork needs three things to fit:
+
+- One area over the whole hill. Ground at the edge of an area stays as it is, so two areas that meet inside a hill get in each other’s way.
+- `cut_slope` and `fill_slope` at least as steep as the hill. They start at 1/3, which is gentle. This hill needs 2.
+- Room beside the cutting. At a slope of 1/3, its sides need three columns for each block they climb. At a slope of 2, one column climbs two blocks.
+
+If something you built stands in the part to dig, the tunnel leaves it alone. The type decides [what the portal looks like](/docs/latest/guides/infrastructure-reference/#tunnel_type).
+
+### Move a tunnel
+
+If you move or shorten a tunnel that’s already built, even by a block or two, the solve can stop. For now, it can’t tell what the hill looked like before you dug into it. Go around that in two steps:
+
+1. Move the tunnel well away from the old cutting, and add an area for the earthwork there. Keep the old area, so the hill gets filled in again. Solve, plan, and apply.
+2. Move the tunnel to where you want it. Solve, plan, and apply once more.
+
+Some small moves go through but leave part of the old cutting open, mostly on bare stone. Look over the slopes in the plan before you apply it.
+
 ### Under a street
 
-For a passage that’s too shallow to bore, use `std_covered`. It builds a box in the ground, and an earthwork puts the ground back over it:
+For a passage that’s too shallow to bore, use `std_covered`. It builds a box in the ground, from one end of your path to the other, and an earthwork puts the ground back over it:
 
 <Files>
 <File name="tunnel.ae">
@@ -176,10 +203,6 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 
 `ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This site writes an element of Earthworks itself, so `uses` names it too.
 
-<Callout tone="careful" title="Tunnels end flush for now.">
-  There’s no portal yet. The lining stops at the end of the path, and digging the way in is up to you.
-</Callout>
-
 ## When a solve stops
 
 <Table label="Reasons a wall or tunnel stops, and what to change" cols="56-44">
@@ -190,6 +213,9 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 | The tunnel tunnel_1 runs through a void for 43 stations, from station 0 to 42, and max_void of std_bored is 32. | Go deeper if the path is near the surface. If it’s a real cave, go around it, or raise `max_void`. |
 | The top of wall_1 would step 10 blocks down from station 69 to station 70, and max_step is 1. | End the wall where the slope ends. |
 | The tunnel underpass would not pass under high_street: its roadway is at [122, 66, 73], no higher than the tunnel. | Go deeper. |
+| The ground at 50, 84, 19 was cut or filled for the last build of this tunnel, so the hill that it now has to go by can’t be read. | [Move it in two steps](#move-a-tunnel). |
+| The slopes cannot meet here. | Make the earthwork’s area wider, or its slopes steeper. |
+| The terrain exceeds the Fill slope of 2. | The hill is steeper than the earthwork’s slopes. Raise `cut_slope` and `fill_slope`. |
 | The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
 | The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
 | The start of the wall valley_dam is open: [105, 69, 177] past it holds minecraft:air. | Run the path further into the bank, or write the lower `water_level` that it suggests. |

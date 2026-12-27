@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="c5123be9" />
+<Unreleased extension="Urban Infrastructure" at="2c06c2ae" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -351,12 +351,20 @@ It also takes `guides`, `points`, `supports`, `braces`, `sections`, and `slots`.
 | `max_void` | The longest cave it may run through. | `32` |
 | `rib` | What the ribs are made of. | None |
 | `rib_every`, `rib_long` | How far apart the ribs are, and how thick. | `6` and `1` |
+| `portal` | What the portals are made of. | Same as the lining |
+| `portal_form` | `headwall` is a wall across the mouth. `collar` is a ring around it, one block longer than the tunnel. `flush` builds nothing. | `headwall` |
+| `portal_up` | How far it stands above the roof. | `2` |
+| `portal_out` | How far it reaches past the lining on each side. | `3` |
+| `portal_section` | A drawing in the kit to use instead of the four above. | None |
+| `portal_long` | How many stations deep that drawing is. | `1` |
 
 </Table>
 
 It also takes `guides`, `points`, `braces`, `sections`, and `slots`. For a tunnel, the `base` of a guide is `floor` or `crown`, and guides have no `over`.
 
-You can write `portal`, `portal_form`, `portal_up`, `portal_out`, `portal_section`, and `portal_long` too, but portals aren’t built yet.
+With `portal_form = flush`, leave `portal`, `portal_up`, and `portal_out` out.
+
+Two tunnels side by side need room for their portals. With `std_bored` and a clear width of 5, put their paths 13 blocks apart.
 
 ## lock_type
 
