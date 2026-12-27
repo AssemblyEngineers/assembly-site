@@ -76,6 +76,8 @@ ae component add --file earthworks-<version>.jar
 </File>
 </Files>
 
+If your site uses Urban Infrastructure or Roadways, stay on 0.1.4 for now.
+
 Going from 0.1.4 to 0.1.5, you keep the ground you’ve already accepted and don’t have to solve it again. Three things are different:
 
 - Version 0.1.5 needs an engine with [authoring API 0.2.10](/docs/latest/extensions/what-changed/#authoring-api-0210) or newer. On an older one, nothing on the site can be solved.
@@ -339,9 +341,12 @@ For a new building, you can avoid all this with two sites: one for the ground, a
 
 ### Grass under a road
 
-The game turns grass to dirt when a solid block covers it. That happens under a road on raised ground, and `ae plan` then says the earthwork is stale. Run `ae solve --stale` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
+The game turns grass to dirt when a solid block covers it. That happens under a road on raised ground, and `ae plan` then says the earthwork is stale. What you do next depends on your version of Earthworks:
 
-Before 0.1.5, the solve stopped here. We tried the new version on copies of a world where we changed the grass to dirt by hand, not on a running server.
+- With 0.1.5, run `ae solve --stale` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
+- With 0.1.4, which Roadways needs for now, that solve stops with “This block changed since the Saved solution was accepted.” Let go of the earthwork, with the three steps above.
+
+We tried both on copies of a world where we changed the grass to dirt by hand, not on a running server.
 
 ## When it refuses
 

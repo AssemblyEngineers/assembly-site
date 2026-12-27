@@ -31,14 +31,14 @@ Over water or a deep dip, a road needs a [bridge to carry it](#cross-water). You
 
 ## Add it to your site
 
-Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1:
+Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use version 0.1.4 of Earthworks for now:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-<version>.jar \
+  --file earthworks-0.1.4.jar \
   --file urban_infrastructure-<version>.jar \
   --file roadways-<version>.jar
 ```
@@ -227,7 +227,7 @@ The road cannot replace minecraft:air
 
 To get out, [roll back](/docs/latest/reference/commands/rollback/) the plan of that change if you’ve applied it, and fetch a new snapshot. Then undo your edit and put `data/` back the way it was before it.
 
-You can [take the street out](#move-it-or-take-it-out) and lay it again. On raised ground, the earthwork can ask for a new solve after a while, because the game turns [the grass under the road](/docs/latest/guides/earthworks/#grass-under-a-road) to dirt.
+You can [take the street out](#move-it-or-take-it-out) and lay it again. On raised ground, the earthwork can get stuck after a while, because the game turns [the grass under the road](/docs/latest/guides/earthworks/#grass-under-a-road) to dirt.
 
 ## Types that come with it
 
