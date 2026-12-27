@@ -6,8 +6,8 @@ section: extensions
 group: Share it
 order: 2
 facts:
-  - { label: Authoring API, value: 0.2.11 }
-  - { label: Extension API, value: 0.5.25 }
+  - { label: Authoring API, value: 0.2.12 }
+  - { label: Extension API, value: 0.5.26 }
   - { label: Studio API, value: 2.2.1 }
   - { label: Published on, value: GitHub Packages }
 ---
@@ -64,8 +64,28 @@ An engine or a Studio that’s too old for your extension fails in a different p
 The last one is easy to miss, because everything works on your own newer engine. Check your calls against this page before you share the jar.
 
 <Callout tone="careful" title="ae --version doesn’t show the API versions.">
-  It says `ae 0.5.0` on the engines of authoring API 0.2.7 to 0.2.11 alike. Tell people which release your extension needs.
+  It says `ae 0.5.0` on the engines of authoring API 0.2.7 to 0.2.12 alike. Tell people which release your extension needs.
 </Callout>
+
+## Authoring API 0.2.12
+
+December 27, 2026. Works with extension API 0.5.26.
+
+- `Problem.firstBlocks` tells a solver [what stood in a place before the design built there](/docs/latest/extensions/write-a-solver/#find-out-what-was-there-before).
+
+Extensions that are already built keep working. A test class that implements `Problem` still compiles, but its `firstBlocks` throws until you write one.
+
+## Extension API 0.5.26
+
+December 27, 2026.
+
+- `Registry.takeOut` says [how your elements are taken out](/docs/latest/extensions/members-and-settings/#take-an-element-out), so that nobody deletes one that’s still standing. A plan then stops with [AE5009](/docs/latest/reference/findings/ae5009/).
+
+The block pack for Minecraft 1.20.1 changed with this engine. It no longer compares whether grass, mycelium, and podzol are snowy, which used to stop some plans on snowy ground with `AE6007`. A site gets this when it locks the new pack:
+
+- Delete the `vanilla_1_20_1` line from `ae.lock`, add the new pack with `ae component add`, and plan again.
+- If a block pack of your own describes one of those three blocks, take that part out first. Otherwise the two can’t be locked together, and you get [AE8011](/docs/latest/reference/findings/ae8011/).
+- Plans that you applied with the old pack still compare it when you check them or roll them back.
 
 ## Authoring API 0.2.11
 

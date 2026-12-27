@@ -20,7 +20,7 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="d8a79d88" />
+<Unreleased extension="Roadways" at="b7210da2" />
 
 Street grid fills a box with streets that cross each other. You draw the box, look at what it proposes, and accept it:
 
@@ -122,11 +122,14 @@ If the grid can’t work, it proposes nothing and says why. **Show** takes you t
 
 | What it says | What to change |
 | --- | --- |
-| The box is too small for two streets at spacing_z. | Draw a bigger box, or make the spacing along Z smaller. |
-| Increase spacing_x so parallel streets do not overlap. | The streets are wider than the space between their middles. |
-| The ground is too steep for a common level within max_cut and max_fill. The low ground at … conflicts with the high ground at … | Draw a smaller box on flatter land, or [raise the limits](/docs/latest/guides/roads/#climb-a-hill) and add an earthwork. If it ends in “in the box’s height range”, the box doesn’t reach the ground. |
+| The box is too small for two streets at Spacing along Z (spacing_z). | Draw a bigger box, or make the spacing along Z smaller. |
+| Increase Spacing along X (spacing_x) so parallel streets do not overlap. | The streets are wider than the space between their middles. |
+| The ground is too steep for a common level within Maximum cut (max_cut) and Maximum fill (max_fill). The low ground at (44, 69, 39) conflicts with the high ground at (49, 84, 20). | Draw a smaller box on flatter land, or [raise the limits](/docs/latest/guides/roads/#climb-a-hill) and add an earthwork. |
+| Lower the bottom of the box to y 72 or below to stay within Maximum fill (max_fill) over the ground at (44, 66, 124). | The box doesn’t reach down to the ground. Use the number it gives. |
+| Raise the top of the box to y 58 or higher to stay within Maximum cut (max_cut) for the ground at (44, 66, 124). | The box ends below the ground. Use the number it gives. |
 | Keep the street grid box inside the site. | Draw it again, or make `bounds` in `site.ae` bigger. |
 | The name town_x_1 is taken. Choose another prefix. | Each grid needs its own prefix. |
+| Shorten the prefix so each solved filename fits in 255 bytes. | Your prefix is more than about 240 letters long. |
 
 </Table>
 
@@ -137,4 +140,4 @@ Street town_x_1 crosses water or has no bearing ground at x 62, z 108.
 It needs a bridge.
 ```
 
-Such a street stops when you solve it. End it at the bank and [carry on with a bridge](/docs/latest/guides/roads/#cross-water), or delete it.
+[Add a bridge that carries it](/docs/latest/guides/roads/#cross-water), or delete the street.

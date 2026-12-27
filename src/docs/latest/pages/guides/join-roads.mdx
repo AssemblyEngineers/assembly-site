@@ -12,11 +12,13 @@ facts:
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="d8a79d88" />
+<Unreleased extension="Roadways" at="b7210da2" />
 
 Roads that touch at the same height join by themselves. Neither one has to name the other, and they can be in different files. For rounded corners, crosswalks, or a roundabout, [add a junction](/docs/latest/guides/junctions/).
 
@@ -48,13 +50,40 @@ So a lane always gets through a curb. A `std_path` doesn’t. It ends at the sid
 | --- | --- |
 | 0 or 1 block | They join. |
 | 2 blocks, up to `clear_over_road` | The solve stops, and says how far to raise or lower one of them. |
-| More than that | One passes over the other. |
+| More than that | One passes over the other, [on a bridge](#pass-over). |
 
 </Table>
 
-`clear_over_road` is 4 unless you [change it](/docs/latest/guides/roads-reference/#settings-for-the-whole-site). A raised sidewalk on the lower road needs its own room on top of that.
+`clear_over_road` is 4 unless you [change it](/docs/latest/guides/roads-reference/#settings-for-the-whole-site). A raised sidewalk or a railing on the lower road needs its own room on top of that.
 
-A road can’t hold itself up over another one. Take it across on a [bridge, and name the lower road in its `crosses`](/docs/latest/guides/infrastructure/#cross-a-road-or-a-tunnel).
+### Pass over
+
+The upper road needs a bridge to hold it up. The bridge carries one road and crosses the other, and keeps its supports out of the way:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road high_street {
+  line = [[44, 66, 145], [86, 66, 145]]
+  width = 13
+  type = std_street
+}
+
+road flyover {
+  line = [[65, 73, 124], [65, 73, 166]]
+  width = 7
+  type = std_lane
+}
+
+bridge flyover_bridge {
+  carries = flyover
+  crosses = [high_street]
+}
+```
+
+</File>
+</Files>
 
 ## Change the width
 
@@ -68,15 +97,13 @@ Both roads need the same X, Y, and Z at that point. If they meet at an angle or 
 
 You can do it at both ends. A short, wide road between two narrow ones makes room for a turn lane.
 
-<Callout title="Lanes need somewhere to go.">A `std_lane` can’t narrow straight into a `std_path` yet, because the solve wants every lane to lead to another lane. A path can continue as a path of another width.</Callout>
+A lane can also end at a path. Give a `std_lane` and a `std_path` the same end point, and people walk on where the cars stop. The two surfaces can’t be more than a block apart in height there, and a raised curb in between closes the way. A path can continue as a path of another width, too.
 
 ## Change roads that are built
 
 Move the line, then solve, accept, and apply as usual. If you move the lane along the street, the old mouth closes and a new one opens. The street puts its own sidewalk back.
 
 You can add a lane to a street that’s already built, too. Grass and flowers that grew under the sidewalk stay away from the lane, and come back when you take the roads out.
-
-<Callout tone="careful" title="In tall grass, don’t stop halfway.">Two-block tall grass along a street with raised sidewalks needs a little care. Design the lane together with the street, or build the street before you add the lane. If you accept the street but add the lane before you build it, the solve stops with “Only high_street can restore this layer.” Take the lane out, build the street, and add the lane again.</Callout>
 
 When you accept a change to a road that others touch, solve again until nothing is left to solve. The review also tells you if a neighbor needs another turn.
 
@@ -91,8 +118,8 @@ To take a road out, follow [the same steps](/docs/latest/guides/roads/#move-it-o
 | Roads street and lane are 3 blocks apart at (29, -58, 24). Raise street or lower lane by 2 blocks to join. To pass over, raise lane or lower street by 3 blocks. | Pick one of the two, and use its number. |
 | The lane of lane ends short of the lanes of street. | Extend the lane to the middle of the street. |
 | Road b needs a taper of at least 9 blocks at (32, -61, 30) to keep its edges connected to a. Increase taper or reduce the width change. | Set a longer `taper` in the wider road’s type, or change the width in two goes. |
-| A drive strip ends inside the taper without an opening. | A lane narrows into a path, or gets shut in behind a median. Continue it as a lane. |
+| A drive strip ends inside the taper without an opening. | A lane gets shut in behind a median. Continue it as a lane. |
 
 </Table>
 
-If one road passes over the other but hangs in the air, your plan warns about it with [`AE4091`](/docs/latest/reference/findings/ae4091/). [Build a road](/docs/latest/guides/roads/#when-a-solve-stops) lists the stops that any road can have.
+If one road passes over the other with nothing under it, your plan stops with [`AE4173`](/docs/latest/reference/findings/ae4173/), or warns with [`AE4091`](/docs/latest/reference/findings/ae4091/). [Give it a bridge](#pass-over). [Build a road](/docs/latest/guides/roads/#when-a-solve-stops) lists the stops that any road can have.

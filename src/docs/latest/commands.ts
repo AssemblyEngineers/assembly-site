@@ -99,7 +99,7 @@ export const commandNotes: CommandNotes[] = [
       'You can shorten the plan’s id to any prefix that matches only one plan.',
       'A server that `servers.json` doesn’t mark as a sandbox needs a review first. Record one with `ae receipt note`.',
       'If someone changed a block in the plan’s way since your snapshot, the apply stops with `AE6007` and the cause `expectation_failed`, and puts back anything it had written. Fetch a new snapshot, plan again, and apply that plan. A plan that has errors or is out of date is refused with `AE5002` before anything is sent.',
-      'On snowy ground, `AE6007` can come back however often you plan. For now, a plan can’t both take the snow off a grass block and write that block, because the grass changes when the snow goes. The world stays as it was. To get past it, clear the snow in the game, fetch a new snapshot, and plan again.',
+      'On snowy ground, `AE6007` can come back however often you plan, because a grass block changes when a plan takes the snow off it. The world stays as it was. The block pack of an engine with extension API 0.5.26 fixes this. To get it, delete the `vanilla_1_20_1` line from `ae.lock`, and add the new pack with `ae component add`. With an older one, clear the snow in the game, fetch a new snapshot, and plan again.',
     ],
   },
   {

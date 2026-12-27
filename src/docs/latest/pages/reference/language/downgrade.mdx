@@ -25,14 +25,14 @@ Sometimes the engine calls something a mistake and you meant it. Your road stops
 
 | Member | Default | Value | What it sets |
 | --- | --- | --- | --- |
-| `code` | Required | `"AE4090"`, `"AE4170"`, `"AE4171"`, or `"AE4173"` | The finding to turn into a warning. |
+| `code` | Required | `"AE4090"`, `"AE4170"`, `"AE4171"`, `"AE4173"`, or `"AE5009"` | The finding to turn into a warning. |
 | `reason` | Required | Text | Why the design is right as it is. It can’t be blank. |
 
 </Table>
 
 ## What you can downgrade
 
-Only these four findings. `AE4090` is the one you can get from a `cells` block. The other three come from extensions.
+Only these five findings. `AE4090` is the one you can get from a `cells` block. The others come from extensions.
 
 <Table label="Findings that can be downgraded" cols="22-78" first="cause">
 
@@ -42,6 +42,7 @@ Only these four findings. `AE4090` is the one you can get from a `cells` block. 
 | [AE4170](/docs/latest/reference/findings/ae4170/) | The end of an element has nothing to meet. |
 | [AE4171](/docs/latest/reference/findings/ae4171/) | A block has nothing to lean on where its extension wants support. |
 | [AE4173](/docs/latest/reference/findings/ae4173/) | A stretch needs another element to carry it, and none does. |
+| [AE5009](/docs/latest/reference/findings/ae5009/) | You deleted an element whose blocks still stand. Here you name the element that’s gone, and the engine leaves its blocks alone and forgets them. |
 
 </Table>
 

@@ -284,6 +284,31 @@ The presentation gives Studio’s form its labels, help, and units. None of it c
   The engine doesn’t enforce `minimum` and `maximum`. A planter with `every = 20` still plans, even though the maximum is 8. The example checks for `every < 1` itself, because its loop would never end.
 </Callout>
 
+## Take an element out
+
+When somebody deletes an element, its blocks stay in the world and the site forgets about them. If your elements can clean up after themselves, give them a member for it, and tell the engine: <Since api="extension" version="0.5.26" />
+
+<Files>
+<File name="Entry.java">
+
+```java
+Name remove = new Name("remove");
+
+Member.optional(Member.choice(remove, "no", "yes"));
+
+registry.takeOut(new TakeOutDeclaration(remove, "yes", List.of(body)));
+```
+
+</File>
+</Files>
+
+`body` is the role of the blocks that count as built. The engine only watches for the deleted element. Taking the blocks away when `remove = yes` is your lowerer’s work.
+
+A plan now stops when an element is deleted or renamed while its blocks still stand. [AE5009](/docs/latest/reference/findings/ae5009/) names the element and tells the builder to put it back, take it out, and delete it after that. To keep the blocks and only forget the element, they can [downgrade](/docs/latest/reference/language/downgrade/) the finding.
+
+- List a role only if every kind that writes it has the member.
+- If your element leaves some blocks behind on purpose, such as ground that it put back, write them with another role. Otherwise the finding never goes away.
+
 ## Names inside an element
 
 Sometimes one part of an element points at another, such as a rail that runs between two posts. Declare those as names, and the engine checks that they match: <Since api="extension" version="0.5.24" />

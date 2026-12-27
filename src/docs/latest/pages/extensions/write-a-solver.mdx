@@ -7,7 +7,7 @@ group: Authoring part
 order: 1
 facts:
   - { label: Language, value: Java 25 }
-  - { label: Authoring API, value: 0.2.11 }
+  - { label: Authoring API, value: 0.2.12 }
   - { label: Runs during, value: 'ae solve' }
   - { label: Result, value: 'A proposal to review' }
 ---
@@ -287,6 +287,7 @@ Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it)
 | --- | --- | --- |
 | `ownBlocks` | Which of these blocks did my element build? | <Since version="0.2.9" /> |
 | `builders` | Which of these blocks did another element build, and which element? | <Since version="0.2.8" /> |
+| `firstBlocks` | What stood here before the design built on it? | <Since version="0.2.12" /> |
 | `peers` | What are the other elements of this kind? | <Since version="0.2.9" /> |
 | `namedBy` | Which elements name mine? | <Since version="0.2.10" /> |
 
@@ -333,6 +334,31 @@ An answer isn’t permission to take a block. The usual rules for overlapping el
 <Callout title="One extra solve after an apply">
   If you ask about a block that your own plan then writes, the result is out of date once after you apply that plan. Solve one more time, and it settles.
 </Callout>
+
+### Find out what was there before
+
+An element that moves away may have to put the ground back. The snapshot only shows what stands there now. `firstBlocks` follows the applied plans back to the block that the first of them found:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Map<Position, BlockState> before = problem.firstBlocks(blocks);
+
+BlockState original = before.get(block);
+if (original == null) {
+  // The design knows nothing about this place. Don’t guess.
+}
+```
+
+</File>
+</Files>
+
+It doesn’t matter which elements held the place since then. There’s no answer when nothing in the design owns the block, when somebody changed it by hand, when an element adopted it, or when a receipt is missing.
+
+An answer can also be air where you’d expect earth. If a plan dug the place out before, nobody owned it after that, so the count starts again with the hole. A solver that digs has to save what it found in its own data, and ask only where it has nothing saved.
+
+Asking about 500,000 blocks takes a few seconds.
 
 ### See the other elements of a kind
 

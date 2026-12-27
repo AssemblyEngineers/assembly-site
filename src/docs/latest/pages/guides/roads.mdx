@@ -1,7 +1,7 @@
 ---
 title: Build a road
-description: Lay a lane with the Roadways extension, light it, take a street up a hillside, and end a road at a bridge.
-summary: Lay a lane, then climb a hill
+description: Lay a lane with the Roadways extension, light it, take a street up a hillside, and carry it over a lake.
+summary: Lay a lane, climb a hill, cross a lake
 section: guides
 group: Roads
 order: 1
@@ -21,13 +21,13 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="d8a79d88" />
+<Unreleased extension="Roadways" at="b7210da2" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
 What a road looks like is up to you. A type lists the strips across it, such as lanes, curbs, and sidewalks. Six types come with the extension, and they’re examples to copy. [Design your own road](/docs/latest/guides/design-a-road/) makes a garden walk with none of them.
 
-<Callout title="What it can’t do yet.">A road can’t cross water or a deep dip by itself. [End it at a bridge](#cross-water) instead.</Callout>
+Over water or a deep dip, a road needs a [bridge to carry it](#cross-water). You add that yourself, and it follows the road.
 
 ## Add it to your site
 
@@ -117,10 +117,11 @@ ae solve --stale --snapshot a9f24e --registry 00bcae
 
 ```text
 Road lawn_lane. Length 66 blocks. Tightest curve 8 blocks.
-Steepest climb 0/1. Fill 0 blocks. Cut 369 blocks, all
-replaced by the deck. No earthwork needed. Empty fixture slots
-on lawn_lane include left, right. Fixtures can't use these slots
-yet. Give the fixtures their own path.
+Steepest climb 0/1. Maximum fill 6 blocks. Maximum cut 8
+blocks. Fill 0 blocks. Cut 369 blocks, all replaced by the
+deck. No earthwork needed. Empty fixture slots on lawn_lane
+include left, right. Fixtures can't use these slots yet. Give
+the fixtures their own path.
 ```
 
 </File>
@@ -181,7 +182,7 @@ Solve and accept the lamps too, then plan:
 
 <PlanViewer name="road-first" alt="A dark gray lane with light edges turns a corner on a lawn between cherry trees, with wooden lamp posts on both sides." open="roads.ae" />
 
-Four of the twelve places stay empty. One is under a tree, one is too close to the road in the bend, and two have no level ground. The summary counts them.
+Three of the twelve places stay empty. One is under a tree, and two have no level ground. The summary counts them.
 
 </Step>
 </Steps>
@@ -198,7 +199,7 @@ Write the earthwork before you solve. Without one, a road stops as soon as it cu
 
 The street climbs evenly from each corner to the next. To choose where a climb starts, put a corner there. The second point does that here, and its `radius` is 0 because the street doesn’t turn.
 
-A road stands on the ground while it’s at most 6 blocks above it or 8 below. Change those limits in a settings file:
+A road stands on the ground while it’s at most 6 blocks above it or 8 below. Past that it needs a [bridge or a tunnel](#cross-water). Change those limits in a settings file:
 
 <Files>
 <File name="settings.ae">
@@ -213,19 +214,20 @@ settings roadways {
 </File>
 </Files>
 
-<Callout tone="careful" title="Save data/ before you change a street like this.">If you change its width, a height, or a corner, a solve can stop for now, because the earthwork may cut away the soil under a plant that the road has to put back. You can solve the street again and change its `max_grade` without trouble.</Callout>
+The earthwork only cuts inside its `areas`. Make them reach past both ends of the street, because the road can’t tell when a corner of the cut is left out. If the earthwork reports rows outside its areas, look at the plan for ground above the road.
 
-A change that gets stuck stops with one of these. The second one can come after you’ve built the change, at the next solve:
+<Callout tone="careful" title="Save data/ before you change a built street like this.">If you change its width, or how high it is at a corner, a later solve can stop for now, because the earthwork may cut away the soil under a plant that the road has to put back. You can still move its corners sideways. Before you build it, you can change anything.</Callout>
+
+A change that gets stuck stops with one of these, sometimes only at the first solve after you’ve built it:
 
 ```text
-The road must give back the recorded original here.
 The restoration of minecraft:grass would be unsupported
 The road cannot replace minecraft:air
 ```
 
-To get out, undo your edit and put `data/` back the way it was before it. If you’ve already applied the change, [roll back](/docs/latest/reference/commands/rollback/) its plan first, and fetch a new snapshot. If the street was never built, you can also put `data/` back the way it was before the street’s first solve, and solve the new shape from scratch.
+To get out, [roll back](/docs/latest/reference/commands/rollback/) the plan of that change if you’ve applied it, and fetch a new snapshot. Then undo your edit and put `data/` back the way it was before it.
 
-You can [take the street out](#move-it-or-take-it-out) and lay it again in the same place. A road on raised ground has [one more way to get stuck](/docs/latest/guides/earthworks/#change-the-ground-after-youve-built-on-it), in the ground itself.
+You can [take the street out](#move-it-or-take-it-out) and lay it again. A road on raised ground has [one more way to get stuck](/docs/latest/guides/earthworks/#change-the-ground-after-youve-built-on-it), in the ground itself.
 
 ## Types that come with it
 
@@ -250,11 +252,72 @@ One road can break its type’s limits. Write `min_radius` or `max_grade` in the
 
 ## Cross water
 
-A road can’t build a bridge for itself yet. End it at the bank, and start a [bridge](/docs/latest/guides/infrastructure/) one block further on, at the same height and width:
+Draw the road straight across, and add a [bridge](/docs/latest/guides/infrastructure/) that `carries` it:
 
-<PlanViewer name="road-bridge" alt="A dark gray lane crosses a lawn and runs up to the end of a stone bridge over a blue lake." open="roads.ae" />
+<PlanViewer name="road-bridge" alt="A street with sidewalks and a dashed white line runs from a lawn onto a low bridge, crosses a blue lake between railings, and comes down on the far bank." open="bridge.ae" />
 
-The bank dips by a block under the last few blocks of this lane, so its summary asks for an earthwork. The example leaves that out.
+The road brings the lanes, the sidewalks, and the railings. The bridge brings what holds them up. It needs no `path` or `width`, because it follows the road, also when you move it. `ae solve --stale` does the road first.
+
+You don’t have to say where the bridge starts. The road’s summary does:
+
+```text
+Hangs over water at stations 6 to 55. Needs a bridge.
+```
+
+Without the bridge, `ae plan` stops with [`AE4173`](/docs/latest/reference/findings/ae4173/) and names the same stations. A <Term>station</Term> is one step along the road, counted from 0.
+
+- The road can be up to 33 blocks wide on a bridge.
+- A road with lanes needs an edge or a walk outside them on both sides, where the railings can stand. A narrow path that runs at a slant may be too narrow between them, so make it wider if the solve says so.
+- `clear_over_water` says how high the bridge has to be, as for [any other bridge](/docs/latest/guides/infrastructure/). This example asks for 3 in its `settings.ae`.
+- The banks dip under the ends of this street, so its summary asks for an earthwork too. The example leaves that out.
+
+Through a hill, it’s a [tunnel](/docs/latest/guides/walls-and-tunnels/) that `carries` the road. The summary says “Needs a tunnel” for the stretches that lie too deep. A tunnel has no railings unless the road’s type sets `tunnel_railings = yes`.
+
+## Compare two ways
+
+If you don’t know yet whether to go around or straight through, ask for a `route`. It takes the points that the road has to pass, and looks at the ground between them:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+route over_way {
+  through = [[72, 66, 140], [72, 67, 52]]
+  type = std_lane
+  width = 7
+}
+```
+
+</File>
+</Files>
+
+Solve it like a road. Across the same lake, it finds two ways, and stops so that you can pick one:
+
+```text
+This road needs less bridge work. It is 152 blocks long, with an
+estimated 0 blocks in tunnel and 0 blocks on bridges. Its
+steepest grade is 6.67%. This road needs more bridge work. It is
+88 blocks long, with an estimated 0 blocks in tunnel and 50
+blocks on bridges. Its steepest grade is 1.14%. Set choice =
+follow_ground for the first road or choice = favor_shorter for
+the second, then solve again.
+```
+
+If there’s only one good way, you get that one without a question. To keep the road out of a garden or a village, give it boxes to stay out of:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+avoid = [
+  { box = { min = [30, 60, 60] max = [66, 90, 110] } }
+]
+```
+
+</File>
+</Files>
+
+<Callout title="You draw the road yourself, for now.">A route builds nothing, and it doesn’t list the corners it found. A road can’t follow it yet either. Use it to decide, then draw the `line` of your road. If you keep the route in your design, each plan notes with `AE5007` that it wrote nothing.</Callout>
 
 ## When a solve stops
 
@@ -268,9 +331,8 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | --- | --- |
 | The radius 0 at corner 2 is below min_radius 4. | Add `radius`, with a number for each corner between the ends. |
 | The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
-| Road r hangs over water at stations 7 to 53. | [End the road at a bridge](#cross-water). |
-| Road r hangs over low ground at stations 0 to 36. | Lower the road, or raise `max_fill` and add an earthwork. |
-| minecraft:dirt blocks the walk within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
+| minecraft:dirt blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
+| minecraft:grass_block covers the road at (36, 65, 35). | The same, for the ground over a curb or a sidewalk. |
 | A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
 | The planned change cannot replace minecraft:oak_planks with minecraft:gray_concrete. | Somebody’s build is in the way. Move the road, or make it narrower. |
 | The planned change cannot replace minecraft:water \{level=0\} with minecraft:gray_concrete. | The edge of the road is in water. Move it away from the shore. |
@@ -293,7 +355,7 @@ ae solve lawn_lane --component roadways --solver road \
 </File>
 </Files>
 
-A <Term>station</Term> is one step along the road, counted from 0. If a tree stands on the road itself, the road fells it.
+If a tree stands on the road itself, the road fells it.
 
 [Join and move roads](/docs/latest/guides/join-roads/#when-a-meeting-stops) has the ones for roads that touch.
 
@@ -301,7 +363,7 @@ The rule about steps doesn’t cover sidewalks beside a lane. Where a street cli
 
 ## Move it or take it out
 
-Change the line, solve, accept, and apply. On a hillside that an earthwork cuts, [save `data/` first](#climb-a-hill). The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
+Change the line, solve, accept, and apply. On a hillside that an earthwork cuts, [some changes can get stuck](#climb-a-hill). The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
 To take a road out, don’t delete it from your design. Add one line:
 
@@ -321,7 +383,7 @@ road lawn_lane {
 </File>
 </Files>
 
-Take it out of any lamps that name it, too, but leave it in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
+Take it out of any lamps that name it, too, but leave it in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. A bridge or a tunnel that carried the road stays in the world. To take both away, [undo the plans](/docs/latest/reference/commands/rollback/) that built them instead. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
 
 If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
@@ -329,7 +391,7 @@ Renaming a road works the same way. Add it under the new name, and give the old 
 
 ## After an update
 
-When you update Roadways, run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, moves some of the paint in bends.
+To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, moves some of the paint in bends.
 
 ## In Studio
 

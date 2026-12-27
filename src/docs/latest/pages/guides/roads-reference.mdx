@@ -1,19 +1,19 @@
 ---
 title: Road elements
-description: Every setting of roads, junctions, and their types, and the site’s road settings.
+description: Every setting of roads, routes, junctions, and their types, and the site’s road settings.
 summary: Every setting and its default
 section: guides
 group: Roads
 order: 5
 facts:
   - { label: Written for, value: Roadways }
-  - { label: Elements, value: 'road, road_type, junction, and junction_type' }
+  - { label: Elements, value: 'road, road_type, route, junction, and junction_type' }
 ---
 
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="d8a79d88" />
+<Unreleased extension="Roadways" at="b7210da2" />
 
 These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -51,7 +51,8 @@ After a solve, a road also has `solved`, `formation`, and `detail` values. The e
 | `rank` | Which road wins [where two of them meet](/docs/latest/guides/join-roads/#who-builds-what) with the same kind of strip. The higher one does. | `0` |
 | `taper` | How many blocks the road takes to [narrow at an end](/docs/latest/guides/join-roads/#change-the-width). | `8` |
 | `step` | The kit’s role for the low side of each step. | `step` |
-| `railing` | The kit’s role for railings. Nothing uses it yet, but the kit must have it. | `railing` |
+| `railing` | The kit’s role for the railings of a stretch [on a bridge](/docs/latest/guides/roads/#cross-water). The kit must always have it. | `railing` |
+| `tunnel_railings` | `yes` puts the railings in tunnels too. | `no` |
 
 </Table>
 
@@ -88,6 +89,27 @@ If every strip has a `width`, they must add up to the road’s.
 On a slanted stretch the paint goes from corner to corner, and each of those steps is longer than a block. A dash of 3 is two or three blocks there, and looks as long as it does on a straight.
 
 Where two lines share a block, the later one in the list wins.
+
+## route
+
+A route [compares ways between points](/docs/latest/guides/roads/#compare-two-ways). It builds nothing.
+
+<Table label="Settings of route" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `through` | The points to pass, in order, from 2 to 64 of them. Each Y is the road’s own block. | Required |
+| `type` | The `road_type` to plan for. Its limits for bends and climbs count. | Required |
+| `width` | The whole width in blocks, an odd number. | Required |
+| `avoid` | Boxes to stay out of, up to 64. Each is a record with a `box`. | None |
+| `start_road`, `end_road` | A road to join, or to pass over or under, at the first or the last point. | None |
+| `choice` | `follow_ground` or `favor_shorter`, when it finds two ways. | None |
+
+</Table>
+
+All the points together can be up to 4,096 blocks apart, measured along X and Z. The solve looks for a line in steps of about eight blocks, so it can miss a narrow gap. If it says that a point can’t be reached, add a point in between, or split the route.
+
+After a solve it also has a `solved` value. Don’t write it yourself.
 
 ## junction
 
@@ -189,8 +211,8 @@ These go in `settings roadways`, in any design file except `site.ae`.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| `max_fill` | How far above the ground a road can be, in blocks. | `6` |
-| `max_cut` | How far below it. | `8` |
+| `max_fill` | How far above the ground a road can be before it needs a bridge, in blocks. | `6` |
+| `max_cut` | How far below it before it needs a tunnel. | `8` |
 | `drive_on` | The side people drive on, `right` or `left`. It moves the stop lines and signals of [junctions](/docs/latest/guides/junctions/#drive-on-the-left). | `right` |
 
 </Table>
@@ -206,7 +228,6 @@ The engine accepts these, but they don’t change what gets built. They’re for
 | Setting | What it’s for |
 | --- | --- |
 | `structures`, `bridge_type`, and `tunnel_type` of a road | Bridges and tunnels that a road proposes |
-| `tunnel_railings` of a type | Railings in tunnels |
 
 </Table>
 
