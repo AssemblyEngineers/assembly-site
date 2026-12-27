@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="b7210da2" />
+<Unreleased extension="Roadways" at="b33584d2" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -294,14 +294,48 @@ route over_way {
 Solve it like a road. Across the same lake, it finds two ways, and stops so that you can pick one:
 
 ```text
-This road needs less bridge work. It is 152 blocks long, with an
-estimated 0 blocks in tunnel and 0 blocks on bridges. Its
-steepest grade is 6.67%. This road needs more bridge work. It is
-88 blocks long, with an estimated 0 blocks in tunnel and 50
-blocks on bridges. Its steepest grade is 1.14%. Set choice =
-follow_ground for the first road or choice = favor_shorter for
-the second, then solve again.
+This road needs less bridge work. It is 152 blocks long,
+with an estimated 0 blocks in tunnel and 0 blocks on
+bridges. Its steepest grade is 6.67%.
+line = [[72, 66, 140], [64, 67, 132], [40, 67, 108],
+        [40, 67, 84], [56, 65, 68], [72, 67, 52]]
+radius = [0, 24, 24, 0]
+This road needs more bridge work. It is 88 blocks long,
+with an estimated 0 blocks in tunnel and 50 blocks on
+bridges. Its steepest grade is 1.14%.
+line = [[72, 66, 140], [72, 67, 52]]
+radius = []
+Set choice = follow_ground for the first road or
+choice = favor_shorter for the second, then solve again.
 ```
+
+To build one of them, copy its `line` and `radius` into a `road`, with the same `type` and `width`. You don’t have to set `choice` for that.
+
+A route measures the ground and doesn’t look at every plant, so the road can still stop. The way around the lake meets sugar cane on the shore:
+
+```text
+Cannot give back the plant at (63, 65, 65). Leave the
+plant for the earthwork or adjust the line.
+```
+
+Here it’s enough to move the corner next to it, from `[56, 65, 68]` to `[56, 65, 62]`. The road now bends there, so that corner needs a radius too:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road around_lake {
+  line = [[72, 66, 140], [64, 67, 132], [40, 67, 108], [40, 67, 84], [56, 65, 62], [72, 67, 52]]
+  radius = [0, 24, 24, 8]
+  type = std_lane
+  width = 7
+}
+```
+
+</File>
+</Files>
+
+It needs [an earthwork](#climb-a-hill) like any road that leaves the ground.
 
 If there’s only one good way, you get that one without a question. To keep the road out of a garden or a village, give it boxes to stay out of:
 
@@ -317,7 +351,7 @@ avoid = [
 </File>
 </Files>
 
-<Callout title="You draw the road yourself, for now.">A route builds nothing, and it doesn’t list the corners it found. A road can’t follow it yet either. Use it to decide, then draw the `line` of your road. If you keep the route in your design, each plan notes with `AE5007` that it wrote nothing.</Callout>
+<Callout title="A route builds nothing.">A road can’t follow it yet, so the two don’t change together. If you keep the route in your design, each plan notes with `AE5007` that it wrote nothing.</Callout>
 
 ## When a solve stops
 
