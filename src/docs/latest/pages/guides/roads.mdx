@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="197c88e5" />
+<Unreleased extension="Roadways" at="83bead06" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -45,6 +45,15 @@ ae component add --file vanilla-1.20.1.jar \
 
 </File>
 </Files>
+
+To use Roadways in Studio, you need a Studio with Studio API 2.2.1 or later. An older one leaves the extension out and says:
+
+```text
+This version of roadways doesn’t work with Studio.
+Install a compatible version before reopening the site.
+```
+
+Update Studio, not Roadways, and open the site again. The `ae` command doesn’t need Studio.
 
 In `site.ae`, name the ones whose elements you write. The lamps below come from Urban Infrastructure:
 
