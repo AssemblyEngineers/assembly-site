@@ -334,6 +334,7 @@ A solve stops before it does damage or builds something that can’t stand. It s
 | no layout keeps every span within max_span, 16, of the type std_beam: one span would be 20 stations. | Pick a type with a longer span, or one with repeated piers. |
 | The leaves at X 34, Y 77, Z 85 cannot be cut from the cells to clear, because a player placed that block (persistent=true). | Somebody planted that tree. Move the path, or take the tree down yourself. |
 | at station 17, the minecraft:light_gray_concrete at [63, 66, 139] is neither known natural ground nor named in crosses. | Something is built under the bridge. If it’s a road, [name it in `crosses`](#cross-a-road-or-a-tunnel). Otherwise move the path. |
+| The finished cells of lake_bridge fail the check cells_allowed. | Something that isn’t part of the bridge or its lamps is in the way. The message ends with the place. Take it away, or move the path. |
 
 </Table>
 
@@ -345,12 +346,15 @@ Move the path, solve, accept, and apply. The bridge goes up in its new place, an
 
 If the bridge has lamps, leave them in the design and run `ae solve --stale`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
 
+Don’t accept a raised bridge without its lamps. For now, the lamps then can’t be solved, and you see `AE5270 unsettled_neighbor`. To get out, put `data/` back the way it was before that solve, and run `ae solve --stale`.
+
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
 After you update the extension, run `ae solve --stale` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is.
 
 Some things need care:
 
+- Keep the site’s `receipts` and `index` folders. They’re how a bridge knows that the lamps in its way are yours. Without them, raising it stops with `cells_allowed`. Then take the lamps away in a plan of their own first, with a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around them. Raise the bridge and take the box out again in the next plan.
 - Apply the whole plan before you dig or build where the old bridge stood. With only part of it applied, the next solve may fill in what you dug.
 - Take the old bridge away with the plan, not by hand. If you break the old blocks yourself first, ground that water has reached may not come back.
 - Deleting the element from your design leaves the blocks in the world. To take a bridge away, [undo the plans](/docs/latest/reference/commands/rollback/) that built it.

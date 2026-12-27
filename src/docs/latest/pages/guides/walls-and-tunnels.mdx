@@ -139,6 +139,8 @@ If you move or shorten a tunnel that’s already built, even by a block or two, 
 
 Some small moves go through but leave part of the old cutting open, mostly on bare stone. Look over the slopes in the plan before you apply it.
 
+Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale` again. The next plan adds the missing ones.
+
 ### Under a street
 
 For a passage that’s too shallow to bore, use `std_covered`. It builds a box in the ground, from one end of your path to the other, and an earthwork puts the ground back over it:
