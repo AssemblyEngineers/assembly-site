@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="9f5b8e2e" />
+<Unreleased extension="Roadways" at="3a50f677" />
 
 These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -80,10 +80,12 @@ If every strip has a `width`, they must add up to the road’s.
 | `on_strip` | The strip to paint. | Required |
 | `at` | How far across the strip, from 0 on the left to 1 on the right. | Required |
 | `paint` | The kit’s role for the paint. | Required |
-| `on` | How many stations to paint. | `1` |
+| `on` | How many blocks to paint, measured along the line. | `1` |
 | `off` | How many to skip after that. 0 makes a solid line. | `0` |
 
 </Table>
+
+On a slanted stretch the paint goes from corner to corner, and each of those steps is longer than a block. A dash of 3 is two or three blocks there, and looks as long as it does on a straight.
 
 Where two lines share a block, the later one in the list wins.
 
