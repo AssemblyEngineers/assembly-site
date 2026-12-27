@@ -24,7 +24,7 @@ export const extensions: Extension[] = [
     id: 'earthworks',
     name: 'Earthworks',
     publisher: 'Assembly Engineers',
-    version: '0.1.4',
+    version: '0.1.5',
     kinds: ['elements'],
     adds: '4 element kinds, a solver, Studio tools',
     text: 'Grades roads, pads, and terraces into existing terrain, and shapes hills, lakes, and channels.',

@@ -76,7 +76,11 @@ ae component add --file earthworks-<version>.jar
 </File>
 </Files>
 
-Going from 0.1.3 to 0.1.4, you keep the ground you’ve already accepted and don’t have to solve it again.
+Going from 0.1.4 to 0.1.5, you keep the ground you’ve already accepted and don’t have to solve it again. Three things are different:
+
+- Version 0.1.5 needs an engine with [authoring API 0.2.10](/docs/latest/extensions/what-changed/#authoring-api-0210) or newer. On an older one, nothing on the site can be solved.
+- Trees that grow at a slant, such as acacias, now come down whole. If you solve old ground again, it can take more trees than before.
+- Grass that turned to dirt [under a road](#change-the-ground-after-youve-built-on-it) no longer blocks the earthwork.
 
 ### Pick the right world
 
@@ -291,7 +295,7 @@ There are three ways to hold ground back, from small to large.
 
 For blocks that no element may touch, Earthworks or not, use [protection](/docs/latest/reference/language/protection/) in `site.ae`.
 
-Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too. Check the picture before you apply, and put a `keep` box around any you love.
+Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too, whole. If it isn’t clear which tree a branch belongs to, the branch stays, so look for leftovers in a dense wood. Logs that you hung in a tree or laid against one can go with it. Check the picture before you apply, and put a `keep` box around any you love.
 
 ## Change the ground after you’ve built on it
 
@@ -315,13 +319,15 @@ The solve then gives one of these reasons:
 | What it says | Why |
 | --- | --- |
 | The survey found a built or unknown block in Area 1: minecraft:dark_oak_planks. | Something you built stands in the area, such as the cabin above, or a road that isn’t in `fits`. Earthworks can’t tell that it’s yours. |
-| This block changed since the Saved solution was accepted. | The earthwork laid grass under a road, and it’s dirt now. The game does that to grass with a solid block on top. |
+| This block changed since the Saved solution was accepted. | The ground isn’t what the earthwork left there. Someone changed it, or its grass turned to dirt under a block that’s gone again. |
 
 </Table>
 
 If the first reason names a block of your road, add the road to the earthwork’s `fits`. Do that even if it only crosses the area and needs no ground of its own. Then run `ae solve --stale`, accept, and apply. The plan may lay new soil under the road.
 
-A building made of `cells` can’t go in `fits`. For that, and for the second reason, let go of the earthwork:
+For the second reason, put back the block that the earthwork laid, or take yours away, and get a new snapshot.
+
+A building made of `cells` can’t go in `fits`. For that, let go of the earthwork:
 
 1. Copy your whole site folder somewhere safe.
 2. Delete the earthwork from your design, and its file from `data/solved`. For the cabin that’s `hillside.solved`. Leave `data/stores` alone.
@@ -331,7 +337,11 @@ The ground stays as it is. From then on it doesn’t follow the road if you move
 
 For a new building, you can avoid all this with two sites: one for the ground, and one for the building. Apply the ground, update the snapshot, and plan the building from its own folder.
 
-We tried this with the cabin and with a road, on copies of a world where we changed the grass to dirt by hand. We haven’t tried it with a bridge, or on a running server.
+### Grass under a road
+
+The game turns grass to dirt when a solid block covers it. That happens under a road on raised ground, and `ae plan` then says the earthwork is stale. Run `ae solve --stale` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
+
+Before 0.1.5, the solve stopped here. We tried the new version on copies of a world where we changed the grass to dirt by hand, not on a running server.
 
 ## When it refuses
 
@@ -366,6 +376,7 @@ That one came from the cabin above with both slopes at `1/3`. The hill itself is
 | The proposed ground would move 3 blocks, exceeding the Height change limit of 2 blocks. | Raise `max_change`, or pick a level closer to the ground. |
 | The flat at Y 70 in Terrace 1 fits a square of at most 3 by 3 blocks. Minimum flat width is 4 blocks. | Raise `step`, or lower `min_width`. |
 | Rise or depth 5 blocks for knoll with Landform shape Hill is too large for Fill slope 1/3 over 12 available columns. | Make the outline wider, the hill lower, or the slope steeper. |
+| The fitted height Y 66 of side conflicts with the fitted height Y 65 of lane. | Two things in `fits` want different ground in the same place. Move one of them, or change its height. |
 | There is a gap in bank containment for pond at Water level Y 67. The bank block here is minecraft:air. | The water would spill. Lower `level` to below the lowest ground around it. |
 | Pad 1’s level 68 would move ground near the shoreline (Existing shorelines is set to Keep the shore), which must stay at Y 65. | Move away from the water, or set `shoreline = change`. |
 
