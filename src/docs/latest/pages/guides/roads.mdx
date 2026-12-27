@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="83bead06" />
+<Unreleased extension="Roadways" at="9f5b8e2e" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -213,7 +213,19 @@ settings roadways {
 </File>
 </Files>
 
-<Callout tone="careful" title="Get the bend right before you accept it.">A street that climbs around a bend, like this one, solves only once. After that, every change stops with “The road must give back the recorded original here.” Until that’s fixed, [roll back](/docs/latest/reference/commands/rollback/) the plan that built it, put `data/` back the way it was before the solve, and then change the street.</Callout>
+<Callout tone="careful" title="Save data/ before you change a street like this.">If you change its width, a height, or a corner, a solve can stop for now, because the earthwork may cut away the soil under a plant that the road has to put back. You can solve the street again and change its `max_grade` without trouble.</Callout>
+
+A change that gets stuck stops with one of these. The second one can come after you’ve built the change, at the next solve:
+
+```text
+The road must give back the recorded original here.
+The restoration of minecraft:grass would be unsupported
+The road cannot replace minecraft:air
+```
+
+To get out, undo your edit and put `data/` back the way it was before it. If you’ve already applied the change, [roll back](/docs/latest/reference/commands/rollback/) its plan first, and fetch a new snapshot. If the street was never built, you can also put `data/` back the way it was before the street’s first solve, and solve the new shape from scratch.
+
+Taking the street out works. Laying it again in the same place stops while the earthwork still holds the ground there.
 
 ## Types that come with it
 
@@ -289,7 +301,7 @@ The rule about steps doesn’t cover sidewalks beside a lane. Where a street cli
 
 ## Move it or take it out
 
-Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
+Change the line, solve, accept, and apply. On a hillside that an earthwork cuts, [save `data/` first](#climb-a-hill). The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
 To take a road out, don’t delete it from your design. Add one line:
 
