@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="b33584d2" />
+<Unreleased extension="Roadways" at="b28b3c56" />
 
 These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -32,6 +32,7 @@ A station is one step along the road, counted from 0. On a straight run it’s o
 | `kit` | The blocks. | `"roadways:kits/plain.aekit"` |
 | `min_radius` | The smallest radius allowed on this road. | The type’s |
 | `max_grade` | The steepest climb allowed on this road, in blocks per station. | The type’s |
+| `walk_ends` | Places where a walk [ends on purpose](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk), as pairs of positions. | None |
 | `remove` | `yes` [takes the road out](/docs/latest/guides/roads/#move-it-or-take-it-out) of the world. | `no` |
 
 </Table>
@@ -66,7 +67,8 @@ After a solve, a road also has `solved`, `formation`, and `detail` values. The e
 | `use` | `drive`, `walk`, or `edge`. | Required |
 | `paint` | The kit’s role for this strip. | Required |
 | `width` | How wide it is in blocks. One strip can leave it out. | What the others leave |
-| `up` | How many blocks it’s raised. | `0` |
+| `up` | How many blocks it’s raised. On a walk, leave it out if [a step may be added](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where it meets a sidewalk. | `0` |
+| `opens_walk` | On an edge, `yes` lets it [cut through another road’s sidewalk](/docs/latest/guides/join-roads/#who-builds-what). | `no` |
 
 </Table>
 

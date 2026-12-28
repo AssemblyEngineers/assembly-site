@@ -189,6 +189,25 @@ A role says what the block is for. Plans show it as `terraces:curb`, and builder
 
 </Table>
 
+### Let water run through
+
+A weir or an open canal sets `minecraft:air` where water should run. Once it’s built and the water comes in, those blocks aren’t air anymore, so each plan would clear them again. From [extension API 0.5.27](/docs/latest/extensions/what-changed/#extension-api-0527) on, you can give those blocks a role that lets water in:
+
+<Files>
+<File name="Entry.java">
+
+```java
+Role flow = registry.role(
+    new RoleDeclaration(new Name("flow"), SpatialClass.BODY, Scope.UNSCOPED, true));
+```
+
+</File>
+</Files>
+
+Running and falling water then count as air for `ae plan`, `ae check`, and Studio’s editor. A source block still counts as a change, and so does anything else. Use a role of its own for this, so that the rest of your air stays dry.
+
+A structure that was applied before its role had this can’t be [rolled back](/docs/latest/reference/commands/rollback/) while water runs through it. A rollback can also fail if the water drains while it runs. Take a look at the world, then try again.
+
 ## When forms overlap
 
 The curb lies on top of the floor in the example, and the curb wins. Inside one element, the engine compares two parts like this:

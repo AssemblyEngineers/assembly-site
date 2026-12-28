@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="b33584d2" />
+<Unreleased extension="Roadways" at="b28b3c56" />
 
 Roads that touch at the same height join by themselves. Neither one has to name the other, and they can be in different files. For rounded corners, crosswalks, or a roundabout, [add a junction](/docs/latest/guides/junctions/).
 
@@ -32,15 +32,45 @@ End the lane on the middle of the street, as here. The lane opens the sidewalk a
 
 If the lane only reaches the sidewalk, the solve stops and tells you to extend it. If it ends before it touches the street at all, you get two separate roads and no warning.
 
+### Let a path meet a sidewalk
+
+<PlanViewer name="road-walk" alt="A brick path crosses a lawn to the raised sidewalk of a street. A half step of gray stone runs along the end of the path." open="roads.ae" />
+
+A `std_path` ends at the sidewalk and gets a half step up to it, so nobody has to jump. The sidewalk carries on past it, and nothing paints a crosswalk.
+
+The step only comes where there’s room to walk over it. If your own type sets `up` for the walk, even to 0, the walk stays at that height and gets no step.
+
+Where people would have to jump, the summary of the solve warns you and still offers the road:
+
+```text
+Warning. Walk at (31, -61, 32) rises from path at y = -60
+to street at y = -59 across the face toward (30, -60, 32).
+```
+
+It goes on with a change that fixes that place. If you want the path to end there, copy the `walk_ends` line from the warning into the road. You get one warning for each block along the edge, so put all their pairs into one list:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+walk_ends = [[31, -61, 31], [30, -61, 31], [31, -61, 32], [30, -61, 32]]
+```
+
+</File>
+</Files>
+
 ### Who builds what
 
 Each block that two roads share goes to one of them:
 
-1. Lanes win over edges, and edges win over walks.
-2. If both are the same, the type with the higher `rank` wins.
-3. If that’s the same too, the name that comes first in the alphabet wins.
+1. Lanes win.
+2. Edges beside a lane come next, such as curbs and medians.
+3. Then come walks.
+4. Other edges come last, such as a hedge or a flower bed along a path.
 
-So a lane always gets through a curb. A `std_path` doesn’t. It ends at the sidewalk, and nothing paints a crosswalk for it.
+If two are the same, the type with the higher `rank` wins. If that’s the same too, it’s the name that comes first in the alphabet.
+
+So a lane always opens the sidewalk that it joins, together with its curbs. A hedge doesn’t: the sidewalk runs on through it. If an edge of your own should open the sidewalk, add `opens_walk = yes` to that strip.
 
 ### Mind the height
 

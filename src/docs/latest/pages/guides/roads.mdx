@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="b33584d2" />
+<Unreleased extension="Roadways" at="b28b3c56" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -300,6 +300,9 @@ bridges. Its steepest grade is 6.67%.
 line = [[72, 66, 140], [64, 67, 132], [40, 67, 108],
         [40, 67, 84], [56, 65, 68], [72, 67, 52]]
 radius = [0, 24, 24, 0]
+Warning. Cannot give back the plant minecraft:sugar_cane
+at (63, 65, 65). Move the line to leave the plant and its
+support intact.
 This road needs more bridge work. It is 88 blocks long,
 with an estimated 0 blocks in tunnel and 50 blocks on
 bridges. Its steepest grade is 1.14%.
@@ -311,14 +314,7 @@ choice = favor_shorter for the second, then solve again.
 
 To build one of them, copy its `line` and `radius` into a `road`, with the same `type` and `width`. You don’t have to set `choice` for that.
 
-A route measures the ground and doesn’t look at every plant, so the road can still stop. The way around the lake meets sugar cane on the shore:
-
-```text
-Cannot give back the plant at (63, 65, 65). Leave the
-plant for the earthwork or adjust the line.
-```
-
-Here it’s enough to move the corner next to it, from `[56, 65, 68]` to `[56, 65, 62]`. The road now bends there, so that corner needs a radius too:
+The way around the lake comes with a warning. It cuts through sugar cane on the shore, and a road that you copy from it stops there with the same message. Move the line before you use it. Here it’s enough to move the corner next to it, from `[56, 65, 68]` to `[56, 65, 62]`. The road now bends there, so that corner needs a radius too:
 
 <Files>
 <File name="roads.ae">
@@ -425,7 +421,7 @@ Renaming a road works the same way. Add it under the new name, and give the old 
 
 ## After an update
 
-To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, moves some of the paint in bends.
+To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
 
 ## In Studio
 
