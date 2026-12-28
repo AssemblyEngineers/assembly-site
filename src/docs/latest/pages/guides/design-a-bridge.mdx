@@ -17,7 +17,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d3737203" />
+<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
 
 `std_arch` isn’t special. It’s a `bridge_type` element in a design file, and the engine reads yours the same way. If you can describe a bridge as lines with things between them, you can write it down.
 
@@ -134,7 +134,7 @@ Every role in the drawing of a deck can have one, so you can close a railing the
 
 ## Copy a built-in type
 
-This is about the types that come with the extension. Studio can also [copy the style of a bridge or wall in your world](/docs/latest/guides/studio/copy-a-style/).
+This is about the types that come with the extension. Studio can also [copy the style of a bridge, wall, or tunnel in your world](/docs/latest/guides/studio/copy-a-style/).
 
 You don’t have to start from nothing. The built-in types are design files inside your site, in the folder of the extension’s library:
 
@@ -149,10 +149,12 @@ ls .ae/libraries/*/*.ae
 <File name="Output">
 
 ```text
-.ae/libraries/3a5cdd28…/bridges.ae
-.ae/libraries/3a5cdd28…/locks.ae
-.ae/libraries/3a5cdd28…/tunnels.ae
-.ae/libraries/3a5cdd28…/walls.ae
+.ae/libraries/0ccabbcf…/bridges.ae
+.ae/libraries/0ccabbcf…/culverts.ae
+.ae/libraries/0ccabbcf…/locks.ae
+.ae/libraries/0ccabbcf…/tunnels.ae
+.ae/libraries/0ccabbcf…/walls.ae
+.ae/libraries/0ccabbcf…/weirs.ae
 ```
 
 </File>

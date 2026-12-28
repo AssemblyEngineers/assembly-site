@@ -1,13 +1,13 @@
 ---
-title: Copy the style of a bridge or wall
-description: Turn a bridge or a wall that’s already built into a kit and a type with Copy style in Studio, then use them on a new one.
-summary: Reuse the look of a bridge or wall you like
+title: Copy the style of a bridge, wall, or tunnel
+description: Turn a bridge, wall, or tunnel that’s already built into a kit and a type with Copy style in Studio, then use them on a new one.
+summary: Reuse the look of something you like
 section: guides
 group: Use Studio
 order: 6
 facts:
   - { label: Requires, value: The Urban Infrastructure extension }
-  - { label: You need, value: A built bridge or wall you like }
+  - { label: You need, value: A built bridge, wall, or tunnel }
   - { label: Changes, value: 'Your design files, not the world' }
 ---
 
@@ -16,13 +16,13 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d3737203" />
+<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
 
-Copy style looks at a bridge or a [wall](/docs/latest/guides/walls-and-tunnels/) in the world and writes a [kit](/docs/latest/reference/language/kits/) and a type from it. It works on one that somebody built by hand, too. The original stays as it is.
+Copy style looks at a bridge, or a [wall or tunnel](/docs/latest/guides/walls-and-tunnels/), in the world and writes a [kit](/docs/latest/reference/language/kits/) and a type from it. It works on one that somebody built by hand, too. The original stays as it is.
 
-It reads straight bridges and walls that run along X or Z. Bridges can be level, climb, or go up and come down again. If a bridge or wall bends or slants, it reads one straight part of at least 12 blocks and tells you which. It doesn’t copy tunnels yet.
+It reads straight bridges, walls, and tunnels that run along X or Z. Bridges can be level, climb, or go up and come down again. If something bends or slants, it reads one straight part of at least 12 blocks and tells you which.
 
-The steps below use a bridge. [For a wall](#copy-a-wall), a few things are different.
+The steps below use a bridge. For [a wall](#copy-a-wall) or [a tunnel](#copy-a-tunnel), a few things are different.
 
 <Steps>
 <Step>
@@ -131,6 +131,36 @@ wall new_wall {
 
 The path in the notes is where the original stands. Your own wall can bend, and it can be longer or shorter. The front of the wall is on the right as you go along the path, so draw it in the direction that suits your ground.
 
+## Copy a tunnel
+
+Draw the box around a straight part that’s at least 12 blocks long, with the floor, the roof, and both walls in it. If you want the portal too, include the mouth.
+
+The notes start like this one, for the [tunnel through the hill](/docs/latest/guides/walls-and-tunnels/#tunnels):
+
+```text
+The box holds a tunnel. The copy gives the kit and tunnel
+type t_tun. The straight stretch read is path =
+[[28, 70, 12], [55, 70, 12]]. Niches and side rooms are
+left out. Of 1504 blocks found, the copy leaves out 22,
+draws 14 more and draws 0 in another state.
+```
+
+If it says “bridge type” there, your box missed the straight part. Reject it and draw the box again.
+
+The lining comes along, and so do ribs and lamps that repeat, and the portal. On a tunnel of another length, the ribs can sit in other places. If the notes name a `section`, set it on the new tunnel.
+
+After you accept, write the two settings yourself:
+
+```ae
+tunnel new_bore {
+  path = [[28, 70, 33], [58, 70, 33]]
+  type = t_tun
+  kit = "kits/t_tun.aekit"
+}
+```
+
+The floor is only the lining. If a road runs through the tunnel, the road isn’t copied. Let the new tunnel [carry a road](/docs/latest/guides/roads/#cross-water) of its own.
+
 ## If the width is different
 
 This is only about bridges. A copied kit has one deck, as wide as the original. If your bridge has another width, Studio’s question says so:
@@ -179,7 +209,7 @@ If it can’t make a type that stands up, it stops and saves nothing. The messag
 | The deck is uneven from station 44. Draw the box around a stretch that is level or climbs evenly. | The deck goes up and down too often to follow. Draw the box around a calmer part. |
 | The box holds what looks like a wall, but no straight stretch of 12 stations along x or z can be read. | Make the box longer, or pick a wall with a longer straight part. |
 | The layer that can be walked lies on the ground, so it is no bridge. | The box is around a road or a terrace. Draw it around the bridge or wall alone. |
-| The box holds what looks like a tunnel. The space under the roof is enclosed in the ground. | Copy style can’t copy tunnels yet. |
+| The box holds what looks like a tunnel. The space under the roof is enclosed in the ground. Draw the box around a straight stretch of the passage. | Make the box longer, or pick a tunnel with a longer straight part. |
 | The box holds an enclosed building. Look for a bridge, wall or tunnel. | Copy style doesn’t copy houses. If you meant a bridge, draw the box around its deck and supports. |
 | The walkable layer may be the roof of a building. No bridge of it can be built. | The box is around a building, often one with open sides. Draw it around the deck and supports of a bridge. |
 | An element is already named arch. | Pick another name. |

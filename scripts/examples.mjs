@@ -83,11 +83,11 @@ function addWorld(world, site) {
   if (world === 'valley') {
     const python = process.env.PYTHON || 'python3';
     execFileSync(python, [join(root, 'film/world.py'), site, source], { stdio: ['ignore', 'ignore', 'inherit'] });
-  } else if (world === 'flat' || world === 'works') {
+  } else if (['flat', 'works', 'works-pond'].includes(world)) {
     const { blocks, biomes } = JSON.parse(readFileSync(source, 'utf8'));
     const vanilla = Object.fromEntries(Object.entries(blocks).filter(([, block]) => block.mod === 'minecraft'));
     save(join(site, '.ae/registry'), { game: '1.20.1', mods: { minecraft: '1.20.1' }, blocks: vanilla, biomes });
-    save(join(site, '.ae/snapshots'), world === 'flat' ? flatWorld() : worksWorld());
+    save(join(site, '.ae/snapshots'), world === 'flat' ? flatWorld() : worksWorld({ pond: world === 'works-pond' }));
   } else throw new Error(`There is no world named ${world}`);
 }
 

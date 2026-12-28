@@ -1,0 +1,150 @@
+---
+title: Build culverts and weirs
+description: Take a stream through a pipe under a road, let a canal fall to a lower level, and give a dam a spillway.
+summary: Let water under a road, or over an edge
+section: guides
+group: Bridges, walls, and tunnels
+order: 5
+facts:
+  - { label: Written for, value: Urban Infrastructure }
+  - { label: You need, value: Earthworks and some water }
+  - { label: You write, value: Two points }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
+
+A `culvert` takes water under something, and a `weir` lets it fall to a lower level. For a boat, build [a lock](/docs/latest/guides/locks/) instead.
+
+## Take a stream under a road
+
+The road stands on a bank, and the stream goes through it in a pipe with a wall at each end:
+
+<PlanViewer name="infra-culvert" alt="A gray road on a grass bank. A stream comes out from under it through a low stone wall with short sides." open="stream.ae" />
+
+`path` runs along the water, and the end walls stand on its two points. `channel` names the stream, a [`water_body`](/docs/latest/guides/earthworks/#dig-a-pond) with `shape = channel`. `crosses` names the road.
+
+The pipe is as wide as the stream, and it leaves a block of air above the water. It’s never smaller than 3 by 3. The stream can bend, and the pipe follows it.
+
+List the road, the culvert, and the stream in the `fits` of one earthwork. `ae solve --stale` then does all three before the digging. Accept them together.
+
+### If the road is too low
+
+There have to be two blocks of ground between the roof of the pipe and the ground under the road. Here the road is at Y 74. With the stream at Y 68, 72 is as low as it can go. One block lower, and the solve tells you:
+
+<Files>
+<File name="Output">
+
+```text
+The road over stream_pipe is too low: at X 22, Z 165
+the ground under its deck reaches Y 70, and the barrel
+needs it at Y 71 or higher, which is 1 more. Raise the
+road or deepen the channel.
+```
+
+</File>
+</Files>
+
+### Use a stream that’s already there
+
+Don’t write a `water_body` for water that’s in the world already, because the earthwork stops at it. Leave out `channel`, and both ends of the path find the water themselves:
+
+<Files>
+<File name="stream.ae">
+
+```ae
+culvert stream_pipe {
+  path = [[24, 68, 158], [24, 68, 178]]
+  crosses = [lane]
+}
+
+earthwork banks {
+  areas = [{ box = { min = [0, 50, 150] max = [48, 90, 191] } }]
+  cut_slope = 3
+  fill_slope = 3
+  shoreline = change
+  fits = [lane, stream_pipe]
+}
+```
+
+</File>
+</Files>
+
+The earthwork needs `shoreline = change`, and slopes at least as steep as the banks of the stream. If a bank drops 5 blocks at once, a slope of 3 isn’t enough.
+
+In a long pipe through a bank that already dams the stream, the middle can stay dry. Water in Minecraft only runs 7 blocks from its source.
+
+## Let a canal fall
+
+This canal ends at the edge of a terrace and goes on four blocks lower:
+
+<PlanViewer name="infra-weir" alt="A canal on a grass terrace that ends at a low stone sill between two posts. A second canal starts right below it." open="canal.ae" />
+
+The first point is where the water goes over the edge, one block past the end of the upper canal. The second point lies in the lower one. `upper` and `lower` name the two. For water that’s already in the world, leave them out.
+
+The plan holds no falling water, so the opening is empty in the picture. The game fills it once the blocks are placed. Later plans leave that water alone, and `ae check` doesn’t report it.
+
+The opening is 3 blocks wide unless you write `clear_width`. Walls close the rest of the canal’s width. They have to reach ground that’s as high as the upper water, so put the weir where the banks are that high.
+
+Start the lower canal right behind the weir if you can, as here. If it starts further on, the weir builds a floor with walls to it, up to 7 blocks long. For a longer way it makes steps, as many as the drop allows. Once water has run over a floor like that, changing or taking out the weir can stop at the earthwork, with `This block changed since the Saved solution was accepted`.
+
+## Give a dam a spillway
+
+A weir that names a dam becomes its spillway. The dam leaves an opening, and the water runs down its face into a pond:
+
+<PlanViewer name="infra-spillway" alt="A stone dam with a gap in the middle. Low stepped walls lead from the gap down the face of the dam to a small pond." open="dam.ae" />
+
+The path crosses the dam at a right angle, from the lake to the pond. This pond was there before. The reservoir’s `level` has to be the same as the dam’s `water_level`, or the solve stops.
+
+Apply the dam and the spillway in one plan. Without its spillway, water runs out through the opening. You can also add one to a dam that’s already built.
+
+<Callout tone="careful" title="Build the pond first.">
+  There has to be water at the foot of the dam. If you dig the pond yourself, solve, plan, and apply it before you add the dam and the spillway. Planned together, the dam’s foot stands where the water should land. The solve doesn’t notice, but the water spreads past the walls, and the next solve can stop.
+</Callout>
+
+End the earthwork’s area before the pond, as here, so that it leaves the pond alone.
+
+## Once it’s built
+
+You can move a weir or change its size while water runs. A spillway can move along its dam. If a weir moves downstream, a strip of ground can stay in the canal. Apply the plan, update your snapshot, and solve once more. The second plan clears it.
+
+Don’t put blocks into the opening. The next solve stops at them and tells you where they are.
+
+To take one out, write `remove = yes` into it and follow [the steps for a bridge](/docs/latest/guides/infrastructure/#take-it-out-again). A few things are different:
+
+- When a spillway goes, its dam closes the opening in the same plan.
+- To take out a dam that has a spillway, write `remove = yes` into both, and take the lake out of the earthwork’s `fits`.
+- If only the weir keeps two canals apart, move the start of the lower one away in the same step. The earthwork won’t dig them side by side without it.
+- If the culvert’s stream is a `water_body`, take the stream out of the earthwork’s `fits` in the same step. The earthwork then fills it in. Otherwise it stops, because the stream would run into the road.
+
+`ae rollback` works while the water runs, but it can fail if the water changes in the meantime. After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
+
+## When a solve stops
+
+<Table label="Reasons a culvert or a weir stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| The path of stream_pipe ends at X 24, Z 150, where stream has no water. | Put both ends of the path in the stream. |
+| The clear_width of stream_pipe is 3 and its channel is 5 wide. | Leave `clear_width` out, or write 5 or more. |
+| The fitted height Y 73 of lane conflicts with the fitted height Y 70 of stream_pipe. | Name the road in the culvert’s `crosses`. |
+| The channel defined by Water body points for stream crosses the structure lane. | List the culvert in the earthwork’s `fits`. |
+| The terrain exceeds the Fill slope of 3. | The banks are steeper than the earthwork’s slopes. Raise `cut_slope` and `fill_slope`. |
+| No water is at the first point of the path of canal_weir, at [27, 74, 85]. | Move the point to the water’s edge, or name the water in `upper` or `lower`. |
+| The water at both ends of the weir canal_weir stands at Y 73. | Give the two waters different levels. |
+| The head wall of the weir canal_weir cannot be tied in | The ground beside the weir is lower than the upper water. Move the weir back to where it’s high enough. |
+| The lower water of canal_weir starts 15 blocks past the fall. | Start the lower water closer to the weir, or make it lower. |
+| lower_canal overlaps or shares a bank with upper_canal. | List the weir in the earthwork’s `fits`. |
+| No water is at [101, 64, 187] below the dam | Build a pond there first, or move the path to one. |
+| The upper water of spillway, reservoir at Y 68, has to lie at the point [115, 68, 174] and stand at Y 70 | Write `water_level = 68` on the dam. |
+| Water runs beside the waterway of spillway in 5 cells | Water got past the walls. Close the gap in the world, wait until the water is gone, update your snapshot, and solve again. |
+
+</Table>
+
+Every setting is in the [list of elements](/docs/latest/guides/infrastructure-reference/#culvert).

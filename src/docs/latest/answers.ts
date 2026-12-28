@@ -83,10 +83,10 @@ export const answers: Answer[] = [
     link: earthworksPage,
   },
   {
-    words: ['bridge', 'tunnel', 'viaduct', 'retaining', 'lock', 'canal', 'lamp', 'lamps'],
-    title: 'Urban Infrastructure builds bridges, walls, tunnels, and locks',
+    words: ['bridge', 'tunnel', 'viaduct', 'retaining', 'lock', 'canal', 'culvert', 'weir', 'spillway', 'dam', 'lamp', 'lamps'],
+    title: 'Urban Infrastructure builds bridges, walls, tunnels, and waterways',
     text: 'You draw a path, and this extension finds the ground and works out the rest. It isn’t released yet, but you can read the guide.',
-    pages: ['guides/infrastructure', 'guides/design-a-bridge', 'guides/walls-and-tunnels', 'guides/locks', 'guides/studio/build-a-bridge', 'guides/studio/copy-a-style', 'guides/infrastructure-reference'],
+    pages: ['guides/infrastructure', 'guides/design-a-bridge', 'guides/walls-and-tunnels', 'guides/locks', 'guides/culverts-and-weirs', 'guides/studio/build-a-bridge', 'guides/studio/copy-a-style', 'guides/infrastructure-reference'],
     link: ['/extensions/', 'Extensions'],
   },
   {

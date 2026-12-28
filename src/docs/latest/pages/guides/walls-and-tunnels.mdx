@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d3737203" />
+<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -89,6 +89,8 @@ The solve looks 4 blocks past each end and no further. It also doesn’t see a w
 - If you move the wall, move the edge of the lake with it.
 
 If you delete the wall from the design, its blocks stay in the world and go on holding the water.
+
+To let water over a dam, [give it a spillway](/docs/latest/guides/culverts-and-weirs/#give-a-dam-a-spillway).
 
 ## Tunnels
 
@@ -284,7 +286,7 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 
 ## Make your own
 
-The types are elements like the ones for bridges. If there’s already a wall in your world that you like, Studio can [copy its style](/docs/latest/guides/studio/copy-a-style/#copy-a-wall). To write one yourself, copy one from the [library folder](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type), rename it, and change it. This wall is three blocks thick and leans back one block for every four up:
+The types are elements like the ones for bridges. If there’s already a wall or a tunnel in your world that you like, Studio can [copy its style](/docs/latest/guides/studio/copy-a-style/#copy-a-wall). To write one yourself, copy one from the [library folder](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type), rename it, and change it. This wall is three blocks thick and leans back one block for every four up:
 
 <Files>
 <File name="types.ae">

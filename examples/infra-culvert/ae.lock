@@ -1,0 +1,12 @@
+{
+  "components": {
+    "earthworks": "sha256:955393fe7806720fd8b504efb05ab7cf9fec5f70561c69565d2fbf1a3fae0a70",
+    "roadways": "sha256:c8124f0776342b758d4b384f8269618dd935a157760b2a6f956450edc953e099",
+    "urban_infrastructure": "sha256:c4b770e831c3eacffd9fafed6411e7d947c6d4de98235e9e7033a8df62baf05e",
+    "vanilla_1_20_1": "sha256:c140e2966d51e5c839a7793946e91b021df1e9f60479a6660e48207b706a7160"
+  },
+  "libraries": {
+    "roadways": "sha256:257b5f5110023be73e2ddbc2855cb7b5cc6a09bee663da1d0f2b2edba614edcd",
+    "urban_infrastructure": "sha256:0ccabbcffc45f552557a9169c47cbd8fa5bbf694cfff343ce6e524da38376cf0"
+  }
+}

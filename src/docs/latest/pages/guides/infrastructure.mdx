@@ -20,15 +20,15 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d3737203" />
+<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
-It adds bridges, walls, tunnels, and rows of things such as lamps. What a bridge looks like isn’t fixed. Its shape is a short list of parts in a design file, and the ones that come with the extension are examples written that way. Once you’ve built this bridge, you can [design your own](/docs/latest/guides/design-a-bridge/).
+It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts, and weirs](/docs/latest/guides/culverts-and-weirs/), and rows of things such as lamps. What a bridge looks like isn’t fixed. Its shape is a short list of parts in a design file, and the ones that come with the extension are examples written that way. Once you’ve built this bridge, you can [design your own](/docs/latest/guides/design-a-bridge/).
 
 ## Add it to your site
 
-It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Add all three from your site folder, with version 0.1.6 of Earthworks or newer:
+It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Add all three from your site folder, with version 0.1.8 of Earthworks or newer:
 
 <Files>
 <File name="Terminal">
@@ -348,7 +348,7 @@ A solve stops before it does damage or builds something that can’t stand. It s
 | What it says | What to change |
 | --- | --- |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
-| at station 17, the bridge leaves 5 blocks clear over water, which needs 6. | Raise the path, or lower `clear_over_water`. |
+| at station 4, the bridge leaves 4 blocks clear over water, which needs 6. Water at [74, 63, 58]. | Raise the path there, or lower `clear_over_water`. |
 | at station 9, tube is in the way. | No support fits between the tunnel and the rest of the bridge. Move one of the two, or pick a type with a longer span. |
 | at station 25, a cap would be too low over water. | Raise the path. `std_bents` has a beam under the deck. |
 | no layout keeps every span within max_span, 16, of the type std_beam: one span would be 20 stations. | Pick a type with a longer span, or one with repeated piers. |
@@ -380,11 +380,11 @@ Some things need care:
 
 ## Take it out again
 
-If you delete a bridge from your design, its blocks stay in the world, and `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/). Take it out first. This works the same for walls, tunnels, locks, and lamps:
+If you delete a bridge from your design, its blocks stay in the world, and `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/). Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs:
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
 2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
-3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan has nothing left to do. Do this before you design something new in the same place.
+3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan has nothing left to do, except beside water, where it can still line the banks. Apply that plan too. Do this before you design something new in the same place.
 4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
 
 <Files>
