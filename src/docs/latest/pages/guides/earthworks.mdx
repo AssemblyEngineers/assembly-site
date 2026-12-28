@@ -268,6 +268,8 @@ A `water_body` works the same way. It digs a bed, lines it, and fills it with wa
 
 `shore` is the block for the bed and the bank. Leave it out and you get clay.
 
+If tall plants such as large ferns, lilacs, or sunflowers grow where the water goes, both halves are taken away from 0.1.6 on. Up to 0.1.5, the solve can stop with “The work would leave minecraft:tall_grass without support.” Break the plants it names and get a new snapshot, or move the pond.
+
 For a stream, use `shape = channel` with a line of points and a `width`:
 
 <Files>
@@ -301,7 +303,7 @@ Earthworks clears plants where the ground moves and replants to match what’s n
 
 ## Change the ground after you’ve built on it
 
-Get the ground right before you apply. You can solve it as often as you like until then, and also afterwards while nothing stands on it. Once something does, the earthwork can stop for now, and `ae plan` stops with it, even if you haven’t changed anything:
+Get the ground right before you apply. You can solve it as often as you like until then, and also afterwards while nothing stands on it. Once something does, `ae plan` can stop, even if you haven’t changed anything:
 
 <Files>
 <File name="Output">
@@ -314,7 +316,39 @@ Planning is waiting for a solve.
 </File>
 </Files>
 
-The solve then gives one of these reasons:
+Run `ae solve --stale`. What it does with your building depends on your version of Earthworks.
+
+### From 0.1.6 on
+
+Version 0.1.6 isn’t out yet. It recognizes what this site built, such as the cabin above or a road that isn’t in `fits`. The solve goes through, and you can plan again. If an older version has already stopped at your building, [update](#update-it-later) and solve again. The site needs its `receipts` and `index` folders for this.
+
+Blocks that somebody placed by hand on the new ground still stop it. Take them away, or put back what the earthwork laid, and get a new snapshot.
+
+You can still change the ground around the building. If the ground under it would move, the solve stops:
+
+```text
+The work would change the ground where another element
+of this design stands, at X 32, Y 70, Z 138.
+```
+
+[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. Deleting the building from your design isn’t enough, because its blocks stay in the world.
+
+Some buildings still stop it. On ground that was raised, stone and logs can look like part of the hill or a tree. The teahouse from the [tutorial](/docs/latest/guides/teahouse/shape-the-ground/) does this, because its walls are calcite:
+
+<Table label="What a building of stone or logs makes the solve say" cols="56-44">
+
+| What it says | What it found |
+| --- | --- |
+| The terrain change would fill part of an existing cave. | Stone in your building, such as a wall or a chimney |
+| A non-ground block (minecraft:oak_log) sits directly above the changed surface. | A log post that stands on the ground |
+
+</Table>
+
+If you see one of these, [let go of the earthwork](#let-go-of-the-earthwork).
+
+### Up to 0.1.5
+
+The solve gives one of these reasons:
 
 <Table label="Reasons an earthwork stops after you’ve built on it" cols="46-54">
 
@@ -329,7 +363,11 @@ If the first reason names a block of your road, add the road to the earthwork’
 
 For the second reason, put back the block that the earthwork laid, or take yours away, and get a new snapshot.
 
-A building made of `cells` can’t go in `fits`. For that, let go of the earthwork:
+A building made of `cells` can’t go in `fits`. For that, let go of the earthwork.
+
+### Let go of the earthwork
+
+This keeps the ground as it is and takes the earthwork out of your design:
 
 1. Copy your whole site folder somewhere safe.
 2. Delete the earthwork from your design, and its file from `data/solved`. For the cabin that’s `hillside.solved`. Leave `data/stores` alone.
@@ -343,8 +381,8 @@ For a new building, you can avoid all this with two sites: one for the ground, a
 
 The game turns grass to dirt when a solid block covers it. That happens under a road on raised ground, and `ae plan` then says the earthwork is stale. What you do next depends on your version of Earthworks:
 
-- With 0.1.5, run `ae solve --stale` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
-- With 0.1.4, which Roadways needs for now, that solve stops with “This block changed since the Saved solution was accepted.” Let go of the earthwork, with the three steps above.
+- From 0.1.5 on, run `ae solve --stale` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
+- With 0.1.4, which Roadways needs for now, that solve stops with “This block changed since the Saved solution was accepted.” [Let go of the earthwork](#let-go-of-the-earthwork).
 
 We tried both on copies of a world where we changed the grass to dirt by hand, not on a running server.
 
