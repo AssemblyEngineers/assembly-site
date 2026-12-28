@@ -98,7 +98,7 @@ Put the water on the left of a dam’s path and on the right of a quay’s. A qu
 Water mustn’t get around the wall, so run both ends into ground that’s higher than the water. The bank there has to be at least 4 blocks thick. If an end is open, the solve stops and names the first gap. This is what you get if the dam above starts at X 106 instead of 94:
 
 <Files>
-<File name="Output">
+<File name="Summary">
 
 ```text
 The start of the wall valley_dam is open: [105, 69, 177]
@@ -131,10 +131,10 @@ To let water over a dam, [give it a spillway](/docs/latest/guides/culverts-and-w
 
 The path is the floor you walk on, and `clear_width` is the space between the walls. This one bends twice on its way through the hill. It gets a lining, a rib every 6 blocks, and a lamp in the roof every 8.
 
-The summary of a solve says how much ground is left above the roof, and where it’s thinnest:
+[The summary of a solve](/docs/latest/guides/infrastructure/#read-the-result) says how much ground is left above the roof, and where it’s thinnest:
 
 <Files>
-<File name="Output">
+<File name="Summary">
 
 ```text
 A bored tunnel of std_bored, 105 blocks long. The least cover is 4 blocks, at station 0, [28, 79, 8].

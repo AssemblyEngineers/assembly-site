@@ -248,7 +248,7 @@ Planning is waiting for a solve.
 </File>
 </Files>
 
-`ae solve --stale` solves everything that’s waiting, new or changed. Pass it the same `--snapshot` and `--registry`, or it may answer `nothing to solve`. You still accept each result yourself.
+`ae solve --stale` solves everything that’s waiting, new or changed. It doesn’t print the summaries, or the reason if one stops. [This command](/docs/latest/guides/infrastructure/#read-the-result) does. Pass it the same `--snapshot` and `--registry`, or it may answer `nothing to solve`. You still accept each result yourself.
 
 You can solve while something would float or fall, such as a treetop left over from a clearing. Fix it before you apply: `ae plan` keeps reporting it until it’s gone.
 

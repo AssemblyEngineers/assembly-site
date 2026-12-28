@@ -60,7 +60,7 @@ site valley {
 
 ## Cross a lake
 
-For this you want [Studio](/docs/latest/guides/install-studio/) as well as `ae`. A bridge is solved first, and its result has to be accepted before you can plan. `ae` can solve but has no command for accepting. Without Studio, you can copy the files by hand, as the third step shows.
+For this you want [Studio](/docs/latest/guides/install-studio/) as well as `ae`. A bridge is solved first, and its result has to be accepted before you can plan. `ae` can solve but has no command for accepting. Without Studio, you can copy the files by hand, as the “Accept it” step shows.
 
 <Steps>
 <Step>
@@ -121,7 +121,28 @@ review set: accept or refuse these proposals together in a client
 </File>
 </Files>
 
-`--stale` solves everything that’s new or changed. The result has a summary, and for this bridge it starts with `7 spans, the longest 7 stations`. A <Term>station</Term> is one step along the path. On a straight run it’s one block.
+`--stale` solves everything that’s new or changed. The terminal only tells you where each result is, not what’s in it.
+
+</Step>
+<Step>
+
+### Read the result
+
+Every result has a summary. It says what gets built, which supports had to move, and what to look out for. Studio shows it in **Review**. In a terminal, this prints the newest one:
+
+<Files>
+<File name="Terminal">
+
+```console
+grep -o '"summary": *"[^"]*"' ".ae/jobs/$(ls -t .ae/jobs | head -1)/result.json"
+```
+
+</File>
+</Files>
+
+For this bridge it starts with `7 spans, the longest 7 stations`. A <Term>station</Term> is one step along the path. On a straight run it’s one block.
+
+If a solve stops, the terminal only says `cannot finish: stopped`. The same command then prints the reason.
 
 </Step>
 <Step>
@@ -197,7 +218,7 @@ A truss needs no pier in the middle, so `in_water` is gone. Solve again after an
 The lamps are gone too. A truss has a slot named `chord` and none named `parapet`, and the solve says so:
 
 <Files>
-<File name="Output">
+<File name="Summary">
 
 ```text
 The element lamps names slot parapet, which lake_bridge does not have. Its slots are chord_left, chord_right.
@@ -376,7 +397,7 @@ A cellar or another build below the bridge can’t be named. One block of natura
 
 ## When a solve stops
 
-A solve stops before it does damage or builds something that can’t stand. It says where, why, and often what to do. All of these are real:
+A solve stops before it does damage or builds something that can’t stand. [Its summary](#read-the-result) says where, why, and often what to do. All of these are real:
 
 <Table label="Reasons a bridge stops, and what to change" cols="56-44">
 

@@ -182,6 +182,7 @@ export const commandNotes: CommandNotes[] = [
     usage: ['ae solve (<element> --component <id> --solver <name> | --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
     notes: [
       'Name one element with its component and solver, or use `--stale` to solve everything that is waiting. The result is a proposal: your site doesn’t change until you accept it.',
+      'With `--stale`, the terminal shows where each result is, but not its summary, and not why a solve stopped. Both are in the job’s `result.json`, under `summary`, and in Studio. If you name one element, the output has the summary in it.',
       'Pass the snapshot and registry that you plan with. Without them, `--stale` can answer `nothing to solve` even though something is waiting.',
       'Most errors in your design stop a solve before it starts. Errors about what would stand once the plan is built don’t, because the solve may be what fixes them: `AE4090`, `AE4160`, `AE4161`, `AE4170`, `AE4171`, `AE4173`, and `AE5004`. They still keep you from applying the plan.',
     ],
