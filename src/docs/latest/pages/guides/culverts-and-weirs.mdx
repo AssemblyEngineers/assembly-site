@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b47e09bc" />
+<Unreleased extension="Urban Infrastructure" at="2f4c01a8" />
 
 A `culvert` takes water under something, and a `weir` lets it fall to a lower level. For a boat, build [a lock](/docs/latest/guides/locks/) instead.
 
@@ -130,7 +130,7 @@ To take one out, write `remove = yes` into it and follow [the steps for a bridge
 
 After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
 
-A rollback of a large plan, with more than about 4,000 blocks, can fail with `AE6007` even after you’ve waited, if water runs over a weir in it. The server puts back everything it had changed, so your build stays as it was. Take the weir out in the design instead.
+A rollback of a large plan, with more than about 4,000 blocks, can fail with `AE6007` even after you’ve waited, if water runs over a weir or through a lock in it. The server puts back everything it had changed, so your build stays as it was, and trying again ends the same way. Take the weir or the lock out in the design instead.
 
 ## When a solve stops
 

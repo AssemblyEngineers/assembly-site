@@ -15,7 +15,7 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b47e09bc" />
+<Unreleased extension="Urban Infrastructure" at="2f4c01a8" />
 
 You click two points, one on each bank. Urban Infrastructure works out the piers, and Studio shows you where each one stands.
 
@@ -132,7 +132,29 @@ Move the line or raise max_void.
 
 Lower the Y of each point in the Inspector until there’s ground above the roof. This one solved with its floor 13 blocks down, and still stopped at 9. Leave `max_void` alone, since it’s for caves on the way. [Walls and tunnels](/docs/latest/guides/walls-and-tunnels/) has the other settings.
 
-Studio doesn’t mark anything on a solved wall or tunnel yet. You see its blocks once you accept it.
+## See what a solve did
+
+Select a solved element, and Studio draws its last solve over the preview. The key turns each layer on and off:
+
+<Table label="What Studio draws for a solved element" cols="20-48-32">
+
+| Layer | What it shows | Drawn for |
+| --- | --- | --- |
+| Clearance | The room over each road and water below | Bridges |
+| Supports | A box on each leg, with moved and left out ones marked | Bridges |
+| Faces | A dashed line that the earthwork slopes away from | Everything except fixtures |
+| Openings | The outline of the space the earthwork keeps empty | Tunnels, conduits, culverts |
+| Cover | A line as high as the ground that counts as cover, with a figure where there’s least | Tunnels, conduits |
+| Protection | The box that would keep other builds out | Tunnels with `guard = bore` |
+| Fixtures | A diamond around each part that stands | Fixtures |
+
+</Table>
+
+The **Profile** tab shows the same element from the side. For a tunnel or a conduit you see the floor, the lining, and the ground above, and thin places are marked. For a wall it’s the top, the footing, and the ground on both sides. Culverts, locks, and weirs show their floor and the water along the line.
+
+A tunnel is hard to see in the preview, because it’s underground. Select it and choose **See into tunnel** in the toolbar. That opens its profile and lets you see through the ground to it.
+
+If you’ve changed an element since its solve, the drawing is muted until you solve again.
 
 ## Solve several at once
 

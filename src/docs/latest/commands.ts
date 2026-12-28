@@ -125,7 +125,8 @@ export const commandNotes: CommandNotes[] = [
       'A server that `servers.json` doesn’t mark as a sandbox needs a review of the rollback first. Record one with `ae receipt note --rollback`.',
       'If the plan was applied in stages, put `--stage` before the receipt to roll back every finished stage, last first.',
       'Right after a change with running water, a rollback can fail with `AE6007` while the water is still finding its level. Wait about 40 seconds, then try again.',
-      'If water runs over a weir in the plan, the rollback of more than about 4,000 blocks can fail with `AE6007` even after you wait. The server puts everything back. Take the weir out through the design instead.',
+      'A rollback gives back blocks, not files. Put your design and its `data` folder back as they were before you solve again.',
+      'If water runs over a weir or through a lock in the plan, the rollback of more than about 4,000 blocks can fail with `AE6007` even after you wait. The server puts everything back. Take the weir or the lock out through the design instead.',
     ],
   },
   {

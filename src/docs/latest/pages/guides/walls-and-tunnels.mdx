@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b47e09bc" />
+<Unreleased extension="Urban Infrastructure" at="2f4c01a8" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -47,6 +47,39 @@ By default the top follows the ground behind it, and the Y of your points doesn�
 Some walls have a footing, a wider foot that spreads out in the ground. It’s one piece with the wall, and where the ground is low you see it as a band of stone along the front. On a slanted or bent wall, the footing also comes up through gaps one or two blocks wide, so no patches of grass are left inside it. Leave that ground clear: a chest or a torch in its place stops the solve.
 
 A wall doesn’t move ground. To fill the space behind one, list it in the `fits` of an [earthwork](/docs/latest/guides/earthworks/).
+
+### Beside a road
+
+A wall can hold the bank along a [road](/docs/latest/guides/roads/). List both in the `fits` of one earthwork:
+
+<Files>
+<File name="walls.ae">
+
+```ae
+road lane {
+  line = [[8, 70, 128], [36, 70, 128]]
+  width = 7
+  type = std_lane
+}
+
+wall side {
+  path = [[12, 72, 123], [32, 72, 123]]
+}
+
+earthwork banks {
+  areas = [{ box = { min = [0, 45, 104] max = [43, 100, 149] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [lane, side]
+}
+```
+
+</File>
+</Files>
+
+This lane is 7 wide, so its edge is at Z 125. The wall’s front is at Z 123, which leaves one free block between them. Keep that block free: some walls get wider toward the foot, and the solve stops if the foot meets the road.
+
+You can build both in one plan if the road is level with the ground, as it is here. If the road lies deeper or higher, build it first, with an earthwork that lists only the road. Then update your snapshot, add the wall to `fits`, and solve again. In one plan, the earthwork stops with `The slopes cannot meet here` or `conflicts with the fitted height`.
 
 ## Hold back water
 

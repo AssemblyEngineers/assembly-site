@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b47e09bc" />
+<Unreleased extension="Urban Infrastructure" at="2f4c01a8" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -440,6 +440,8 @@ bridge lake_bridge {
 Lamps that name the bridge in `carries` go with it. You don’t have to change them, but delete them together with the bridge at the end.
 
 If something was built in its place since, the solve stops there and names the block. To put the bridge back instead, write `remove = no`.
+
+You can also roll the plan back with `ae rollback`. That gives you back the blocks but not your files, so put the design and the `data` folder back as they were before you took the bridge out, for example from Git. Do that before you solve again. Otherwise the solve can say `there is nothing to give back, and the element can be deleted` while the bridge stands. Don’t delete it then. If you do, `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/), and nothing is lost.
 
 ### If you’ve already deleted it
 
