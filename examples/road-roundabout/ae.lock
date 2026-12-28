@@ -1,9 +1,9 @@
 {
   "components": {
-    "earthworks": "sha256:fb5c3cb89bb63fd2548f80d8d9d837c8d60e269e140729f3aa0d9e3d266b4566",
-    "roadways": "sha256:b702c4989fa3b033b629dd0d677fda28fca008544137b5f19fa3cb4783b81050",
-    "urban_infrastructure": "sha256:ef00dac75434fdb9889cf105e8e168b830a2d0bfe1c34ef524cf87f5fd267b0d",
-    "vanilla_1_20_1": "sha256:2b98ee173a5c1de4a0265a8ee321a9fa5bab2b2874884aee89d5e952c1814373"
+    "earthworks": "sha256:e163d1af972dffa8f869f7deaa773a4b94a4283b90dc85cba15be96e9f8b381c",
+    "roadways": "sha256:7d264a72cc4594e66121e04fbe4e17aaef4f3588b3538f988713df832d850c88",
+    "urban_infrastructure": "sha256:22bfcbaf51c98c42c868caa9033191215125bc258c39fe3f7c6be4f3108600e2",
+    "vanilla_1_20_1": "sha256:c140e2966d51e5c839a7793946e91b021df1e9f60479a6660e48207b706a7160"
   },
   "libraries": {
     "roadways": "sha256:257b5f5110023be73e2ddbc2855cb7b5cc6a09bee663da1d0f2b2edba614edcd",

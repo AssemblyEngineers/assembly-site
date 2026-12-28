@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="42557a6c" />
+<Unreleased extension="Urban Infrastructure" at="c4b502b2" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -132,8 +132,8 @@ Repeats one part of a kit, such as a lamp. The kits that come with the extension
 | `every` | How many stations apart the parts are. | `24`, or every place of a slot |
 | `side` | `left`, `right`, `both`, or `center` of a line. Not with `slot`. | `center` |
 | `offset` | How many blocks to that side. Not with `slot`. | None |
-| `faces` | `road` turns each part toward the road. `line` turns it the way the line runs. | `line` |
-| `road_within` | How near the road has to be, with `faces = road`. | `8` |
+| `faces` | `road` turns each part toward the road. `line` turns it the way the line runs. | `road` at a `slot` of something with a roadway, otherwise `line` |
+| `road_within` | How near the road has to be for parts to face it. | `8` |
 | `link` | Something from the kit to hang between neighbors, such as a wire. | None |
 | `from`, `to` | Use only this stretch, in stations. | The whole line |
 | `from_at`, `to_at` | The same stretch, as positions. | The whole line |
@@ -142,7 +142,7 @@ Repeats one part of a kit, such as a lamp. The kits that come with the extension
 
 </Table>
 
-A place that can’t take a part is skipped, and the summary of the solve says why.
+A place that can’t take a part is skipped, and the summary of the solve says why. If you leave `faces` out and no road is near a place, the part stands there anyway and faces the way the slot does. With `faces = road` written out, that place is skipped.
 
 ## Settings for the site
 

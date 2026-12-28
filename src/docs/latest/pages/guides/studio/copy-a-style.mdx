@@ -16,7 +16,7 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="42557a6c" />
+<Unreleased extension="Urban Infrastructure" at="c4b502b2" />
 
 Copy style looks at a bridge in the world and writes a [kit](/docs/latest/reference/language/kits/) and a [bridge type](/docs/latest/guides/design-a-bridge/) from it. It works on a bridge that somebody built by hand, too. The original stays as it is.
 
@@ -123,7 +123,7 @@ fixtures north_lamps {
 
 Name the copied kit here too. Leave out `every`, because the slot already has the right places. If you use **Fixtures** in Studio, it writes `every = 8`, so delete that line, or most of the lamps can go missing.
 
-Lamps with an arm come as two parts, `lamp` and `lamp_2`, one for each side. Write two `fixtures`, one with `slot = lamp_left` and `part = lamp`, the other with `slot = lamp_2_right` and `part = lamp_2`. If the arms point away from the road, swap left and right.
+Lamps with an arm come as two parts, `lamp` and `lamp_2`, one for each side. Write two `fixtures`, one with `slot = lamp_left` and `part = lamp`, the other with `slot = lamp_2_right` and `part = lamp_2`. The arms turn toward the deck.
 
 ## When it stops
 

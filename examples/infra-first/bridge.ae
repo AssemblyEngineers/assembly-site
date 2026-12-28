@@ -9,5 +9,4 @@ fixtures lamps {
   slot = parapet
   part = lamp_single
   every = 8
-  faces = road
 }

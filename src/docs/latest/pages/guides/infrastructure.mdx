@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="42557a6c" />
+<Unreleased extension="Urban Infrastructure" at="c4b502b2" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -28,14 +28,14 @@ It adds bridges, walls, tunnels, and rows of things such as lamps. What a bridge
 
 ## Add it to your site
 
-It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Add all three from your site folder, with version 0.1.4 of Earthworks for now:
+It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Add all three from your site folder, with version 0.1.6 of Earthworks or newer:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.4.jar --file urban_infrastructure-<version>.jar
+  --file earthworks-0.1.6.jar --file urban_infrastructure-<version>.jar
 ```
 
 </File>
@@ -159,14 +159,13 @@ fixtures lamps {
   slot = parapet
   part = lamp_single
   every = 8
-  faces = road
 }
 ```
 
 </File>
 </Files>
 
-A slot is a row of places that the bridge offers. This one runs along the top of both parapets. `faces = road` turns each lamp’s arm toward the deck.
+A slot is a row of places that the bridge offers. This one runs along the top of both parapets. The lamps turn their arms toward the deck. To point them all the way the bridge runs, add `faces = line`. That also helps if the summary says that places are left out because an arm would reach into the space over the road.
 
 Solve and accept again, then plan:
 
@@ -282,7 +281,7 @@ road high_street {
 fixtures street_lamps {
   carries = high_street
   side = both
-  offset = 5
+  offset = 8
   part = lamp_single
   every = 12
   faces = road
@@ -292,7 +291,9 @@ fixtures street_lamps {
 </File>
 </Files>
 
-These stand on the sidewalks and face the lanes. A place in a lane is skipped, and the solve says so.
+These stand on the grass behind the sidewalks and face the lanes. Along a road, you have to write `faces = road` for that. A place in a lane is skipped, and the solve says so.
+
+Keep lamps [clear of the whole road](/docs/latest/guides/roads/#keep-lamps-off-the-road), sidewalks included. Otherwise the street’s next solve stops at them.
 
 ## Cross a road or a tunnel
 
@@ -349,6 +350,8 @@ If the bridge has lamps, leave them in the design and run `ae solve --stale`. It
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
 After you update the extension, run `ae solve --stale` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is.
+
+Lamps on a bridge used to point along it unless you wrote `faces`. Built ones stay that way until the bridge or the lamps change, and then they turn toward the deck. To turn them now, add `faces = road`. To keep them as they are, add `faces = line`.
 
 Some things need care:
 

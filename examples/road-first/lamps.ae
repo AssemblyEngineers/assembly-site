@@ -1,7 +1,7 @@
 fixtures lane_lamps {
   carries = lawn_lane
   side = both
-  offset = 5
+  offset = 6
   part = lamp_single
   every = 12
   faces = road

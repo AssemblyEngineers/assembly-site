@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="b28b3c56" />
+<Unreleased extension="Roadways" at="a3a1be4c" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -31,14 +31,14 @@ Over water or a deep dip, a road needs a [bridge to carry it](#cross-water). You
 
 ## Add it to your site
 
-Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use version 0.1.4 of Earthworks for now:
+Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use version 0.1.6 of Earthworks or newer:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.4.jar \
+  --file earthworks-0.1.6.jar \
   --file urban_infrastructure-<version>.jar \
   --file roadways-<version>.jar
 ```
@@ -159,7 +159,7 @@ Keep the `data` folder with your design. If part of it goes missing, the next so
 
 ### Light it
 
-`fixtures` from Urban Infrastructure can follow a road. The lane reaches 3 blocks to each side of its middle, so `offset = 5` puts the lamps on the grass beside it:
+`fixtures` from Urban Infrastructure can follow a road. The lane reaches 3 blocks to each side of its middle, so `offset = 6` puts the lamps on the grass beside it:
 
 <Files>
 <File name="lamps.ae">
@@ -168,7 +168,7 @@ Keep the `data` folder with your design. If part of it goes missing, the next so
 fixtures lane_lamps {
   carries = lawn_lane
   side = both
-  offset = 5
+  offset = 6
   part = lamp_single
   every = 12
   faces = road
@@ -182,10 +182,23 @@ Solve and accept the lamps too, then plan:
 
 <PlanViewer name="road-first" alt="A dark gray lane with light edges turns a corner on a lawn between cherry trees, with wooden lamp posts on both sides." open="roads.ae" />
 
-Three of the twelve places stay empty. One is under a tree, and two have no level ground. The summary counts them.
+Two of the twelve places stay empty, because they have no level ground. The summary counts them.
 
 </Step>
 </Steps>
+
+## Keep lamps off the road
+
+A road keeps the space above it clear, above its sidewalks too. A lamp that stands or reaches into that space gets built, but the road’s next solve stops at it:
+
+```text
+Road lawn_lane needs clear space at (82, 70, 138).
+Move the minecraft:dark_oak_fence or the road.
+```
+
+For `lamp_single`, make `offset` at least half the road’s width, rounded down, plus 2. Add one more if the road bends. That’s 5 for a straight lane of 7, 6 for the lane above, and 8 for a straight street of 13.
+
+If a road has already stopped, break the lamp that the message names and get a new snapshot. Then raise `offset`, run `ae solve --stale`, and accept the result. The next plan moves the other lamps.
 
 ## Climb a hill
 
@@ -216,18 +229,16 @@ settings roadways {
 
 The earthwork only cuts inside its `areas`. Make them reach past both ends of the street, because the road can’t tell when a corner of the cut is left out. If the earthwork reports rows outside its areas, look at the plan for ground above the road.
 
-<Callout tone="careful" title="Save data/ before you change a built street like this.">If you change its width, or how high it is at a corner, a later solve can stop for now, because the earthwork may cut away the soil under a plant that the road has to put back. You can still move its corners sideways. Before you build it, you can change anything.</Callout>
-
-A change that gets stuck stops with one of these, sometimes only at the first solve after you’ve built it:
+You can change the street after you’ve built it: its width, its heights, and where it runs. One case still gets stuck. If you’ve changed the width or a height and changed it back, and then move the street sideways, moving it back again can stop with this:
 
 ```text
-The restoration of minecraft:grass would be unsupported
-The road cannot replace minecraft:air
+Road hill_street would take minecraft:grass at (28, 75, 166),
+built by hill_street_ground.
 ```
 
-To get out, [roll back](/docs/latest/reference/commands/rollback/) the plan of that change if you’ve applied it, and fetch a new snapshot. Then undo your edit and put `data/` back the way it was before it.
+If that happens, [take the street out](#move-it-or-take-it-out) and lay it again.
 
-You can [take the street out](#move-it-or-take-it-out) and lay it again. On raised ground, the earthwork can get stuck after a while, because the game turns [the grass under the road](/docs/latest/guides/earthworks/#grass-under-a-road) to dirt.
+On raised ground, the game turns [the grass under the road](/docs/latest/guides/earthworks/#grass-under-a-road) to dirt. `ae plan` then asks you to solve the earthwork again.
 
 ## Types that come with it
 
@@ -361,6 +372,7 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | --- | --- |
 | The radius 0 at corner 2 is below min_radius 4. | Add `radius`, with a number for each corner between the ends. |
 | The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
+| Road lawn_lane needs clear space at (82, 70, 138). Move the minecraft:dark_oak_fence or the road. | A lamp or something else stands too close. [Move it away from the road](#keep-lamps-off-the-road). |
 | minecraft:dirt blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
 | minecraft:grass_block covers the road at (36, 65, 35). | The same, for the ground over a curb or a sidewalk. |
 | A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
@@ -393,7 +405,7 @@ The rule about steps doesn’t cover sidewalks beside a lane. Where a street cli
 
 ## Move it or take it out
 
-Change the line, solve, accept, and apply. On a hillside that an earthwork cuts, [some changes can get stuck](#climb-a-hill). The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
+Change the line, solve, accept, and apply. On a hillside that an earthwork cuts, [one kind of change can get stuck](#climb-a-hill). The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
 To take a road out, don’t delete it from your design. Add one line:
 
@@ -422,6 +434,8 @@ Renaming a road works the same way. Add it under the new name, and give the old 
 ## After an update
 
 To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
+
+This version needs Earthworks 0.1.6, so [update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`.
 
 ## In Studio
 
