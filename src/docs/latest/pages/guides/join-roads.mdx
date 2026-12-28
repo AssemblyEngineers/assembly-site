@@ -115,6 +115,41 @@ bridge flyover_bridge {
 </File>
 </Files>
 
+### Loop over itself
+
+One road can’t pass over itself. The solve stops with “The line returns over itself at another height”. Make the loop out of two roads that meet somewhere before the crossing, on the ground:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road low {
+  line = [[4, -61, 44], [56, -61, 44], [56, -61, 32]]
+  radius = [6]
+  width = 5
+  type = std_lane
+}
+
+road high {
+  line = [[56, -61, 32], [56, -58, 8], [30, -54, 8], [30, -54, 60]]
+  radius = [6, 6]
+  width = 5
+  max_grade = 0.2
+  type = std_lane
+}
+
+bridge high_bridge {
+  carries = high
+  crosses = [low]
+  from = 1
+}
+```
+
+</File>
+</Files>
+
+With `from = 1`, the bridge starts one station after the point where the roads meet. Without it, the solve stops with “at station 0, the bridge would take blocks of low”.
+
 ## Change the width
 
 A road has one width from end to end. To change it, end one road and start the next at the same point, going the same way:
