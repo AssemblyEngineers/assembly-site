@@ -1,6 +1,6 @@
 {
   "components": {
-    "earthworks": "sha256:4b488861c38b8b69941efb82471273360d930da2e387bd6b335b2e6fab6b3e18",
+    "earthworks": "sha256:e163d1af972dffa8f869f7deaa773a4b94a4283b90dc85cba15be96e9f8b381c",
     "vanilla_1_20_1": "sha256:2b98ee173a5c1de4a0265a8ee321a9fa5bab2b2874884aee89d5e952c1814373"
   },
   "libraries": {}

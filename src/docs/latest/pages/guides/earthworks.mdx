@@ -78,11 +78,19 @@ ae component add --file earthworks-<version>.jar
 
 If your site uses Urban Infrastructure or Roadways, stay on 0.1.4 for now.
 
-Going from 0.1.4 to 0.1.5, you keep the ground you’ve already accepted and don’t have to solve it again. Three things are different:
+When you go to 0.1.6 from 0.1.4 or 0.1.5, you keep the ground you’ve already accepted and don’t have to solve it again.
 
-- Version 0.1.5 needs an engine with [authoring API 0.2.10](/docs/latest/extensions/what-changed/#authoring-api-0210) or newer. On an older one, nothing on the site can be solved.
-- Trees that grow at a slant, such as acacias, now come down whole. If you solve old ground again, it can take more trees than before.
-- Grass that turned to dirt [under a road](#change-the-ground-after-youve-built-on-it) no longer blocks the earthwork.
+Version 0.1.6 needs a newer engine, one with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An engine without that extension API refuses the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+
+New in 0.1.6:
+
+- You can solve an earthwork again [after you’ve built on it](#change-the-ground-after-youve-built-on-it).
+- Ponds and streams take [tall plants](#dig-a-pond) away whole.
+
+New in 0.1.5:
+
+- Trees that grow at a slant, such as acacias, come down whole. If you solve old ground again, it can take more trees than before.
+- Grass that turned to dirt [under a road](#grass-under-a-road) no longer blocks the earthwork.
 
 ### Pick the right world
 
@@ -320,7 +328,7 @@ Run `ae solve --stale`. What it does with your building depends on your version 
 
 ### From 0.1.6 on
 
-Version 0.1.6 isn’t out yet. It recognizes what this site built, such as the cabin above or a road that isn’t in `fits`. The solve goes through, and you can plan again. If an older version has already stopped at your building, [update](#update-it-later) and solve again. The site needs its `receipts` and `index` folders for this.
+Earthworks recognizes what this site built, such as the cabin above or a road that isn’t in `fits`. The solve goes through, and you can plan again. If an older version has already stopped at your building, [update](#update-it-later) and solve again. The site needs its `receipts` and `index` folders for this.
 
 Blocks that somebody placed by hand on the new ground still stop it. Take them away, or put back what the earthwork laid, and get a new snapshot.
 
