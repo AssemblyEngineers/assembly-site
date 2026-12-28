@@ -78,9 +78,13 @@ ae component add --file earthworks-<version>.jar
 
 If your site uses Urban Infrastructure or Roadways, update all of them together.
 
-When you go to 0.1.7 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale`, and accept the result before you plan. The next plan can then swap some grass for dirt [under roads, bridges, and walls](#roll-back-after-the-grass-has-turned).
+When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
 
 From 0.1.6 on, Earthworks needs a newer engine, one with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An engine without that extension API refuses the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+
+New in 0.1.8:
+
+- Once a building made of `cells` stands on your new ground, the next solve [lays dirt under it](#roll-back-after-the-grass-has-turned), as it does under a road.
 
 New in 0.1.7:
 
@@ -397,11 +401,13 @@ The game turns grass to dirt when a solid block covers it. If a plan laid that g
 
 This can happen to:
 
-- a building made of `cells` on new ground, such as the teahouse, with any version
+- a building made of `cells` on new ground, such as the teahouse. With 0.1.8 you can avoid it, as shown below.
 - a road, a bridge, or a wall that you built with Earthworks 0.1.6 or older
 - a road that you raised and then lowered part of the way, with any version
 
-From 0.1.7 on, an earthwork lays dirt right under the roads, bridges, and walls in its `fits`. On a site from an older version, solve once after the update. The next plan swaps the grass that’s still there. Where the grass has already turned, the dirt stays, and the older plan still needs the steps below.
+From 0.1.7 on, an earthwork lays dirt right under the roads, bridges, and walls in its `fits`. From 0.1.8 on, it does the same under a building made of `cells`, but only once the building stands. So right after you apply a plan with such a building, get a new snapshot, run `ae solve --stale`, accept, plan, and apply once more. The game often turns the grass within a few minutes, and the second plan only helps where it’s still grass. To undo both, roll back the second plan, and then the first one straight away.
+
+On a site from an older version, solve once after the update. The next plan swaps the grass that’s still there. Where the grass has already turned, the dirt stays, and the older plan still needs the steps below.
 
 To get the old ground back:
 
@@ -412,7 +418,7 @@ To get the old ground back:
 /fill <corner> <corner> minecraft:grass_block replace minecraft:dirt
 ```
 
-The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has this command for its terrace. We tried it under a road on a running server, and the rollback went through. Natural grass that the structure had covered stays dirt afterwards.
+The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has this command for its terrace. If you applied a second plan to lay the dirt, roll that one back first. We tried the command under a road on a running server, and the rollback went through. Natural grass that the structure had covered stays dirt afterwards.
 
 ## When it refuses
 

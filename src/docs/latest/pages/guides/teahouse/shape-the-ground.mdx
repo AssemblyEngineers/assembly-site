@@ -93,7 +93,7 @@ Earthworks is a separate jar, and it needs the vanilla block pack. The [Earthwor
 ```console
 ae component add \
   --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.7.jar
+  --file earthworks-0.1.8.jar
 ```
 
 </File>
@@ -103,7 +103,7 @@ ae component add \
 
 ```text
 added: vanilla_1_20_1 sha256:2b98ee173a5c1de4a0265a8ee321a9fa5bab2b2874884aee89d5e952c1814373
-added: earthworks sha256:b4e408d3d97d59d202d9c5b5d7f00549fd063b8b1c8297fd48054c1ba5bb4be4
+added: earthworks sha256:955393fe7806720fd8b504efb05ab7cf9fec5f70561c69565d2fbf1a3fae0a70
 ```
 
 </File>
@@ -189,7 +189,7 @@ The slopes are gentle unless you say otherwise: one block up for every three acr
 
 > Independent terrain checks passed for 1716 columns; cut 829, fill 691, vegetation removed 118, planted 29, retained trees 0.
 
-There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Near the end of the line, you’ll find `"job"` and a long code, which starts with `4e5c7874` for us. Copy all of yours.
+There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Near the end of the line, you’ll find `"job"` and a long code, which starts with `bf159918` for us. Copy all of yours.
 
 Until you accept the proposal, `ae plan` stops with `AE3005 absent`, because this ground has no saved result yet.
 
@@ -269,7 +269,14 @@ planned: .ae/plans/p-78e6990e5567fd85
 
 One plan holds the ground and the building together, 4,950 blocks in all. Apply it, and the hill opens up and the teahouse stands in it. Roll it back, and you get your hill again.
 
-After a while, the game turns the grass under the terrace to dirt, and a sandbox server then [refuses the rollback](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned) with `AE6007`. If that happens, run this command in the game and roll back right after it. It worked under a road on a running server. For the teahouse, we’ve only checked the coordinates against the plan.
+The plan lays grass under the terrace, and the game soon turns covered grass to dirt. A sandbox server then [refuses the rollback](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned) with `AE6007`. To avoid that, do this right after you apply the plan:
+
+1. Get a new snapshot, run `ae solve --stale`, and accept the result.
+2. Plan and apply again. This small plan swaps the grass under the terrace for dirt, up to 373 blocks.
+
+If you want your hill back later, roll back the small plan, and then the big one straight away.
+
+If the grass had already turned, the big plan’s rollback still stops. Then run this command in the game and roll back right after it. It worked under a road on a running server. For the teahouse, we’ve only checked it against the plan.
 
 ```text
 /fill 158 70 83 178 70 102 minecraft:grass_block replace minecraft:dirt
