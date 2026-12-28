@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="4cc1e307" />
+<Unreleased extension="Roadways" at="3f1a31d9" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -207,14 +207,22 @@ Then do it in two builds:
 1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
 2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale`, accept, and apply. The lamps come back beside the new road.
 
-If you take the lamps out a second time, after the road has moved, the next solve can stop:
+The lamps can leave a few plants for the next plan. So after you take them out, solve and plan until there’s nothing left to do.
+
+### Clear tall plants first
+
+Plants that are two blocks high, such as tall grass, still get in the way of this. If you want lamps, clear them around the road before you first build it.
+
+If the road is already built, its move can stop at a tall plant that came back where a lamp stood. The message names the lamps, although they’re gone. Break the plant, update your snapshot, and solve again.
+
+If you take the lamps out again after that, the road can stop for every change:
 
 ```text
 The road cannot replace minecraft:air at (64, 67, 140)
 without builder evidence.
 ```
 
-We haven’t found a way on from there. Going back should work, but we haven’t tried it: [roll back](/docs/latest/reference/commands/rollback/) the plan that took the lamps away, and put `data/` back the way it was before that solve.
+A plant is missing at that place. Put back what stood there before you built the road, both halves of a tall one. Then update your snapshot and solve again. The message names one place at a time, so you may have to do this more than once.
 
 ## Climb a hill
 
@@ -281,7 +289,7 @@ Draw the road straight across, and add a [bridge](/docs/latest/guides/infrastruc
 
 <PlanViewer name="road-bridge" alt="A street with sidewalks and a dashed white line runs from a lawn onto a low bridge, crosses a blue lake between railings, and comes down on the far bank." open="bridge.ae" />
 
-The road brings the lanes, the sidewalks, and the railings. The bridge brings what holds them up. It needs no `path` or `width`, because it follows the road, also when you move it. `ae solve --stale` does the road first.
+The road brings the lanes, the sidewalks, and the railings. The bridge brings what holds them up. It needs no `path` or `width`, because it follows the road, also when you move it or change its width. `ae solve --stale` does the road first. If a change stops at the bridge, [take the bridge out for it](#change-a-road-on-a-bridge).
 
 You don’t have to say where the bridge starts. The road’s summary does:
 
@@ -297,6 +305,30 @@ Without the bridge, `ae plan` stops with [`AE4173`](/docs/latest/reference/findi
 - The banks dip under the ends of this street, so its summary asks for an earthwork too. The example leaves that out.
 
 Through a hill, it’s a [tunnel](/docs/latest/guides/walls-and-tunnels/) that `carries` the road. The summary says “Needs a tunnel” for the stretches that lie too deep. A tunnel has no railings unless the road’s type sets `tunnel_railings = yes`.
+
+### Change a road on a bridge
+
+Try the change with the bridge in place first. If the road stops at a block of the bridge, take the bridge out for a while:
+
+1. Put the road back the way it’s built, and add `remove = yes` to the bridge. `ae plan` now stops with [`AE4173`](/docs/latest/reference/findings/ae4173/), because nothing carries the road.
+2. Check that the stations it names are the ones over this bridge. Then allow it for this road with a `downgrade`. It covers the whole road, so look at the stations again in every plan until the bridge is back.
+3. Solve, plan, and apply. Then change the road, and solve, plan, and apply again.
+4. Write `remove = no` into the bridge. Solve, plan, and apply. Then delete the `downgrade`.
+
+<Files>
+<File name="downgrade.ae">
+
+```ae
+downgrade lake_street {
+  code = "AE4173"
+  reason = "The bridge is out while the street changes."
+}
+```
+
+</File>
+</Files>
+
+Don’t do this with a tunnel. Taking it out can put rock back over the road. If a change to the road stops at its tunnel, go back to the road that’s built.
 
 ## Compare two ways
 
@@ -446,7 +478,7 @@ Then solve, accept, and apply, and look at the world. Once the old ground is bac
 
 If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. [Lamps, bridges, and tunnels](/docs/latest/guides/infrastructure/#take-it-out-again) that went with it have a folder to delete, too. Leave `data/stores/roadways` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
-Renaming a road works the same way. Add it under the new name, and give the old one `remove = yes`.
+To rename a road, take it out first. Once it’s gone, delete it and add it under the new name. If you do both at once, the plan can stop with [`AE5009`](/docs/latest/reference/findings/ae5009/) when you delete the old name, because the new road didn’t build those blocks.
 
 ## After an update
 
