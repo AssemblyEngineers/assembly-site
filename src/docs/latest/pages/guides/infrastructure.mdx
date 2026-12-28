@@ -281,7 +281,7 @@ road high_street {
 fixtures street_lamps {
   carries = high_street
   side = both
-  offset = 8
+  offset = 5
   part = lamp_single
   every = 12
   faces = road
@@ -291,9 +291,9 @@ fixtures street_lamps {
 </File>
 </Files>
 
-These stand on the grass behind the sidewalks and face the lanes. Along a road, you have to write `faces = road` for that. A place in a lane is skipped, and the solve says so.
+These stand on the sidewalks and face the lanes. Along a road, you have to write `faces = road` for that. A place in a lane is skipped, and the solve says so.
 
-Keep lamps [clear of the whole road](/docs/latest/guides/roads/#keep-lamps-off-the-road), sidewalks included. Otherwise the street’s next solve stops at them.
+If you move the street later, its lamps can [need a build of their own](/docs/latest/guides/roads/#change-a-road-that-has-lamps).
 
 ## Cross a road or a tunnel
 

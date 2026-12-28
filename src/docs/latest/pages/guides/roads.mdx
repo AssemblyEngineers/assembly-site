@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="a3a1be4c" />
+<Unreleased extension="Roadways" at="46713896" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -187,18 +187,27 @@ Two of the twelve places stay empty, because they have no level ground. The summ
 </Step>
 </Steps>
 
-## Keep lamps off the road
+## Change a road that has lamps
 
-A road keeps the space above it clear, above its sidewalks too. A lamp that stands or reaches into that space gets built, but the road’s next solve stops at it:
+Lamps can stand beside a road or on its sidewalk, but not in its lanes. Keep your site’s `receipts` and `index` folders. They’re how the road knows that the lamps are yours. Without them, its next solve stops at the first lamp.
+
+You can move a road and its lamps together, as long as no old lamp is in the way of the new road or loses the ground it stands on. If one is, the solve stops with one of these:
 
 ```text
-Road lawn_lane needs clear space at (82, 70, 138).
-Move the minecraft:dark_oak_fence or the road.
+Road lawn_lane needs clear space at (44, 68, 150).
+Move lane_lamps or the road.
 ```
 
-For `lamp_single`, make `offset` at least half the road’s width, rounded down, plus 2. Add one more if the road bends. That’s 5 for a straight lane of 7, 6 for the lane above, and 8 for a straight street of 13.
+```text
+The road would leave lane_lamps unsupported at (80, 68, 140).
+```
 
-If a road has already stopped, break the lamp that the message names and get a new snapshot. Then raise `offset`, run `ae solve --stale`, and accept the result. The next plan moves the other lamps.
+Then do it in two builds:
+
+1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
+2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale`, accept, and apply. The lamps come back beside the new road.
+
+The second solve can still name the lamps, although they’re gone. Then grass or another plant that they gave back stands at that place. Break the plant, get a new snapshot, and solve again.
 
 ## Climb a hill
 
@@ -372,7 +381,8 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | --- | --- |
 | The radius 0 at corner 2 is below min_radius 4. | Add `radius`, with a number for each corner between the ends. |
 | The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
-| Road lawn_lane needs clear space at (82, 70, 138). Move the minecraft:dark_oak_fence or the road. | A lamp or something else stands too close. [Move it away from the road](#keep-lamps-off-the-road). |
+| Road lawn_lane needs clear space at (82, 70, 138). Move the minecraft:dark_oak_fence or the road. | Something that this design didn’t build is in the way. Take it away, or move the road. If it’s your own lamp, the site’s `receipts` or `index` folder is missing. |
+| Road lawn_lane needs clear space at (44, 68, 150). Move lane_lamps or the road. | One of your lamps is in the way of the new road. [Take two builds](#change-a-road-that-has-lamps). |
 | minecraft:dirt blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
 | minecraft:grass_block covers the road at (36, 65, 35). | The same, for the ground over a curb or a sidewalk. |
 | A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
@@ -435,7 +445,7 @@ Renaming a road works the same way. Add it under the new name, and give the old 
 
 To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
 
-This version needs Earthworks 0.1.6, so [update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`.
+This version needs Earthworks 0.1.6, so [update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`. A road that had stopped at its own lamps solves again, too.
 
 ## In Studio
 
