@@ -141,6 +141,15 @@ Some small moves go through but leave part of the old cutting open, mostly on ba
 
 Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale` again. The next plan adds the missing ones.
 
+### Take the lamps out again
+
+If you delete lamps from your design, their blocks stay in the tunnel, and its next solve stops with `This block changed since the Saved solution was accepted`. So empty their places first:
+
+1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole tunnel. Solve, plan, and apply. That takes the blocks away.
+2. Delete the lamps from your design. If the tunnel has a [protection](#keep-other-builds-out), take their name out of its `allows`.
+
+If you’ve already deleted them, break the lamps in the world, update your snapshot, and solve again.
+
 ### Keep other builds out
 
 A tunnel can ask for a [`protection`](/docs/latest/reference/language/protection/), a box that other elements of your design can’t build in. Add `guard = bore`:
@@ -181,7 +190,7 @@ It’s one straight box, so around a tunnel that bends or runs at a slant it tak
 
 If you add lamps inside the tunnel later, run `ae solve --stale`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running `ae solve --stale` after that puts it right.
 
-To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you delete the tunnel itself, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete: take their name out of `allows`.
+To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you delete the tunnel itself, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete. No solve removes a name from `allows`, so take it out by hand.
 
 ### Under a street
 
@@ -266,6 +275,7 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 | The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
 | The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
 | The site protects the box from [28, 69, 8] to [112, 79, 36], which the structure cellar would touch. | Move the path. If it belongs there, find the `protection` with that box and add the name to its `allows`. |
+| This block changed since the Saved solution was accepted. | Something new stands inside the tunnel or wall. If it’s lamps you deleted, [take them out](#take-the-lamps-out-again). Otherwise take it away. |
 | The start of the wall valley_dam is open: [105, 69, 177] past it holds minecraft:air. | Run the path further into the bank, or write the lower `water_level` that it suggests. |
 | The water_level of valley_dam is 75, and the wall can hold water up to Y 70 at the most. | Write 70 or less, or raise the wall. |
 | There is a gap in bank containment for reservoir at Water level Y 68. | The lake’s outline stops short of the wall, or the ground around it is too low. |
