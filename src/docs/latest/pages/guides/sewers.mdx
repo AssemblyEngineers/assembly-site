@@ -1,0 +1,115 @@
+---
+title: Build sewers and drains
+description: Lay a sewer under a road, join branches and drains to it, and give it shafts to climb down.
+summary: Passages under the ground that join by themselves
+section: guides
+group: Bridges, walls, and tunnels
+order: 6
+facts:
+  - { label: Written for, value: Urban Infrastructure }
+  - { label: You need, value: A site from Build a bridge }
+  - { label: You write, value: 'A path, and where the shafts go' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Urban Infrastructure" at="9bfffe7f" />
+
+A `conduit` is a small lined passage under the ground, such as a sewer, a service tunnel, or a drain. Conduits that meet are joined. For something a road can run through, build [a tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) instead.
+
+## Lay a sewer
+
+This one starts under a meadow, passes under a road, and opens above the water of a gorge. A branch and a drain run into it:
+
+<PlanViewer name="infra-sewer" alt="A meadow with a gray road, cut off by a gorge with water. A square stone pipe comes out of the slope above the water, and three small hatches lie in the grass." open="sewer.ae" />
+
+You only see the open end and the hatches of the shafts, because the rest is underground.
+
+The path is the floor you walk on. A sewer is 3 blocks wide and 3 high inside, and a drain is 1 wide and 2 high. Both have a lining one block thick, and need 2 blocks of ground above that. So put a sewer’s path at least 6 blocks below the top of the ground.
+
+It climbs or falls at most 1 block in 6, unless you write `max_grade`.
+
+An end that comes out into the air stays open, like the one in the gorge. All other ends are closed. Near an open end the ground may be thinner, for up to 16 blocks. Let the path run on until the whole opening is clear of the slope. If it ends too early, the solve stops with `0 blocks of ground over its lining`.
+
+No water is placed. A drain is a dry passage.
+
+## Join them
+
+You don’t have to say which conduits belong together. End the path of a branch on the path of the sewer, with floors no more than one block apart, and the wall between them opens. The summary of the solve names what each one meets:
+
+<Files>
+<File name="Output">
+
+```text
+Conduit of std_sewer, 40 blocks long, 3 wide and 3 high inside.
+It meets branch, yard_drain. Shafts: 2. Ends open into the air: 1.
+```
+
+</File>
+</Files>
+
+If a name is missing there, the branch ends too far away and was closed. That isn’t an error, so read the summary.
+
+Two that cross at different heights stay apart if there’s a layer between them. If there isn’t, the solve stops and tells you how far to move one:
+
+<Files>
+<File name="Output">
+
+```text
+The conduit main crosses the conduit yard_drain at
+[40, 57, 128] with no layer of ground or lining between
+them: its floor there is at Y 58 and that of yard_drain
+at Y 56. Raise main by 1 block to pass over yard_drain,
+or lower it by 1 block to join it.
+```
+
+</File>
+</Files>
+
+With `drain = yes`, the solve also checks that the path never rises from its first point to its last. The word doesn’t change the size. That comes from `type = std_drain`.
+
+A conduit doesn’t join a tunnel.
+
+## Add shafts
+
+`shafts` lists the stations where a shaft goes up to the ground. Station 0 is the start of the path. A shaft is one block wide and ends in a hatch that’s level with the ground. In a sewer it has a ladder, and in a drain it’s empty.
+
+A shaft can’t come up in a road, in water, or in something you built. Move it a few stations along.
+
+## Once it’s built
+
+You can move a conduit. The others open and close their walls to match, so accept all of them together.
+
+Don’t put anything inside, not even water. The next solve stops at it until it’s gone.
+
+To take out a whole network, write `remove = yes` into every conduit and follow [the steps for a bridge](/docs/latest/guides/infrastructure/#take-it-out-again). If you moved one before, a few blocks of air can stay in the ground. Fill them by hand.
+
+<Callout tone="careful" title="Taking out only one of them.">
+  Write `remove = yes` into it, solve, and apply as usual, but leave it in your design after that. The summary says you can delete it, but the ones it was joined to can then stop with `runs into the minecraft:cobblestone`. Delete it when they go too.
+</Callout>
+
+If you’ve already deleted it, bring its files back [as for a bridge](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it).
+
+## When a solve stops
+
+<Table label="Reasons a conduit stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| The conduit branch has 0 blocks of ground over its lining at station 0 | Put the path deeper. At an opening, let it run on until it’s clear of the slope. |
+| The path of main falls 12 in 39 from station 0, steeper than the limit of 1 in 6. | Make the path longer or less steep, or raise `max_grade`. |
+| The drain yard_drain rises at station 14 | Lower the path there, or write its points in the opposite order. |
+| The conduit main crosses the conduit yard_drain | Move one up or down by as much as it says. |
+| A shaft of the conduit main would come up in the minecraft:gray_concrete | Choose another station. |
+| shafts of the conduit main names station 80, and its stations go from 0 to 39. | Choose a station on the path. |
+| The conduit shallow would not pass under lane | The road is in its `crosses`, but the path is too high. Put it deeper. |
+| The conduit main runs into the minecraft:cobblestone | Something is built there. If it’s from a conduit you deleted, bring that one back. |
+
+</Table>
+
+Every setting is in the [list of elements](/docs/latest/guides/infrastructure-reference/#conduit).

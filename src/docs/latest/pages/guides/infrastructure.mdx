@@ -20,11 +20,11 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
+<Unreleased extension="Urban Infrastructure" at="9bfffe7f" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
-It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts, and weirs](/docs/latest/guides/culverts-and-weirs/), and rows of things such as lamps. What a bridge looks like isn’t fixed. Its shape is a short list of parts in a design file, and the ones that come with the extension are examples written that way. Once you’ve built this bridge, you can [design your own](/docs/latest/guides/design-a-bridge/).
+It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts, weirs](/docs/latest/guides/culverts-and-weirs/), [sewers](/docs/latest/guides/sewers/), and rows of things such as lamps. What a bridge looks like isn’t fixed. Its shape is a short list of parts in a design file, and the ones that come with the extension are examples written that way. Once you’ve built this bridge, you can [design your own](/docs/latest/guides/design-a-bridge/).
 
 ## Add it to your site
 
@@ -380,7 +380,7 @@ Some things need care:
 
 ## Take it out again
 
-If you delete a bridge from your design, its blocks stay in the world, and `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/). Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs:
+If you delete a bridge from your design, its blocks stay in the world, and `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/). Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
 2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.

@@ -18,6 +18,7 @@ const pages = [
   '/docs/latest/guides/infrastructure-reference/',
   '/docs/latest/guides/locks/',
   '/docs/latest/guides/culverts-and-weirs/',
+  '/docs/latest/guides/sewers/',
   '/docs/latest/extensions/urban-infrastructure/',
   '/docs/latest/guides/roads/',
   '/docs/latest/guides/join-roads/',

@@ -1,19 +1,19 @@
 ---
 title: Infrastructure elements
-description: Every setting of bridges, walls, tunnels, locks, culverts, weirs, and fixtures, and every field of the types that shape them.
+description: Every setting of bridges, walls, tunnels, locks, culverts, weirs, conduits, and fixtures, and every field of the types that shape them.
 summary: Every setting and its default
 section: guides
 group: Bridges, walls, and tunnels
-order: 6
+order: 7
 facts:
   - { label: Written for, value: Urban Infrastructure }
-  - { label: Elements, value: 'Seven that build, six types' }
+  - { label: Elements, value: 'Eight that build, six types' }
 ---
 
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="88a6bd17" />
+<Unreleased extension="Urban Infrastructure" at="9bfffe7f" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -160,6 +160,24 @@ An edge that [water falls over](/docs/latest/guides/culverts-and-weirs/#let-a-ca
 | `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
 
 </Table>
+
+## conduit
+
+A small passage [under the ground](/docs/latest/guides/sewers/), such as a sewer or a drain. It takes the [settings shared by bridges, walls, and tunnels](#bridges-walls-and-tunnels), and these:
+
+<Table label="Settings of conduit" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `shafts` | The stations where a shaft goes up to the ground, such as `[6, 30]`. | None |
+| `drain` | `yes` stops the solve where the path rises. | `no` |
+| `clear_width` | The space between the walls, up to 65. | The type’s |
+| `min_cover` | The least solid ground above the roof, 2 or more. | The type’s |
+| `crosses` | Roads it passes under. | None |
+
+</Table>
+
+Its `type` is a [`tunnel_type`](#tunnel_type). The default is `std_sewer`, 3 wide and 3 high. `std_drain` is 1 wide and 2 high. A conduit with `carries` in place of a `path` isn’t joined to any other.
 
 ## fixtures
 
@@ -412,12 +430,18 @@ It also takes `guides`, `points`, `supports`, `braces`, `sections`, and `slots`.
 | `portal_out` | How far it reaches past the lining on each side. | `3` |
 | `portal_section` | A drawing in the kit to use instead of the four above. | None |
 | `portal_long` | How many stations deep that drawing is. | `1` |
+| `section` | Only for a conduit. A drawing in the kit to take the blocks of the lining from. | None |
+| `shaft_size` | Only for a conduit. How wide its shafts are inside, from 1 to 5. | `1` |
+| `shaft_cover` | Only for a conduit. What closes the top of a shaft. | `shaft_cover` |
+| `ladder` | Only for a conduit. What you climb in a shaft. | None |
 
 </Table>
 
 It also takes `guides`, `points`, `braces`, `sections`, and `slots`. For a tunnel, the `base` of a guide is `floor` or `crown`, and guides have no `over`.
 
 With `portal_form = flush`, leave `portal`, `portal_up`, and `portal_out` out.
+
+A type for a [conduit](#conduit) can’t have `guides`, `points`, `braces`, `sections`, or `slots`. The fields for portals do nothing there.
 
 Two tunnels side by side need room for their portals. With `std_bored` and a clear width of 5, put their paths 13 blocks apart.
 
