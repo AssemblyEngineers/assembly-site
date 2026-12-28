@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="9bfffe7f" />
+<Unreleased extension="Urban Infrastructure" at="b47e09bc" />
 
 A `culvert` takes water under something, and a `weir` lets it fall to a lower level. For a boat, build [a lock](/docs/latest/guides/locks/) instead.
 
@@ -107,7 +107,7 @@ The path crosses the dam at a right angle, from the lake to the pond. This pond 
 Apply the dam and the spillway in one plan. Without its spillway, water runs out through the opening. You can also add one to a dam that’s already built.
 
 <Callout tone="careful" title="Build the pond first.">
-  There has to be water at the foot of the dam. If you dig the pond yourself, solve, plan, and apply it before you add the dam and the spillway. Planned together, the dam’s foot stands where the water should land. The solve doesn’t notice, but the water spreads past the walls, and the next solve can stop.
+  There has to be water at the foot of the dam. If you dig the pond yourself, solve, plan, and apply it before you add the dam and the spillway. Planned together, the dam’s foot stands where the water should land, and the solve stops.
 </Callout>
 
 End the earthwork’s area before the pond, as here, so that it leaves the pond alone.
@@ -146,6 +146,7 @@ A rollback of a large plan, with more than about 4,000 blocks, can also fail wit
 | The head wall of the weir canal_weir cannot be tied in | The ground beside the weir is lower than the upper water. Move the weir back to where it’s high enough. |
 | The lower water of canal_weir starts 15 blocks past the fall. | Start the lower water closer to the weir, or make it lower. |
 | lower_canal overlaps or shares a bank with upper_canal. | List the weir in the earthwork’s `fits`. |
+| The footing of valley_dam would keep water out of pool at [113, 62, 185]. | Dig the pond first and apply that plan. Then solve the dam and its spillway. |
 | No water is at [101, 64, 187] below the dam | Build a pond there first, or move the path to one. |
 | The upper water of spillway, reservoir at Y 68, has to lie at the point [115, 68, 174] and stand at Y 70 | Write `water_level = 68` on the dam. |
 | The planned change cannot replace minecraft:water \{level=8\} with minecraft:dirt. | You’re taking out a weir after you lowered the lower canal. [Raise it again first](#once-its-built). |

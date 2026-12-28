@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="9bfffe7f" />
+<Unreleased extension="Urban Infrastructure" at="b47e09bc" />
 
 A `conduit` is a small lined passage under the ground, such as a sewer, a service tunnel, or a drain. Conduits that meet are joined. For something a road can run through, build [a tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) instead.
 
@@ -75,6 +75,14 @@ With `drain = yes`, the solve also checks that the path never rises from its fir
 
 A conduit doesn’t join a tunnel.
 
+## Under a road, or around it
+
+To pass under a road, a conduit needs nothing special, as long as it’s deep enough.
+
+It can also have the road inside it, if you write `carries` in place of a `path`. For that, [a tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) is the better choice. A conduit builds no portals. Where its end meets rock, it’s closed with a wall, right across the road, and it only stays open where there’s air past the end. It isn’t joined to other conduits either.
+
+If you use one anyway, give it a type of your own. `clear_width` has to be at least as wide as the road’s deck, and `clear_height` at least 4. With `std_sewer`, which is 3 high, the first solve goes through, but the road’s next one stops.
+
 ## Where it’s too shallow
 
 If there isn’t enough ground above the path, build that part as a box and let an earthwork cover it. This needs a type of your own, because `std_covered` is only for tunnels:
@@ -127,7 +135,7 @@ Don’t put anything inside, not even water. The next solve stops at it until it
 To take out a whole network, write `remove = yes` into every conduit and follow [the steps for a bridge](/docs/latest/guides/infrastructure/#take-it-out-again). If you moved one before, a few blocks of air can stay in the ground. Fill them by hand.
 
 <Callout tone="careful" title="Taking out only one of them.">
-  Write `remove = yes` into it, solve, and apply as usual, but leave it in your design after that. The summary says you can delete it, but the ones it was joined to can then stop with `runs into the minecraft:cobblestone`. Delete it when they go too.
+  Write `remove = yes` into it, solve, and apply as usual, but leave it in your design after that, with its files. The summary names the conduits that may still need its blocks. If you delete it while they stand, they can stop with `runs into the minecraft:cobblestone`. Delete it when they go too.
 </Callout>
 
 If you’ve already deleted it, bring its files back [as for a bridge](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it).
