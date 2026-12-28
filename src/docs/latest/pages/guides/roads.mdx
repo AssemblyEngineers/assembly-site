@@ -39,7 +39,7 @@ Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) a
 ```console
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar \
-  --file urban_infrastructure-<version>.jar \
+  --file urban-infrastructure-<version>.jar \
   --file roadways-<version>.jar
 ```
 
@@ -53,7 +53,9 @@ This version of roadways doesn’t work with Studio.
 Install a compatible version before reopening the site.
 ```
 
-Update Studio, not Roadways, and open the site again. The `ae` command doesn’t need Studio.
+Update Studio, not Roadways, and open the site again.
+
+The `ae` command can solve a road without Studio, but it has no command for accepting the result. Do that in Studio, or [copy the files by hand](#accept-it).
 
 In `site.ae`, name the ones whose elements you write. The lamps below come from Urban Infrastructure:
 

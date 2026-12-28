@@ -25,19 +25,15 @@ You’ve found the spot for a cabin, and it’s on a slope. You could write a bo
 
 Earthworks is an extension. It adds four kinds of element to your design files. An `earthwork` moves ground. A `landform`, a `water_body`, and a `terrace_edge` describe shapes for an `earthwork` to use, and do nothing alone.
 
-<Callout tone="careful" title="Earthworks isn’t published for download yet.">
-  This page shows how it works so you can plan ahead. If you already have the file, everything here runs with it. The [Earthworks page](/extensions/earthworks/) has an overview.
-</Callout>
-
 ## Add it to your site
 
-Earthworks needs the block pack for Minecraft 1.20.1. Add both from your site folder, with the names of your own files:
+[Download Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar). You don’t need to sign in. It also needs the block pack for Minecraft 1.20.1, and the [Earthworks page](/extensions/earthworks/#add) says where to get that. Put both files in your site folder and add them:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae component add --file vanilla-1.20.1.jar --file earthworks-<version>.jar
+ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 ```
 
 </File>
@@ -107,6 +103,8 @@ New in 0.1.5:
 Use a world with natural ground. In a superflat world there’s no stone under the soil for Earthworks to copy, and it refuses.
 
 ## Level a pad for a cabin
+
+Each result has to be accepted before it counts, and that happens in Studio. `ae` has no command for it. Without Studio, you can copy the files by hand, as the third step shows.
 
 <Steps>
 <Step>
