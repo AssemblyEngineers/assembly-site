@@ -163,7 +163,7 @@ An edge that [water falls over](/docs/latest/guides/culverts-and-weirs/#let-a-ca
 
 ## conduit
 
-A small passage [under the ground](/docs/latest/guides/sewers/), such as a sewer or a drain. It takes the [settings shared by bridges, walls, and tunnels](#bridges-walls-and-tunnels), and these:
+A small passage [under the ground](/docs/latest/guides/sewers/), such as a sewer or a drain. It takes the [settings shared by bridges, walls, and tunnels](#bridges-walls-and-tunnels) except `carries`, `from_at`, and `to_at`, and these:
 
 <Table label="Settings of conduit" cols="24-44-32" first="option">
 
@@ -177,7 +177,7 @@ A small passage [under the ground](/docs/latest/guides/sewers/), such as a sewer
 
 </Table>
 
-Its `type` is a [`tunnel_type`](#tunnel_type). The default is `std_sewer`, 3 wide and 3 high. `std_drain` is 1 wide and 2 high. A conduit with `carries` in place of a `path` isn’t joined to any other.
+Its `type` is a [`tunnel_type`](#tunnel_type). The default is `std_sewer`, 3 wide and 3 high. `std_drain` is 1 wide and 2 high. Give it a `path`. `carries` doesn’t work for a conduit yet.
 
 ## fixtures
 

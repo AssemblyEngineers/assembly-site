@@ -75,6 +75,43 @@ With `drain = yes`, the solve also checks that the path never rises from its fir
 
 A conduit doesn’t join a tunnel.
 
+## Where it’s too shallow
+
+If there isn’t enough ground above the path, build that part as a box and let an earthwork cover it. This needs a type of your own, because `std_covered` is only for tunnels:
+
+<Files>
+<File name="top.ae">
+
+```ae
+tunnel_type shallow_sewer {
+  method = either
+  clear_width = 3
+  clear_height = 3
+  min_cover = 2
+  lining = [{ part = lining where = all }]
+  ladder = rungs
+}
+
+conduit top {
+  type = shallow_sewer
+  path = [[34, 66, 96], [8, 62, 96], [8, 58, 122], [14, 58, 128]]
+}
+
+earthwork refill {
+  areas = [{ box = { min = [2, 50, 88] max = [42, 90, 150] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [top]
+}
+```
+
+</File>
+</Files>
+
+This one starts just below the grass and runs down into the sewer from above. `method = either` bores where there’s enough ground and builds a box where there isn’t. Over the box, the earthwork raises the ground until 2 blocks lie on the roof. `method = covered` builds a box all the way.
+
+Shafts can’t stand on a covered part.
+
 ## Add shafts
 
 `shafts` lists the stations where a shaft goes up to the ground. Station 0 is the start of the path. A shaft is one block wide and ends in a hatch that’s level with the ground. In a sewer it has a ladder, and in a drain it’s empty.
@@ -106,6 +143,7 @@ If you’ve already deleted it, bring its files back [as for a bridge](/docs/lat
 | The drain yard_drain rises at station 14 | Lower the path there, or write its points in the opposite order. |
 | The conduit main crosses the conduit yard_drain | Move one up or down by as much as it says. |
 | A shaft of the conduit main would come up in the minecraft:gray_concrete | Choose another station. |
+| A shaft of the conduit top stands on a covered stretch | Move the shaft to a bored part. |
 | shafts of the conduit main names station 80, and its stations go from 0 to 39. | Choose a station on the path. |
 | The conduit shallow would not pass under lane | The road is in its `crosses`, but the path is too high. Put it deeper. |
 | The conduit main runs into the minecraft:cobblestone | Something is built there. If it’s from a conduit you deleted, bring that one back. |
