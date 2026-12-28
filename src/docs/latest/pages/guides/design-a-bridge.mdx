@@ -17,7 +17,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="c4b502b2" />
+<Unreleased extension="Urban Infrastructure" at="d9f6ff3a" />
 
 `std_arch` isn’t special. It’s a `bridge_type` element in a design file, and the engine reads yours the same way. If you can describe a bridge as lines with things between them, you can write it down.
 
@@ -128,6 +128,7 @@ roles = {
 
 Every role in the drawing of a deck can have one, so you can close a railing the same way. The block isn’t turned to follow the bridge, so choose one that looks the same from every side.
 
+- Over a pier, a cap, or an abutment, you don’t need it. There the solve makes a top slab in the deck a double slab, if the block has one.
 - Keep `_step` for this. If a role ends in it and there’s nothing to go with, the solve stops.
 - It only works for a bridge with a `path`. On a bridge that carries a road, the edge belongs to the road.
 

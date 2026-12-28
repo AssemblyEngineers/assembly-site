@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="c4b502b2" />
+<Unreleased extension="Urban Infrastructure" at="d9f6ff3a" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -349,7 +349,7 @@ If the bridge has lamps, leave them in the design and run `ae solve --stale`. It
 
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
-After you update the extension, run `ae solve --stale` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is.
+After you update the extension, run `ae solve --stale` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is. The next time you change a bridge, the new version works out all of it, so the plan may also change a few blocks elsewhere on it.
 
 Lamps on a bridge used to point along it unless you wrote `faces`. Built ones stay that way until the bridge or the lamps change, and then they turn toward the deck. To turn them now, add `faces = road`. To keep them as they are, add `faces = line`.
 
