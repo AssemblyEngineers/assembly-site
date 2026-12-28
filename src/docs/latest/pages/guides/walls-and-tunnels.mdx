@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="aa5857ce" />
+<Unreleased extension="Urban Infrastructure" at="42557a6c" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -120,7 +120,9 @@ Each open end gets a portal, a wall that frames the mouth. You don’t say where
 
 <PlanViewer name="infra-portal" alt="A wooded hillside with a cutting dug into it. At its end, a stone wall frames the square mouth of a tunnel." open="tunnel.ae" />
 
-This path starts on the meadow, and the portal stands 22 stations in. The other end stops inside the hill, so it gets no portal. If your path starts at a steep face, as in the first tunnel, there’s nothing to dig and you don’t need the earthwork.
+This path starts on the meadow, and the portal stands 22 stations in. The other end stops inside the hill, so it gets no portal. A tunnel that carries a [road](/docs/latest/guides/roads/#cross-water) gets one wherever the road goes on past its end, even deep in the hill. Where a second tunnel takes the road on from the next station, there’s none between the two.
+
+If your path starts at a steep face, as in the first tunnel, there’s nothing to dig and you don’t need the earthwork.
 
 The earthwork needs three things to fit:
 

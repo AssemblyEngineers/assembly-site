@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="aa5857ce" />
+<Unreleased extension="Urban Infrastructure" at="42557a6c" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -344,9 +344,7 @@ Trees that grew by themselves are different. If one is in the way, the bridge fe
 
 Move the path, solve, accept, and apply. The bridge goes up in its new place, and the ground comes back where it stood. Felled trees don’t come back.
 
-If the bridge has lamps, leave them in the design and run `ae solve --stale`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
-
-Don’t accept a raised bridge without its lamps. For now, the lamps then can’t be solved, and you see `AE5270 unsettled_neighbor`. To get out, put `data/` back the way it was before that solve, and run `ae solve --stale`.
+If the bridge has lamps, leave them in the design and run `ae solve --stale`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. If you solve and accept only the bridge, the plan stops until you’ve solved the lamps too. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
 
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
