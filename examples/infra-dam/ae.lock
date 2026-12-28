@@ -1,7 +1,7 @@
 {
   "components": {
     "earthworks": "sha256:b4e408d3d97d59d202d9c5b5d7f00549fd063b8b1c8297fd48054c1ba5bb4be4",
-    "urban_infrastructure": "sha256:5dbe7be310ca4fd1ad280b9810a82d383acaed03147a8bea8ce89ca87ba4cba0",
+    "urban_infrastructure": "sha256:29051deec189511b39ec924fa1f1081012a1de5470527ed29e151fde005f44eb",
     "vanilla_1_20_1": "sha256:c140e2966d51e5c839a7793946e91b021df1e9f60479a6660e48207b706a7160"
   },
   "libraries": {

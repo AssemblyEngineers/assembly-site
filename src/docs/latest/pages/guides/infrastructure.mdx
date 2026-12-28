@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="06bcdfee" />
+<Unreleased extension="Urban Infrastructure" at="a3091d16" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -317,9 +317,25 @@ bridge over_the_lane {
 
 The summary says which supports moved: `The support wanted at station 17 stands at station 16: lane is in the way, with the clear height over it.`
 
-Don’t name a tunnel or a cellar below the bridge. One block of natural ground on top of it is enough for the bridge to pass over. If a repeated support would come down on it, the support moves along.
+Name a [tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) under the bridge in the same way:
 
-The bridge only sees a tunnel once it’s in the world, so build the tunnel first. If you build both at once, the next solve may move a support that’s already built.
+<Files>
+<File name="bridge.ae">
+
+```ae
+bridge over_the_tube {
+  path = [[46, 72, 142], [86, 72, 142]]
+  width = 7
+  crosses = [tube]
+}
+```
+
+</File>
+</Files>
+
+The supports then keep clear of the tunnel, and it doesn’t matter which of the two you build first. You can also build both in one plan. If you leave the name out, a support can come down in the tunnel. It then has to move after it’s built, or the next solve stops.
+
+A cellar or another build below the bridge can’t be named. One block of natural ground on top of it is enough for the bridge to pass over. Build it before the bridge, because the bridge only sees it once it’s in the world. If a repeated support would come down on it, the support moves along.
 
 ## When a solve stops
 
@@ -331,10 +347,11 @@ A solve stops before it does damage or builds something that can’t stand. It s
 | --- | --- |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
 | at station 17, the bridge leaves 5 blocks clear over water, which needs 6. | Raise the path, or lower `clear_over_water`. |
+| at station 9, tube is in the way. | No support fits between the tunnel and the rest of the bridge. Move one of the two, or pick a type with a longer span. |
 | at station 25, a cap would be too low over water. | Raise the path. `std_bents` has a beam under the deck. |
 | no layout keeps every span within max_span, 16, of the type std_beam: one span would be 20 stations. | Pick a type with a longer span, or one with repeated piers. |
 | The leaves at X 34, Y 77, Z 85 cannot be cut from the cells to clear, because a player placed that block (persistent=true). | Somebody planted that tree. Move the path, or take the tree down yourself. |
-| at station 17, the minecraft:light_gray_concrete at [63, 66, 139] is neither known natural ground nor named in crosses. | Something is built under the bridge. If it’s a road, [name it in `crosses`](#cross-a-road-or-a-tunnel). Otherwise move the path. |
+| at station 17, the minecraft:light_gray_concrete at [63, 66, 139] is neither known natural ground nor named in crosses. | Something is built under the bridge. If it’s a road or a tunnel, [name it in `crosses`](#cross-a-road-or-a-tunnel). Otherwise move the path. |
 | The finished cells of lake_bridge fail the check cells_allowed. | Something that isn’t part of the bridge or its lamps is in the way. The message ends with the place. Take it away, or move the path. |
 
 </Table>
