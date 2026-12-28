@@ -93,7 +93,7 @@ Earthworks is a separate jar, and it needs the vanilla block pack. The [Earthwor
 ```console
 ae component add \
   --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.6.jar
+  --file earthworks-0.1.7.jar
 ```
 
 </File>
@@ -103,7 +103,7 @@ ae component add \
 
 ```text
 added: vanilla_1_20_1 sha256:2b98ee173a5c1de4a0265a8ee321a9fa5bab2b2874884aee89d5e952c1814373
-added: earthworks sha256:e163d1af972dffa8f869f7deaa773a4b94a4283b90dc85cba15be96e9f8b381c
+added: earthworks sha256:b4e408d3d97d59d202d9c5b5d7f00549fd063b8b1c8297fd48054c1ba5bb4be4
 ```
 
 </File>
@@ -189,7 +189,7 @@ The slopes are gentle unless you say otherwise: one block up for every three acr
 
 > Independent terrain checks passed for 1716 columns; cut 829, fill 691, vegetation removed 118, planted 29, retained trees 0.
 
-There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Near the end of the line, you’ll find `"job"` and a long code, which starts with `9e355ab9` for us. Copy all of yours.
+There’s a <Term>proposal</Term> waiting. It cuts 829 blocks and fills 691. Near the end of the line, you’ll find `"job"` and a long code, which starts with `4e5c7874` for us. Copy all of yours.
 
 Until you accept the proposal, `ae plan` stops with `AE3005 absent`, because this ground has no saved result yet.
 
@@ -261,7 +261,7 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-06cdba42d64a09cd
+planned: .ae/plans/p-78e6990e5567fd85
 ```
 
 </File>

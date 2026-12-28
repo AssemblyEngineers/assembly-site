@@ -78,9 +78,15 @@ ae component add --file earthworks-<version>.jar
 
 If your site uses Urban Infrastructure or Roadways, update all of them together.
 
-When you go to 0.1.6 from 0.1.4 or 0.1.5, you keep the ground you’ve already accepted and don’t have to solve it again.
+When you go to 0.1.7 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale`, and accept the result before you plan. The next plan can then swap some grass for dirt [under roads, bridges, and walls](#roll-back-after-the-grass-has-turned).
 
-Version 0.1.6 needs a newer engine, one with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An engine without that extension API refuses the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+From 0.1.6 on, Earthworks needs a newer engine, one with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An engine without that extension API refuses the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+
+New in 0.1.7:
+
+- You can solve an earthwork again when [a building with stone or log parts](#change-the-ground-after-youve-built-on-it) stands on raised ground.
+- An earthwork lays dirt, not grass, right under the roads, bridges, and walls in its `fits`. The game would turn that grass to dirt anyway.
+- A tree that may go on past [the edge of your snapshot](#leave-things-alone) no longer stops the solve, unless it has to go.
 
 New in 0.1.6:
 
@@ -307,7 +313,7 @@ There are three ways to hold ground back, from small to large.
 
 For blocks that no element may touch, Earthworks or not, use [protection](/docs/latest/reference/language/protection/) in `site.ae`.
 
-Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too, whole. If it isn’t clear which tree a branch belongs to, the branch stays, so look for leftovers in a dense wood. Logs that you hung in a tree or laid against one can go with it. Check the picture before you apply, and put a `keep` box around any you love.
+Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too, whole. If it isn’t clear which tree a branch belongs to, the branch stays, so look for leftovers in a dense wood. A tree at the edge of your snapshot stays too, because part of it may be missing. If it’s in the way, the solve stops and names the side: “Capture more chunks to the east.” Get a snapshot that goes further on that side, or keep the earthwork away from the tree. Logs that you hung in a tree or laid against one can go with it. Check the picture before you apply, and put a `keep` box around any you love.
 
 ## Change the ground after you’ve built on it
 
@@ -332,6 +338,8 @@ Earthworks recognizes what this site built, such as the cabin above or a road th
 
 Blocks that somebody placed by hand on the new ground still stop it. Take them away, or put back what the earthwork laid, and get a new snapshot.
 
+There’s one exception from 0.1.7 on. If somebody fills a hole in dug ground with the same block that was there before, such as dirt where there was dirt, it stays. The solve can’t tell it from a floor in your design. To get rid of it, break it in the world.
+
 You can still change the ground around the building. If the ground under it would move, the solve stops:
 
 ```text
@@ -341,18 +349,7 @@ of this design stands, at X 32, Y 70, Z 138.
 
 [Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. If the rollback stops, [the grass may have turned](#roll-back-after-the-grass-has-turned). Deleting the building from your design isn’t enough, because its blocks stay in the world.
 
-Some buildings still stop it. On ground that was raised, stone and logs can look like part of the hill or a tree. The teahouse from the [tutorial](/docs/latest/guides/teahouse/shape-the-ground/) does this, because its walls are calcite:
-
-<Table label="What a building of stone or logs makes the solve say" cols="56-44">
-
-| What it says | What it found |
-| --- | --- |
-| The terrain change would fill part of an existing cave. | Stone in your building, such as a wall or a chimney |
-| A non-ground block (minecraft:oak_log) sits directly above the changed surface. | A log post that stands on the ground |
-
-</Table>
-
-If you see one of these, [let go of the earthwork](#let-go-of-the-earthwork).
+In 0.1.6, stone and logs in a building on raised ground can still stop it. The solve then says “The terrain change would fill part of an existing cave” or “A non-ground block (minecraft:oak_log) sits directly above the changed surface.” [Update](#update-it-later), and solve again.
 
 ### Up to 0.1.5
 
@@ -396,9 +393,17 @@ We tried both on copies of a world where we changed the grass to dirt by hand, n
 
 ### Roll back after the grass has turned
 
-Up to 0.1.6, an earthwork can lay grass right under a road, a wall, or a building. A finished street that you raise can do the same under its paving. Once that grass has turned to dirt, the world no longer matches the plan. On a server marked as a sandbox, [`ae rollback`](/docs/latest/reference/commands/rollback/) then stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. On a live server, a reviewed rollback leaves those blocks as they are and lists them.
+The game turns grass to dirt when a solid block covers it. If a plan laid that grass, the world no longer matches the plan. On a server marked as a sandbox, [`ae rollback`](/docs/latest/reference/commands/rollback/) then stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. On a live server, a reviewed rollback leaves those blocks as they are and lists them.
 
-You can still solve, plan, and move things. To get the old ground back:
+This can happen to:
+
+- a building made of `cells` on new ground, such as the teahouse, with any version
+- a road, a bridge, or a wall that you built with Earthworks 0.1.6 or older
+- a road that you raised and then lowered part of the way, with any version
+
+From 0.1.7 on, an earthwork lays dirt right under the roads, bridges, and walls in its `fits`. On a site from an older version, solve once after the update. The next plan swaps the grass that’s still there. Where the grass has already turned, the dirt stays, and the older plan still needs the steps below.
+
+To get the old ground back:
 
 - For a [road](/docs/latest/guides/roads/#move-it-or-take-it-out), or for a [bridge, wall, tunnel, or lock](/docs/latest/guides/infrastructure/#take-it-out-again), write `remove = yes` instead of rolling back.
 - For anything else, turn the dirt back into grass in the game, and roll back right after that. Fill only the one layer right under the structure. Dirt that was there before has to stay dirt, or the rollback stops at it.

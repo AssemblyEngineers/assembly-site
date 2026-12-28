@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="3f1a31d9" />
+<Unreleased extension="Roadways" at="2ca39abe" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -31,14 +31,14 @@ Over water or a deep dip, a road needs a [bridge to carry it](#cross-water). You
 
 ## Add it to your site
 
-Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use version 0.1.6 of Earthworks or newer:
+Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use version 0.1.7 of Earthworks or newer:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.6.jar \
+  --file earthworks-0.1.7.jar \
   --file urban_infrastructure-<version>.jar \
   --file roadways-<version>.jar
 ```
@@ -454,6 +454,17 @@ The rule about steps doesn’t cover sidewalks beside a lane. Where a street cli
 
 Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
+If you change the height of a road, update your snapshot right after you apply, and solve once more. Do that before the game turns the covered grass to dirt. If you don’t, the road can stop at every later solve, even with `remove = yes`:
+
+```text
+Cannot verify the placement above the returned soil
+at (35, 70, 148).
+```
+
+The block right under that place was grass and is now dirt. Turn it back into grass, update your snapshot, and solve again. The message names one place at a time, and there can be hundreds of them under a wide street.
+
+A road that you raise and then lower in steps can stop with “Returning minecraft:grass at 47, 67, 139 would block the lane.” There, too, the ground under the road has to be grass again before you solve.
+
 To take a road out, don’t delete it from your design. Add one line:
 
 <Files>
@@ -484,7 +495,7 @@ To rename a road, take it out first. Once it’s gone, delete it and add it unde
 
 To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
 
-This version needs Earthworks 0.1.6, so [update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`. A road that had stopped at its own lamps solves again, too.
+This version needs Earthworks 0.1.6 or newer. Use 0.1.7, which keeps grass from under your roads. [Update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`. A road that had stopped at its own lamps solves again, too.
 
 ## In Studio
 
