@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="46713896" />
+<Unreleased extension="Roadways" at="4cc1e307" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -207,7 +207,14 @@ Then do it in two builds:
 1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
 2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale`, accept, and apply. The lamps come back beside the new road.
 
-The second solve can still name the lamps, although they’re gone. Then grass or another plant that they gave back stands at that place. Break the plant, get a new snapshot, and solve again.
+If you do this more than once on the same road, a solve can stop after the lamps are gone:
+
+```text
+The road cannot replace minecraft:air at (64, 67, 140)
+without builder evidence.
+```
+
+We haven’t found a way on from there. Go back instead: [roll back](/docs/latest/reference/commands/rollback/) the plan that took the lamps away, and put `data/` back the way it was before that solve.
 
 ## Climb a hill
 
@@ -238,14 +245,12 @@ settings roadways {
 
 The earthwork only cuts inside its `areas`. Make them reach past both ends of the street, because the road can’t tell when a corner of the cut is left out. If the earthwork reports rows outside its areas, look at the plan for ground above the road.
 
-You can change the street after you’ve built it: its width, its heights, and where it runs. One case still gets stuck. If you’ve changed the width or a height and changed it back, and then move the street sideways, moving it back again can stop with this:
+You can change the street after you’ve built it: its width, its heights, and where it runs.
 
-```text
-Road hill_street would take minecraft:grass at (28, 75, 166),
-built by hill_street_ground.
-```
+If you built it with an older version of Roadways, moving it can stop because the street has no saved original for a plant. Then lay it again:
 
-If that happens, [take the street out](#move-it-or-take-it-out) and lay it again.
+1. Change the street back to the way it’s built, and add `remove = yes`. Leave it in the `fits` of its earthwork. Solve, accept, and apply.
+2. Update your snapshot, write `remove = no`, and change the street. Solve, accept, and apply again.
 
 On raised ground, the game turns [the grass under the road](/docs/latest/guides/earthworks/#grass-under-a-road) to dirt. `ae plan` then asks you to solve the earthwork again.
 
@@ -415,7 +420,7 @@ The rule about steps doesn’t cover sidewalks beside a lane. Where a street cli
 
 ## Move it or take it out
 
-Change the line, solve, accept, and apply. On a hillside that an earthwork cuts, [one kind of change can get stuck](#climb-a-hill). The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
+Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
 To take a road out, don’t delete it from your design. Add one line:
 
@@ -435,9 +440,11 @@ road lawn_lane {
 </File>
 </Files>
 
-Take it out of any lamps that name it, too, but leave it in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. A bridge or a tunnel that carried the road stays in the world. To take both away, [undo the plans](/docs/latest/reference/commands/rollback/) that built them instead. If that stops with `AE6007`, [grass under them may have turned to dirt](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned). To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
+Lamps that name the road in `carries` go with it. If a bridge or a tunnel carries the road, write `remove = yes` into that as well, or its solve stops. Leave the road in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks.
 
-If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it. If the road touched another one, solve once more after that.
+Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
+
+If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. [Lamps, bridges, and tunnels](/docs/latest/guides/infrastructure/#take-it-out-again) that went with it have a folder to delete, too. Leave `data/stores/roadways` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
 Renaming a road works the same way. Add it under the new name, and give the old one `remove = yes`.
 

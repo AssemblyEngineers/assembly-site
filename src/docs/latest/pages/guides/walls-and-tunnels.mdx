@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d9f6ff3a" />
+<Unreleased extension="Urban Infrastructure" at="a33ab70f" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -145,12 +145,9 @@ Lamps and other `fixtures` inside a tunnel can need a second round, both when it
 
 ### Take the lamps out again
 
-If you delete lamps from your design, their blocks stay in the tunnel, and its next solve stops with `This block changed since the Saved solution was accepted`. So empty their places first:
+If you delete lamps from your design, their blocks stay in the tunnel, and its next solve stops with `This block changed since the Saved solution was accepted`. So write `remove = yes` into the lamps first, and delete them once they’re gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps, also for lamps that you’ve already deleted, and for the tunnel itself.
 
-1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole tunnel. Solve, plan, and apply. That takes the blocks away.
-2. Delete the lamps from your design. If the tunnel has a [protection](#keep-other-builds-out), take their name out of its `allows`.
-
-If you’ve already deleted them, break the lamps in the world, update your snapshot, and solve again.
+If the tunnel has a [protection](#keep-other-builds-out), take the lamps’ name out of its `allows` when you delete them.
 
 ### Keep other builds out
 
@@ -192,7 +189,7 @@ It’s one straight box, so around a tunnel that bends or runs at a slant it tak
 
 If you add lamps inside the tunnel later, run `ae solve --stale`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running `ae solve --stale` after that puts it right.
 
-To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you delete the tunnel itself, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete. No solve removes a name from `allows`, so take it out by hand.
+To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you take the tunnel out with `remove = yes`, accepting that solve removes the protection as well. If you only delete the tunnel, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete. No solve removes a name from `allows`, so take it out by hand.
 
 ### Under a street
 
@@ -256,7 +253,7 @@ earthwork cover {
 
 The floor is 11 blocks below the road here, which is as close as it gets with a clear height of 7. You can write the road and the tunnel together, or add the tunnel under a road that’s built.
 
-If the road stands on a bank of its own, build it first, with an earthwork that lists only the road. Add the tunnel after that. And where a road raises or cuts the ground, use `std_covered`. A bored tunnel can end up with the earthwork’s soil inside it, and nothing warns you.
+If the road stands on a bank of its own, build it first, with an earthwork that lists only the road. Add the tunnel after that. A bored tunnel works there too, where the ground is deep enough: the earthwork keeps its soil out of the passage.
 
 `ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This site writes an element of Earthworks itself, so `uses` names it too.
 

@@ -400,10 +400,14 @@ Up to 0.1.6, an earthwork can lay grass right under a road, a wall, or a buildin
 
 You can still solve, plan, and move things. To get the old ground back:
 
-- For a road, write [`remove = yes`](/docs/latest/guides/roads/#move-it-or-take-it-out) instead of rolling back.
-- For anything else, try turning the dirt back into grass in the game, and roll back right after that. The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has a command for its terrace.
+- For a [road](/docs/latest/guides/roads/#move-it-or-take-it-out), or for a [bridge, wall, tunnel, or lock](/docs/latest/guides/infrastructure/#take-it-out-again), write `remove = yes` instead of rolling back.
+- For anything else, turn the dirt back into grass in the game, and roll back right after that. Fill only the one layer right under the structure. Dirt that was there before has to stay dirt, or the rollback stops at it.
 
-We tried the way out for roads on a copy of a world. We haven’t tried turning the dirt back on a running server yet.
+```text
+/fill <corner> <corner> minecraft:grass_block replace minecraft:dirt
+```
+
+The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has this command for its terrace. We tried it under a road on a running server, and the rollback went through. Natural grass that the structure had covered stays dirt afterwards.
 
 ## When it refuses
 

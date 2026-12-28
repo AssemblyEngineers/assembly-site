@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d9f6ff3a" />
+<Unreleased extension="Urban Infrastructure" at="a33ab70f" />
 
 These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
 
@@ -37,6 +37,7 @@ These settings work on all three.
 | `kit` | The blocks. | Plain stone |
 | `section` | A drawing in the kit to use for the deck or the lining. Walls don’t read it. | Chosen from the type and width |
 | `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
 
 </Table>
 
@@ -112,6 +113,7 @@ A chamber [between two levels of water](/docs/latest/guides/locks/).
 | `kit` | The blocks. | Plain stone |
 | `section` | A drawing in the kit to take the blocks from. | `lock` |
 | `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
 
 </Table>
 
@@ -139,6 +141,7 @@ Repeats one part of a kit, such as a lamp. The kits that come with the extension
 | `from_at`, `to_at` | The same stretch, as positions. | The whole line |
 | `kit` | The kit that has the part. | Plain stone |
 | `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
 
 </Table>
 

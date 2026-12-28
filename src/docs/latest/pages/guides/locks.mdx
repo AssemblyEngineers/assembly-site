@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d9f6ff3a" />
+<Unreleased extension="Urban Infrastructure" at="a33ab70f" />
 
 A `lock` is a walled chamber between two waters of different heights. It has a gate at each end, so the upper water can’t run down into the lower one. The gates are solid blocks and don’t open. An extension [can add gates that do](#leave-the-gates-to-something-else).
 
@@ -84,7 +84,7 @@ the lower. Empty slots: upper_gate, lower_gate.
 </Files>
 
 <Callout tone="careful" title="Water that runs can’t be rolled back.">
-  Once water has run through an open lock, `ae rollback` stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. Put the gates in before you apply it to a world you care about.
+  Once water has run through an open lock, `ae rollback` stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. You can still [take the lock out](#once-its-built). Put the gates in before you apply it to a world you care about.
 </Callout>
 
 The lock can’t tell whether a gate really closes the opening. Look at both before you apply. To make such a gate yourself, see [Build on Urban Infrastructure](/docs/latest/extensions/urban-infrastructure/#fill-a-slot).
@@ -93,7 +93,7 @@ The lock can’t tell whether a gate really closes the opening. Look at both bef
 
 Don’t put other blocks into the chamber or a gate opening. The next solve stops at them and tells you where they are.
 
-To take a lock out, roll back the plan that built it, and then delete it from the design. If the rollback stops with `AE6007` and no water has run, [grass under the lock may have turned to dirt](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned). If you delete it first, its blocks stay in the world.
+To take a lock out, write `remove = yes` into it, and delete it from your design once it’s gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps. If you delete it first, its blocks stay in the world.
 
 ## When a solve stops
 

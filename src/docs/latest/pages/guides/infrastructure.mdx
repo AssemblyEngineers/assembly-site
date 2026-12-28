@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="d9f6ff3a" />
+<Unreleased extension="Urban Infrastructure" at="a33ab70f" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -358,5 +358,37 @@ Some things need care:
 - Keep the site’s `receipts` and `index` folders. They’re how a bridge knows that the lamps in its way are yours. Without them, raising it stops with `cells_allowed`. Then take the lamps away in a plan of their own first, with a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around them. Raise the bridge and take the box out again in the next plan.
 - Apply the whole plan before you dig or build where the old bridge stood. With only part of it applied, the next solve may fill in what you dug.
 - Take the old bridge away with the plan, not by hand. If you break the old blocks yourself first, ground that water has reached may not come back.
-- Deleting the element from your design leaves the blocks in the world. To take a bridge away, [undo the plans](/docs/latest/reference/commands/rollback/) that built it. On ground that an earthwork raised, that can stop with `AE6007` after a while, because [grass has turned to dirt](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned).
-- After you undo a plan, put `data/` back the way it was before that solve. Otherwise the next solve thinks the bridge is still there. Keeping your site in Git makes that easy.
+
+## Take it out again
+
+If you delete a bridge from your design, its blocks stay in the world, and `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/). Take it out first. This works the same for walls, tunnels, locks, and lamps:
+
+1. Add `remove = yes` to it, and leave the rest of it as it is.
+2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
+3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan has nothing left to do. Do this before you design something new in the same place.
+4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
+
+<Files>
+<File name="bridge.ae">
+
+```ae
+bridge lake_bridge {
+  path = [[72, 67, 54], [72, 70, 72], [72, 70, 98], [72, 67, 116]]
+  width = 7
+  in_water = yes
+  remove = yes
+}
+```
+
+</File>
+</Files>
+
+Lamps that name the bridge in `carries` go with it. You don’t have to change them, but delete them together with the bridge at the end.
+
+If something was built in its place since, the solve stops there and names the block. To put the bridge back instead, write `remove = no`.
+
+### If you’ve already deleted it
+
+You need its files in `data/solved` and its folder in `data/stores/urban_infrastructure`, for example from Git. Put them back, write the element into your design again as it was, add `remove = yes`, and go on from step 2.
+
+Without those files, the solve has nothing to give back. Leave the element deleted, break its blocks in the world, update your snapshot, and solve again.
