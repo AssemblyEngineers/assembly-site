@@ -126,9 +126,11 @@ To take one out, write `remove = yes` into it and follow [the steps for a bridge
 - If you’ve lowered the `level` of the lower canal since the weir was built, set it back to the highest it has been, and apply that first. Otherwise the take-out stops at the water that falls there now.
 - If the culvert’s stream is a `water_body`, take the stream out of the earthwork’s `fits` in the same step. The earthwork then fills it in. Otherwise it stops, because the stream would run into the road.
 
-`ae rollback` works while the water runs, but it can fail if the water changes in the meantime. After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
+`ae rollback` works while the water runs, but not while it’s still draining or finding its level. Right after a change, it can fail with [`AE6007`](/docs/latest/reference/findings/ae6007/). Wait about 40 seconds until the water has settled, then roll back.
 
-A rollback of a large plan, with more than about 4,000 blocks, can also fail with [`AE6007`](/docs/latest/reference/findings/ae6007/) while water runs over a weir in it. The server puts back everything it had changed, so your build stays as it was. Take the weir out in the design instead.
+After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
+
+A rollback of a large plan, with more than about 4,000 blocks, can fail with `AE6007` even after you’ve waited, if water runs over a weir in it. The server puts back everything it had changed, so your build stays as it was. Take the weir out in the design instead.
 
 ## When a solve stops
 
