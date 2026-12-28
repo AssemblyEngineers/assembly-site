@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="08011128" />
+<Unreleased extension="Urban Infrastructure" at="aa5857ce" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -141,6 +141,48 @@ Some small moves go through but leave part of the old cutting open, mostly on ba
 
 Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale` again. The next plan adds the missing ones.
 
+### Keep other builds out
+
+A tunnel can ask for a [`protection`](/docs/latest/reference/language/protection/), a box that other elements of your design can’t build in. Add `guard = bore`:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+tunnel hill_bore {
+  path = [[28, 70, 12], [56, 70, 12], [84, 70, 32], [112, 70, 32]]
+  radius = [16, 16]
+  clear_width = 7
+  guard = bore
+}
+```
+
+</File>
+</Files>
+
+Solve the tunnel. When you accept the result, this block is added to your design:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+protection hill_bore_guard {
+  box = { min = [28, 69, 8] max = [112, 79, 36] }
+  allows = [hill_bore]
+}
+```
+
+</File>
+</Files>
+
+The box fits closely around the tunnel and its lining. If you move the tunnel, the next solve moves the box too. It only guards the plans of this site, so players can still dig there.
+
+It’s one straight box, so around a tunnel that bends or runs at a slant it takes in a lot of ground beside it. If something else has to go there, add its name to `allows` yourself. Leave `guard` out if the box would mostly hold ground you want to use.
+
+If you add lamps inside the tunnel later, run `ae solve --stale`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running `ae solve --stale` after that puts it right.
+
+To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you delete the tunnel itself, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete: take their name out of `allows`.
+
 ### Under a street
 
 For a passage that’s too shallow to bore, use `std_covered`. It builds a box in the ground, from one end of your path to the other, and an earthwork puts the ground back over it:
@@ -223,6 +265,7 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 | The terrain exceeds the Fill slope of 2. | The hill is steeper than the earthwork’s slopes. Raise `cut_slope` and `fill_slope`. |
 | The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
 | The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
+| The site protects the box from [28, 69, 8] to [112, 79, 36], which the structure cellar would touch. | Move the path. If it belongs there, find the `protection` with that box and add the name to its `allows`. |
 | The start of the wall valley_dam is open: [105, 69, 177] past it holds minecraft:air. | Run the path further into the bank, or write the lower `water_level` that it suggests. |
 | The water_level of valley_dam is 75, and the wall can hold water up to Y 70 at the most. | Write 70 or less, or raise the wall. |
 | There is a gap in bank containment for reservoir at Water level Y 68. | The lake’s outline stops short of the wall, or the ground around it is too low. |
