@@ -16,11 +16,11 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="b3441c5c" />
+<Unreleased extension="Urban Infrastructure" at="06bcdfee" />
 
 Copy style looks at a bridge in the world and writes a [kit](/docs/latest/reference/language/kits/) and a [bridge type](/docs/latest/guides/design-a-bridge/) from it. It works on a bridge that somebody built by hand, too. The original stays as it is.
 
-It reads straight bridges that run along X or Z, and are level or climb evenly from one end to the other. A bridge that goes up and comes down again copies badly for now. On a bridge that bends or slants, it reads one straight part of at least 12 blocks and tells you which. It doesn’t copy walls or tunnels yet.
+It reads straight bridges that run along X or Z. They can be level, climb, or go up and come down again. On a bridge that bends or slants, it reads one straight part of at least 12 blocks and tells you which. It doesn’t copy walls or tunnels yet.
 
 <Steps>
 <Step>
@@ -67,6 +67,15 @@ from the bridge that runs from (4, 12, 16) to
 (72, 12, 16), 69 blocks long. A new bridge takes the
 type with width = 9 and the kit.
 ```
+
+If the bridge goes up or down along the way, the note gives you its whole line instead of two ends. You can use that as the `path` of a new bridge with the same shape:
+
+```text
+… from the bridge that runs along path = [[72, 67, 54],
+[72, 70, 72], [72, 70, 98], [72, 67, 116]], 63 blocks long.
+```
+
+The new type isn’t tied to that shape. It works on a level bridge, too.
 
 Press **Accept** to save both, or **Reject** to drop them. They’re yours to edit after that.
 
@@ -136,6 +145,7 @@ If it can’t make a type that stands up, it stops and saves nothing. The messag
 | A kit of this site cannot hold the block fixturemod:lattice_railing at (6, 6, 14). A block that joins its neighbors needs a block pack that says how. | Add a block pack that knows this block. The Vanilla pack knows Minecraft’s own fences and stairs. |
 | Nothing built stands in the box: it holds only air, water, ground and what grows. | Check where the box is, and that the bridge is in the snapshot. |
 | Copy style reads bridges along x or z so far, and no stretch of this deck that runs so is 12 blocks long. It leaves such a line on a slant or a bend. | Pick a bridge with a longer straight part. |
+| The deck is uneven from station 44. Draw the box around a stretch that is level or climbs evenly. | The deck goes up and down too often to follow. Draw the box around a calmer part. |
 | The box holds what looks like a wall. Copy style copies only bridges so far. | If you meant a bridge, draw the box around it alone, with its deck and its supports. |
 | The layer that can be walked lies on the ground, so it is no bridge. | The box is around a road or a terrace. Draw it around the bridge. |
 | An element is already named arch. | Pick another name. |
