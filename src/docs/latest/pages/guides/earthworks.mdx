@@ -339,7 +339,7 @@ The work would change the ground where another element
 of this design stands, at X 32, Y 70, Z 138.
 ```
 
-[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. Deleting the building from your design isn’t enough, because its blocks stay in the world.
+[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. If the rollback stops, [the grass may have turned](#roll-back-after-the-grass-has-turned). Deleting the building from your design isn’t enough, because its blocks stay in the world.
 
 Some buildings still stop it. On ground that was raised, stone and logs can look like part of the hill or a tree. The teahouse from the [tutorial](/docs/latest/guides/teahouse/shape-the-ground/) does this, because its walls are calcite:
 
@@ -393,6 +393,15 @@ The game turns grass to dirt when a solid block covers it. That happens under a 
 - With 0.1.4, that solve stops with “This block changed since the Saved solution was accepted.” [Let go of the earthwork](#let-go-of-the-earthwork).
 
 We tried both on copies of a world where we changed the grass to dirt by hand, not on a running server.
+
+### Roll back after the grass has turned
+
+Up to 0.1.6, an earthwork can lay grass right under a road, a wall, or a building. Once that grass has turned to dirt, the world no longer matches the plan. On a server marked as a sandbox, [`ae rollback`](/docs/latest/reference/commands/rollback/) then stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. On a live server, a reviewed rollback leaves those blocks as they are and lists them.
+
+You can still solve, plan, and move things. To get the old ground back:
+
+- For a road, write [`remove = yes`](/docs/latest/guides/roads/#move-it-or-take-it-out) instead of rolling back.
+- For anything else, turn the dirt back into grass in the game, and roll back right after that. The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has a command for its terrace.
 
 ## When it refuses
 

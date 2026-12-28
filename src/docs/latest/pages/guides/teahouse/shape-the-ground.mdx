@@ -267,7 +267,15 @@ planned: .ae/plans/p-06cdba42d64a09cd
 </File>
 </Files>
 
-One plan holds the ground and the building together, 4,950 blocks in all. Apply it, and the hill opens up and the teahouse stands in it. Roll it back, and you get your hill again. If you want to keep changing the teahouse once it stands, [see what to do with the ground](/docs/latest/guides/earthworks/#change-the-ground-after-youve-built-on-it) first.
+One plan holds the ground and the building together, 4,950 blocks in all. Apply it, and the hill opens up and the teahouse stands in it. Roll it back, and you get your hill again.
+
+After a while, the game turns the grass under the terrace to dirt, and a sandbox server then [refuses the rollback](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned) with `AE6007`. If that happens, run this in the game and roll back right after it:
+
+```text
+/fill 158 70 83 178 70 102 minecraft:grass_block replace minecraft:dirt
+```
+
+If you want to keep changing the teahouse once it stands, [see what to do with the ground](/docs/latest/guides/earthworks/#change-the-ground-after-youve-built-on-it) first.
 
 </Step>
 </Steps>

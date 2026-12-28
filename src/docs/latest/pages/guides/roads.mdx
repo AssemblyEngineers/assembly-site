@@ -435,7 +435,7 @@ road lawn_lane {
 </File>
 </Files>
 
-Take it out of any lamps that name it, too, but leave it in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. A bridge or a tunnel that carried the road stays in the world. To take both away, [undo the plans](/docs/latest/reference/commands/rollback/) that built them instead. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
+Take it out of any lamps that name it, too, but leave it in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks. Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. A bridge or a tunnel that carried the road stays in the world. To take both away, [undo the plans](/docs/latest/reference/commands/rollback/) that built them instead. If that stops with `AE6007`, [grass under them may have turned to dirt](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned). To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
 
 If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. Leave `data/stores` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
