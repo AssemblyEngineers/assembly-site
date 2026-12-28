@@ -16,7 +16,7 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="40acb1a8" />
+<Unreleased extension="Urban Infrastructure" at="01c63255" />
 
 Copy style looks at a bridge or a [wall](/docs/latest/guides/walls-and-tunnels/) in the world and writes a [kit](/docs/latest/reference/language/kits/) and a type from it. It works on one that somebody built by hand, too. The original stays as it is.
 
@@ -47,7 +47,7 @@ Press **Copy style**.
 
 Click two opposite corners on the ground, then drag up or down to set the height. Make it reach the ground at both ends of the bridge. The legs in between can go deeper than the box, because Studio follows them down by itself. To set the box exactly, type the first corner: X, Y, and Z of the lowest corner, and then the width, length, and height.
 
-Leave other builds out of the box. Copy style decides by itself what it’s looking at, and it can take the roof of a house or a tunnel for a bridge. Studio reads the world snapshot named at the top of the window, so the bridge has to be in it.
+Leave other builds out of the box. If a wall stands right next to the bridge, Copy style copies one of the two and names the other in its notes. Studio reads the world snapshot named at the top of the window, so the bridge has to be in it.
 
 Check the size on the card and press **Run survey**.
 
@@ -104,18 +104,18 @@ Then [solve it](/docs/latest/guides/studio/build-a-bridge/#solve) like any bridg
 
 ## Copy a wall
 
-Draw the box around the wall alone. Include its top and some ground on both sides. Copy style follows the wall down to its foot by itself. If the wall has a corner, put the box around the straight part you want.
+Draw the box around the wall. Include its top and some ground on both sides. Copy style follows the wall down to its foot by itself. If the wall has a corner, it copies the longer straight part. To copy the other one, draw the box around that part alone.
 
 The notes start like this one, for a long garden wall:
 
 ```text
 The box holds a wall. The copy gives the kit and wall type
-garden_style. Draw the path [(20, 74, 86), (88, 74, 86)]
+garden_style. Draw the path = [[20, 74, 86], [88, 74, 86]]
 with top = crest. Of 1332 blocks found, the copy leaves out
 144, draws 0 more and draws 69 in another state.
 ```
 
-If it says “bridge type” there, it has misread your wall. Reject it and draw a tighter box.
+If it says “bridge type” there, a bridge is in the box, too. Reject it and draw the box around the wall alone.
 
 The three numbers at the end tell you how close the copy is. The lines after them name the blocks that are missing or different.
 
@@ -129,7 +129,7 @@ wall new_wall {
 }
 ```
 
-The path in the notes is where the original stands. If you use it, write it with square brackets, as here. Your own wall can bend, and it can be longer or shorter. The front of the wall is on the right as you go along the path, so draw it in the direction that suits your ground.
+The path in the notes is where the original stands. Your own wall can bend, and it can be longer or shorter. The front of the wall is on the right as you go along the path, so draw it in the direction that suits your ground.
 
 ## If the width is different
 
@@ -179,6 +179,9 @@ If it can’t make a type that stands up, it stops and saves nothing. The messag
 | The deck is uneven from station 44. Draw the box around a stretch that is level or climbs evenly. | The deck goes up and down too often to follow. Draw the box around a calmer part. |
 | The box holds what looks like a wall, but no straight stretch of 12 stations along x or z can be read. | Make the box longer, or pick a wall with a longer straight part. |
 | The layer that can be walked lies on the ground, so it is no bridge. | The box is around a road or a terrace. Draw it around the bridge or wall alone. |
+| The box holds what looks like a tunnel. The space under the roof is enclosed in the ground. | Copy style can’t copy tunnels yet. |
+| The box holds an enclosed building. Look for a bridge, wall or tunnel. | Copy style doesn’t copy houses. If you meant a bridge, draw the box around its deck and supports. |
+| The walkable layer may be the roof of a building. No bridge of it can be built. | The box is around a building, often one with open sides. Draw it around the deck and supports of a bridge. |
 | An element is already named arch. | Pick another name. |
 | Accept or reject the proposed style first. | An earlier style still waits in **Review**. |
 
