@@ -207,14 +207,14 @@ Then do it in two builds:
 1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
 2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale`, accept, and apply. The lamps come back beside the new road.
 
-If you do this more than once on the same road, a solve can stop after the lamps are gone:
+If you take the lamps out a second time, after the road has moved, the next solve can stop:
 
 ```text
 The road cannot replace minecraft:air at (64, 67, 140)
 without builder evidence.
 ```
 
-We haven’t found a way on from there. Go back instead: [roll back](/docs/latest/reference/commands/rollback/) the plan that took the lamps away, and put `data/` back the way it was before that solve.
+We haven’t found a way on from there. Going back should work, but we haven’t tried it: [roll back](/docs/latest/reference/commands/rollback/) the plan that took the lamps away, and put `data/` back the way it was before that solve.
 
 ## Climb a hill
 
