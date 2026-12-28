@@ -92,7 +92,9 @@ The plan holds no falling water, so the opening is empty in the picture. The gam
 
 The opening is 3 blocks wide unless you write `clear_width`. Walls close the rest of the canal’s width. They have to reach ground that’s as high as the upper water, so put the weir where the banks are that high.
 
-Start the lower canal right behind the weir if you can, as here. If it starts further on, the weir builds a floor with walls to it, up to 7 blocks long. For a longer way it makes steps, as many as the drop allows. Once water has run over a floor like that, changing or taking out the weir can stop at the earthwork, with `This block changed since the Saved solution was accepted`.
+Start the lower canal right under the fall, one block past the first point of the weir. Here the water goes over the edge at Z 85, and the lower canal starts at Z 86.
+
+If it starts further on, the weir builds a floor with walls to it, up to 7 blocks long. For a longer way it makes steps, as many as the drop allows. Avoid that for a canal you dig yourself. Once water has run over the floor, you can’t take the weir out or make it narrower. The earthwork stops with `This block changed since the Saved solution was accepted`.
 
 ## Give a dam a spillway
 
@@ -120,10 +122,12 @@ To take one out, write `remove = yes` into it and follow [the steps for a bridge
 
 - When a spillway goes, its dam closes the opening in the same plan.
 - To take out a dam that has a spillway, write `remove = yes` into both, and take the lake out of the earthwork’s `fits`.
-- If only the weir keeps two canals apart, move the start of the lower one away in the same step. The earthwork won’t dig them side by side without it.
+- If only the weir keeps two canals apart, move the start of the lower one away in the same step. Four blocks were enough for the canals above. The earthwork won’t dig them side by side without it. If it stops at the shore, add `shoreline = change` to it.
 - If the culvert’s stream is a `water_body`, take the stream out of the earthwork’s `fits` in the same step. The earthwork then fills it in. Otherwise it stops, because the stream would run into the road.
 
 `ae rollback` works while the water runs, but it can fail if the water changes in the meantime. After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
+
+A rollback of a large plan, with more than about 4,000 blocks, can also fail with [`AE6007`](/docs/latest/reference/findings/ae6007/) while water runs over a weir in it. The server puts back everything it had changed, so your build stays as it was. Take the weir out in the design instead.
 
 ## When a solve stops
 
