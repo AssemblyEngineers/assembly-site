@@ -396,12 +396,14 @@ We tried both on copies of a world where we changed the grass to dirt by hand, n
 
 ### Roll back after the grass has turned
 
-Up to 0.1.6, an earthwork can lay grass right under a road, a wall, or a building. Once that grass has turned to dirt, the world no longer matches the plan. On a server marked as a sandbox, [`ae rollback`](/docs/latest/reference/commands/rollback/) then stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. On a live server, a reviewed rollback leaves those blocks as they are and lists them.
+Up to 0.1.6, an earthwork can lay grass right under a road, a wall, or a building. A finished street that you raise can do the same under its paving. Once that grass has turned to dirt, the world no longer matches the plan. On a server marked as a sandbox, [`ae rollback`](/docs/latest/reference/commands/rollback/) then stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. On a live server, a reviewed rollback leaves those blocks as they are and lists them.
 
 You can still solve, plan, and move things. To get the old ground back:
 
 - For a road, write [`remove = yes`](/docs/latest/guides/roads/#move-it-or-take-it-out) instead of rolling back.
-- For anything else, turn the dirt back into grass in the game, and roll back right after that. The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has a command for its terrace.
+- For anything else, try turning the dirt back into grass in the game, and roll back right after that. The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has a command for its terrace.
+
+We tried the way out for roads on a copy of a world. We haven’t tried turning the dirt back on a running server yet.
 
 ## When it refuses
 
