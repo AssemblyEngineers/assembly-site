@@ -12,8 +12,8 @@
     // Requests for all other files are free.
     "run_worker_first": ["/", "/docs", "/docs/*", "/*.md", "/healthz", "/*.mp4", "/*.webm"]
   },
-  // No address yet, so a deploy shows nothing to anyone. The launch adds
-  // "routes": [{ "pattern": "assemblyengine.org/*", "zone_name": "assemblyengine.org" }]
+  // The route answers before the homelab tunnel does. Without it, the under construction page comes back.
+  "routes": [{ "pattern": "assemblyengine.org/*", "zone_name": "assemblyengine.org" }],
   "workers_dev": false,
   "preview_urls": false
 }
