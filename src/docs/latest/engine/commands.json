@@ -42,7 +42,8 @@
       "ae explain",
       "ae solve",
       "ae lsp",
-      "ae serve"
+      "ae serve",
+      "ae batch"
     ],
     "usage": [
       "ae [--json] [--version] [--help] COMMAND"
@@ -1038,6 +1039,23 @@
     "subcommands": [],
     "usage": [
       "ae serve [--snapshot <hash>] [--registry <hash>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Runs solve, untimed plan and check from JSON lines.",
+    "name": "ae batch",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae batch [--help]"
     ]
   }
 ]

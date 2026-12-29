@@ -130,7 +130,7 @@ function read(version: Version) {
         order: 0,
         mono: false,
         facts: [
-          { label: 'Requires', value: 'Java 25 or newer', mono: false },
+          { label: 'Requires', value: 'macOS or Linux', mono: false },
           { label: 'Runs from', value: 'Your site folder', mono: false },
           { label: 'Help', value: 'ae plan --help', mono: true },
         ],

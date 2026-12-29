@@ -16,6 +16,7 @@ done | tar --null -T - -cf - | tar -xf - -C "$copy"
 ln -s "$site/node_modules" "$copy/node_modules"
 cd "$copy"
 
+echo '{"version":null}' > src/docs/latest/version.json
 node scripts/new-version.mjs 0.1
 node scripts/new-version.mjs 0.2
 # A page that only one of the versions has.

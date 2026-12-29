@@ -266,6 +266,16 @@ export const commandNotes: CommandNotes[] = [
     example: 'ae serve',
     notes: ['It does everything `ae lsp` does, and also runs the drawing tools and solvers of your extensions in processes of their own.'],
   },
+  {
+    name: 'ae batch',
+    description: 'Stays open and runs one solve, plan, or check after another, for programs that send many.',
+    summary: 'Run many commands in one process',
+    reads: 'The site each request names',
+    writes: '.ae/jobs/, .ae/plans/',
+    contacts: 'No',
+    example: 'ae batch',
+    notes: ['It reads requests from standard input, so it looks idle in a terminal.'],
+  },
 ];
 
 /** What each exit status means, for every command. */
