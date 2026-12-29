@@ -47,7 +47,7 @@ A wall doesn’t move ground. To fill the space behind one, list it in the `fits
 
 ### Beside a road
 
-A wall can hold the bank along a [road](/docs/latest/guides/roads/). Roads come from the Roadways extension, which isn’t released yet. List both in the `fits` of one earthwork:
+A wall can hold the bank along a road. Roads come from the Roadways extension, which isn’t released yet. List both in the `fits` of one earthwork:
 
 <Files>
 <File name="walls.ae">
@@ -154,7 +154,7 @@ Each open end gets a portal, a wall that frames the mouth. You don’t say where
 
 <PlanViewer name="infra-portal" alt="A wooded hillside with a cutting dug into it. At its end, a stone wall frames the square mouth of a tunnel." open="tunnel.ae" />
 
-This path starts on the meadow, and the portal stands 22 stations in. The other end stops inside the hill, so it gets no portal. A tunnel that carries a [road](/docs/latest/guides/roads/#cross-water) gets one wherever the road goes on past its end, even deep in the hill. Where a second tunnel takes the road on from the next station, there’s none between the two.
+This path starts on the meadow, and the portal stands 22 stations in. The other end stops inside the hill, so it gets no portal. A tunnel that carries a road gets one wherever the road goes on past its end, even deep in the hill. Where a second tunnel takes the road on from the next station, there’s none between the two.
 
 If your path starts at a steep face, as in the first tunnel, there’s nothing to dig and you don’t need the earthwork.
 
@@ -168,7 +168,7 @@ If something you built stands in the part to dig, the tunnel leaves it alone. Th
 
 ### Meet a bridge or another tunnel
 
-On a [road](/docs/latest/guides/roads/#cross-water), one structure can take over from the next: out of the hill and straight onto a bridge. End one at a station and start the other at the station after it:
+On a road, one structure can take over from the next: out of the hill and straight onto a bridge. End one at a station and start the other at the station after it:
 
 <Files>
 <File name="crossing.ae">
@@ -197,7 +197,7 @@ If you can, put the place where they meet on a straight piece of road along X or
 - A cliff. The road’s own solve can stop with `blocks the lane within clear_over_road` where it comes out of a steep face at a slant. An earthwork doesn’t help. Run the road straight out of the rock, and bend it over the gorge.
 - `std_truss`, and now and then `std_arch`. The bridge gives up blocks to its neighbor there, and too little can be left of a support. Use `std_bents`. If a `std_arch` does solve, check the plan for gaps under the deck near the tunnel.
 - A short piece between two others. Two `std_covered` tunnels with only a few stations between them can claim the same blocks. The solve finishes, and the plan reports [`AE3006`](/docs/latest/reference/findings/ae3006/), or [`AE3004`](/docs/latest/reference/findings/ae3004/) if they’re in two files. `AE3006` is only a warning, so `ae apply` would still build that plan. Don’t apply it. Make the piece in the middle at least 5 stations long, and solve again.
-- A neighbor that’s already built. Add a tunnel beside a finished bridge, and it can stop at the bridge’s blocks as if somebody else had put them there. [Take the bridge out](/docs/latest/guides/roads/#change-a-road-on-a-bridge), then build both in one plan. Do the same with both of them to move the place where they meet.
+- A neighbor that’s already built. Add a tunnel beside a finished bridge, and it can stop at the bridge’s blocks as if somebody else had put them there. [Take the bridge out](/docs/latest/guides/infrastructure/#take-it-out-again), then build both in one plan. Do the same with both of them to move the place where they meet.
 
 If you take out only one of the two, [the other needs one more plan](/docs/latest/guides/infrastructure/#take-it-out-again) at the end.
 
@@ -290,7 +290,7 @@ uses = ["earthworks", "urban_infrastructure"]
 </File>
 </Files>
 
-If the street is a [`road`](/docs/latest/guides/roads/) from Roadways, which isn’t released yet, name it in `crosses`, and list both in `fits`. The earthwork then keeps the road’s ground out of the tunnel:
+If the street is a `road` from Roadways, which isn’t released yet, name it in `crosses`, and list both in `fits`. The earthwork then keeps the road’s ground out of the tunnel:
 
 <Files>
 <File name="tunnel.ae">

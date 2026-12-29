@@ -33,7 +33,7 @@ The site links to downloads of `ae`, the sync mod, and Studio 0.5.1. `ae` and th
 - Set the versions in `src/docs/latest/downloads.ts` and follow each download link.
 - Follow all three guides from start to finish with the released files, on a new flat world. An ordinary world gave findings that stopped the first plan.
 - Check what the pages say about systems. They say Studio needs a Mac with Apple silicon and macOS 12 or later, and that `ae` has no Windows version. Studio was only tried on macOS 27.
-- Check the extension pages and `src/data/extensions.ts`. Urban Infrastructure 0.1.0 is released. Roadways is not, and its pages say so.
+- Check the extension pages and `src/data/extensions.ts`. Urban Infrastructure 0.1.0 is released. Roadways is not, so its pages are left out. Revert the commit "Leave Roadways out until its release" to bring them back.
 - Before the launch, and any time `main` is published publicly, look for pages about unreleased extensions: `grep -rl "<Unreleased" src/docs`. Update them for the release, or leave them out.
 - Watch the films next to the current Studio. If it looks different, make them again with `film/README.md`.
 - The home page has a new opening on QA since 2026-12-28. The user has yet to approve it.

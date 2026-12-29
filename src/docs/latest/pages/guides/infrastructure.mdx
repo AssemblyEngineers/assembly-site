@@ -452,13 +452,11 @@ fixtures street_lamps {
 
 These stand on the sidewalks and face the lanes. Along a road, you have to write `faces = road` for that. A place in a lane is skipped, and the solve says so.
 
-If you move the street later, its lamps can [need a build of their own](/docs/latest/guides/roads/#change-a-road-that-has-lamps).
-
 ## Cross a road or a tunnel
 
 Crossing a tunnel works with Urban Infrastructure alone. For the roads here you need Roadways, which isn’t released yet.
 
-To take a road over the water, let the bridge [carry the road](/docs/latest/guides/roads/#cross-water).
+To take a road over the water, write the road’s name in the bridge’s `carries`, in place of a `path`.
 
 Name a road that the bridge passes over. Its supports then stay off the road, and the space above it stays clear:
 

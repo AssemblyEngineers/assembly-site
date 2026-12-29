@@ -387,16 +387,10 @@ export const glossary: Term[] = [
     pages: ['guides/design-a-bridge', 'guides/infrastructure-reference'],
   },
   {
-    name: 'road type',
-    group: 'ground',
-    text: 'The strips across a road and the lines painted along them, written as an element in a design file. A kit gives it its blocks.',
-    pages: ['guides/design-a-road', 'guides/roads-reference'],
-  },
-  {
     name: 'station',
     group: 'ground',
-    text: 'One step along a road, or along the path of a bridge, wall, or tunnel, counted from 0. On a straight run it’s one block.',
-    pages: ['guides/infrastructure', 'guides/roads'],
+    text: 'One step along the path of a bridge, wall, or tunnel, counted from 0. On a straight run it’s one block.',
+    pages: ['guides/infrastructure'],
   },
 
   // Tools
