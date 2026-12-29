@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="2ca39abe" />
+<Unreleased extension="Roadways" at="509051c2" />
 
 You write the corners of a road and how high it is at each one. Roadways rounds the bends, puts half steps in the climbs, paints the lines, and checks that nothing blocks the lanes.
 
@@ -212,22 +212,7 @@ Then do it in two builds:
 1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
 2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale`, accept, and apply. The lamps come back beside the new road.
 
-The lamps can leave a few plants for the next plan. So after you take them out, solve and plan until there’s nothing left to do.
-
-### Clear tall plants first
-
-Plants that are two blocks high, such as tall grass, still get in the way of this. If you want lamps, clear them around the road before you first build it.
-
-If the road is already built, its move can stop at a tall plant that came back where a lamp stood. The message names the lamps, although they’re gone. Break the plant, update your snapshot, and solve again.
-
-If you take the lamps out again after that, the road can stop for every change:
-
-```text
-The road cannot replace minecraft:air at (64, 67, 140)
-without builder evidence.
-```
-
-A plant is missing at that place. Put back what stood there before you built the road, both halves of a tall one. Then update your snapshot and solve again. The message names one place at a time, so you may have to do this more than once.
+The plants that stood there come back too, tall ones included. The lamps can leave a few of them for the next plan. So after you take them out, solve and plan until there’s nothing left to do.
 
 ## Climb a hill
 
@@ -304,6 +289,7 @@ Hangs over water at stations 6 to 55. Needs a bridge.
 
 Without the bridge, `ae plan` stops with [`AE4173`](/docs/latest/reference/findings/ae4173/) and names the same stations. A <Term>station</Term> is one step along the road, counted from 0.
 
+- Let the bridge carry only the part that hangs. If one bridge carries the whole road and part of it runs into a hill, the rock can stay in the lane, and no finding tells you. Where the summary says that the road needs a tunnel, add one, and give the bridge [`from` and `to`](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel).
 - The road can be up to 33 blocks wide on a bridge.
 - A road with lanes needs an edge or a walk outside them on both sides, where the railings can stand. A narrow path that runs at a slant may be too narrow between them, so make it wider if the solve says so.
 - `clear_over_water` says how high the bridge has to be, as for [any other bridge](/docs/latest/guides/infrastructure/). This example asks for 3 in its `settings.ae`.
@@ -459,16 +445,7 @@ The rule about steps doesn’t cover sidewalks beside a lane. Where a street cli
 
 Change the line, solve, accept, and apply. The road moves, and the ground comes back where it was. Grass, flowers, and felled trees don’t.
 
-If you change the height of a road, update your snapshot right after you apply, and solve once more. Do that before the game turns the covered grass to dirt. If you don’t, the road can stop at every later solve, even with `remove = yes`:
-
-```text
-Cannot verify the placement above the returned soil
-at (35, 70, 148).
-```
-
-The block right under that place was grass and is now dirt. Turn it back into grass, update your snapshot, and solve again. The message names one place at a time, and there can be hundreds of them under a wide street.
-
-A road that you raise and then lower in steps can stop with “Returning minecraft:grass at 47, 67, 139 would block the lane.” There, too, the ground under the road has to be grass again before you solve.
+You can still raise or lower a road after the game has turned the covered grass to dirt. Where the road had saved the grass, it comes back once the road is gone. Grass that was there before and that no plan ever touched isn’t saved. If it turned to dirt under the road, it stays dirt.
 
 To take a road out, don’t delete it from your design. Add one line:
 
@@ -501,6 +478,8 @@ To rename a road, take it out first. Once it’s gone, delete it and add it unde
 To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
 
 This version needs Earthworks 0.1.6 or newer. Use 0.1.8. Since 0.1.7, it keeps grass from under your roads. [Update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`. A road that had stopped at its own lamps solves again, too.
+
+This version also frees a street that an older one had locked, with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`. Update, get a new snapshot, and run `ae solve --stale`. Leave the street as it is for this. Accept the result, then plan and apply. That one plan puts back what was missing, such as a plant where a lamp stood, and you can change the street again.
 
 ## In Studio
 
