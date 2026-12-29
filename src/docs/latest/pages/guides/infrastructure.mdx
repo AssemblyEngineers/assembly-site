@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="2f4c01a8" />
+<Unreleased extension="Urban Infrastructure" at="7d864286" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -216,6 +216,8 @@ ae plan --snapshot a9f24e --registry 00bcae
 
 <PlanViewer name="infra-first" alt="A gray stone bridge on piers across a blue lake, with wooden lamp posts along both sides and a cherry tree at the near end." open="bridge.ae" />
 
+When the plan looks right, [apply it](/docs/latest/guides/first-plan/#apply-it) as you would any other. Update your snapshot before you change the bridge again.
+
 </Step>
 </Steps>
 
@@ -330,7 +332,7 @@ uses = ["earthworks", "urban_infrastructure"]
 </File>
 </Files>
 
-Write both slopes. They start at 1/3, which is often too gentle for natural ground. This bridge then stops with `The slopes cannot meet here`.
+Write both slopes. They start at 1/3, which is often too gentle for natural ground. This bridge then stops with `The slopes cannot meet here`. If a solve stops there even with steep slopes, an edge of the box may lie on a drop. Move that edge a few blocks, onto gentler ground.
 
 ## Light a street
 
@@ -452,7 +454,7 @@ If you delete a bridge from your design, its blocks stay in the world, and `ae p
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
 2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
-3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan has nothing left to do, except beside water, where it can still line the banks. Apply that plan too. Do this before you design something new in the same place.
+3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan should have nothing left to do. Beside water it can still line the banks. Apply that plan too, and repeat this step until nothing is left. Do this before you design something new in the same place.
 4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
 
 <Files>

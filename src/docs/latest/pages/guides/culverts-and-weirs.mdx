@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="2f4c01a8" />
+<Unreleased extension="Urban Infrastructure" at="7d864286" />
 
 A `culvert` takes water under something, and a `weir` lets it fall to a lower level. For a boat, build [a lock](/docs/latest/guides/locks/) instead.
 
@@ -94,7 +94,7 @@ The opening is 3 blocks wide unless you write `clear_width`. Walls close the res
 
 Start the lower canal right under the fall, one block past the first point of the weir. Here the water goes over the edge at Z 85, and the lower canal starts at Z 86.
 
-If it starts further on, the weir builds a floor with walls to it, up to 7 blocks long. For a longer way it makes steps, as many as the drop allows. Avoid that for a canal you dig yourself. Once water has run over the floor, you can’t take the weir out or make it narrower. The earthwork stops with `This block changed since the Saved solution was accepted`.
+If it starts further on, the weir builds a floor with walls to it, up to 7 blocks long. For a longer way it makes steps, as many as the drop allows. You can change such a weir or take it out later, but you can’t lower the canal below it. The weir then stops with `water_as_stated`. To lower that canal, add `remove = yes` to the weir in the same plan. Plan until nothing is left to do, then delete that line and build the weir again.
 
 ## Give a dam a spillway
 
@@ -123,7 +123,7 @@ To take one out, write `remove = yes` into it and follow [the steps for a bridge
 - When a spillway goes, its dam closes the opening in the same plan.
 - To take out a dam that has a spillway, write `remove = yes` into both, and take the lake out of the earthwork’s `fits`.
 - If only the weir keeps two canals apart, move the start of the lower one away in the same step. Four blocks were enough for the canals above. The earthwork won’t dig them side by side without it. If it stops at the shore, add `shoreline = change` to it.
-- If you’ve lowered the `level` of the lower canal since the weir was built, set it back to the highest it has been, and apply that first. Otherwise the take-out stops at the water that falls there now.
+- After a weir between two canals is gone, the next plans can still line the bank with a few blocks of clay. Apply each one, update your snapshot, and solve again until a plan has nothing left to do.
 - If the culvert’s stream is a `water_body`, take the stream out of the earthwork’s `fits` in the same step. The earthwork then fills it in. Otherwise it stops, because the stream would run into the road.
 
 `ae rollback` works while the water runs, but not while it’s still draining or finding its level. Right after a change, it can fail with [`AE6007`](/docs/latest/reference/findings/ae6007/). Wait about 40 seconds until the water has settled, then roll back.
@@ -151,7 +151,7 @@ A rollback of a large plan, with more than about 4,000 blocks, can fail with `AE
 | The footing of valley_dam would keep water out of pool at [113, 62, 185]. | Dig the pond first and apply that plan. Then solve the dam and its spillway. |
 | No water is at [101, 64, 187] below the dam | Build a pond there first, or move the path to one. |
 | The upper water of spillway, reservoir at Y 68, has to lie at the point [115, 68, 174] and stand at Y 70 | Write `water_level = 68` on the dam. |
-| The planned change cannot replace minecraft:water \{level=8\} with minecraft:dirt. | You’re taking out a weir after you lowered the lower canal. [Raise it again first](#once-its-built). |
+| The finished cells of canal_weir fail the check water_as_stated. | You’ve lowered the canal below a weir that has a floor. [Take the weir out in the same plan](#let-a-canal-fall), then build it again. |
 | Water runs beside the waterway of spillway in 5 cells | Water got past the walls. Close the gap in the world, wait until the water is gone, update your snapshot, and solve again. |
 
 </Table>
