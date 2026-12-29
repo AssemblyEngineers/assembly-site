@@ -25,12 +25,13 @@ It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts,
 
 ## Add it to your site
 
-It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), put them in your site folder with the block pack, and add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.0 or newer if you use it:
+It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.0 or newer if you use it:
 
 <Files>
 <File name="Terminal">
 
 ```console
+cp ~/.local/share/assembly-engine/ae-0.5.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar --file urban-infrastructure-0.1.0.jar
 ```
@@ -38,7 +39,7 @@ ae component add --file vanilla-1.20.1.jar \
 </File>
 </Files>
 
-If you leave Earthworks out, it stops with `AE8006 unknown_requirement`. Your site only has to name the one you use:
+If you leave out Earthworks or the block pack, it stops with `AE8006 unknown_requirement`. Your site only has to name the one you use:
 
 <Files>
 <File name="site.ae">
@@ -55,9 +56,54 @@ site valley {
 </File>
 </Files>
 
+If this is a new site, add its folder to `sites` in [`servers.json`](/docs/latest/guides/connect-a-server/#list-the-server), and fetch the registry and a snapshot as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-world). This one is 12 chunks wide each way, so the last line of the snapshot command is `--cx 0 --cz 0 --count-x 12 --count-z 12`.
+
 ## Cross a lake
 
 For this you want [Studio](/docs/latest/guides/install-studio/) as well as `ae`. A bridge is solved first, and its result has to be accepted before you can plan. `ae` can solve but has no command for accepting. Without Studio, you can copy the files by hand, as the “Accept it” step shows.
+
+### Get a lake to try it on
+
+The numbers on this page belong to our example world. In a world of your own, change the path and the `bounds` to fit your ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand near X 72, Z 85, and run these commands in the chat before you fetch the snapshot. They cover whatever is there with stone, grass, and water:
+
+<Files label="A lake in a flat world">
+<File name="Commands">
+
+```text
+/fill 56 -60 40 88 -51 130 minecraft:stone
+/fill 56 -50 40 88 -46 130 minecraft:stone
+/fill 56 -45 40 88 -45 130 minecraft:grass_block
+/fill 57 -56 61 87 -49 109 minecraft:water
+/fill 57 -48 61 87 -45 109 minecraft:air
+```
+
+</File>
+<File name="site.ae">
+
+```ae
+site valley {
+  language = 1
+  uses = ["urban_infrastructure"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [191, 40, 191] }
+}
+```
+
+</File>
+<File name="bridge.ae">
+
+```ae
+bridge lake_bridge {
+  path = [[72, -45, 54], [72, -42, 72], [72, -42, 98], [72, -45, 116]]
+  width = 7
+  in_water = yes
+}
+```
+
+</File>
+</Files>
+
+Use this `bridge.ae` in the next step, with the `settings.ae` that’s there. The lake is 112 blocks lower than the one in the pictures, so take 112 from each Y of the path when you change the bridge further down.
 
 <Steps>
 <Step>
@@ -173,6 +219,8 @@ cp -R .ae/jobs/<job>/store/lake_bridge data/stores/urban_infrastructure/
 </File>
 </Files>
 
+Do this for every line that starts with `solved:`, each with its own job and its own name in place of `lake_bridge`. An earthwork is different: its folder goes into `data/stores/earthworks`, and it has no `.formation` file.
+
 Take all three from the same job, and keep the `data` folder with your design. The last one remembers the ground under the bridge, so that it can come back if you move the bridge later.
 
 </Step>
@@ -199,7 +247,7 @@ fixtures lamps {
 
 A slot is a row of places that the bridge offers. This one runs along the top of both parapets. The lamps turn their arms toward the deck. To point them all the way the bridge runs, add `faces = line`. That also helps if the summary says that places are left out because an arm would reach into the space over the road.
 
-Solve and accept again, then plan:
+Solve and accept again. This time the element is `lamps`, so without Studio you copy `lamps.solved`, `lamps.formation`, and the folder `lamps`. Then plan:
 
 <Files>
 <File name="Terminal">
@@ -226,7 +274,13 @@ The bridge above never said what kind it is, so it got the default, `std_piers`.
 
 A truss needs no pier in the middle, so `in_water` is gone. Solve again after any change like this.
 
-The lamps are gone too. A truss has a slot named `chord` and none named `parapet`, and the solve says so:
+The lamps are gone too, and they have to go first:
+
+1. If you’ve already built them, add `remove = yes` to `lamps`, then solve, accept, and apply. Update your snapshot.
+2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with `AE2342` and `Orphan solved file`.
+3. Change the bridge.
+
+That’s because a truss has a slot named `chord` and none named `parapet`, and the solve says so:
 
 <Files>
 <File name="Summary">
@@ -416,6 +470,7 @@ A solve stops before it does damage or builds something that can’t stand. [Its
 
 | What it says | What to change |
 | --- | --- |
+| The bridge lake_bridge cannot be planned: outside_bounds. | Part of it would leave the box in `site.ae`. Check that the path is at the height of your ground, then make `bounds` bigger if you need to. |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
 | at station 4, the bridge leaves 4 blocks clear over water, which needs 6. Water at [74, 63, 58]. | Raise the path there, or lower `clear_over_water`. |
 | at station 9, tube is in the way. | No support fits between the tunnel and the rest of the bridge. Move one of the two, or pick a type with a longer span. |
@@ -450,7 +505,7 @@ Some things need care:
 
 ## Take it out again
 
-If you delete a bridge from your design, its blocks stay in the world, and `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/). Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
+If you delete a bridge from your design, its blocks stay in the world, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
 2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
@@ -477,7 +532,7 @@ Lamps that name the bridge in `carries` go with it. You don’t have to change t
 
 If something was built in its place since, the solve stops there and names the block. To put the bridge back instead, write `remove = no`.
 
-You can also roll the plan back with `ae rollback`. That gives you back the blocks but not your files, so put the design and the `data` folder back as they were before you took the bridge out, for example from Git. Do that before you solve again. Otherwise the solve can say `there is nothing to give back, and the element can be deleted` while the bridge stands. Don’t delete it then. If you do, `ae plan` stops with [`AE5009`](/docs/latest/reference/findings/ae5009/), and nothing is lost.
+You can also roll the plan back with `ae rollback`. That gives you back the blocks but not your files, so put the design and the `data` folder back as they were before you took the bridge out, for example from Git. Do that before you solve again. Otherwise the solve can say `there is nothing to give back, and the element can be deleted` while the bridge stands. Don’t delete it then. If you do, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), `ae apply` refuses the plan, and nothing is lost.
 
 ### If you’ve already deleted it
 

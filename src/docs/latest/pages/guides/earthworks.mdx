@@ -27,12 +27,13 @@ Earthworks is an extension. It adds four kinds of element to your design files. 
 
 ## Add it to your site
 
-[Download Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar). You don’t need to sign in. It also needs the block pack for Minecraft 1.20.1, and the [Earthworks page](/extensions/earthworks/#add) says where to get that. Put both files in your site folder and add them:
+[Download Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar). You don’t need to sign in. It also needs the block pack for Minecraft 1.20.1, which came with `ae`. Put Earthworks in your site folder, copy the pack there, and add both:
 
 <Files>
 <File name="Terminal">
 
 ```console
+cp ~/.local/share/assembly-engine/ae-0.5.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 ```
 

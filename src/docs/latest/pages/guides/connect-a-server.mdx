@@ -32,7 +32,10 @@ import { syncMod } from '../../downloads';
 
 ## Set up a test server
 
-Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/), and choose version 0.20.0 of the Fabric Loader. The sync mod is tested with that one. With 0.16.10, the server crashes while it starts. In `server.properties`, choose a flat world before you start the server for the first time. The [first plan guide](/docs/latest/guides/first-plan/) builds on that ground.
+{/* Mod 0.5.1: drop the loader version and the crash with 0.16.10 here, the Java option under "Configure the mod", and the last sentence of the ConnectException row. */}
+Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/), and choose version 0.20.0 of the Fabric Loader. The sync mod is tested with that one. With 0.16.10, the server crashes while it starts.
+
+Start the server once with the command that Fabric's page shows. It stops by itself and leaves two files, `eula.txt` and `server.properties`. Read Minecraft's license agreement, and if you agree, set `eula=true` in the first. In the second, choose a flat world. The [first plan guide](/docs/latest/guides/first-plan/) builds on that ground.
 
 <Files>
 <File name="server.properties">
@@ -44,14 +47,16 @@ level-type=minecraft\:flat
 </File>
 </Files>
 
-If you already have a Fabric 1.20.1 server for testing, use that, with Fabric Loader 0.20.0.
+The setting only counts when a world is made. If this new server already made one, stop it and delete its `world` folder.
+
+You can also use a Fabric 1.20.1 server that you already have for testing, with Fabric Loader 0.20.0.
 
 </Step>
 <Step>
 
 ## Add the mod
 
-Stop the server, download the sync mod, and put the jar in the server's `mods` folder. It needs no other mods.
+Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods.
 
 <p><a class="button button-primary" href={syncMod}>Download the sync mod</a></p>
 
@@ -72,7 +77,7 @@ openssl rand -hex 32
 </File>
 </Files>
 
-Create `assembly-sync.properties` in the server's `config` folder and paste the key into it. The server won't start without this file.
+Create `assembly-sync.properties` in the server's `config` folder and paste the key into it. Make the folder if it isn't there. The server won't start without this file.
 
 <Files>
 <File name="assembly-sync.properties">
@@ -97,7 +102,19 @@ backup_schedule=none, this is a test server
 
 </Table>
 
-Start the server. The log says `Assembly sync listens on` followed by the address.
+Start the server, with one more option before `-jar`:
+
+<Files>
+<File name="Terminal">
+
+```console
+java -Djava.net.preferIPv6Addresses=false -jar <server-jar> nogui
+```
+
+</File>
+</Files>
+
+The log says `Assembly sync listens on /127.0.0.1:28741`. Without the option, the mod can listen on another address, where `ae` doesn’t look for it.
 
 </Step>
 <Step>
@@ -197,7 +214,7 @@ Everything else on this page stays the same. You don't need to open the port in 
 | What you see | What to do |
 | --- | --- |
 | The server stops with `Assembly sync refuses to start` | Read the rest of the message. It names the missing file or the setting to fix. |
-| `ConnectException` | Check that the server is running and that both files have the same port. If you forward the port, check that SSH is still connected. |
+| `ConnectException` | Check that the server is running and that both files have the same port. If you forward the port, check that SSH is still connected. If the server’s log says that the mod listens on `[0:0:0:0:0:0:0:1]`, stop the server and start it with `-Djava.net.preferIPv6Addresses=false` before `-jar`. |
 | `AE6001 unauthorized` | Copy the key from `assembly-sync.properties` into `servers.json` again. |
 | `AE8002 site_not_listed` | Add the full path of your site's folder to `sites`. |
 

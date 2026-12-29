@@ -304,7 +304,7 @@ registry.takeOut(new TakeOutDeclaration(remove, "yes", List.of(body)));
 
 `body` is the role of the blocks that count as built. The engine only watches for the deleted element. Taking the blocks away when `remove = yes` is your lowerer’s work.
 
-A plan now stops when an element is deleted or renamed while its blocks still stand. [AE5009](/docs/latest/reference/findings/ae5009/) names the element and tells the builder to put it back, take it out, and delete it after that. To keep the blocks and only forget the element, they can [downgrade](/docs/latest/reference/language/downgrade/) the finding.
+A plan now has an error when an element is deleted or renamed while its blocks still stand, and `ae apply` refuses it. [AE5009](/docs/latest/reference/findings/ae5009/) names the element and tells the builder to put it back, take it out, and delete it after that. To keep the blocks and only forget the element, they can [downgrade](/docs/latest/reference/language/downgrade/) the finding.
 
 - List a role only if every kind that writes it has the member.
 - If your element leaves some blocks behind on purpose, such as ground that it put back, write them with another role. Otherwise the finding never goes away.

@@ -45,7 +45,17 @@ The engine is a command called `ae`. This installs it for your user account. It 
 </File>
 </Files>
 
-If the installer asks you to add a folder to your `PATH`, do that and open a new terminal.
+If the installer asks you to add a folder to your `PATH`, run this on a Mac and open a new terminal. If your shell isn’t zsh, put the line in its own startup file, such as `~/.bashrc`:
+
+<Files>
+<File name="Terminal">
+
+```console
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+</File>
+</Files>
 
 Now run `ae --version`. If it prints a version, you’re set.
 

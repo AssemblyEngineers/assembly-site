@@ -37,6 +37,7 @@ Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) a
 <File name="Terminal">
 
 ```console
+cp ~/.local/share/assembly-engine/ae-0.5.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar \
   --file urban-infrastructure-0.1.0.jar \
@@ -493,7 +494,7 @@ Then solve, accept, and apply, and look at the world. Once the old ground is bac
 
 If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. [Lamps, bridges, and tunnels](/docs/latest/guides/infrastructure/#take-it-out-again) that went with it have a folder to delete, too. Leave `data/stores/roadways` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
-To rename a road, take it out first. Once it’s gone, delete it and add it under the new name. If you do both at once, the plan can stop with [`AE5009`](/docs/latest/reference/findings/ae5009/) when you delete the old name, because the new road didn’t build those blocks.
+To rename a road, take it out first. Once it’s gone, delete it and add it under the new name. If you do both at once, `ae plan` can report [`AE5009`](/docs/latest/reference/findings/ae5009/), which `ae apply` refuses, when you delete the old name, because the new road didn’t build those blocks.
 
 ## After an update
 

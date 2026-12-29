@@ -85,12 +85,13 @@ The ground goes from y = 67 to y = 73. A pad in the middle, at y = 70, tak
 
 ## Add Earthworks
 
-Earthworks is a separate jar, and it needs the vanilla block pack. The [Earthworks page](/extensions/earthworks/#add) says where to get both. Put them in your site’s folder and run:
+Earthworks is a separate jar, and it needs the vanilla block pack. [Download Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) into your site’s folder. The pack came with `ae`, and the first line copies it:
 
 <Files>
 <File name="Terminal">
 
 ```console
+cp ~/.local/share/assembly-engine/ae-0.5.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add \
   --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar
