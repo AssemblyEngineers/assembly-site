@@ -36,7 +36,7 @@ The site links to downloads of `ae`, the sync mod, and Studio 0.5.0. All three w
 - Check the extension pages and `src/data/extensions.ts`. Urban Infrastructure 0.1.0 is released. Roadways is not, and its pages say so.
 - Before the launch, and any time `main` is published publicly, look for pages about unreleased extensions: `grep -rl "<Unreleased" src/docs`. Update them for the release, or leave them out.
 - Watch the films next to the current Studio. If it looks different, make them again with `film/README.md`.
-- Rewrite the opening of the home page. It leads with previews and rollback, which only reassure people. Lead with building something huge without placing every block by hand, and with agents that can write the design, as the under construction page does.
+- The home page has a new opening on QA since 2026-12-28. The user has yet to approve it.
 
 ## Check what couldn't be captured
 

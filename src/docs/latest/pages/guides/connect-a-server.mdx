@@ -32,7 +32,7 @@ import { syncMod } from '../../downloads';
 
 ## Set up a test server
 
-Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/). In `server.properties`, choose a flat world before you start the server for the first time. The [first plan guide](/docs/latest/guides/first-plan/) builds on that ground.
+Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/), and choose version 0.20.0 of the Fabric Loader. The sync mod is tested with that one. With 0.16.10, the server crashes while it starts. In `server.properties`, choose a flat world before you start the server for the first time. The [first plan guide](/docs/latest/guides/first-plan/) builds on that ground.
 
 <Files>
 <File name="server.properties">
@@ -44,7 +44,7 @@ level-type=minecraft\:flat
 </File>
 </Files>
 
-If you already have a Fabric 1.20.1 server for testing, use that. It needs Fabric Loader 0.16.10 or later.
+If you already have a Fabric 1.20.1 server for testing, use that, with Fabric Loader 0.20.0.
 
 </Step>
 <Step>
