@@ -128,7 +128,23 @@ review set: accept or refuse these proposals together in a client
 
 ### Read the result
 
-Every result has a summary. It says what gets built, which supports had to move, and what to look out for. Studio shows it in **Review**. In a terminal, this prints the newest one:
+Every result has a summary. It says what gets built, which supports had to move, and what to look out for. Studio shows it in **Review**. In a terminal, take the job from the line that names your element:
+
+<Files>
+<File name="Terminal">
+
+```console
+grep -o '"summary": *"[^"]*"' .ae/jobs/<job>/result.json
+```
+
+</File>
+</Files>
+
+For this bridge it starts with `7 spans, the longest 7 stations`. A <Term>station</Term> is one step along the path. On a straight run it’s one block.
+
+If you solve several elements at once, each has a job and a summary of its own.
+
+If a solve stops, the terminal only says `cannot finish: stopped` and names no job. The one that stopped is the last one that ran, so this prints the reason:
 
 <Files>
 <File name="Terminal">
@@ -139,10 +155,6 @@ grep -o '"summary": *"[^"]*"' ".ae/jobs/$(ls -t .ae/jobs | head -1)/result.json"
 
 </File>
 </Files>
-
-For this bridge it starts with `7 spans, the longest 7 stations`. A <Term>station</Term> is one step along the path. On a straight run it’s one block.
-
-If a solve stops, the terminal only says `cannot finish: stopped`. The same command then prints the reason.
 
 </Step>
 <Step>
