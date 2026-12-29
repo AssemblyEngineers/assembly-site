@@ -1,5 +1,5 @@
 {
-  // The public site, once it launches. QA runs the container instead. See LAUNCH.md.
+  // The public site. QA runs the container instead. See the README.
   "name": "assembly-site",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-21",

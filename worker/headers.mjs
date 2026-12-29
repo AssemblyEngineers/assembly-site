@@ -16,5 +16,7 @@ export const everywhere = {
 
 export const page = { 'Cache-Control': 'public, max-age=300' };
 export const hashed = { 'Cache-Control': 'public, max-age=31536000, immutable' };
+/** Cloudflare leaves the charset out, and a browser may then guess wrong. */
+export const withCharset = (type) => (/^text\/[\w.+-]+$/.test(type) ? `${type}; charset=utf-8` : type);
 /** Lets tools that run in a browser read the skills. */
 export const skills = { 'Access-Control-Allow-Origin': '*' };
