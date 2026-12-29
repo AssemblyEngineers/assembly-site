@@ -313,7 +313,7 @@ A truss needs no pier in the middle, so `in_water` is gone. Solve again after an
 The lamps are gone too, and they have to go first:
 
 1. If you’ve already built them, add `remove = yes` to `lamps` and solve. That can solve the bridge again too, so accept every result. Then plan, apply, and update your snapshot.
-2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with `AE2342` and `Orphan solved file`.
+2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with [`AE2342`](/docs/latest/reference/findings/ae2342/) and `Orphan solved file`.
 3. Change the bridge.
 
 That’s because a truss has a slot named `chord` and none named `parapet`, and the solve says so:

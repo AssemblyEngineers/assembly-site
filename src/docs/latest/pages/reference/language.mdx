@@ -132,6 +132,8 @@ There are no loops, variables, functions, or imports. Every number is written wh
 
 When you delete a block from a design, the next plan gives up ownership of what it built. The blocks stay in the world. To remove something you’ve already applied, [roll it back](/docs/latest/reference/commands/rollback/), or set its `block` to `"minecraft:air"` and apply that before you delete it.
 
+A bridge, a wall, a tunnel, or anything else from Urban Infrastructure has a member for this instead. Write `remove = yes` into it, solve, accept, and apply, and delete it once it’s gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps. Until then, keep its files in `data/solved`. If you’ve already deleted the element, the plan stops with [AE2342](/docs/latest/reference/findings/ae2342/).
+
 ## When a file doesn’t read
 
 <Table label="Findings about files, names, and values" cols="22-78" first="cause">

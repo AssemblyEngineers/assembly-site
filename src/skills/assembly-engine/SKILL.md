@@ -73,6 +73,9 @@ cells coping {
   already applied, keep the element, set its block to "minecraft:air", and plan
   that. Delete the element only after a person has applied it. If there was
   ground there before, put the ground block back instead of air.
+- A bridge, wall, tunnel or lock that was applied is taken out with
+  remove = yes. Never delete its files in data/solved to get rid of AE2342.
+  Put the element back as it was, add remove = yes, and tell the person.
 - Later elements in a file win over earlier ones where they overlap. Two files
   may not claim the same block.
 

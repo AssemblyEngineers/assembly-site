@@ -24,7 +24,6 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE2320: ['The owns block can’t be used', 'An owns block names an element or role that doesn’t exist, or repeats one.'],
   AE2340: ['The data file can’t be used', 'A design points to a data file that is missing or can’t be read.'],
   AE2341: ['A solved member is written by hand', 'The solver fills in this member, so it can’t appear in the design.'],
-  AE2342: ['A solved file has no element', 'A solver’s result is left over from an element that was renamed or removed.'],
   AE2343: ['A reserved folder is misspelled', 'A reserved folder has to be spelled the same way on every computer.'],
   AE2344: ['A default can’t be found', 'A design leaves a member out, and what the extension uses instead isn’t in the site.'],
   AE2470: ['The downgrade can’t be used', 'A downgrade block names something that can’t be downgraded, or gives no reason.'],

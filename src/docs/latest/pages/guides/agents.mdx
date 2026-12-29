@@ -150,6 +150,9 @@ Use these for every command. If the world looks out of date, say so and stop.
   already applied, keep the element, set its block to "minecraft:air", and plan
   that. Delete the element only after a person has applied it. If there was
   ground there before, put the ground block back instead of air.
+- A bridge, wall, tunnel or lock that was applied is taken out with
+  remove = yes. Never delete its files in data/solved to get rid of AE2342.
+  Put the element back as it was, add remove = yes, and tell the person.
 - Later elements in a file win over earlier ones where they overlap. Two files
   may not claim the same block.
 
@@ -354,9 +357,11 @@ The [findings reference](/docs/latest/reference/findings/) has a page for each c
 
 ## When it deletes something
 
-Taking an element out of a design leaves its blocks standing in the world. The site stops keeping track of them, and `findings` is empty, so nothing warns you.
+Taking an element out of a design leaves its blocks standing in the world. For a wall made of `cells`, the site stops keeping track of them, and `findings` is empty, so nothing warns you.
 
 To remove a wall you’ve already applied, change its block to `minecraft:air` and apply that. Then delete the element. An agent will often skip straight to deleting, which is why the instructions spell it out.
+
+A bridge from Urban Infrastructure does warn you. With its files still in `data/solved`, the plan stops with [AE2342](/docs/latest/reference/findings/ae2342/). Don’t let an agent delete the files to make that go away, because taking the bridge out needs them.
 
 ## What agents can read
 
