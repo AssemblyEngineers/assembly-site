@@ -1,8 +1,6 @@
 # assembly-site
 
-The website and documentation at assemblyengine.org: static pages built with [Astro](https://astro.build). QA serves them with nginx, and the public site will use Cloudflare Workers.
-
-The site has not launched. [LAUNCH.md](LAUNCH.md) says what is done, what is left, and what was decided.
+The website and documentation at assemblyengine.org: static pages built with [Astro](https://astro.build). Cloudflare Workers serves the public site, and nginx serves QA.
 
 ## Work on it
 
@@ -42,7 +40,15 @@ pnpm worker                         # Cloudflare's runtime, on this computer
 SITE_URL=http://127.0.0.1:8787 pnpm test
 ```
 
-`wrangler.jsonc` and `worker/` do for the public site what `nginx/default.conf` does for QA. When you change a header or an address in one, change the other, and run the tests on both. `pnpm worker:deploy` publishes, so it belongs to the launch in `LAUNCH.md`.
+`wrangler.jsonc` and `worker/` do for the public site what `nginx/default.conf` does for QA. When you change a header or an address in one, change the other, and run the tests on both.
+
+## Publish it
+
+A push to `main` goes to QA. A push to `release` goes to assemblyengine.org: Cloudflare builds it and runs `pnpm worker:deploy`. Test on QA first, then merge `main` into `release`, push it, and run `SITE_URL=https://assemblyengine.org pnpm test`.
+
+`main` can hold pages about an extension that isn't released yet. They carry an `<Unreleased>` note. `release` has one commit that leaves those pages out, so find them with `grep -rl "<Unreleased" src/docs` before you publish.
+
+The security policy blocks scripts that Cloudflare adds. Keep Web Analytics, email obfuscation and Rocket Loader off for the zone.
 
 ## Add a documentation page
 
@@ -130,6 +136,10 @@ node scripts/sync-engine.mjs ../assembly-engine
 The first command keeps a copy of the current pages as the version they described, such as `src/docs/0.6`, and names the latest 0.7. The menu to switch versions appears once there are two. The first release has no earlier version to keep, so it only gets its number.
 
 Older pages use the same components and pictures as the latest, so keep those working for them. To stop publishing a version, delete its folder. `scripts/try-versions.sh` tests all of this on a copy of the site with two sample versions.
+
+## What the copy says
+
+Never sell identical output, determinism or reproducibility. Say what people get. Menus list only pages that exist. The story on the home page is told as "I" and has no signature.
 
 ## Recordings
 

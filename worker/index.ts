@@ -1,4 +1,4 @@
-import { everywhere, hashed, page } from './headers.mjs';
+import { everywhere, hashed, page, withCharset } from './headers.mjs';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -76,6 +76,8 @@ async function film(request: Request, env: Env): Promise<Response> {
 function answer(response: Response, cache: Record<string, string> = page): Response {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries({ ...everywhere, ...cache })) headers.set(name, value);
+  const type = headers.get('Content-Type');
+  if (type) headers.set('Content-Type', withCharset(type));
   // Caches must keep the two forms of an address apart.
   if (cache === page) headers.set('Vary', 'Accept');
   return new Response(response.body, { status: response.status, headers });
