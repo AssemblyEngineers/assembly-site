@@ -37,13 +37,13 @@ If you come from [Your first plan](/docs/latest/guides/first-plan/), make a new 
 </File>
 </Files>
 
-Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.1 or newer if you use it. With a newer `ae`, change the number in the first line:
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.1 or newer if you use it. With another version of `ae`, change the number in the first line:
 
 <Files>
 <File name="Terminal">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.5.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+cp ~/.local/share/assembly-engine/ae-0.5.1-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar --file urban-infrastructure-0.1.0.jar
 ```

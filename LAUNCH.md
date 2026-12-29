@@ -11,7 +11,7 @@ Delete this file when the site launches.
 - Versions of the documentation, search, and Markdown copies
 - Three Studio films, and the scripts to make them again
 
-The site links to downloads of `ae`, the sync mod, and Studio 0.5.1. `ae` and the mod were released on 2026-12-28 and Studio 0.5.1 on 2026-12-29, and the links work. The installer of `ae` was tried on a Mac. The server, first plan and infrastructure guides were followed with the released files on a Linux test server, using `ae` alone. No guide has been followed in the released Studio.
+The site links to downloads of `ae`, the sync mod, and Studio 0.5.1. `ae` and the mod are at 0.5.1. All three were released on 2026-12-29, and the links work. The installer of `ae` was tried on a Mac. The server, first plan and infrastructure guides were followed with the released files on a Linux test server, using `ae` alone. No guide has been followed in the released Studio.
 
 ## Before launch
 
@@ -44,7 +44,7 @@ The documentation was written without a Minecraft server and without opening Stu
 
 - The output of `ae fetch`, `ae apply`, and `ae rollback` in the first plan guide came from the real `ae` talking to a stand-in server. In the recipes, the output of applies, rollbacks, and `ae index` came from the engine's own tests and source.
 - The Studio guides and the tour of the sample take their labels from Studio's source.
-- The path of the block pack in `block-states.mdx` and `ae4160.mdx` comes from the installer, and `ae4160.mdx` names version 0.5.0.
+- The path of the block pack in `block-states.mdx` and `ae4160.mdx` comes from the installer, and `ae4160.mdx` names version 0.5.1.
 - The 3D viewer was only tried in Chromium. Try Safari, Firefox, and a phone.
 - The links under each page to report a problem or edit it work once this repository is public.
 

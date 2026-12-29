@@ -32,8 +32,7 @@ import { syncMod } from '../../downloads';
 
 ## Set up a test server
 
-{/* Mod 0.5.1: drop the loader version and the crash with 0.16.10 here, the Java option under "Configure the mod", and the last sentence of the ConnectException row. */}
-Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/), and choose version 0.20.0 of the Fabric Loader. The sync mod is tested with that one. With 0.16.10, the server crashes while it starts.
+Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/). For the Fabric Loader, choose version 0.20.0, the one we followed this guide with.
 
 Start the server once with the command that Fabric's page shows. It stops by itself and leaves two files, `eula.txt` and `server.properties`. Errors in the log about missing files are normal this time. Read Minecraft's license agreement, and if you agree, set `eula=true` in the first. In the second, find the line that starts with `level-type=` and change it to the one below. Don’t add a second line, because the server only keeps the last one. This gives you a flat world, which the [first plan guide](/docs/latest/guides/first-plan/) builds on.
 
@@ -49,14 +48,14 @@ level-type=minecraft\:flat
 
 The setting only counts when a world is made. If this new server already made one, stop it and delete its `world` folder.
 
-You can also use a Fabric 1.20.1 server that you already have for testing, with Fabric Loader 0.20.0.
+You can also use a Fabric 1.20.1 server that you already have for testing. It needs Fabric Loader 0.16.10 or newer. With Java 25, take 0.17.3 or newer, because the mod doesn’t start on 0.16.10 there.
 
 </Step>
 <Step>
 
 ## Add the mod
 
-Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods.
+Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods. Mod 0.5.1 also works with `ae` 0.5.0.
 
 <p><a class="button button-primary" href={syncMod}>Download the sync mod</a></p>
 
@@ -102,19 +101,7 @@ backup_schedule=none, this is a test server
 
 </Table>
 
-Start the server, with one more option before `-jar`:
-
-<Files>
-<File name="Terminal">
-
-```console
-java -Djava.net.preferIPv6Addresses=false -jar <server-jar> nogui
-```
-
-</File>
-</Files>
-
-The log says `Assembly sync listens on /127.0.0.1:28741`. Without the option, the mod can listen on another address, where `ae` doesn’t look for it.
+Start the server. The log says `Assembly sync listens on /127.0.0.1:28741`.
 
 </Step>
 <Step>
@@ -169,7 +156,7 @@ ae info --servers ../servers.json --server sandbox
 
 ```text
 game: 1.20.1
-mod: 0.5.0
+mod: 0.5.1
 protocol: 0.3.0
 dimensions:
   minecraft:overworld min_y=-64 height=384
@@ -214,7 +201,7 @@ Everything else on this page stays the same. You don't need to open the port in 
 | What you see | What to do |
 | --- | --- |
 | The server stops with `Assembly sync refuses to start` | Read the rest of the message. It names the missing file or the setting to fix. |
-| `ConnectException` | Check that the server is running and that both files have the same port. If you forward the port, check that SSH is still connected. If the server’s log says that the mod listens on `[0:0:0:0:0:0:0:1]`, stop the server and start it with `-Djava.net.preferIPv6Addresses=false` before `-jar`. |
+| `ConnectException` | Check that the server is running and that both files have the same port. If you forward the port, check that SSH is still connected. If the server’s log says that the mod listens on `[0:0:0:0:0:0:0:1]`, you have mod 0.5.0. Stop the server, replace the jar in `mods` with [the new one](#add-the-mod), and start it again. Your settings stay as they are. |
 | `AE6001 unauthorized` | Copy the key from `assembly-sync.properties` into `servers.json` again. |
 | `AE8002 site_not_listed` | Add the full path of your site's folder to `sites`. |
 
