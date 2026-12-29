@@ -73,7 +73,7 @@ December 27, 2026.
 
 - `RoleDeclaration` takes a fourth argument that lets [water run through the air you set](/docs/latest/extensions/shapes/#let-water-run-through).
 
-The public releases of `ae` 0.5.0 and Studio 0.5.0 both have it, but Studio 0.5.0 can’t read a plan that uses it, so people have to apply that with `ae apply`. The next version of Studio can. An older engine refuses an extension that declares 0.5.27, and a plan that was made with it.
+The public releases of `ae` 0.5.0 and Studio 0.5.0 both have it, but Studio 0.5.0 can’t read a plan that uses it. Once such an element is built, Studio can’t apply or roll back anything in that site, so people need `ae apply` and `ae rollback`. The next version of Studio fixes this. An older engine refuses an extension that declares 0.5.27, and a plan that was made with it.
 
 Extensions that are already built keep working.
 
