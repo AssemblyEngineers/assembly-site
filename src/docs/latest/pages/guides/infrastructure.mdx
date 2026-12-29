@@ -6,7 +6,7 @@ section: guides
 group: Bridges, walls, and tunnels
 order: 1
 facts:
-  - { label: Written for, value: Urban Infrastructure }
+  - { label: Written for, value: Urban Infrastructure 0.1.0 }
   - { label: You write, value: The path of the deck }
   - { label: It works out, value: 'Piers, footings, and steps' }
 ---
@@ -18,9 +18,6 @@ import Table from '../../../../components/Table.astro';
 import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
-import Unreleased from '../../../../components/Unreleased.astro';
-
-<Unreleased extension="Urban Infrastructure" at="8ea78d4c" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -28,14 +25,14 @@ It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts,
 
 ## Add it to your site
 
-It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Put all three files in your site folder and add them. Earthworks has to be 0.1.8 or newer, and you can [download it](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) without signing in:
+It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), put them in your site folder with the block pack, and add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.0 or newer if you use it:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.8.jar --file urban-infrastructure-<version>.jar
+  --file earthworks-0.1.8.jar --file urban-infrastructure-0.1.0.jar
 ```
 
 </File>
@@ -485,3 +482,15 @@ You can also roll the plan back with `ae rollback`. That gives you back the bloc
 You need its files in `data/solved` and its folder in `data/stores/urban_infrastructure`, for example from Git. Put them back, write the element into your design again as it was, add `remove = yes`, and go on from step 2.
 
 Without those files, the solve has nothing to give back. Leave the element deleted, break its blocks in the world, update your snapshot, and solve again.
+
+## Known problems in 0.1.0
+
+The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.1.0) list these, with a way around each:
+
+- An earthwork lays grass under a building that you plan together with it. Solve and apply once more right after the first plan.
+- A lamp above a lock can lose blocks to it when both are in one file. Write the lamp below the lock.
+- When a wall and its earthwork move together, some of the old fill can stay. Shape that ground by hand, or move the edge of the earthwork.
+- A `std_covered` tunnel and a road on a bank about six blocks high can’t be solved together. Build the road first.
+- A dam with a spillway stops with `solver_failed` if its top is under the ground. Raise the top.
+
+What each kind can’t do is under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.1.0/README.md#limits) in the README.

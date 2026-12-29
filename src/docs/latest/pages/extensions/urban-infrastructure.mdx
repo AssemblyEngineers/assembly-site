@@ -6,18 +6,14 @@ section: extensions
 group: Authoring part
 order: 5
 facts:
-  - { label: Written for, value: Urban Infrastructure }
+  - { label: Written for, value: Urban Infrastructure 0.1.0 }
   - { label: Libraries, value: Two }
   - { label: You need, value: A project of your own }
 ---
 
-import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import Table from '../../../../components/Table.astro';
-import Unreleased from '../../../../components/Unreleased.astro';
-
-<Unreleased extension="Urban Infrastructure" at="8ea78d4c" />
 
 Urban Infrastructure is made for other extensions to build on. You can hang things on its bridges, or make a road that asks for a bridge where it needs one.
 
@@ -133,9 +129,20 @@ There are two packages to compile against. Leave both out of your jar:
 - `org.assemblyengine:urban-infrastructure` for the engine part
 - `org.assemblyengine:urban-infrastructure-authoring` for the solver
 
-<Callout title="Neither package is published yet.">
-  They come with the first release. Until then, only a build from the source of Urban Infrastructure has them.
-</Callout>
+Both are at version 0.1.0 on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add `assembly-urban-infrastructure` to the list of repository names, and `assembly-earthworks` too, because the solver package brings a package of Earthworks with it. Then add the two:
+
+<Files>
+<File name="build.gradle.kts">
+
+```kotlin
+dependencies {
+  compileOnly("org.assemblyengine:urban-infrastructure:0.1.0")
+  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.1.0")
+}
+```
+
+</File>
+</Files>
 
 ## Read a road
 
