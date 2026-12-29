@@ -308,7 +308,7 @@ Without the bridge, `ae plan` stops with [`AE4173`](/docs/latest/reference/findi
 - `clear_over_water` says how high the bridge has to be, as for [any other bridge](/docs/latest/guides/infrastructure/). This example asks for 3 in its `settings.ae`.
 - The banks dip under the ends of this street, so its summary asks for an earthwork too. The example leaves that out.
 
-Through a hill, it’s a [tunnel](/docs/latest/guides/walls-and-tunnels/) that `carries` the road. The summary says “Needs a tunnel” for the stretches that lie too deep. A tunnel has no railings unless the road’s type sets `tunnel_railings = yes`.
+Through a hill, it’s a [tunnel](/docs/latest/guides/walls-and-tunnels/) that `carries` the road. The summary says “Needs a tunnel” for the stretches that lie too deep. A tunnel has no railings unless the road’s type sets `tunnel_railings = yes`. A tunnel can also [lead straight onto a bridge](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel).
 
 ### Change a road on a bridge
 
@@ -424,7 +424,7 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
 | Road lawn_lane needs clear space at (82, 70, 138). Move the minecraft:dark_oak_fence or the road. | Something that this design didn’t build is in the way. Take it away, or move the road. If it’s your own lamp, the site’s `receipts` or `index` folder is missing. |
 | Road lawn_lane needs clear space at (44, 68, 150). Move lane_lamps or the road. | One of your lamps is in the way of the new road. [Take two builds](#change-a-road-that-has-lamps). |
-| minecraft:dirt blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. |
+| minecraft:dirt blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. If it leaves a cliff at a slant, right onto a bridge, [run it straight out of the rock](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) instead. |
 | minecraft:grass_block covers the road at (36, 65, 35). | The same, for the ground over a curb or a sidewalk. |
 | A standing tree holds up the leaves at X 28, Y 76, Z 88, so they stay. | The road goes under a tree that stands beside it. Move the road, or take the tree down. |
 | The planned change cannot replace minecraft:oak_planks with minecraft:gray_concrete. | Somebody’s build is in the way. Move the road, or make it narrower. |

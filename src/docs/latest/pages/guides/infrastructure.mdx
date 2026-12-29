@@ -20,7 +20,7 @@ import Steps from '../../../../components/Steps.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="7d864286" />
+<Unreleased extension="Urban Infrastructure" at="5fd04deb" />
 
 You draw the line that people walk on. Urban Infrastructure finds the lakebed, stands piers on rock, steps the deck where it climbs, and checks that nothing hangs in the air.
 
@@ -422,6 +422,7 @@ A solve stops before it does damage or builds something that can’t stand. [Its
 | at station 9, tube is in the way. | No support fits between the tunnel and the rest of the bridge. Move one of the two, or pick a type with a longer span. |
 | at station 25, a cap would be too low over water. | Raise the path. `std_bents` has a beam under the deck. |
 | no layout keeps every span within max_span, 16, of the type std_beam: one span would be 20 stations. | Pick a type with a longer span, or one with repeated piers. |
+| at station 30 only 2 of its 8 columns stand clear of the structure that it meets. | The bridge meets a tunnel on a slant or in a bend. [Let them meet on a straight piece](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel), or pick `std_bents`. |
 | The leaves at X 34, Y 77, Z 85 cannot be cut from the cells to clear, because a player placed that block (persistent=true). | Somebody planted that tree. Move the path, or take the tree down yourself. |
 | at station 17, the minecraft:light_gray_concrete at [63, 66, 139] is neither known natural ground nor named in crosses. | Something is built under the bridge. If it’s a road or a tunnel, [name it in `crosses`](#cross-a-road-or-a-tunnel). Otherwise move the path. |
 | The finished cells of lake_bridge fail the check cells_allowed. | Something that isn’t part of the bridge or its lamps is in the way. The message ends with the place. Take it away, or move the path. |
@@ -456,6 +457,7 @@ If you delete a bridge from your design, its blocks stay in the world, and `ae p
 2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
 3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan should have nothing left to do. Beside water it can still line the banks. Apply that plan too, and repeat this step until nothing is left. Do this before you design something new in the same place.
 4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
+5. If it [met another structure](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) on the same road, solve, plan, and apply once more. The one that stays left room for its neighbor for as long as that was in your design. Until this plan, its end can be open.
 
 <Files>
 <File name="bridge.ae">

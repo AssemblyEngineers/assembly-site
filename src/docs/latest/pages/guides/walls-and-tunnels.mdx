@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Urban Infrastructure" at="7d864286" />
+<Unreleased extension="Urban Infrastructure" at="5fd04deb" />
 
 Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
 
@@ -169,6 +169,41 @@ The earthwork needs three things to fit:
 
 If something you built stands in the part to dig, the tunnel leaves it alone. The type decides [what the portal looks like](/docs/latest/guides/infrastructure-reference/#tunnel_type).
 
+### Meet a bridge or another tunnel
+
+On a [road](/docs/latest/guides/roads/#cross-water), one structure can take over from the next: out of the hill and straight onto a bridge. End one at a station and start the other at the station after it:
+
+<Files>
+<File name="crossing.ae">
+
+```ae
+tunnel hill_side {
+  carries = gorge_road
+  to = 23
+}
+
+bridge gorge {
+  carries = gorge_road
+  from = 24
+  to = 77
+  in_water = yes
+}
+```
+
+</File>
+</Files>
+
+The road’s summary has the stations. After the first solve, look at the tunnel’s summary too. If it says that a portal stands a few stations further in, end the tunnel there and let the bridge begin right after it. Otherwise that bit of road can hang in the air.
+
+If you can, put the place where they meet on a straight piece of road along X or Z. Every type fits there. On a slant or in a bend, the two share out the blocks between them by themselves, but a few things can stop you:
+
+- A cliff. The road’s own solve can stop with `blocks the lane within clear_over_road` where it comes out of a steep face at a slant. An earthwork doesn’t help. Run the road straight out of the rock, and bend it over the gorge.
+- `std_truss`, and now and then `std_arch`. The bridge gives up blocks to its neighbor there, and too little can be left of a support. Use `std_bents`. If a `std_arch` does solve, check the plan for gaps under the deck near the tunnel.
+- A short piece between two others. Two `std_covered` tunnels with only a few stations between them can claim the same blocks. The solve finishes, and the plan reports [`AE3006`](/docs/latest/reference/findings/ae3006/), or [`AE3004`](/docs/latest/reference/findings/ae3004/) if they’re in two files. Make the piece in the middle at least 5 stations long.
+- A neighbor that’s already built. Add a tunnel beside a finished bridge, and it can stop at the bridge’s blocks as if somebody else had put them there. [Take the bridge out](/docs/latest/guides/roads/#change-a-road-on-a-bridge), then build both in one plan. Do the same with both of them to move the place where they meet.
+
+If you take out only one of the two, [the other needs one more plan](/docs/latest/guides/infrastructure/#take-it-out-again) at the end.
+
 ### Move a tunnel
 
 If you move or shorten a tunnel that’s already built, even by a block or two, the solve can stop. For now, it can’t tell what the hill looked like before you dug into it. Go around that in two steps:
@@ -310,6 +345,7 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 | The terrain exceeds the Fill slope of 2. | The hill is steeper than the earthwork’s slopes. Raise `cut_slope` and `fill_slope`. |
 | The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
 | The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
+| The tunnel far runs into the minecraft:stone_bricks at [81, 43, 150], which somebody built. | If those are the blocks of the bridge that it meets, [take the bridge out and build both together](#meet-a-bridge-or-another-tunnel). |
 | The site protects the box from [28, 69, 8] to [112, 79, 36], which the structure cellar would touch. | Move the path. If it belongs there, find the `protection` with that box and add the name to its `allows`. |
 | This block changed since the Saved solution was accepted. | Something new stands inside the tunnel or wall. If it’s lamps you deleted, [take them out](#take-the-lamps-out-again). If a bridge passes over the tunnel, [name the tunnel in its `crosses`](/docs/latest/guides/infrastructure/#cross-a-road-or-a-tunnel) and solve again. Otherwise take it away. |
 | The start of the wall valley_dam is open: [105, 69, 177] past it holds minecraft:air. | Run the path further into the bank, or write the lower `water_level` that it suggests. |
