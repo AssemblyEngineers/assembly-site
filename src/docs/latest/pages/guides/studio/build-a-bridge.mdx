@@ -21,10 +21,12 @@ You click two points, one on each bank. Urban Infrastructure works out the piers
 Studio can’t add an extension to a site by itself. That takes the `ae` command, which is a separate download:
 
 1. [Install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
-2. In your site’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-site). You only need the part up to `site.ae`, because Studio fetches the blocks and the world itself.
-3. If the site was open in Studio, close it and open it again. Until then, Studio keeps its extensions turned off.
+2. In your site’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-site). You only need the part before `site.ae`. The one for this page comes next.
+3. The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. Make the lake in a flat test world, and use the `site.ae` that’s there. On a site of your own, add `urban_infrastructure` to `uses` instead.
+4. Save `site.ae`, then close the site and open it again. Studio only loads an extension’s tools and solvers when a site opens.
+5. Choose **Fetch world…** from the **Server** menu, so that Studio knows about the lake.
 
-The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. To follow along, make the lake in a flat test world and use the `site.ae` that’s there. Then choose **Fetch world…** from the **Server** menu.
+If **Solve** is gray later and says that the engine offers no solver, close the site and open it once more.
 
 You also need a design file to draw in. If the site only has `site.ae`, press **New file** in the Site pane first.
 
@@ -75,7 +77,7 @@ settings urban_infrastructure {
 }
 ```
 
-Solve again. Now it’s the piers:
+Click `bridge_1` in the Site pane and solve again. Now it’s the piers:
 
 ```text
 The bridge bridge_1 has no layout: at station 18,
@@ -111,7 +113,7 @@ When you like it, [make a plan](/docs/latest/guides/studio/plan-and-apply/).
 
 Solve and accept the bridge first, because the lamps stand on its parapet. If you’ve applied it since, Studio [marks it as **Needs solve**](/docs/latest/guides/studio/plan-and-apply/#apply-it), so do it once more.
 
-Choose **Fixtures**, but don’t click the bridge yet. A click places a point, and you’d be drawing a row of lamps on the ground. Tell Studio to pick an element instead:
+Open the file with your bridge first, because Studio adds the lamps to the file in front. Then choose **Fixtures**, but don’t click the bridge yet. A click places a point, and you’d be drawing a row of lamps on the ground. Tell Studio to pick an element instead:
 
 1. Press ⌥⇧P (Alt+Shift+P on Windows and Linux). You can also choose **Pick elements…** in **Find action…** (⇧⌘A).
 2. Leave **Element selection** on `structure`. Click the bridge in the Site pane, then press **Add selected element**.
@@ -180,9 +182,9 @@ If you’ve changed an element since its solve, the drawing is muted until you s
 
 ## Solve several at once
 
-**Solve stale** solves everything that’s new or changed. Save your files first with ⌘S, or it won’t start.
+**Solve stale**, near the bottom of the preview’s toolbar, solves everything that’s new or changed. Save your files first with ⌘S, or it won’t start.
 
-You accept or reject the results together. If **Accept** is gray, Review names a design file to close. Close its tab, then press **Accept**. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. Fix it, or solve the others one at a time.
+You accept or reject the results together. If **Accept** is gray, Review names a design file to close. Close its tab, and the next one if it names another. Then press **Accept**. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. Fix it, or solve the others one at a time.
 
 ## The other tools
 
