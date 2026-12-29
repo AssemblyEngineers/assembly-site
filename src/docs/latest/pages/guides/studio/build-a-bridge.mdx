@@ -6,7 +6,7 @@ section: guides
 group: Use Studio
 order: 5
 facts:
-  - { label: Requires, value: Urban Infrastructure 0.1.0 }
+  - { label: Requires, value: Urban Infrastructure 0.1.0 and the CLI }
   - { label: Changes, value: Your design files }
 ---
 
@@ -16,7 +16,17 @@ import Table from '../../../../../components/Table.astro';
 
 You click two points, one on each bank. Urban Infrastructure works out the piers, and Studio shows you where each one stands.
 
-[Build a bridge](/docs/latest/guides/infrastructure/) covers adding the extension to your site, and what the settings mean. You also need a design file to draw in. If the site only has `site.ae`, press **New file** in the Site pane first.
+## Get ready
+
+Studio can’t add an extension to a site by itself. That takes the `ae` command, which is a separate download:
+
+1. [Install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
+2. In your site’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-site). You only need the part up to `site.ae`, because Studio fetches the blocks and the world itself.
+3. If the site was open in Studio, close it and open it again. Until then, Studio keeps its extensions turned off.
+
+The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. To follow along, make the lake in a flat test world and use the `site.ae` that’s there. Then choose **Fetch world…** from the **Server** menu.
+
+You also need a design file to draw in. If the site only has `site.ae`, press **New file** in the Site pane first.
 
 When you open the site, Studio asks whether to load the module for Urban Infrastructure, and for Earthworks if it hasn’t before. Choose **Load module** for each. The new tools are at the left of the preview, below the Earthworks ones. Scroll the toolbar if you can’t see them.
 
@@ -31,7 +41,7 @@ Studio adds the bridge to your file:
 
 ```ae
 bridge bridge_1 {
-  path = [[28, 71, 127], [121, 71, 121]]
+  path = [[73, -44, 122], [85, -44, 56]]
   width = 5
 }
 ```
@@ -50,14 +60,29 @@ Press **Solve bridge_1** at the top of the window. Studio shows the command it�
 
 ## Fix what stops it
 
-This bridge crosses water, so the first solve stops:
+This bridge stops twice. First, it’s too low over the water:
 
 ```text
-The bridge bridge_1 has no layout: at station 34,
+The bridge bridge_1 has no layout: at station 72,
+the bridge leaves 4 blocks clear over water, which needs 6.
+```
+
+**Show in view** takes you to the place. You could raise the Y of both points by 2 in the Inspector, but then its ends stand above the banks. This is a low footbridge, so ask for less room instead. Press **New file** in the Site pane, name it `settings.ae`, and save this in it:
+
+```ae
+settings urban_infrastructure {
+  clear_over_water = 3
+}
+```
+
+Solve again. Now it’s the piers:
+
+```text
+The bridge bridge_1 has no layout: at station 18,
 a support would stand in water, and in_water is not yes.
 ```
 
-**Show in view** takes you to the place. **Go to setting** opens the setting to change in the Inspector, here **Supports in water**. Switch it to **Yes** and solve again.
+**Go to setting** opens the setting to change in the Inspector, here **Supports in water**. Press **Add with starting value**, switch it to **Yes**, and solve once more.
 
 </Step>
 <Step>
@@ -84,7 +109,7 @@ When you like it, [make a plan](/docs/latest/guides/studio/plan-and-apply/).
 
 ## Add lamps
 
-Solve and accept the bridge first, because the lamps stand on its parapet.
+Solve and accept the bridge first, because the lamps stand on its parapet. If you’ve applied it since, Studio [marks it as **Needs solve**](/docs/latest/guides/studio/plan-and-apply/#apply-it), so do it once more.
 
 Choose **Fixtures**, but don’t click the bridge yet. A click places a point, and you’d be drawing a row of lamps on the ground. Tell Studio to pick an element instead:
 
@@ -99,10 +124,10 @@ You get a lamp every 8 blocks on both sides, with its arm toward the deck:
 ```ae
 fixtures fixtures_1 {
   carries = bridge_1
-  slot = parapet
   every = 8
-  part = lamp_single
   faces = road
+  part = lamp_single
+  slot = parapet
 }
 ```
 
@@ -157,7 +182,7 @@ If you’ve changed an element since its solve, the drawing is muted until you s
 
 **Solve stale** solves everything that’s new or changed. Save your files first with ⌘S, or it won’t start.
 
-You accept or reject the results together. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. Fix it, or solve the others one at a time.
+You accept or reject the results together. If **Accept** is gray, Review names a design file to close. Close its tab, then press **Accept**. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. Fix it, or solve the others one at a time.
 
 ## The other tools
 

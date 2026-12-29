@@ -37,7 +37,7 @@ Is a number much bigger than you expected? Look at that element first.
 
 The preview now has **Before**, **After**, and **Split** above it. Choose **Split** and drag the line across the build. The arrows beside the count step through the changes one at a time, and **Highlight changes** marks them all.
 
-Press **Render…** (⌘R) for pictures with the game’s own textures. Studio asks for your copy of Minecraft’s assets the first time.
+Press **Render…** (⌘R) for pictures with the game’s own textures. It needs the textures that you can build when you make a site. If you skipped that, choose **Build textures** in **Explore** (⌘9) first.
 
 </Step>
 <Step>
@@ -53,13 +53,15 @@ Open the renders and look at them. Then press ⇧⌘A, choose **Record inspected
 
 ## Apply it
 
-Press **Apply…**, choose the server, and press **Review change**. Studio shows what will happen and where.
+Press **Apply…**. Studio shows what will happen and where. If it asks for a server first, choose it and press **Review change**. If it names the wrong one, press **Edit inputs**.
 
 Press **Apply dry run** first if you want the checks that come before the first block is written, without a single block changed. It doesn’t notice every change in the world since your snapshot. The real apply does, and stops. Leave **Read the world again and check the result when it finishes** ticked. Then press **Apply and check**.
 
 For a server that isn’t a sandbox, you also have to tick a box that says you understand the world will change. No shortcut runs this step, so you can’t do it by accident.
 
 When it’s done, go and look at your build in the game.
+
+Studio can now mark a bridge or another solved element as **Needs solve**, and **Apply…** turns gray. Nothing went wrong. The world has changed, because your build is in it. Before you make the next plan, press **Solve stale** and accept the result.
 
 </Step>
 <Step>
@@ -72,5 +74,11 @@ Open **History** in the **Plan** pane, choose the change, and press **Roll back�
 </Steps>
 
 <Callout title="The world changed since you started?">
-  Choose **Fetch world…** from the **Server** menu, then make the plan again. A plan stops if the world isn’t how it was when you planned.
+  A plan stops if the world isn’t how it was when you planned. Studio then says `expectation_failed`.
+
+  1. Choose **Fetch world…** from the **Server** menu.
+  2. If Studio says that an element needs a solve, press **Solve stale** and accept the result.
+  3. Make the plan again.
+
+  If the solve stops, there may be a block where your build goes. Open **Details** to see where. Take the block away, then start again at step 1.
 </Callout>

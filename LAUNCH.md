@@ -11,7 +11,7 @@ Delete this file when the site launches.
 - Versions of the documentation, search, and Markdown copies
 - Three Studio films, and the scripts to make them again
 
-The site links to downloads of `ae`, the sync mod, and Studio 0.5.1. `ae` and the mod are at 0.5.1. All three were released on 2026-12-29, and the links work. The installer of `ae` was tried on a Mac. The server, first plan and infrastructure guides were followed with the released files on a Linux test server, using `ae` alone. No guide has been followed in the released Studio.
+The site links to downloads of `ae`, the sync mod, and Studio 0.5.1. `ae` and the mod are at 0.5.1. All three were released on 2026-12-29, and the links work. The installer of `ae` was tried on a Mac. The server, first plan and infrastructure guides were followed with the released files on a Linux test server, using `ae` alone. The three Studio guides for installing, planning and building a bridge were followed in the released Studio 0.5.1 on a virtual Mac. Textures, renders, sign-off and a server that isn’t a sandbox are untried.
 
 ## Before launch
 

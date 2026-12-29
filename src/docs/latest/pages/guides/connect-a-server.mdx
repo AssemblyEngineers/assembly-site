@@ -55,7 +55,7 @@ You can also use a Fabric 1.20.1 server that you already have for testing. It ne
 
 ## Add the mod
 
-Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods. Mod 0.5.1 also works with `ae` 0.5.0.
+Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods. Mod 0.5.1 also works with `ae` 0.5.0 and Studio 0.5.1.
 
 <p><a class="button button-primary" href={syncMod}>Download the sync mod</a></p>
 
@@ -174,9 +174,16 @@ If you see your server’s dimensions, the connection works. This command only r
 
 ## Connect it in Studio
 
-Click **New site from a server…** on the welcome screen. If you made a `servers.json`, choose it and select your server. Otherwise, choose **Add a new server** and enter the port and key from the mod's configuration. Studio writes the file for you, after it shows you what will change.
+Click **New site from a server…** on the welcome screen. If you made a `servers.json`, choose it and select your server. Otherwise, choose **Add a new server** and fill in the form:
 
-The same window takes you through naming the site, choosing a region, and fetching the world.
+- **Server name** is up to you.
+- **Port** is 28741, unless you changed it in the mod’s configuration. It’s not 25565, which is Minecraft’s own port.
+- **Key** is the one from the mod’s configuration.
+- **This server is a sandbox** is off at first. Tick it for a test server. Without it, you have to [sign off on pictures](/docs/latest/guides/studio/plan-and-apply/#sign-off-if-its-a-real-server) before you can apply anything.
+
+Studio writes the file for you, after it shows you what will change. It’s `~/.config/assembly-studio/servers.json`. If you use `ae` in the terminal too, pass that path to `--servers`.
+
+The same window takes you through naming the site, choosing a region, and fetching the world. Press **Run ae info** when it asks for the dimension. The folder you put the site in has to exist already.
 
 ## Connect to another computer
 
