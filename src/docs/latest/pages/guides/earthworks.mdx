@@ -75,7 +75,7 @@ ae component add --file earthworks-<version>.jar
 
 If your site uses Urban Infrastructure or Roadways, update all of them together.
 
-When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
+When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
 
 From 0.1.6 on, Earthworks needs a newer engine, one with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An engine without that extension API refuses the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
 
@@ -333,7 +333,7 @@ Planning is waiting for a solve.
 </File>
 </Files>
 
-Run `ae solve --stale`. What it does with your building depends on your version of Earthworks.
+Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. What it does with your building depends on your version of Earthworks.
 
 ### From 0.1.6 on
 
@@ -369,7 +369,7 @@ The solve gives one of these reasons:
 
 </Table>
 
-If the first reason names a block of your road, add the road to the earthwork’s `fits`. Do that even if it only crosses the area and needs no ground of its own. Then run `ae solve --stale`, accept, and apply. The plan may lay new soil under the road.
+If the first reason names a block of your road, add the road to the earthwork’s `fits`. Do that even if it only crosses the area and needs no ground of its own. Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The plan may lay new soil under the road.
 
 For the second reason, put back the block that the earthwork laid, or take yours away, and get a new snapshot.
 
@@ -381,7 +381,7 @@ This keeps the ground as it is and takes the earthwork out of your design:
 
 1. Copy your whole site folder somewhere safe.
 2. Delete the earthwork from your design, and its file from `data/solved`. For the cabin that’s `hillside.solved`. Leave `data/stores` alone.
-3. Run `ae solve --stale` if a road or bridge was in its `fits`, and accept the result. Then plan as usual.
+3. Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` if a road or bridge was in its `fits`, and accept the result. Then plan as usual.
 
 The ground stays as it is. From then on it doesn’t follow the road if you move it. Don’t put the earthwork back without its solved file, because it stops then, too.
 
@@ -391,7 +391,7 @@ For a new building, you can avoid all this with two sites: one for the ground, a
 
 The game turns grass to dirt when a solid block covers it. That happens under a road on raised ground, and `ae plan` then says the earthwork is stale. What you do next depends on your version of Earthworks:
 
-- From 0.1.5 on, run `ae solve --stale` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
+- From 0.1.5 on, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
 - With 0.1.4, that solve stops with “This block changed since the Saved solution was accepted.” [Let go of the earthwork](#let-go-of-the-earthwork).
 
 We tried both on copies of a world where we changed the grass to dirt by hand, not on a running server.
@@ -406,7 +406,7 @@ This can happen to:
 - a road, a bridge, or a wall that you built with Earthworks 0.1.6 or older
 - a road that you raised and then lowered part of the way, with any version
 
-From 0.1.7 on, an earthwork lays dirt right under the roads, bridges, and walls in its `fits`. From 0.1.8 on, it does the same under a building made of `cells`, but only once the building stands. So right after you apply a plan with such a building, get a new snapshot, run `ae solve --stale`, accept, plan, and apply once more. The game often turns the grass within a few minutes, and the second plan only helps where it’s still grass. To undo both, roll back the second plan, and then the first one straight away.
+From 0.1.7 on, an earthwork lays dirt right under the roads, bridges, and walls in its `fits`. From 0.1.8 on, it does the same under a building made of `cells`, but only once the building stands. So right after you apply a plan with such a building, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, plan, and apply once more. The game often turns the grass within a few minutes, and the second plan only helps where it’s still grass. To undo both, roll back the second plan, and then the first one straight away.
 
 On a site from an older version, solve once after the update. The next plan swaps the grass that’s still there. Where the grass has already turned, the dirt stays, and the older plan still needs the steps below.
 

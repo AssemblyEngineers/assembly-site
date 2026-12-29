@@ -76,7 +76,7 @@ For this you want [Studio](/docs/latest/guides/install-studio/) as well as `ae`.
 
 ### Get a lake to try it on
 
-The numbers on this page belong to our example world. In a world of your own, change the path and the `bounds` to fit your ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand near X 72, Z 85, and run these commands in the chat, one at a time. They cover whatever is there with stone, grass, and water:
+The numbers on this page belong to our example world. In a world of your own, change the path and the `bounds` to fit your ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand at X 95, Z 85, just east of where the lake will be, and run these commands in the chat, one at a time. They cover whatever is there with stone, grass, and water. Stay out of the area from X 56 to 88 and Z 40 to 130, because the first command fills it with stone, and you’d suffocate in it:
 
 <Files label="A lake in a flat world">
 <File name="Commands">
@@ -119,7 +119,9 @@ Use this `bridge.ae` in the first step below, with the `settings.ae` that’s th
 
 ### Fetch the snapshot
 
-Now fetch the world, lake included. This site is 12 chunks wide each way:
+Now fetch the world, lake included. This site is 12 chunks wide each way. Stand near the middle of it first, and in a bigger one, fly over all of it. The game only makes ground near players, and `ae` can’t fetch ground that isn’t there yet. It doesn’t tell you about the gaps. An apply next to one can stop with `AE6007 neighbor_unavailable`.
+
+Then run:
 
 <Files>
 <File name="Terminal">
@@ -229,6 +231,8 @@ grep -o '"summary": *"[^"]*"' ".ae/jobs/$(ls -t .ae/jobs | head -1)/result.json"
 </File>
 </Files>
 
+Only use this after `cannot finish: stopped`. After any other error, it shows an older solve.
+
 </Step>
 <Step>
 
@@ -308,7 +312,7 @@ A truss needs no pier in the middle, so `in_water` is gone. Solve again after an
 
 The lamps are gone too, and they have to go first:
 
-1. If you’ve already built them, add `remove = yes` to `lamps`, then solve, accept, and apply. Update your snapshot.
+1. If you’ve already built them, add `remove = yes` to `lamps` and solve. That can solve the bridge again too, so accept every result. Then plan, apply, and update your snapshot.
 2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with `AE2342` and `Orphan solved file`.
 3. Change the bridge.
 
@@ -529,11 +533,11 @@ Trees that grew by themselves are different. If one is in the way, the bridge fe
 
 Move the path, solve, accept, and apply. The bridge goes up in its new place, and the ground comes back where it stood. Felled trees don’t come back.
 
-If the bridge has lamps, leave them in the design and run `ae solve --stale`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. If you solve and accept only the bridge, the plan stops until you’ve solved the lamps too. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
+If the bridge has lamps, leave them in the design and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. If you solve and accept only the bridge, the plan stops until you’ve solved the lamps too. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
 
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
-After you update the extension, run `ae solve --stale` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is. The next time you change a bridge, the new version works out all of it, so the plan may also change a few blocks elsewhere on it.
+After you update the extension, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is. The next time you change a bridge, the new version works out all of it, so the plan may also change a few blocks elsewhere on it.
 
 Lamps on a bridge used to point along it unless you wrote `faces`. Built ones stay that way until the bridge or the lamps change, and then they turn toward the deck. To turn them now, add `faces = road`. To keep them as they are, add `faces = line`.
 
@@ -548,8 +552,8 @@ Some things need care:
 If you delete a bridge from your design, its blocks stay in the world, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
-2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
-3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. Beside water, the plan can still line the banks. Apply it, and repeat this step until `ae plan` reports [`AE5007`](/docs/latest/reference/findings/ae5007/) and says that the bridge `wrote nothing`. That’s the result you want, and there’s nothing left to apply: `ae apply` would refuse that plan with `AE5002 empty`. Do this before you design something new in the same place.
+2. Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` with your newest snapshot. Without the two hashes, it can say `nothing to solve` while the bridge still stands. Accept every result, then plan and apply. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
+3. Update your snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once more, and accept every result. Then run `ae plan --snapshot <snapshot-hash> --registry <registry-hash>`. Beside water, the plan can still line the banks. Apply it, and repeat this step until `ae plan` reports [`AE5007`](/docs/latest/reference/findings/ae5007/) and says that the bridge `wrote nothing`. That’s the result you want, and there’s nothing left to apply: `ae apply` would refuse that plan with `AE5002 empty`. Do this before you design something new in the same place.
 4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
 5. If it [met another structure](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) on the same road, solve, plan, and apply once more. The one that stays left room for its neighbor for as long as that was in your design. Until this plan, its end can be open.
 

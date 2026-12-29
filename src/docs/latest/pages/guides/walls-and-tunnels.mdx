@@ -210,7 +210,7 @@ If you move or shorten a tunnel that’s already built, even by a block or two, 
 
 Some small moves go through but leave part of the old cutting open, mostly on bare stone. Look over the slopes in the plan before you apply it.
 
-Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale` again. The next plan adds the missing ones.
+Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` again. The next plan adds the missing ones.
 
 ### Take the lamps out again
 
@@ -256,7 +256,7 @@ The box fits closely around the tunnel and its lining. If you move the tunnel, t
 
 It’s one straight box, so around a tunnel that bends or runs at a slant it takes in a lot of ground beside it. If something else has to go there, add its name to `allows` yourself. Leave `guard` out if the box would mostly hold ground you want to use.
 
-If you add lamps inside the tunnel later, run `ae solve --stale`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running `ae solve --stale` after that puts it right.
+If you add lamps inside the tunnel later, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running this command after that puts it right.
 
 To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you take the tunnel out with `remove = yes`, accepting that solve removes the protection as well. If you only delete the tunnel, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete. No solve removes a name from `allows`, so take it out by hand.
 

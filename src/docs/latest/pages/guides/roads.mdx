@@ -210,7 +210,7 @@ The road would leave lane_lamps unsupported at (80, 68, 140).
 Then do it in two builds:
 
 1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
-2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale`, accept, and apply. The lamps come back beside the new road.
+2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The lamps come back beside the new road.
 
 The plants that stood there come back too, tall ones included. The lamps can leave a few of them for the next plan. So after you take them out, solve and plan until there’s nothing left to do.
 
@@ -475,11 +475,11 @@ To rename a road, take it out first. Once it’s gone, delete it and add it unde
 
 ## After an update
 
-To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
+To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
 
-This version needs Earthworks 0.1.6 or newer. Use 0.1.8. Since 0.1.7, it keeps grass from under your roads. [Update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale`. A road that had stopped at its own lamps solves again, too.
+This version needs Earthworks 0.1.6 or newer. Use 0.1.8. Since 0.1.7, it keeps grass from under your roads. [Update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. A road that had stopped at its own lamps solves again, too.
 
-This version also frees a street that an older one had locked, with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`. Update, get a new snapshot, and run `ae solve --stale`. Leave the street as it is for this. Accept the result, then plan and apply. That one plan puts back what was missing, such as a plant where a lamp stood, and you can change the street again.
+This version also frees a street that an older one had locked, with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`. Update, get a new snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. Leave the street as it is for this. Accept the result, then plan and apply. That one plan puts back what was missing, such as a plant where a lamp stood, and you can change the street again.
 
 ## In Studio
 

@@ -272,7 +272,7 @@ One plan holds the ground and the building together, 4,950 blocks in all. Apply 
 
 The plan lays grass under the terrace, and the game soon turns covered grass to dirt. A sandbox server then [refuses the rollback](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned) with `AE6007`. To avoid that, do this right after you apply the plan:
 
-1. Get a new snapshot, run `ae solve --stale`, and accept the result.
+1. Get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result.
 2. Plan and apply again. This small plan swaps the grass under the terrace for dirt, up to 373 blocks.
 
 If you want your hill back later, roll back the small plan, and then the big one straight away.
