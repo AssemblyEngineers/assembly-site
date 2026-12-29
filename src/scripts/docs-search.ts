@@ -249,6 +249,8 @@ for (const opener of document.querySelectorAll<HTMLElement>('[data-search-open]'
   opener.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
+    // Safari doesn't focus a link on click, and closing the dialog returns to whatever had the focus.
+    opener.focus({ preventScroll: true });
     open();
   });
 }

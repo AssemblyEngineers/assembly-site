@@ -1,6 +1,6 @@
 # Launching the site
 
-Work on the site paused on 2026-12-24, until Assembly Engine and Studio are more mature. The site is built and tested, but it has not launched. assemblyengine.org shows an under construction page in the meantime.
+The site is ready to launch and waits for the user's go-ahead. The engine, Studio and Urban Infrastructure are released, and people have followed the main guides with the released files. Until the launch, assemblyengine.org shows an under construction page.
 
 Delete this file when the site launches.
 
@@ -19,12 +19,12 @@ The site links to downloads of `ae`, the sync mod, and Studio 0.5.1. `ae` and th
 2. Bring the site up to date with those releases. See below.
 3. In the Cloudflare dashboard, look at the settings of the assemblyengine.org zone that rewrite pages, such as email obfuscation and Rocket Loader, and turn them off. The content security policy blocks the scripts they add.
 4. Put the site on Cloudflare Workers:
-   1. Make a `release` branch from the commit to launch. `main` goes to QA on every push, so it must not be the branch that Cloudflare deploys.
-   2. Add the `routes` line in `wrangler.jsonc`. The route answers before the tunnel does, so the DNS record stays.
-   3. Connect the repository to the Worker `assembly-site` under Workers Builds. The production branch is `release`, the build command is `pnpm check && pnpm build && pnpm check:site`, and the deploy command is `pnpm worker:deploy`. Turn preview builds off, because previews are public.
+   1. Bring the `release` branch up to the commit to launch, with the `routes` line in `wrangler.jsonc`. `main` goes to QA on every push, so it must not be the branch that Cloudflare deploys. The route answers before the tunnel does, so the DNS record stays.
+   2. In the settings of the Worker `assembly-site`, under Build, check that the production branch is `release`, the build command is `pnpm check && pnpm build && pnpm check:site`, and the deploy command is `pnpm worker:deploy`. Turn preview builds off, because previews are public. The build's API token needs Workers Routes (edit) for assemblyengine.org.
+   3. Push `release`. That puts the site live.
    4. Run the tests on the live site: `SITE_URL=https://assemblyengine.org pnpm test`. Play a film in Safari.
    To go back to the under construction page, delete the route. Once the site has settled, retire that page in the homelab repository, under `stacks/zima/assemblyengine`.
-5. Send the pages of docs.assemblyengine.org to the matching pages under `/docs/latest/`, then archive `assembly-docs`.
+5. Send the pages of docs.assemblyengine.org to the matching pages under `/docs/latest/`, then archive `assembly-docs`. The web server that has them is set up in the homelab repository, in `stacks/vps/ghost/assembly-docs.caddy`.
 6. Make this repository public. Its history becomes public too, so never commit drafts, credentials, or personal details.
 
 ## Bring the site up to date
@@ -45,7 +45,7 @@ The documentation was written without a Minecraft server and without opening Stu
 - The output of `ae fetch`, `ae apply`, and `ae rollback` in the first plan guide came from the real `ae` talking to a stand-in server. In the recipes, the output of applies, rollbacks, and `ae index` came from the engine's own tests and source.
 - The Studio guides and the tour of the sample take their labels from Studio's source.
 - The path of the block pack in `block-states.mdx` and `ae4160.mdx` comes from the installer, and `ae4160.mdx` names version 0.5.1.
-- The 3D viewer was only tried in Chromium. Try Safari, Firefox, and a phone.
+- The 3D viewer and the films were tried on QA in Chromium, Firefox 159 and Playwright's WebKit 27.2, at the width of a desktop and of a phone. Safari itself and a real phone are untried.
 - The links under each page to report a problem or edit it work once this repository is public.
 
 ## Decisions
