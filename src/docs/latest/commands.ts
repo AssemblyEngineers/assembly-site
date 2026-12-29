@@ -178,7 +178,7 @@ export const commandNotes: CommandNotes[] = [
     reads: 'Site, snapshot, registry',
     writes: '.ae/jobs/',
     contacts: 'No',
-    example: 'ae solve --stale --snapshot a9f24e --registry 00bcae',
+    example: 'ae solve --stale --snapshot <hash> --registry <hash>',
     usage: ['ae solve (<element> --component <id> --solver <name> | --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
     notes: [
       'Name one element with its component and solver, or use `--stale` to solve everything that is waiting. The result is a proposal: your site doesn’t change until you accept it.',

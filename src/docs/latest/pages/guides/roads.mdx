@@ -106,13 +106,13 @@ Each point of `line` is the middle of the road. Its Y is the road’s own block,
 
 ### Solve it
 
-Use the <Term>snapshot</Term> and registry that you plan with:
+Use the <Term>snapshot</Term> and registry that you plan with. Put in the first eight characters of your own two hashes, as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-list-of-blocks):
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae solve --stale --snapshot a9f24e --registry 00bcae
+ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -443,7 +443,7 @@ One road that stops ends the whole `ae solve --stale`. The message names it. To 
 
 ```console
 ae solve lawn_lane --component roadways --solver road \
-  --snapshot a9f24e --registry 00bcae
+  --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>

@@ -35,7 +35,7 @@ import { syncMod } from '../../downloads';
 {/* Mod 0.5.1: drop the loader version and the crash with 0.16.10 here, the Java option under "Configure the mod", and the last sentence of the ConnectException row. */}
 Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/), and choose version 0.20.0 of the Fabric Loader. The sync mod is tested with that one. With 0.16.10, the server crashes while it starts.
 
-Start the server once with the command that Fabric's page shows. It stops by itself and leaves two files, `eula.txt` and `server.properties`. Read Minecraft's license agreement, and if you agree, set `eula=true` in the first. In the second, choose a flat world. The [first plan guide](/docs/latest/guides/first-plan/) builds on that ground.
+Start the server once with the command that Fabric's page shows. It stops by itself and leaves two files, `eula.txt` and `server.properties`. Errors in the log about missing files are normal this time. Read Minecraft's license agreement, and if you agree, set `eula=true` in the first. In the second, find the line that starts with `level-type=` and change it to the one below. Don’t add a second line, because the server only keeps the last one. This gives you a flat world, which the [first plan guide](/docs/latest/guides/first-plan/) builds on.
 
 <Files>
 <File name="server.properties">

@@ -25,7 +25,19 @@ It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts,
 
 ## Add it to your site
 
-It builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.0 or newer if you use it:
+If you come from [Your first plan](/docs/latest/guides/first-plan/), make a new folder beside `first_plan`, such as `~/assembly/valley`, and run everything on this page from there. Add its full path to `sites` in [`servers.json`](/docs/latest/guides/connect-a-server/#list-the-server):
+
+<Files>
+<File name="servers.json">
+
+```json
+"sites": ["/Users/you/assembly/first_plan", "/Users/you/assembly/valley"]
+```
+
+</File>
+</Files>
+
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.0 or newer if you use it. With a newer `ae`, change the number in the first line:
 
 <Files>
 <File name="Terminal">
@@ -56,7 +68,7 @@ site valley {
 </File>
 </Files>
 
-If this is a new site, add its folder to `sites` in [`servers.json`](/docs/latest/guides/connect-a-server/#list-the-server), and fetch the registry and a snapshot as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-world). This one is 12 chunks wide each way, so the last line of the snapshot command is `--cx 0 --cz 0 --count-x 12 --count-z 12`.
+In a new site, fetch the registry as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-list-of-blocks). Wait with the snapshot if you want the practice lake below, because the lake has to be in it.
 
 ## Cross a lake
 
@@ -64,7 +76,7 @@ For this you want [Studio](/docs/latest/guides/install-studio/) as well as `ae`.
 
 ### Get a lake to try it on
 
-The numbers on this page belong to our example world. In a world of your own, change the path and the `bounds` to fit your ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand near X 72, Z 85, and run these commands in the chat before you fetch the snapshot. They cover whatever is there with stone, grass, and water:
+The numbers on this page belong to our example world. In a world of your own, change the path and the `bounds` to fit your ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand near X 72, Z 85, and run these commands in the chat, one at a time. They cover whatever is there with stone, grass, and water:
 
 <Files label="A lake in a flat world">
 <File name="Commands">
@@ -103,7 +115,25 @@ bridge lake_bridge {
 </File>
 </Files>
 
-Use this `bridge.ae` in the next step, with the `settings.ae` that’s there. The lake is 112 blocks lower than the one in the pictures, so take 112 from each Y of the path when you change the bridge further down.
+Use this `bridge.ae` in the first step below, with the `settings.ae` that’s there. The lake is 112 blocks lower than the one in the pictures, so take 112 from each Y of the path when you change the bridge further down.
+
+### Fetch the snapshot
+
+Now fetch the world, lake included. This site is 12 chunks wide each way:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 12 --count-z 12
+```
+
+</File>
+</Files>
+
+If you already had a snapshot, use the new one from here on. The old one doesn’t know the lake. You could still solve and plan with it, but the apply would stop with `AE6007 expectation_failed`.
 
 <Steps>
 <Step>
@@ -144,13 +174,13 @@ A bridge keeps 6 blocks clear above water and 4 above a road. This is a low foot
 
 ### Solve it
 
-Finding the ground under a bridge takes longer than checking a design, so it’s a separate step. Pass the same <Term>snapshot</Term> and registry that you plan with:
+Finding the ground under a bridge takes longer than checking a design, so it’s a separate step. Pass the same <Term>snapshot</Term> and registry that you plan with. Put in the first eight characters of your own two hashes, as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-list-of-blocks):
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae solve --stale --snapshot a9f24e --registry 00bcae
+ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -253,7 +283,7 @@ Solve and accept again. This time the element is `lamps`, so without Studio you 
 <File name="Terminal">
 
 ```console
-ae plan --snapshot a9f24e --registry 00bcae
+ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -262,6 +292,8 @@ ae plan --snapshot a9f24e --registry 00bcae
 <PlanViewer name="infra-first" alt="A gray stone bridge on piers across a blue lake, with wooden lamp posts along both sides and a cherry tree at the near end." open="bridge.ae" />
 
 When the plan looks right, [apply it](/docs/latest/guides/first-plan/#apply-it) as you would any other. Update your snapshot before you change the bridge again.
+
+After a rollback, `ae plan` can say `Reused an existing plan`. The design and the ground are the same as before, so it gives you the plan it already made. You can apply it as usual.
 
 </Step>
 </Steps>
@@ -307,13 +339,13 @@ The element lamps names slot parapet, which lake_bridge does not have. Its slots
 
 </Table>
 
-Here are the two longest over a gorge. The arch wears the default stone, and the other one wears concrete:
+Here are the two longest over a gorge in our example world. The arch wears the default stone, and the other one wears concrete:
 
 <PlanViewer name="infra-arch" alt="A gray stone arch bridge over a gorge. Two arches rise above the deck and thin hangers hold it." open="bridge.ae" />
 
 <PlanViewer name="infra-suspension" alt="A white suspension bridge over the same gorge, with two tall towers, cables, and a heavy block at each end." open="bridge.ae" />
 
-Both need high banks. The arches start 9 blocks below the deck, and over our lake they’d end up in the water.
+Both need high banks, so you can’t build them over the practice lake. The arches start 9 blocks below the deck, and over our lake they’d end up in the water.
 
 These six are a start and not the full range. Each is a few lines in a file that you can open, copy, and change. [Design your own bridge](/docs/latest/guides/design-a-bridge/) builds one from nothing.
 
@@ -331,6 +363,8 @@ These six are a start and not the full range. Each is a few lines in a file that
 `fixtures` has a `kit` too. Give it the same one, or your lamps won’t match.
 
 ## Curve and climb
+
+The examples from here on use the hills of our example world. In a flat test world, read on, or raise some ground for them first.
 
 A corner is sharp unless you round it. `radius` takes one number for each corner between the ends:
 
@@ -383,7 +417,7 @@ uses = ["earthworks", "urban_infrastructure"]
 </File>
 </Files>
 
-Write both slopes. They start at 1/3, which is often too gentle for natural ground. This bridge then stops with `The slopes cannot meet here`. If a solve stops there even with steep slopes, an edge of the box may lie on a drop. Move that edge a few blocks, onto gentler ground.
+Write both slopes. They start at 1/3, which is often too gentle for natural ground. The solve of the earthwork then stops with `The slopes cannot meet here`. If a solve stops there even with steep slopes, an edge of the box may lie on a drop. Move that edge a few blocks, onto gentler ground.
 
 ## Light a street
 
@@ -442,12 +476,17 @@ The summary says which supports moved: `The support wanted at station 17 stands 
 
 Don’t name the road that the bridge carries. If that road bends back and runs lower down beside the bridge, the supports keep clear of it anyway.
 
-Name a [tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) under the bridge in the same way:
+Name a [tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) under the bridge in the same way. It has to be in your design too:
 
 <Files>
 <File name="bridge.ae">
 
 ```ae
+tunnel tube {
+  path = [[66, 50, 115], [66, 50, 170]]
+  clear_width = 7
+}
+
 bridge over_the_tube {
   path = [[46, 72, 142], [86, 72, 142]]
   width = 7
@@ -470,6 +509,7 @@ A solve stops before it does damage or builds something that can’t stand. [Its
 
 | What it says | What to change |
 | --- | --- |
+| AE3003 unknown_read at bridge.ae:1:8: over_the_tube cannot be lowered: unknown_read. | A name in its `crosses`, `carries`, or `fits` isn’t in your design. The terminal says this one itself, and there’s no summary. |
 | The bridge lake_bridge cannot be planned: outside_bounds. | Part of it would leave the box in `site.ae`. Check that the path is at the height of your ground, then make `bounds` bigger if you need to. |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
 | at station 4, the bridge leaves 4 blocks clear over water, which needs 6. Water at [74, 63, 58]. | Raise the path there, or lower `clear_over_water`. |
@@ -509,7 +549,7 @@ If you delete a bridge from your design, its blocks stay in the world, `ae plan`
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
 2. Run `ae solve --stale`, accept, and apply the plan. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
-3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. The plan should have nothing left to do. Beside water it can still line the banks. Apply that plan too, and repeat this step until nothing is left. Do this before you design something new in the same place.
+3. Update your snapshot, and run `ae solve --stale` and `ae plan` once more. Beside water, the plan can still line the banks. Apply it, and repeat this step until `ae plan` reports [`AE5007`](/docs/latest/reference/findings/ae5007/) and says that the bridge `wrote nothing`. That’s the result you want, and there’s nothing left to apply: `ae apply` would refuse that plan with `AE5002 empty`. Do this before you design something new in the same place.
 4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
 5. If it [met another structure](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) on the same road, solve, plan, and apply once more. The one that stays left room for its neighbor for as long as that was in your design. Until this plan, its end can be open.
 

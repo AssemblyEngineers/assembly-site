@@ -191,7 +191,7 @@ If a line starting with `AE` comes before the answer, that’s a <Term>finding</
 
 ## Rehearse it
 
-A dry run checks the plan against the server without placing any blocks.
+A dry run makes the checks that come before the first block is written, and places nothing. It doesn’t compare every block with your snapshot. If the world has changed since, the real apply finds out. It then stops with `AE6007 expectation_failed`, and nothing stays changed. Fetch a new snapshot and plan again.
 
 <Files>
 <File name="Terminal">
