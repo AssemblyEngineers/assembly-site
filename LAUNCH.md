@@ -11,11 +11,11 @@ Delete this file when the site launches.
 - Versions of the documentation, search, and Markdown copies
 - Three Studio films, and the scripts to make them again
 
-The site links to downloads of `ae`, the sync mod, and Studio 0.5.0. `ae` and the sync mod were released on 2026-12-28, and the installer was tried on a Mac. The link to Studio works once Studio is released.
+The site links to downloads of `ae`, the sync mod, and Studio 0.5.0. All three were released on 2026-12-28, and the links work. The installer of `ae` was tried on a Mac. The guides have not been followed with the released Studio or on a live server.
 
 ## Before launch
 
-1. Release Studio. `ae` and the sync mod are out. [Releasing](https://github.com/AssemblyEngineers/assembly-studio/blob/main/docs/releasing.md) in assembly-studio has every step.
+1. `ae`, the sync mod, and Studio are released.
 2. Bring the site up to date with those releases. See below.
 3. In the Cloudflare dashboard, look at the settings of the assemblyengine.org zone that rewrite pages, such as email obfuscation and Rocket Loader, and turn them off. The content security policy blocks the scripts they add.
 4. Put the site on Cloudflare Workers:
