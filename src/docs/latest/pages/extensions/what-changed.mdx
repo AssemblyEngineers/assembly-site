@@ -64,7 +64,7 @@ An engine or a Studio that’s too old for your extension fails in a different p
 The last one is easy to miss, because everything works on your own newer engine. Check your calls against this page before you share the jar.
 
 <Callout tone="careful" title="ae --version doesn’t show the API versions.">
-  The public release of `ae` 0.5.0 has extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 comes with the same engine, and has Studio API 2.2.1. Earlier builds from source also call themselves 0.5.0, so if your extension doesn’t load for somebody, ask them to install the release.
+  The public release of `ae` 0.5.0 has extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 come with the same engine, and have Studio API 2.2.1. Earlier builds from source also call themselves 0.5.0, so if your extension doesn’t load for somebody, ask them to install the release.
 </Callout>
 
 ## Extension API 0.5.27
@@ -73,7 +73,7 @@ December 27, 2026.
 
 - `RoleDeclaration` takes a fourth argument that lets [water run through the air you set](/docs/latest/extensions/shapes/#let-water-run-through).
 
-The public releases of `ae` 0.5.0 and Studio 0.5.0 both have it, but Studio 0.5.0 can’t read a plan that uses it. Once such an element is built, Studio can’t apply or roll back anything in that site, so people need `ae apply` and `ae rollback`. The next version of Studio fixes this. An older engine refuses an extension that declares 0.5.27, and a plan that was made with it.
+The public release of `ae` 0.5.0 has it. In Studio, you need 0.5.1 or newer: Studio 0.5.0 can’t apply anything in a site where such an element is built. An older engine refuses an extension that declares 0.5.27, and a plan that was made with it.
 
 Extensions that are already built keep working.
 

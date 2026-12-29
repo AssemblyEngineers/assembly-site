@@ -85,11 +85,6 @@ This canal ends at the edge of a terrace and goes on four blocks lower:
 
 <PlanViewer name="infra-weir" alt="A canal on a grass terrace that ends at a low stone sill between two posts. A second canal starts right below it." open="canal.ae" />
 
-{/* Studio 0.5.1: drop this note. */}
-<Callout tone="careful" title="Studio 0.5.0 can’t apply a weir.">
-  When you apply its plan, Studio says “This plan uses a format Studio can’t read.” and stops before it writes anything. It’s the same for a spillway. Once one is built, Studio can’t apply or roll back anything else in that site either, even something dry. Use [`ae apply`](/docs/latest/guides/first-plan/#apply-it) and `ae rollback` for the whole site instead. The next version of Studio fixes this.
-</Callout>
-
 The first point is where the water goes over the edge, one block past the end of the upper canal. The second point lies in the lower one. `upper` and `lower` name the two. For water that’s already in the world, leave them out.
 
 The plan holds no falling water, so the opening is empty in the picture. The game fills it once the blocks are placed. Later plans leave that water alone, and `ae check` doesn’t report it.
