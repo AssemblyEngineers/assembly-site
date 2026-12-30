@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './site';
 
 test('/docs/ leads to the latest version', async ({ page }) => {
   await page.goto('/docs/');

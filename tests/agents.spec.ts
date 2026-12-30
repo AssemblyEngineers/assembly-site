@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './site';
 
 /* What coding agents read. The links in it are checked by scripts/check-site.mjs. */
 

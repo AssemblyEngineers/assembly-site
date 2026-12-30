@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './site';
 import { readdirSync } from 'node:fs';
 
 const written = readdirSync('src/docs/latest/pages/reference/findings').map((file) => file.replace('.mdx', ''));

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './site';
 
 /** The first page with a viewer whose open file has two elements or more to choose from. */
 async function findPage(page: Page): Promise<string> {

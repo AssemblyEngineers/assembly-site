@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './site';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const engine = (name: string) => JSON.parse(readFileSync(`src/docs/latest/engine/${name}.json`, 'utf8'));
