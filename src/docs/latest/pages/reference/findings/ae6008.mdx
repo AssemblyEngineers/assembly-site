@@ -29,7 +29,7 @@ The `receipts` folder records what `ae` has built. If a receipt doesn’t add up
 
 First run `ae --version`. Is it 0.5.1 or older, and has anyone rolled back a plan in this site with 0.5.2, in Studio or in the terminal?
 
-Then your site is fine. `ae` 0.5.2 writes more into the receipt of a rollback, and older versions can’t read that. [Update `ae` and Studio](/docs/latest/guides/update/), and the site opens again. The older version’s own advice is to restore the `receipts` folder, which is wrong here.
+Then your site is fine. `ae` 0.5.2 writes more into the receipt of a rollback, and older versions can’t read that. [Update `ae` and Studio](/docs/latest/guides/update/), and the site opens again. In 0.5.1 and older, `ae explain AE6008` still tells you to restore the `receipts` folder. That’s wrong here.
 
 If grass had turned to dirt before the rollback, the message can also say `a cell's expect is not the write of its cell`.
 
@@ -43,9 +43,9 @@ If your `ae` is up to date, a file really was changed or lost:
 
 | What happened | What to do |
 | --- | --- |
-| Someone edited or deleted a file in `receipts` | Get that file back, for example from Git. |
+| Someone edited or deleted a file in `receipts` | Get that file back, for example from Git. Leave the other receipts as they are. |
 | Two copies of the site were merged | Keep the `receipts` folder of the copy that made the last apply. |
-| You don’t know | Compare `receipts` with your newest backup. The message names the receipt to look at. |
+| You don’t know | The message names the receipt to look at. Compare it with the one in your newest backup, and copy back only that receipt. |
 
 </Table>
 
