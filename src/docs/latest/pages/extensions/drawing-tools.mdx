@@ -401,3 +401,55 @@ public State state() {
 The elements are as they were when the session began. Changes made since then don’t show.
 
 `RangeLine` (<Since version="0.2.5" />) says which block each number stands for, so the builder can click the hedge instead of typing. Follow the middle of the path, because a line to one side can jump at a corner, and the engine refuses that. One state can hold 65,536 blocks of lines. Leave the line out if yours is longer.
+
+## Look at the neighbors
+
+A hedge may have to join the one next to it. Take a `ToolView` when the drawing starts, and you can read the other elements of your extension and the site’s settings (<Since version="0.2.18" />):
+
+<Files>
+<File name="DrawHedge.java">
+
+```java
+@Override
+public Session scratch(Name kind, Name name, ToolView view) {
+  return new Drawing(List.of(), view.peers());
+}
+```
+
+</File>
+</Files>
+
+`peers()` is empty when the engine can’t tell, for example because the design has an error. Otherwise ask it for `peers` or `peersNear`, [as in a solver](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby). The answers stay the same until the drawing ends.
+
+`begin` has the same extra form for an element that’s already there. The engine calls the longer forms if you write them, and the short ones otherwise.
+
+## Show the result before the last click
+
+By default, your tool only hears about a line when the builder has finished it. With `SequencePreviewTool`, Studio also asks after each point and while the pointer moves (<Since version="0.2.19" />):
+
+<Files>
+<File name="DrawHedge.java">
+
+```java
+@Override
+public SequencePreview preview(SequenceInput input, List<Integer> explicitHeights) {
+  List<Position> drawn = input.points();
+  List<OverlayMark> marks =
+      drawn.size() < 2 ? List.of() : List.of(new OverlayLine(drawn, OverlayStyle.PROPOSED));
+  return new SequencePreview(marks, Optional.of(drawn.size() + " corners"));
+}
+```
+
+</File>
+</Files>
+
+To switch it on:
+
+1. Let the tool implement `SequencePreviewTool` instead of `Tool`, and declare a `SequenceGesture` for it.
+2. Let its session implement `SequencePreviewSession`. That adds `preview` and a `gesture` that takes the heights too.
+
+A preview must not change anything in the session. It can also come with a single point, before there’s a line to draw.
+
+`explicitHeights` lists the points whose height the builder set on purpose, counted from 0. Leave those where they are. You can fit the others to the ground or to a neighbor.
+
+In Studio, the builder sets a height by typing it. While a line is being drawn, `1 Y 7` puts point 1 at y = 7, and `move 1 4 7 0`, `insert 1 4 7 0`, and `remove 1` change the points without the mouse.

@@ -264,6 +264,14 @@ registrations.add(draw.listenFinished(finished -> System.out.println("Drew " + f
 
 `draw_path` is the tool’s name in the authoring part. Studio makes the action `start-drawing-path` for you, and you can use that ID in your toolbar group.
 
+If the tool picks elements, you can start it with some already picked. This fills in the pick called `along` (<Since api="studio" version="2.3.0" />):
+
+```java
+draw.requestActivation(Map.of("along", List.of("main_path")));
+```
+
+If a drawing is open, it’s thrown away first. Studio then makes the picks one by one, as if by hand, and stops if your tool refuses one.
+
 For a member that Studio can already draw, such as a box, you don’t need a tool of your own:
 
 ```java

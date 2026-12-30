@@ -55,7 +55,7 @@ You can also use a Fabric 1.20.1 server that you already have for testing. It ne
 
 ## Add the mod
 
-Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods. Mod 0.5.1 also works with `ae` 0.5.0 and Studio 0.5.1.
+Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods. If you update `ae` later, [update the mod too](/docs/latest/guides/update/). An older one still works, but it can’t roll back everything while water is running.
 
 <p><a class="button button-primary" href={syncMod}>Download the sync mod</a></p>
 
@@ -156,8 +156,8 @@ ae info --servers ../servers.json --server sandbox
 
 ```text
 game: 1.20.1
-mod: 0.5.1
-protocol: 0.3.0
+mod: 0.5.2
+protocol: 0.4.0
 dimensions:
   minecraft:overworld min_y=-64 height=384
   minecraft:the_end min_y=0 height=256

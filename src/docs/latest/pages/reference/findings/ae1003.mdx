@@ -21,9 +21,9 @@ import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-<Output text={"AE1003 missing_option: The command line is not accepted: missing_option."} />
+<Output text={"AE1003 missing_option: The command line is not accepted: missing_option: add --registry <hash>."} />
 
-Your design is fine. The problem is in the command you just typed, and nothing has happened yet. The message doesn’t say which part is wrong, so the cause is your best clue.
+Your design is fine. The problem is in the command you just typed, and nothing has happened yet. If something is missing, the message says what to add. For the other causes, look at the list below.
 
 ## An example
 
@@ -39,7 +39,7 @@ ae plan --snapshot <snapshot-hash>
 </File>
 </Files>
 
-`ae plan` also needs a registry, so the cause is `missing_option`.
+`ae plan` also needs a registry, so the cause is `missing_option`, and the message names it.
 
 ## How to fix it
 

@@ -6,9 +6,9 @@ section: extensions
 group: Share it
 order: 2
 facts:
-  - { label: Authoring API, value: 0.2.12 }
-  - { label: Extension API, value: 0.5.27 }
-  - { label: Studio API, value: 2.2.1 }
+  - { label: Authoring API, value: 0.2.19 }
+  - { label: Extension API, value: 0.5.28 }
+  - { label: Studio API, value: 2.3.0 }
   - { label: Published on, value: GitHub Packages }
 ---
 
@@ -46,7 +46,7 @@ There are three APIs for extensions. The extension API is for the engine part, t
 </File>
 </Files>
 
-Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.2.1 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, 2.2.0, and 2.2.1.
+Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.3.0 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1, and 2.3.0.
 
 An engine or a Studio that’s too old for your extension fails in a different place for each API:
 
@@ -64,8 +64,75 @@ An engine or a Studio that’s too old for your extension fails in a different p
 The last one is easy to miss, because everything works on your own newer engine. Check your calls against this page before you share the jar.
 
 <Callout tone="careful" title="ae --version doesn’t show the API versions.">
-  The public releases of `ae` 0.5.0 and 0.5.1 have extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 come with `ae` 0.5.0, and have Studio API 2.2.1. Earlier builds from source also call themselves 0.5.0, so if your extension doesn’t load for somebody, ask them to install the release.
+  `ae` 0.5.2 has extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 has Studio API 2.3.0. The public releases of `ae` 0.5.0 and 0.5.1 have extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 come with `ae` 0.5.0, and have Studio API 2.2.1. Earlier builds from source also call themselves 0.5.0, so if your extension doesn’t load for somebody, ask them to install the release.
 </Callout>
+
+## Studio API 2.3.0
+
+December 29, 2026. Comes with Studio 0.5.2.
+
+- `ToolRegistration.requestActivation` can [start a drawing tool with elements already picked](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool).
+
+Extensions that are already built keep working.
+
+## Extension API 0.5.28
+
+December 29, 2026. Comes with `ae` 0.5.2.
+
+- `Registry.finishedRule` checks [up to 64 blocks above your element](/docs/latest/extensions/rules-and-reports/#look-further-up). Its finding is [AE4361](/docs/latest/reference/findings/ae4361/).
+- `ElementKind.noCells` is for [elements that check something and build nothing](/docs/latest/extensions/members-and-settings/#elements-that-build-nothing).
+- `Registry.elementKind` takes a `PeerPlace`, and `elementKindWithReferencePlace` a `ReferencePlace`. They say [how far an element reaches](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby), so that solvers can ask about nearby elements only.
+- `Read.OfDigest` can [wait for another element’s solve](/docs/latest/extensions/rules-and-reports/#read-another-element).
+
+Extensions that are already built keep working. The block pack that comes with `ae` 0.5.2 declares this version too, and is otherwise the same as before. A site can keep its old one.
+
+## Authoring API 0.2.19
+
+December 29, 2026. Works with extension API 0.5.28, and comes with `ae` 0.5.2.
+
+- `SequencePreviewTool` lets a drawing tool [show its result before the last click](/docs/latest/extensions/drawing-tools/#show-the-result-before-the-last-click), and tells it which heights the builder set.
+
+`ae` 0.5.2 is the first release with any of the versions from 0.2.13 on. If your solver uses one of the new questions, `ae` 0.5.1 and older call its results `AE3005 invalid`. Tell people to update Studio and `ae` before they install your extension.
+
+## Authoring API 0.2.18
+
+December 29, 2026. Works with extension API 0.5.28.
+
+- `Tool.begin` and `Tool.scratch` can take a `ToolView`, which shows a drawing tool [the other elements and the settings](/docs/latest/extensions/drawing-tools/#look-at-the-neighbors).
+
+## Authoring API 0.2.17
+
+December 29, 2026. Works with extension API 0.5.28.
+
+- `Problem.kitReference` gives the name of your element’s kit as you’d write it in a design file. Use it to give a new element the same kit.
+
+## Authoring API 0.2.16
+
+December 29, 2026. Works with extension API 0.5.28.
+
+- `Problem.protectionsForNewElement` lists [every protection on the site](/docs/latest/extensions/solver-toolbox/#protections), for when you add an element.
+
+## Authoring API 0.2.15
+
+December 29, 2026. Works with extension API 0.5.28.
+
+- `Problem.peersAtEnds` finds [elements that start or end where yours does](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby).
+
+## Authoring API 0.2.14
+
+December 29, 2026. Works with extension API 0.5.28.
+
+- `Problem.originalBlocks` tells you [what stood in a place before any plan changed it](/docs/latest/extensions/write-a-solver/#find-out-what-was-there-before), also when a plan only cleared it.
+
+## Authoring API 0.2.13
+
+December 29, 2026. Works with extension API 0.5.27.
+
+- `Problem.peersNear`, `peerNames`, and `peer` ask about [some of the other elements](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby) instead of all of them.
+- `Problem.incoming` and `outgoing` read [what linked elements wrote](/docs/latest/extensions/write-a-solver/#read-what-they-wrote).
+- `Problem.firstUnused`, `requireUnlinked`, and `proposed` help a solver [add an element safely](/docs/latest/extensions/solver-toolbox/#add-an-element-with-a-free-name). `requireUnused`, `requireUnusedOrExact`, `requireOutgoing`, and `predictLinks` set further conditions, and `reportPrevious` adds a note about an earlier proposal to the review.
+
+A test class that implements `Problem` still compiles. The new calls throw until you write them.
 
 ## Extension API 0.5.27
 

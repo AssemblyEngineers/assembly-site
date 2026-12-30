@@ -288,8 +288,12 @@ Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it)
 | `ownBlocks` | Which of these blocks did my element build? | <Since version="0.2.9" /> |
 | `builders` | Which of these blocks did another element build, and which element? | <Since version="0.2.8" /> |
 | `firstBlocks` | What stood here before the design built on it? | <Since version="0.2.12" /> |
+| `originalBlocks` | The same, also where a plan only cleared the place | <Since version="0.2.14" /> |
 | `peers` | What are the other elements of this kind? | <Since version="0.2.9" /> |
+| `peersNear` | Which of them are close by? | <Since version="0.2.13" /> |
+| `peersAtEnds` | Which of them start or end where mine does? | <Since version="0.2.15" /> |
 | `namedBy` | Which elements name mine? | <Since version="0.2.10" /> |
+| `incoming` | What did those elements write? | <Since version="0.2.13" /> |
 
 </Table>
 
@@ -356,7 +360,7 @@ if (original == null) {
 
 It doesn’t matter which elements held the place since then. There’s no answer when nothing in the design owns the block, when somebody changed it by hand, when an element adopted it, or when a receipt is missing.
 
-An answer can also be air where you’d expect earth. If a plan dug the place out before, nobody owned it after that, so the count starts again with the hole. A solver that digs has to save what it found in its own data, and ask only where it has nothing saved.
+An answer can also be air where you’d expect earth. If a plan dug the place out before, nobody owned it after that, so the count starts again with the hole. `originalBlocks` also counts plans that only cleared a place, so it still gives you the earth (<Since version="0.2.14" />). Where no plan has changed anything, it gives the block that’s there now. A block that’s missing from the answer is unknown, for example because it had contents, like a chest.
 
 Asking about 500,000 blocks takes a few seconds.
 
@@ -372,6 +376,44 @@ There are limits:
 - A solve that asks about a kind can’t add a new element of that kind to the design. The engine refuses the change.
 - A solver may also change its own element. If that change depends on its peers, two elements can keep setting each other off and never settle.
 - The saved answers add up when every element asks about all the others: about 18 MB for 500 elements, and 74 MB for 1,000.
+
+### Ask only about the ones nearby
+
+With `peers`, a change to any path makes every other path solve again. `peersNear` only gives you the elements around the boxes you name (<Since version="0.2.13" />):
+
+<Files>
+<File name="Solver.java">
+
+```java
+List<Element> close = problem.peersNear(new Name("path"), List.of(box));
+```
+
+</File>
+</Files>
+
+For that, the engine has to know how far an element reaches before it’s solved. Say so when you register the kind (<Since api="extension" version="0.5.28" />):
+
+<Files>
+<File name="Entry.java">
+
+```java
+registry.elementKind(
+    path,
+    new PeerPlace(List.of(new Name("route")), 3, 4, 1, List.of(), List.of(), List.of()));
+```
+
+</File>
+</Files>
+
+This path matters up to 3 blocks to each side of the points in `route`, 4 blocks up, and 1 down. Count everything it can do, with every setting. If you’re not sure, leave the `PeerPlace` out. The element then counts as near everything, which costs extra solves but is never wrong.
+
+If the reach depends on other elements, `elementKindWithReferencePlace` lets you work it out in code.
+
+These calls are narrower still:
+
+- `peersAtEnds` gives the elements of your own kind whose list of positions starts or ends exactly where yours does. <Since version="0.2.15" />
+- `peerNames` gives only the names, so a change to the elements themselves doesn’t matter. <Since version="0.2.13" />
+- `peer` looks up one element by its name. <Since version="0.2.13" />
 
 ### See which elements name yours
 
@@ -401,9 +443,41 @@ List<Name> sprinklers = problem.namedBy(new Name("waters"));  // [north]
 </File>
 </Files>
 
-You only get names, from any extension’s elements. To read values too, use `peers` for a kind of your own. A `cells` element never counts, and neither does a name inside a record.
+You only get names, from any extension’s elements. To read values too, use [`incoming`](#read-what-they-wrote). A `cells` element never counts, and neither does a name inside a record.
 
 The result goes out of date when an element starts or stops naming yours, and at no other change to those elements. A solve that asks can’t add a new element that names yours in the same member.
+
+### Read what they wrote
+
+`incoming` gives you the elements of one kind that name yours, with the values you ask for (<Since version="0.2.13" />). The kind can belong to your extension or to one that it requires:
+
+<Files>
+<File name="Solver.java">
+
+```java
+var question =
+    new DesignLink(
+        problem.element(),
+        "garden",
+        new Name("sprinkler"),
+        new Name("waters"),
+        List.of(new Name("at")));
+
+for (DesignRow sprinkler : problem.incoming(question)) {
+  if (sprinkler.written().get(new Name("at")) instanceof DesignValue.BoxValue at) {
+    keepClear(sprinkler.name(), at.value());
+  }
+}
+```
+
+</File>
+</Files>
+
+`written` only has what’s in the design file. If somebody left a value out, it’s missing there too.
+
+`outgoing` goes the other way, from your element to the ones it names.
+
+These answers, and those of `originalBlocks`, are [checked again](/docs/latest/extensions/solver-toolbox/#results-that-are-checked-again) when somebody accepts the result. That takes Studio 0.5.2 or newer.
 
 ## Set the version
 

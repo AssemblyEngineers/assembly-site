@@ -37,7 +37,7 @@ Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) a
 <File name="Terminal">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.5.1-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar \
   --file urban-infrastructure-0.1.0.jar \
@@ -130,7 +130,7 @@ the fixtures their own path.
 </File>
 </Files>
 
-The terminal doesn’t show this summary. Read it in Studio’s **Review**, or [print it with a command](/docs/latest/guides/infrastructure/#read-the-result). If a solve stops, the reason is there too.
+The terminal prints this summary, and Studio shows it in **Review**. If a solve stops, [the reason is in the same place](/docs/latest/guides/infrastructure/#read-the-result).
 
 The cut is the grass that the road replaces. If the summary says “Needs an earthwork” instead, [shape the ground](#climb-a-hill) too. The part about slots means that lamps can’t stand on the road itself yet. They can stand beside it.
 

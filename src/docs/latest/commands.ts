@@ -62,6 +62,7 @@ export const commandNotes: CommandNotes[] = [
     notes: [
       'Name the area as one box of chunks with `--cx`, `--cz`, `--count-x`, and `--count-z`, or as one or more regions with `--region`. The two can’t be mixed.',
       'Regions are saved as tiles, with a manifest that lists them. If a large fetch is interrupted, run it again with `--resume`.',
+      'It says how many chunks came back without blocks, and why. The game may never have made them, for example.',
     ],
   },
   {
@@ -124,9 +125,9 @@ export const commandNotes: CommandNotes[] = [
       'Blocks that someone has changed since the apply stay as they are, and the output lists them.',
       'A server that `servers.json` doesn’t mark as a sandbox needs a review of the rollback first. Record one with `ae receipt note --rollback`.',
       'If the plan was applied in stages, put `--stage` before the receipt to roll back every finished stage, last first.',
-      'Right after a change with running water, a rollback can fail with `AE6007` while the water is still finding its level. Wait about 40 seconds, then try again.',
+      'It accepts grass, mycelium, and dirt that the game has turned into one another since the apply. After such a rollback, `ae` 0.5.1 and older can’t open the site.',
       'A rollback gives back blocks, not files. Put your design and its `data` folder back as they were before you solve again.',
-      'If water runs over a weir or through a lock in the plan, the rollback of more than about 4,000 blocks can fail with `AE6007` even after you wait. The server puts everything back. Take the weir or the lock out through the design instead.',
+      'Water can run where the plan wrote air or flowing water, if the sync mod is 0.5.2 or newer and the server still has its record of the apply. Otherwise a rollback can fail with `AE6007` while the water is still finding its level. Wait about 40 seconds, then try again.',
     ],
   },
   {
@@ -182,9 +183,22 @@ export const commandNotes: CommandNotes[] = [
     usage: ['ae solve (<element> --component <id> --solver <name> | --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
     notes: [
       'Name one element with its component and solver, or use `--stale` to solve everything that is waiting. The result is a proposal: your site doesn’t change until you accept it.',
-      'With `--stale`, the terminal shows where each result is, but not its summary, and not why a solve stopped. Both are in the job’s `result.json`, under `summary`, and in Studio. If you name one element, the output has the summary in it.',
-      'Pass the snapshot and registry that you plan with. Without them, `--stale` can answer `nothing to solve` even though something is waiting.',
+      'With `--stale`, the terminal shows where each result is, with its summary under it. When a solve stops, it prints the reason and the places instead. If you name one element, the result is one line of JSON with the summary in it.',
+      'Pass the snapshot and registry that you plan with. Without them, `--stale` can’t tell what is waiting. It lists the elements it didn’t check and exits with status 0.',
       'Most errors in your design stop a solve before it starts. Errors about what would stand once the plan is built don’t, because the solve may be what fixes them: `AE4090`, `AE4160`, `AE4161`, `AE4170`, `AE4171`, `AE4173`, and `AE5004`. They still keep you from applying the plan.',
+    ],
+  },
+  {
+    name: 'ae check-solve',
+    description: 'Checks the conditions of a solve again, right before a program accepts it.',
+    summary: 'Check a solve before accepting it',
+    reads: 'Standard input, site, snapshot, registry',
+    writes: 'Nothing',
+    contacts: 'No',
+    example: 'ae check-solve --snapshot <hash> --registry <hash> < review.json',
+    notes: [
+      'This is for programs that accept solves, as Studio does. You don’t need it to accept a result by hand.',
+      'Some results only hold while the rest of the design stays as the solver found it. They carry a `solveGuard`, and this command checks it against the site as it is now.',
     ],
   },
   {

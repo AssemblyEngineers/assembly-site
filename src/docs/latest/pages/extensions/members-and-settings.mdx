@@ -284,6 +284,58 @@ The presentation gives Studio’s form its labels, help, and units. None of it c
   The engine doesn’t enforce `minimum` and `maximum`. A planter with `every = 20` still plans, even though the maximum is 8. The example checks for `every < 1` itself, because its loop would never end.
 </Callout>
 
+## Elements that build nothing
+
+Some elements only hold values for others to read, or check something. Declare those as such. Otherwise each of them gets the warning [AE5007](/docs/latest/reference/findings/ae5007/), because it sets no blocks.
+
+`ElementKind.dataOnly` is for values alone, and has no code. `ElementKind.noCells` has a lowerer that can look at other elements and refuse (<Since api="extension" version="0.5.28" />). This one checks how wide a bridge is:
+
+<Files>
+<File name="Entry.java">
+
+```java
+registry.elementKind(
+    ElementKind.noCells(
+        new Name("walkable"),
+        List.of(new Member(new Name("of"), Member.Type.ELEMENT)),
+        List.of(new Read.OfFeature(new Name("of"), new Name("deck"))),
+        new Walkable()));
+```
+
+</File>
+<File name="Walkable.java">
+
+```java
+final class Walkable implements Lowerer {
+  @Override
+  public List<Form> lower(Element walkable) throws LoweringRefusal {
+    Box deck = ((Value.OfBox) walkable.feature(new Name("of"), new Name("deck"))).box();
+    if (deck.max().z() - deck.min().z() < 2) {
+      throw new LoweringRefusal("the deck has to be at least 3 blocks wide");
+    }
+    return List.of();
+  }
+}
+```
+
+</File>
+</Files>
+
+If the deck is two blocks wide, the plan stops there:
+
+<Files>
+<File name="Output">
+
+```text
+AE3003 refused at river.ae:15:10: check cannot be lowered:
+refused: the deck has to be at least 3 blocks wide
+```
+
+</File>
+</Files>
+
+The list has to be empty. If the lowerer returns a form, the engine refuses it.
+
 ## Take an element out
 
 When somebody deletes an element, its blocks stay in the world and the site forgets about them. If your elements can clean up after themselves, give them a member for it, and tell the engine: <Since api="extension" version="0.5.26" />

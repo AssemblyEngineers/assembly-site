@@ -33,7 +33,7 @@ Earthworks is an extension. It adds four kinds of element to your design files. 
 <File name="Terminal">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.5.1-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 ```
 
@@ -73,7 +73,7 @@ ae component add --file earthworks-<version>.jar
 </File>
 </Files>
 
-If your site uses Urban Infrastructure or Roadways, update all of them together.
+If your site uses Urban Infrastructure or Roadways, update all of them together. When you go from `ae` 0.5.1 to 0.5.2, most earthworks need [one more solve](/docs/latest/guides/update/#solve-once-more).
 
 When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
 
@@ -249,7 +249,7 @@ Planning is waiting for a solve.
 </File>
 </Files>
 
-`ae solve --stale` solves everything that’s waiting, new or changed. It doesn’t print the summaries, or the reason if one stops. [This command](/docs/latest/guides/infrastructure/#read-the-result) does. Pass it the same `--snapshot` and `--registry`, or it may answer `nothing to solve`. You still accept each result yourself.
+`ae solve --stale` solves everything that’s waiting, new or changed. Under each one it prints the summary, or [the reason if it stops](/docs/latest/guides/infrastructure/#read-the-result). Pass it the same `--snapshot` and `--registry`, or it can’t tell what’s waiting. You still accept each result yourself.
 
 You can solve while something would float or fall, such as a treetop left over from a clearing. Fix it before you apply: `ae plan` keeps reporting it until it’s gone.
 
@@ -352,7 +352,7 @@ The work would change the ground where another element
 of this design stands, at X 32, Y 70, Z 138.
 ```
 
-[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. If the rollback stops, [the grass may have turned](#roll-back-after-the-grass-has-turned). Deleting the building from your design isn’t enough, because its blocks stay in the world.
+[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. Deleting the building from your design isn’t enough, because its blocks stay in the world.
 
 In 0.1.6, stone and logs in a building on raised ground can still stop it. The solve then says “The terrain change would fill part of an existing cave” or “A non-ground block (minecraft:oak_log) sits directly above the changed surface.” [Update](#update-it-later), and solve again.
 
@@ -398,28 +398,17 @@ We tried both on copies of a world where we changed the grass to dirt by hand, n
 
 ### Roll back after the grass has turned
 
-The game turns grass to dirt when a solid block covers it. If a plan laid that grass, the world no longer matches the plan. On a server marked as a sandbox, [`ae rollback`](/docs/latest/reference/commands/rollback/) then stops with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. On a live server, a reviewed rollback leaves those blocks as they are and lists them.
+The game turns grass to dirt when a solid block covers it. If a plan laid that grass, the world no longer matches the plan. [`ae rollback`](/docs/latest/reference/commands/rollback/) accepts that from `ae` 0.5.2 on, also for plans that you applied with an older version. It takes any of grass, mycelium, and dirt for one of the others, and puts back what stood there before the plan.
 
-This can happen to:
+Natural grass that no plan wrote is different. If it turned to dirt under your building, it stays dirt after the rollback, until grass spreads there again.
 
-- a building made of `cells` on new ground, such as the teahouse. With 0.1.8 you can avoid it, as shown below.
-- a road, a bridge, or a wall that you built with Earthworks 0.1.6 or older
-- a road that you raised and then lowered part of the way, with any version
+<Callout tone="careful" title="After such a rollback, an older ae can’t open the site.">
+  It stops with [`AE6008`](/docs/latest/reference/findings/ae6008/). Your site is fine, and `ae` 0.5.2 or newer reads it.
+</Callout>
 
-From 0.1.7 on, an earthwork lays dirt right under the roads, bridges, and walls in its `fits`. From 0.1.8 on, it does the same under a building made of `cells`, but only once the building stands. So right after you apply a plan with such a building, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, plan, and apply once more. The game often turns the grass within a few minutes, and the second plan only helps where it’s still grass. To undo both, roll back the second plan, and then the first one straight away.
+An earthwork lays dirt right under the roads, bridges, and walls in its `fits`. Under a building made of `cells`, it does that only once the building stands. So after you apply a plan with such a building, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and plan. The new plan swaps the grass that’s still under the building for dirt. Where the game has already done it, there’s nothing to change. To undo both plans, roll back the second one first.
 
-On a site from an older version, solve once after the update. The next plan swaps the grass that’s still there. Where the grass has already turned, the dirt stays, and the older plan still needs the steps below.
-
-To get the old ground back:
-
-- For a [road](/docs/latest/guides/roads/#move-it-or-take-it-out), or for a [bridge, wall, tunnel, or lock](/docs/latest/guides/infrastructure/#take-it-out-again), write `remove = yes` instead of rolling back.
-- For anything else, turn the dirt back into grass in the game, and roll back right after that. Fill only the one layer right under the structure. Dirt that was there before has to stay dirt, or the rollback stops at it.
-
-```text
-/fill <corner> <corner> minecraft:grass_block replace minecraft:dirt
-```
-
-The [teahouse tutorial](/docs/latest/guides/teahouse/shape-the-ground/) has this command for its terrace. If you applied a second plan to lay the dirt, roll that one back first. We tried the command under a road on a running server, and the rollback went through. Natural grass that the structure had covered stays dirt afterwards.
+With an older `ae`, a rollback on a sandbox stops at the turned grass with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. [Update](/docs/latest/guides/update/), and roll back again.
 
 ## When it refuses
 

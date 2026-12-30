@@ -264,6 +264,8 @@ The engine then lowers the bridge first. A read you didn’t declare isn’t ava
 
 </Table>
 
+If your solver needs the other element to be solved first, name its solved member as well: `new Read.OfDigest(CARRIES, new Name("solved"))`. Your solver then doesn’t start until that result is up to date. <Since api="extension" version="0.5.28" />
+
 ## Say who carries it
 
 The bridge returns a `Span`: these blocks don’t stand by themselves. The pier returns a `Carrier`: I hold up this part of that element. If part of a span has no carrier, the plan stops, with your label at the end. <Since api="extension" version="0.5.24" />
@@ -299,6 +301,37 @@ AE4360 failed at river.ae:1:8: bridges/headroom: nobody can walk here, leave 2 b
 - Use `PositionedRule` to name the blocks as well. Plain `Rule` only returns text.
 - The number in `RuleDeclaration` is how far from its own blocks a rule may look, from 1 to 16. A rule that looks further ends the plan with an error.
 - Builders can’t turn your rule into a warning, so only stop what’s really wrong.
+
+### Look further up
+
+`Headroom` can look two blocks up. For a deck that needs open sky, register a finished rule instead (<Since api="extension" version="0.5.28" />). It sees the blocks your element sets and up to 64 blocks straight above each of them, but nothing beside them:
+
+<Files>
+<File name="Entry.java">
+
+```java
+registry.finishedRule(
+    new FinishedRuleDeclaration(bridge, new Name("open_sky"), 20, new OpenSky()));
+```
+
+</File>
+</Files>
+
+The code is a `Rule` or a `PositionedRule`, as before. If someone builds a roof six blocks above the deck, `ae plan` prints this:
+
+<Files>
+<File name="Output">
+
+```text
+AE4361 failed at river.ae:1:8: bridges/open_sky: the deck needs open sky, 20 blocks up
+```
+
+</File>
+</Files>
+
+The plan can’t be applied then. But the rule doesn’t stop a solve, because a solve may be what clears the space, such as an earthwork that digs a hill away.
+
+If the rule looks at a block that the snapshot doesn’t have, the cause is `unknown_content`, and the plan is blocked too.
 
 ### Conditions without code
 

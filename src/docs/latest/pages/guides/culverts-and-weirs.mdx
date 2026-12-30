@@ -125,11 +125,11 @@ To take one out, write `remove = yes` into it and follow [the steps for a bridge
 - After a weir between two canals is gone, the next plans can still line the bank with a few blocks of clay. Apply each one, update your snapshot, and solve again until a plan has nothing left to do.
 - If the culvert’s stream is a `water_body`, take the stream out of the earthwork’s `fits` in the same step. The earthwork then fills it in. Otherwise it stops, because the stream would run into the road.
 
-`ae rollback` works while the water runs, but not while it’s still draining or finding its level. Right after a change, it can fail with [`AE6007`](/docs/latest/reference/findings/ae6007/). Wait about 40 seconds until the water has settled, then roll back.
+`ae rollback` works while the water runs, and also while it’s still draining. Both `ae` and the sync mod have to be 0.5.2 or newer for that. If somebody has put a block or a water source in the opening, the rollback stops there and changes nothing.
 
 After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
 
-A rollback of a large plan, with more than about 4,000 blocks, can fail with `AE6007` even after you’ve waited, if water runs over a weir or through a lock in it. The server puts back everything it had changed, so your build stays as it was, and trying again ends the same way. Take the weir or the lock out in the design instead.
+If the server has lost its record of the plan, `ae` says so with [`AE6021`](/docs/latest/reference/findings/ae6021/) and expects the water exactly as it is. An older mod works that way too. The rollback can then fail with [`AE6007`](/docs/latest/reference/findings/ae6007/) while the water is still moving, so wait about 40 seconds and try again. If the plan has more than about 4,000 blocks, it can fail even then. Take the weir or the lock out in the design instead.
 
 ## When a solve stops
 

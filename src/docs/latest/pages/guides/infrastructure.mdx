@@ -43,7 +43,7 @@ Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), an
 <File name="Terminal">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.5.1-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.8.jar --file urban-infrastructure-0.1.0.jar
 ```
@@ -51,7 +51,7 @@ ae component add --file vanilla-1.20.1.jar \
 </File>
 </Files>
 
-If you leave out Earthworks or the block pack, it stops with `AE8006 unknown_requirement`. Your site only has to name the one you use:
+If you leave out Earthworks or the block pack, it stops with `AE8006 unknown_requirement` and names what’s missing. Your site only has to name the one you use:
 
 <Files>
 <File name="site.ae">
@@ -119,7 +119,7 @@ Use this `bridge.ae` in the first step below, with the `settings.ae` that’s th
 
 ### Fetch the snapshot
 
-Now fetch the world, lake included. This site is 12 chunks wide each way. Stand near the middle of it first, and in a bigger one, fly over all of it. The game only makes ground near players, and `ae` can’t fetch ground that isn’t there yet. It doesn’t tell you about the gaps. An apply next to one can stop with `AE6007 neighbor_unavailable`.
+Now fetch the world, lake included. This site is 12 chunks wide each way. Stand near the middle of it first, and in a bigger one, fly over all of it. The game only makes ground near players, and `ae` can’t fetch ground that isn’t there yet. If some is missing, it tells you how many chunks came back without blocks. Fly over those and fetch again, because an apply next to a gap can stop with `AE6007 neighbor_unavailable`.
 
 Then run:
 
@@ -192,48 +192,42 @@ ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
 
 ```text
 solved: lake_bridge, proposal in .ae/jobs/<job>/result.json
-review set: accept or refuse these proposals together in a client
+  7 spans, the longest 7 stations. Checked: supports_reach_bearing, …
+review set: accept or refuse these proposals together, in a client
 ```
 
 </File>
 </Files>
 
-`--stale` solves everything that’s new or changed. The terminal only tells you where each result is, not what’s in it.
+`--stale` solves everything that’s new or changed. The output under the second tab is shortened. Yours lists more checks.
 
 </Step>
 <Step>
 
 ### Read the result
 
-Every result has a summary. It says what gets built, which supports had to move, and what to look out for. Studio shows it in **Review**. In a terminal, take the job from the line that names your element:
-
-<Files>
-<File name="Terminal">
-
-```console
-grep -o '"summary": *"[^"]*"' .ae/jobs/<job>/result.json
-```
-
-</File>
-</Files>
+Every result has a summary. It says what gets built, which supports had to move, and what to look out for. Studio shows it in **Review**, and the terminal prints it under the line that names your element.
 
 For this bridge it starts with `7 spans, the longest 7 stations`. A <Term>station</Term> is one step along the path. On a straight run it’s one block.
 
-If you solve several elements at once, each has a job and a summary of its own.
-
-If a solve stops, the terminal only says `cannot finish: stopped` and names no job. The one that stopped is the last one that ran, so this prints the reason:
+If a solve stops, the reason is in the same place. This is what you get without `in_water`:
 
 <Files>
-<File name="Terminal">
+<File name="Output">
 
-```console
-grep -o '"summary": *"[^"]*"' ".ae/jobs/$(ls -t .ae/jobs | head -1)/result.json"
+```text
+AE8026 stopped: The solve for lake_bridge cannot finish: stopped.
+stopped: lake_bridge, job <job>, result in .ae/jobs/<job>/result.json
+  The bridge lake_bridge has no layout: at station 18, a support
+  would stand in water, and in_water is not yes. Set in_water = yes,
+  or give a type or path that needs no support there.
+  … at 70 -56 70 to 73 -43 73, in lake_bridge.in_water
 ```
 
 </File>
 </Files>
 
-Only use this after `cannot finish: stopped`. After any other error, it shows an older solve.
+The first text is the summary. After it, the terminal lists each place that stopped the solve. It repeats the reason there, which we’ve shortened to `…`, and ends with the corners of the place and the setting to look at.
 
 </Step>
 <Step>
@@ -315,7 +309,7 @@ A truss needs no pier in the middle, so `in_water` is gone. Solve again after an
 The lamps are gone too, and they have to go first:
 
 1. If you’ve already built them, add `remove = yes` to `lamps` and solve. That can solve the bridge again too, so accept every result. Then plan, apply, and update your snapshot.
-2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with [`AE2342`](/docs/latest/reference/findings/ae2342/) and `Orphan solved file`.
+2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with [`AE2342`](/docs/latest/reference/findings/ae2342/).
 3. Change the bridge.
 
 That’s because a truss has a slot named `chord` and none named `parapet`, and the solve says so:
@@ -517,7 +511,7 @@ A solve stops before it does damage or builds something that can’t stand. [Its
 
 | What it says | What to change |
 | --- | --- |
-| AE3003 unknown_read at bridge.ae:1:8: over_the_tube cannot be lowered: unknown_read. | A name in its `crosses`, `carries`, or `fits` isn’t in your design. The terminal says this one itself, and there’s no summary. |
+| AE3003 unknown_read at bridge.ae:1:8: lake_bridge cannot be lowered: unknown_read: no extension element is named over_the_tube, so correct the name or declare it | A name in its `crosses`, `carries`, or `fits` isn’t in your design, or its `type` is misspelled. |
 | The bridge lake_bridge cannot be planned: outside_bounds. | Part of it would leave the box in `site.ae`. Check that the path is at the height of your ground, then make `bounds` bigger if you need to. |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
 | at station 4, the bridge leaves 4 blocks clear over water, which needs 6. Water at [74, 63, 58]. | Raise the path there, or lower `clear_over_water`. |
@@ -556,7 +550,7 @@ Some things need care:
 If you delete a bridge from your design, its blocks stay in the world, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
-2. Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` with your newest snapshot. Without the two hashes, it can say `nothing to solve` while the bridge still stands. Accept every result, then plan and apply. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
+2. Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` with your newest snapshot. Without the two hashes, it can’t tell what’s waiting, and solves nothing. Accept every result, then plan and apply. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
 3. Update your snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once more, and accept every result. Then run `ae plan --snapshot <snapshot-hash> --registry <registry-hash>`. Beside water, the plan can still line the banks. Apply it, and repeat this step until `ae plan` reports [`AE5007`](/docs/latest/reference/findings/ae5007/) and says that the bridge `wrote nothing`. That’s the result you want, and there’s nothing left to apply: `ae apply` would refuse that plan with `AE5002 empty`. Do this before you design something new in the same place.
 4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
 5. If it [met another structure](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) on the same road, solve, plan, and apply once more. The one that stays left room for its neighbor for as long as that was in your design. Until this plan, its end can be open.

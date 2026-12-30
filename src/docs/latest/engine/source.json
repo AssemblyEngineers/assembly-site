@@ -1,8 +1,8 @@
 {
   "repository": "AssemblyEngineers/assembly-engine",
-  "commit": "cd926dc6d9d1a46a0c917df1fd89ea7f62d38c41",
+  "commit": "e0b3f3b5a1e1332c0a0d584b29237f02367e4c78",
   "api": {
-    "authoring": "0.2.12",
-    "extension": "0.5.27"
+    "authoring": "0.2.19",
+    "extension": "0.5.28"
   }
 }
