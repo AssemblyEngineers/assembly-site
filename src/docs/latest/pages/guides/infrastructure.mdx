@@ -169,6 +169,8 @@ Each point of `path` is the middle of the deck, and its Y is the block you walk 
 
 `width` is 5, 7, or 9 with the kits that come with it. `in_water = yes` lets the piers stand in the lake. Without it, the solve stops and says so.
 
+Don’t stand a support under a waterfall. The solve doesn’t check for this, and once the support is built, the water can run off sideways onto dry ground. That water isn’t in the plan, and `ae rollback` leaves it there. Move the bridge, or [pick a type](#types-that-come-with-it) with a longer span.
+
 A bridge keeps 6 blocks clear above water and 4 above a road. This is a low footbridge, so `settings.ae` asks for 3. Settings go in a file of their own, not in `site.ae`.
 
 </Step>
