@@ -1,6 +1,6 @@
 ---
 title: Update to a new version
-description: Update Studio, ae, and the sync mod, solve your earthworks once more, and know what an older version can still open.
+description: Update Studio, ae, and the sync mod together, solve once more, and know when you can’t go back.
 summary: Update Studio, ae, and the sync mod
 section: guides
 group: Start here
@@ -18,11 +18,19 @@ import Files from '../../../../components/Files.astro';
 import Term from '../../../../components/Term.astro';
 import { installEngine } from '../../downloads';
 
-This page is about going from 0.5.1 to 0.5.2. Your designs stay as they are, and so does your world. If you use Earthworks, you solve once more at the end.
+This page is about going from 0.5.1 to 0.5.2. Your designs stay as they are, and so does your world.
+
+<Callout tone="careful" title="After your first rollback with 0.5.2, you can’t go back to 0.5.1.">
+  The old `ae` and Studio 0.5.1 then stop with [`AE6008`](/docs/latest/reference/findings/ae6008/) and tell you to restore the `receipts` folder. Don’t do that, and don’t delete a receipt. Your site is fine. Update to 0.5.2, and it opens again.
+</Callout>
+
+Update Studio, `ae`, and the sync mod together, before you apply or roll back anything again. Studio brings its own `ae`, so a new Studio with an old mod is a mix too. With the old mod, a rollback over running water can stop with [`AE6020`](/docs/latest/reference/findings/ae6020/).
+
+If you use extensions such as Earthworks, you solve once more at the end.
 
 ## Make a copy first
 
-Copy your site’s folder, or commit it to Git. The parts that matter are `ae.lock` and the `data` folder, because an older `ae` can’t read what the new one solves. The `receipts` folder belongs in the copy too.
+Copy your site’s folder and your world. To go back later, you need `ae.lock` and the `data` folder from the copy, because an older `ae` can’t read what the new one solves.
 
 ## Update the programs
 
@@ -40,13 +48,11 @@ Copy your site’s folder, or commit it to Git. The parts that matter are `ae.lo
 
 `ae info` shows whether the server has the new mod. It should say `mod: 0.5.2` and `protocol: 0.4.0`.
 
-The old mod still works with the new `ae`. But then a [rollback](/docs/latest/reference/commands/rollback/) can fail while water is running or draining.
-
 You can keep the block pack and the extensions that your site has. If you add the new block pack to a site, only `ae` 0.5.2 or newer can open it.
 
 ## Solve once more
 
-An earthwork that leaves out any of its optional settings is out of date after the update. That’s most of them. `ae plan` then stops with [`AE3005 stale`](/docs/latest/reference/findings/ae3005/). Solve them again with the snapshot and registry that you plan with:
+Most earthworks are out of date after the update, and some bridges and other solved elements are too. `ae plan` reports them with [`AE3005 stale`](/docs/latest/reference/findings/ae3005/). Solve them again with the snapshot and registry that you plan with:
 
 <Files>
 <File name="Terminal">
@@ -58,14 +64,10 @@ ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
 </File>
 </Files>
 
-Accept the results as usual. In the sites we tried, the ground came out block for block as before. Bridges, tunnels, and other structures didn’t need a new solve.
+Accept the results as usual, and plan again. In the sites we tried, nothing in the build changed.
 
 ## Go back to the old version
 
-Put back the `ae.lock` and `data` of your copy together with the old programs. Without them, the older `ae` calls the new results `AE3005 invalid`.
+This only works until your first rollback with 0.5.2. Before that, put back the `ae.lock` and `data` of your copy together with the old programs. Without them, the older `ae` calls the new results `AE3005 invalid`.
 
-<Callout tone="careful" title="One kind of rollback keeps you on 0.5.2.">
-  If you’ve rolled back a plan after its grass had turned to dirt, `ae` 0.5.1 and older stop with [`AE6008`](/docs/latest/reference/findings/ae6008/). Your site is fine, but it needs 0.5.2 or newer from then on.
-</Callout>
-
-Never put back an older `receipts` folder. It has no record of what you’ve applied since, so `ae` would no longer know what it built.
+Leave the `receipts` folder as it is. An older one has no record of what you’ve applied since, so `ae` would no longer know what it built.

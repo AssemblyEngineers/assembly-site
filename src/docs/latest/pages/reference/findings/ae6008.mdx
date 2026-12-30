@@ -21,15 +21,17 @@ import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-<Output text={"AE6008 inconsistent at receipts: The receipt store is invalid: receipts/r-000000000002: a cell's expect is not the write of its cell in the request of r-000000000001 (inconsistent)."} />
+<Output text={"AE6008 invalid_members at receipts: The receipt store is invalid: receipts/r-000000000004: request.json is not a transaction request (invalid_members)."} />
 
 The `receipts` folder records what `ae` has built. If a receipt doesn’t add up, `ae` can’t tell what’s yours, so it stops.
 
 ## How to fix it
 
-First run `ae --version`. Does the message say that `a cell's expect is not the write of its cell`, and is your version 0.5.1 or older?
+First run `ae --version`. Is it 0.5.1 or older, and has anyone rolled back a plan in this site with 0.5.2, in Studio or in the terminal?
 
-Then your site is probably fine. `ae` 0.5.2 can roll back a plan after its grass has turned to dirt. It writes down the dirt that it found, and older versions take that for a mistake. [Update `ae`](/docs/latest/guides/update/), and it reads the site again.
+Then your site is fine. `ae` 0.5.2 writes more into the receipt of a rollback, and older versions can’t read that. [Update `ae` and Studio](/docs/latest/guides/update/), and the site opens again. The older version’s own advice is to restore the `receipts` folder, which is wrong here.
+
+If grass had turned to dirt before the rollback, the message can also say `a cell's expect is not the write of its cell`.
 
 <Callout tone="careful" title="Don’t delete the receipt.">
   Don’t put back an older `receipts` folder either. The engine would forget what it has built since then.
