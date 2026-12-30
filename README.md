@@ -40,7 +40,7 @@ pnpm worker                         # Cloudflare's runtime, on this computer
 SITE_URL=http://127.0.0.1:8787 pnpm test
 ```
 
-`wrangler.jsonc` and `worker/` do for the public site what `nginx/default.conf` does for QA. When you change a header or an address in one, change the other, and run the tests on both.
+`wrangler.jsonc` and `worker/` do for the public site what `nginx/default.conf` does for QA. Only the script for Web Analytics differs. When you change a header or an address in one, change the other, and run the tests on both.
 
 ## Publish it
 
@@ -48,7 +48,7 @@ A push to `main` goes to QA. A push to `release` goes to assemblyengine.org: Clo
 
 `main` can hold pages about an extension that isn't released yet. They carry an `<Unreleased>` note. `release` has one commit that leaves those pages out, so find them with `grep -rl "<Unreleased" src/docs` before you publish.
 
-The security policy blocks scripts that Cloudflare adds. Keep Web Analytics, email obfuscation and Rocket Loader off for the zone.
+Cloudflare Web Analytics counts the visits to the public site. Cloudflare adds its script to the pages, and the security policy in `worker/headers.mjs` allows it. The tests load the script but send nothing, so they don't count as visits. The policy blocks the other scripts that Cloudflare can add, so keep email obfuscation and Rocket Loader off for the zone.
 
 ## Add a documentation page
 

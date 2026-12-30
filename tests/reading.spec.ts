@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './site';
 
 const firstPlan = '/docs/latest/guides/first-plan/';
 const violations = async (page: Page) =>
@@ -275,7 +275,8 @@ test('the foot of a page leads to an issue and to its source', async ({ page, re
     'href',
     'https://github.com/AssemblyEngineers/assembly-site/edit/main/src/docs/latest/pages/guides/first-plan.mdx',
   );
-  expect(new Set(requests).size).toBe(1);
+  // On the public site, Cloudflare adds the script for Web Analytics.
+  expect(new Set(requests.filter((origin) => origin !== 'https://static.cloudflareinsights.com')).size).toBe(1);
 
   // A page made from the engine's data has no file to edit.
   await page.goto('/docs/latest/reference/findings/ae8006/');
