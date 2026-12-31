@@ -389,6 +389,43 @@ Changing your own element changes its digest, so the result would be stale as so
 
 An edit can’t touch `site.ae` or the files of a library.
 
+### Add an element with a free name
+
+Somebody may already use the name you want for a new element. `firstUnused` takes the first one in your list that’s free (<Since version="0.2.13" />):
+
+<Files>
+<File name="Solver.java">
+
+```java
+Name name =
+    problem.firstUnused(List.of(new Name("roses_sprinkler"), new Name("roses_sprinkler_2")));
+
+var sprinklers =
+    new DesignLink(
+        problem.element(), "garden", new Name("sprinkler"), new Name("waters"), List.of());
+problem.requireUnlinked(sprinklers, List.of(name));
+```
+
+</File>
+</Files>
+
+`requireUnlinked` makes sure that you don’t add a second sprinkler to a bed that has one. Both are checked again when somebody accepts the result.
+
+If you change your own element, the questions on `problem` still see it as it was. `problem.proposed(edit)` answers them for the changed one. Return exactly the same edit in your solution.
+
+### Results that are checked again
+
+Some answers have to still be true at the moment somebody accepts the result. Studio 0.5.2 checks that before it changes anything. Older versions of Studio can’t read such a result.
+
+This applies when your solver uses one of these:
+
+- A question or condition with a `DesignLink`, such as `incoming` or `requireUnlinked`.
+- `firstUnused`, `requireUnused`, or `requireUnusedOrExact`.
+- `proposed`, `originalBlocks`, or `protectionsForNewElement`.
+- A `Read.OfDigest` that waits for another element’s solve.
+
+If you write a program that accepts results, use [`ae check-solve`](/docs/latest/reference/commands/check-solve/) for this.
+
 ### Protections
 
 A `GuardBox` can let more elements in than your own (<Since version="0.2.10" />). This one lets in every sprinkler that waters the bed:
@@ -422,3 +459,5 @@ Tell the people who use your extension about these two cases, because they have 
 - When somebody deletes or renames an element, its old name stays in the list, and everything stops with [AE2490](/docs/latest/reference/findings/ae2490/) until they take it out.
 
 Name the protection after your element. Any element in `allows` can have its solver move or remove the protection, so two solvers shouldn’t share one.
+
+`protections()` leaves out the boxes that let your element in. They can still keep out an element that you want to add. `protectionsForNewElement()` gives you all of them (<Since version="0.2.16" />).

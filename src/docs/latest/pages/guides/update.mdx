@@ -1,0 +1,73 @@
+---
+title: Update to a new version
+description: Update Studio, ae, and the sync mod together, solve once more, and know when you can’t go back.
+summary: Update Studio, ae, and the sync mod
+section: guides
+group: Start here
+order: 4
+facts:
+  - { label: From, value: 0.5.1 }
+  - { label: To, value: 0.5.2 }
+  - { label: Your designs, value: Stay as they are }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Term from '../../../../components/Term.astro';
+import { installEngine } from '../../downloads';
+
+This page is about going from 0.5.1 to 0.5.2. Your designs stay as they are, and so does your world.
+
+<Callout tone="careful" title="After your first rollback with 0.5.2, you can’t go back to 0.5.1.">
+  The old `ae` and Studio 0.5.1 then stop with [`AE6008`](/docs/latest/reference/findings/ae6008/) and tell you to restore the `receipts` folder. Don’t do that, and don’t delete a receipt. Your site is fine. Update to 0.5.2, and it opens again.
+</Callout>
+
+Update Studio, `ae`, and the sync mod together, before you apply or roll back anything again. Studio brings its own `ae`, so a new Studio with an old mod is a mix too. With the old mod, a rollback over running water can stop with [`AE6020`](/docs/latest/reference/findings/ae6020/).
+
+If you use extensions such as Earthworks, you solve once more at the end.
+
+## Make a copy first
+
+Copy your site’s folder and your world. To go back later, you need `ae.lock` and the `data` folder from the copy, because an older `ae` can’t read what the new one solves.
+
+## Update the programs
+
+1. Finish any <Term>apply</Term> that’s still running.
+2. Update Studio first. [Download the new version](/docs/latest/guides/install-studio/), and replace the app in Applications.
+3. Update `ae` with the command that installed it:
+
+<Files>
+<File name="Terminal">
+<CodeBlock lang="console" code={installEngine} />
+</File>
+</Files>
+
+4. Stop your server, put the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod) in its `mods` folder in place of the old one, and start it again.
+
+`ae info` shows whether the server has the new mod. It should say `mod: 0.5.2` and `protocol: 0.4.0`.
+
+You can keep the block pack and the extensions that your site has. If you add the new block pack to a site, only `ae` 0.5.2 or newer can open it.
+
+## Solve once more
+
+Most earthworks are out of date after the update, and some bridges and other solved elements are too. `ae plan` reports them with [`AE3005 stale`](/docs/latest/reference/findings/ae3005/). Solve them again with the snapshot and registry that you plan with:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+Accept the results as usual, and plan again. In the sites we tried, nothing in the build changed.
+
+## Go back to the old version
+
+This only works until your first rollback with 0.5.2. Before that, put back the `ae.lock` and `data` of your copy together with the old programs. Without them, the older `ae` calls the new results `AE3005 invalid`.
+
+Leave the `receipts` folder as it is. An older one has no record of what you’ve applied since, so `ae` would no longer know what it built.

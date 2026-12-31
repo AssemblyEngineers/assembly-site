@@ -41,6 +41,7 @@
       "ae component",
       "ae explain",
       "ae solve",
+      "ae check-solve",
       "ae lsp",
       "ae serve",
       "ae batch"
@@ -435,7 +436,7 @@
   {
     "arguments": [
       {
-        "description": "The apply receipt: r- and 12 digits. With --stage before it, every done stage of its plan on its server is rolled back, last first.",
+        "description": "The apply receipt: r- and 12 digits, alone or after receipts/ as ae apply prints it. With --stage before it, every done stage of its plan on its server is rolled back, last first.",
         "name": "<receipt>",
         "repeatable": false,
         "required": true
@@ -977,6 +978,37 @@
     "subcommands": [],
     "usage": [
       "ae solve <element> --component <id> --solver <name> | --stale [--snapshot <hash>] [--registry <hash>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Checks a guarded solve review from standard input.",
+    "name": "ae check-solve",
+    "options": [
+      {
+        "description": "The snapshot or manifest selected for the solve, by hash prefix.",
+        "name": "--snapshot",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "The registry dump selected for the solve, by hash prefix.",
+        "name": "--registry",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae check-solve [--snapshot <hash>] [--registry <hash>] [--help]"
     ]
   },
   {

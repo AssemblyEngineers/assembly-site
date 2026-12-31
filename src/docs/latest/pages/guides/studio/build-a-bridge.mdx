@@ -23,14 +23,14 @@ Studio can’t add an extension to a site by itself. That takes the `ae` command
 1. [Install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
 2. In your site’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-site). You only need the part before `site.ae`. The one for this page comes next.
 3. The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. Make the lake in a flat test world, and use the `site.ae` that’s there. On a site of your own, add `urban_infrastructure` to `uses` instead.
-4. Save `site.ae`, then close the site and open it again. Studio only loads an extension’s tools and solvers when a site opens.
+4. Save `site.ae`. If the site is open in Studio, the tools and **Solve** follow the new `uses` line without closing it.
 5. Choose **Fetch world…** from the **Server** menu, so that Studio knows about the lake.
 
-If **Solve** is gray later and says that the engine offers no solver, close the site and open it once more.
+If the tools don’t show up, or **Solve** says that the engine offers no solver, close the site and open it once more.
 
 You also need a design file to draw in. If the site only has `site.ae`, press **New file** in the Site pane first.
 
-When you open the site, Studio asks whether to load the module for Urban Infrastructure, and for Earthworks if it hasn’t before. Choose **Load module** for each. The new tools are at the left of the preview, below the Earthworks ones. Scroll the toolbar if you can’t see them.
+Studio asks whether to load the module for Urban Infrastructure, and for Earthworks if it hasn’t before. Choose **Load module** for each. The new tools are at the left of the preview, below the Earthworks ones. Scroll the toolbar if you can’t see them.
 
 <Steps>
 <Step>
@@ -111,7 +111,7 @@ When you like it, [make a plan](/docs/latest/guides/studio/plan-and-apply/).
 
 ## Add lamps
 
-Solve and accept the bridge first, because the lamps stand on its parapet. If you’ve applied it since, Studio [marks it as **Needs solve**](/docs/latest/guides/studio/plan-and-apply/#apply-it), so do it once more.
+Solve and accept the bridge first, because the lamps stand on its parapet. If you’ve applied it since, Studio [asks you to solve it once more](/docs/latest/guides/studio/plan-and-apply/#apply-it), so do that first.
 
 Open the file with your bridge first, because Studio adds the lamps to the file in front. Then choose **Fixtures**, but don’t click the bridge yet. A click places a point, and you’d be drawing a row of lamps on the ground. Tell Studio to pick an element instead:
 
@@ -184,7 +184,7 @@ If you’ve changed an element since its solve, the drawing is muted until you s
 
 **Solve stale**, near the bottom of the preview’s toolbar, solves everything that’s new or changed. Save your files first with ⌘S, or it won’t start.
 
-You accept or reject the results together. If **Accept** is gray, Review names a design file to close. Close its tab, and the next one if it names another. Then press **Accept**. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. Fix it, or solve the others one at a time.
+You accept or reject the results together. If **Accept** is gray, Review names a design file with unsaved changes. Save or discard them. Results that were made before you changed the design have to be solved again. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. When a block is in the way, the message gives its position, and **Show in view** outlines it. Fix it, or solve the others one at a time.
 
 ## The other tools
 

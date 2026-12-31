@@ -61,7 +61,7 @@ For a server that isn’t a sandbox, you also have to tick a box that says you u
 
 When it’s done, go and look at your build in the game.
 
-Studio can now mark a bridge or another solved element as **Needs solve**, and **Apply…** turns gray. Nothing went wrong. The world has changed, because your build is in it. Before you make the next plan, press **Solve stale** near the bottom of the preview’s toolbar, and accept the result. If **Accept** is gray, close the tab of the file that Review names. It can name another one after that.
+If your plan had a bridge or another solved element in it, Studio can now say `The build is in the world. Solve bridge_1 once more before the next plan.` Nothing went wrong. The world has changed, because your build is in it. When you’re ready for the next plan, press **Solve stale** near the bottom of the preview’s toolbar, and accept the result.
 
 </Step>
 <Step>
@@ -74,15 +74,11 @@ Open **History** in the **Plan** pane, choose the change, and press **Roll back�
 </Steps>
 
 <Callout title="The world changed since you started?">
-  A plan stops if the world isn’t how it was when you planned. Studio then says `expectation_failed`.
+  A plan stops if the world isn’t how it was when you planned. Studio then names the first block that differs, and **Show in view** outlines it.
 
   1. Choose **Fetch world…** from the **Server** menu.
-  2. If Studio says that an element needs a solve, press **Solve stale** near the bottom of the preview’s toolbar, and accept the result. If **Accept** is gray, close the tab of the file that Review names.
+  2. If Studio says that an element needs a solve, press **Solve stale** near the bottom of the preview’s toolbar, and accept the result.
   3. Make the plan again.
 
-  If the solve stops, there may be a block where your build goes. The message at the bottom of the window names the element that stopped. To find the block:
-
-  1. Select that element in the Site pane and press **Solve** at the top. If it’s waiting for another element, solve and accept that one first.
-  2. Open **Details**. It ends with the block’s position.
-  3. Take the block away in the game, then start again with **Fetch world…**.
+  If the solve stops, there may be a block where your build goes. The message gives its position and offers **Show in view** again. Take the block away in the game or change the design, then start again with **Fetch world…**.
 </Callout>

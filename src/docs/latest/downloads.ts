@@ -1,8 +1,8 @@
 /** The released files the install pages of this version link to. */
 import { github } from '../../data/site';
 
-const engine = '0.5.1';
-const studio = '0.5.1';
+const engine = '0.5.2';
+const studio = '0.5.2';
 
 const engineFiles = `${github}/assembly-engine/releases/download/ae-${engine}`;
 
