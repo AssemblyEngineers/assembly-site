@@ -14,6 +14,7 @@ facts:
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 Any `.ae` file in the assembly’s folder is part of the design. You don’t have to list the files anywhere. Folders inside it work too, such as `village/mill.ae`.
 
@@ -27,15 +28,7 @@ Here the doorway is in `walls.ae` because it cuts the wall. The roof starts one 
 
 Suppose you add a chimney that goes up through the roof, in a file called `chimney.ae`. It shares blocks with the roof and the walls, so you get an error for every element involved. This is one of them:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE3004 structure at files/chimney.ae:1:7: The element files.chimney and another element set one cell, and they conflict: structure.
-```
-
-</File>
-</Files>
+<Output text={"error[AE3004]: `files.chimney` and another element conflict because they both put a structure part in the same cell.\n --> files/chimney.ae:1:7\n  |\n1 | cells chimney {\n  |       ^\n  = help: …"} />
 
 Move the chimney into the file it cuts through. If it cuts through two, those two have to share a file as well.
 

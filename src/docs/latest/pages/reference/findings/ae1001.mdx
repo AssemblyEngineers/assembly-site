@@ -23,7 +23,7 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"AE1001 unexpected_end at floor.ae:5:1: Expected `}` to close `floor`."} />
+<Output text={"error[AE1001]: Expected `}` to close `floor`.\n --> cabin/floor.ae:5:1\n  |\n5 | \n  | ^\n --> cabin/floor.ae:1:13: This `{` is never closed.\n  |\n1 | cells floor {\n  |             -\n  = note: Open line 1\n  = note: Unclosed 1\n  = help: Add the missing `}` where `cells floor` should end. Only you know where that is, so no edit is offered."} />
 
 The numbers after the file name are the line and column where the engine got stuck: line 5, column 1. The mistake is there or a little before it. Until it’s fixed, no plan is made.
 

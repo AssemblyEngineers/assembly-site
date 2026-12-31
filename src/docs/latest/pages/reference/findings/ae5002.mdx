@@ -32,7 +32,7 @@ This clearing stops halfway up a tree.
 
 `ae plan` reports the treetop left in the air and still prints a `planned:` line, so it’s easy to miss that something is wrong.
 
-<Output text={"$ ae plan --assembly cabin --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at cabin/clearing.ae:1:7: The cells of cabin.clearing leave a component of blocks with no support.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2\n$ ae apply p-c64a2f538d70c5f2 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae-world/plans/p-c64a2f538d70c5f2: The plan p-c64a2f538d70c5f2 cannot be applied: blocking."} />
+<Output text={"$ ae plan --assembly cabin --snapshot <snapshot-hash> --registry <registry-hash>\nerror[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n…\nplanned: .ae-world/plans/p-c64a2f538d70c5f2\n$ ae apply p-c64a2f538d70c5f2 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae-world/plans/p-c64a2f538d70c5f2: The plan p-c64a2f538d70c5f2 cannot be applied: blocking."} />
 
 ## How to fix it
 

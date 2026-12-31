@@ -176,6 +176,20 @@ export const commandNotes: CommandNotes[] = [
     notes: ['Neighboring blocks that match are printed as one run along X.'],
   },
   {
+    name: 'ae world create',
+    description: 'Starts a world with one assembly in the current folder.',
+    summary: 'Start a world',
+    reads: 'The current folder',
+    writes: 'world.ae, the assembly’s assembly.ae, .ae-world/',
+    contacts: 'No',
+    example: 'ae world create first_plan --assembly platform --dimension minecraft:overworld --min 0,-64,0 --max 15,-45,15',
+    notes: [
+      'Run it in the folder that becomes the world. Other files, such as a README, can already be there, but not a world or a site.',
+      '`--min` and `--max` are opposite corners of the [bounds](/docs/latest/reference/language/assembly/), the box the assembly may build in.',
+      'To use an extension, add `uses` to [`world.ae`](/docs/latest/reference/language/world/) afterwards.',
+    ],
+  },
+  {
     name: 'ae world convert',
     description: 'Turns a site from ae 0.5 into a world.',
     summary: 'Turn a site into a world',
@@ -184,7 +198,7 @@ export const commandNotes: CommandNotes[] = [
     contacts: 'No',
     example: 'ae world convert --assembly teahouse --preview',
     notes: [
-      'Give it either `--preview` or `--confirm`. The preview prints the fingerprint that `--confirm` needs.',
+      'Give it either `--preview` or `--confirm`. The preview ends with the full `--confirm` command.',
       'No block changes. The guide to [turning a site into a world](/docs/latest/guides/convert-a-site/) goes through it step by step.',
     ],
   },

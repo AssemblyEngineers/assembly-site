@@ -23,9 +23,9 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 ## What you see
 
-<Output text={"AE2004 inverted_box at wall.ae:2:3: The value of box is not accepted: inverted_box."} />
+<Output text={"error[AE2004]: The box of `cells wall` is inverted on y (min -58, max -60). A box's `min` must be at or below its `max` on every axis.\n --> garden/wall.ae:2:3\n  |\n2 |   box = { min = [2, -58, 8] max = [13, -60, 8] }\n  |   ^\n  = note: Member box\n  = note: Expected type BOX\n  = note: Inverted axes y (min -58, max -60)\n  = help: Swap `min` and `max` on that axis if the corners are right but in the wrong order, or correct the number that is wrong."} />
 
-The message names the member, and the cause says what’s wrong with its value. Here, it’s the `box` on line 2.
+The message names the member and says what’s wrong with its value. Here, it’s the `box` on line 2.
 
 ## An example
 

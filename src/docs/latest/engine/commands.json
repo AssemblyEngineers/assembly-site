@@ -11,6 +11,12 @@
         "required": false
       },
       {
+        "description": "Write one line per finding for fmt, fix, plan or solve.",
+        "name": "--short",
+        "repeatable": false,
+        "required": false
+      },
+      {
         "description": "Print the version of ae, and run nothing. Not with --json.",
         "name": "--version",
         "repeatable": false,
@@ -49,7 +55,7 @@
       "ae world"
     ],
     "usage": [
-      "ae [--json] [--version] [--help] COMMAND"
+      "ae [--json] [--short] [--version] [--help] COMMAND"
     ]
   },
   {
@@ -1172,7 +1178,7 @@
   },
   {
     "arguments": [],
-    "description": "Inspect the selected world or settle unfinished work.",
+    "description": "Create or inspect a world, convert a site or settle pending work.",
     "name": "ae world",
     "options": [
       {
@@ -1183,6 +1189,7 @@
       }
     ],
     "subcommands": [
+      "ae world create",
       "ae world inspect",
       "ae world settle",
       "ae world convert",
@@ -1191,6 +1198,64 @@
     ],
     "usage": [
       "ae world [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "World name.",
+        "name": "<world>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Create a world in the current directory.",
+    "name": "ae world create",
+    "options": [
+      {
+        "description": "Assembly name.",
+        "name": "--assembly",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "Dimension resource ID.",
+        "name": "--dimension",
+        "repeatable": false,
+        "required": true,
+        "value": "<id>"
+      },
+      {
+        "description": "The lowest corner of the box, in cells.",
+        "name": "--min",
+        "repeatable": false,
+        "required": true,
+        "value": "<x,y,z>"
+      },
+      {
+        "description": "The highest corner of the box, in cells.",
+        "name": "--max",
+        "repeatable": false,
+        "required": true,
+        "value": "<x,y,z>"
+      },
+      {
+        "description": "Write one canonical JSON object.",
+        "name": "--json",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae world create <world> --assembly <name> --dimension <id> --min <x,y,z> --max <x,y,z> [--json] [--help]"
     ]
   },
   {

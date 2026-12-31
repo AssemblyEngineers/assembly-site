@@ -151,7 +151,23 @@ It lands in `build/libs/paths.jar`.
 
 ## Try it in a world
 
-Make a small world for testing, in a folder called `test_world` beside `paths`. It needs these two files. `uses` names your extension:
+Make a small world for testing, in a folder called `test_world` beside `paths`. Start the world from inside that folder:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir test_world
+cd test_world
+ae world create test_world --assembly yard \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 15,-45,15
+```
+
+</File>
+</Files>
+
+This makes `world.ae` and `yard/assembly.ae`. Open `world.ae` and add `uses`, which names your extension:
 
 <Files>
 <File name="world.ae">
@@ -162,31 +178,6 @@ world test_world {
   language = 1
   uses = ["paths"]
 }
-```
-
-</File>
-<File name="yard/assembly.ae">
-
-```ae
-assembly yard {
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
-}
-```
-
-</File>
-</Files>
-
-{/* ASS-907: replace with the command that starts a world */}
-
-It also needs `.ae-world/format.json`. Make that one in the terminal, from the `test_world` folder. Many editors end a file with a line break, and `ae` refuses this one if it has any.
-
-<Files>
-<File name="Terminal">
-
-```console
-mkdir -p .ae-world
-printf '{"features":[],"format":2,"world":"test_world"}' > .ae-world/format.json
 ```
 
 </File>

@@ -16,6 +16,7 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 A `cells` block fills a box with one kind of block. Walls, floors, windows, and doors are all `cells`.
 
@@ -44,15 +45,7 @@ Fill with `"minecraft:air"` to leave a hole. Write it after the wall.
 
 This plan comes with a warning:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE5007 nothing_written at wall.ae:6:7: opening wrote nothing: nothing_written.
-```
-
-</File>
-</Files>
+<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^\n  = help: Nothing needs fixing when the element is meant to stay as it is. …"} />
 
 There was already air where the opening goes, so `opening` had nothing to change. It still kept the wall out. The warning doesn’t stop you from applying the plan. For a door or a window you don’t need air at all, since the door takes its blocks from the wall.
 

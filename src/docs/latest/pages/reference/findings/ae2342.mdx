@@ -19,25 +19,13 @@ import Files from '../../../../../components/Files.astro';
 import Table from '../../../../../components/Table.astro';
 import Cause from '../../../../../components/reference/Cause.astro';
 import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
 Here a bridge named `lake_bridge` was deleted from the design, and its two files are still in `data/solved`:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE2342 not_accepted at world.ae: Nothing declares the solved file
-crossing/data/solved/lake_bridge.formation. If its element may already be
-built, put the declaration back before you delete anything.
-AE2342 not_accepted at world.ae: Nothing declares the solved file
-crossing/data/solved/lake_bridge.solved. If its element may already be
-built, put the declaration back before you delete anything.
-```
-
-</File>
-</Files>
+<Output text={"error[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.formation. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae\n  = help: Put the declaration and its files back. …\nerror[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.solved. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae\n  = help: Put the declaration and its files back. …"} />
 
 There’s no plan until every file in `data/solved` belongs to an element again.
 

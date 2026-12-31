@@ -14,6 +14,7 @@ facts:
 import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
@@ -272,15 +273,7 @@ The bridge returns a `Span`: these blocks don’t stand by themselves. The pier 
 
 Without the east pier, you get this:
 
-<Files>
-<File name="Output">
-
-```text
-AE4173 uncarried at yard/river.ae:1:8: No element carries this span of yard.crossing: the deck needs a pier every 8 blocks
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE4173]: No element carries this span of yard.crossing: the deck needs a pier every 8 blocks\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: Add an element that carries the span, or change one so it carries this element over the whole of it: the cells of the finding are the ones nothing carries. …"} />
 
 This is about the design, not about what stands on the server. An old pier that’s no longer in the design doesn’t count, even while its blocks are still standing.
 
@@ -288,15 +281,7 @@ This is about the design, not about what stands on the server. An old pier that�
 
 A rule looks at the finished build, just before the plan is written. It sees your element and the blocks around it, and returns a list of problems. `Headroom` wants two blocks of air above the deck. If someone builds a beam there, the plan stops:
 
-<Files>
-<File name="Output">
-
-```text
-AE4360 failed at yard/river.ae:1:8: bridges/headroom: nobody can walk here, leave 2 blocks of air
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE4360]: bridges/headroom: nobody can walk here, leave 2 blocks of air\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: Change the design as the rule's text says, or change the element so the rule passes. The text is the component's own, and the message begins with the component's id and the rule's name, so the component's documentation says what the rule checks."} />
 
 - Use `PositionedRule` to name the blocks as well. Plain `Rule` only returns text.
 - The number in `RuleDeclaration` is how far from its own blocks a rule may look, from 1 to 16. A rule that looks further ends the plan with an error.
@@ -319,15 +304,7 @@ registry.finishedRule(
 
 The code is a `Rule` or a `PositionedRule`, as before. If someone builds a roof six blocks above the deck, `ae plan` prints this:
 
-<Files>
-<File name="Output">
-
-```text
-AE4361 failed at yard/river.ae:1:8: bridges/open_sky: the deck needs open sky, 20 blocks up
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE4361]: bridges/open_sky: the deck needs open sky, 20 blocks up\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: Change the design as the rule's text says. For unknown content, fetch a snapshot covering every cell the rule reads."} />
 
 The plan can’t be applied then. But the rule doesn’t stop a solve, because a solve may be what clears the space, such as an earthwork that digs a hill away.
 

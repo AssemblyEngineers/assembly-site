@@ -189,7 +189,7 @@ DesignEdit bridge =
 `written` is a small method of your own that writes a position the way a design file does, such as `[72, 67, 60]`. `Kind` also has `WALL`, `TUNNEL`, `LOCK`, and `FIXTURES`.
 
 - Give the ends as positions. Stations are counted from the start of the road, so they shift when someone moves it.
-- The bridge is only written down, not solved. The next `ae solve --stale` does that.
+- The bridge is only written down, not solved. The next `ae solve --assembly crossing --stale` does that.
 - You can’t change it later. If the design has an element of that name and kind, the engine leaves it as it is.
 
 To find out first whether a type of bridge fits the ground, ask `TypeSupports` and `Supports`. They answer where its supports can stand, or why they can’t.

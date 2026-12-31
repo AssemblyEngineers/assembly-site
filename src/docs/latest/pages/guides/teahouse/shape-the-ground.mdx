@@ -18,6 +18,7 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 This slope climbs six blocks from one side of the teahouse to the other. Put the building down as it is, and half of it is buried. [Earthworks](/extensions/earthworks/) can cut a level pad into the hill first and blend the edges into the slope.
 
@@ -32,22 +33,23 @@ This slope climbs six blocks from one side of the teahouse to the other. Put the
 
 ## Read the slope
 
-Start a new world called `hillside`, and add its folder to `sites` in `servers.json`, the same way as [on the shore](/docs/latest/guides/teahouse/on-the-shore/#set-the-bounds):
+Start a new world called `hillside`, and add its folder to `sites` in `servers.json`, the same way as [on the shore](/docs/latest/guides/teahouse/on-the-shore/#set-the-bounds). Leave at least ten blocks of room around the building, because the ground around it changes too. Our bounds need three chunks by four:
 
-{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p ~/assembly/hillside/.ae-world ~/assembly/hillside/teahouse
+mkdir ~/assembly/hillside
 cd ~/assembly/hillside
-printf '{"features":[],"format":2,"world":"hillside"}' > .ae-world/format.json
+ae world create hillside --assembly teahouse \
+  --dimension minecraft:overworld \
+  --min 144,50,70 --max 191,100,116
 ```
 
 </File>
 </Files>
 
-Leave at least ten blocks of room around the building, because the ground around it changes too. Our bounds need three chunks by four:
+Then add `uses` to `world.ae`:
 
 <Files>
 <File name="world.ae">
@@ -57,16 +59,6 @@ world hillside {
   format = 2
   language = 1
   uses = ["earthworks"]
-}
-```
-
-</File>
-<File name="teahouse/assembly.ae">
-
-```ae
-assembly teahouse {
-  dimension = "minecraft:overworld"
-  bounds = { min = [144, 50, 70] max = [191, 100, 116] }
 }
 ```
 
@@ -189,7 +181,8 @@ Ours didn’t work the first time. The answer starts with one long line of JSON,
 <File name="Answer">
 
 ```text
-AE8026 stopped: The solve for teahouse.ground cannot finish: stopped.
+error[AE8026]: The solve for teahouse.ground cannot finish: the solver stopped.
+  = help: Read the report and correct the inputs or the solver.
 stopped: teahouse.ground, job <job>, result in .ae-world/jobs/<job>/result.json
   Pad 1's level of 70 is below what Area 1's slopes can reach (lowest 74).
   At X 178, Z 105 the ground must be at least Y 75 to meet Area 1 but no
@@ -248,16 +241,7 @@ You can also do the whole thing in Studio. Select `ground` in the **World** pane
 
 The `teahouse` folder now has a `data` folder with the accepted ground in it. Keep it with your design files. If you change `ground.ae` later, the saved ground no longer matches, and `ae plan` tells you to solve again:
 
-<Files>
-<File name="Answer">
-
-```text
-AE3005 stale at teahouse/ground.ae:2:11: The solved data for teahouse.ground is stale.
-Planning is waiting for a solve.
-```
-
-</File>
-</Files>
+<Output name="Answer" text={"pending[AE3005]: The solved data for teahouse.ground is stale.\n --> teahouse/ground.ae:2:11\n  |\n2 | earthwork ground {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 </Step>
 <Step>

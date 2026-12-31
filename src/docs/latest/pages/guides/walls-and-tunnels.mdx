@@ -84,7 +84,7 @@ You can build both in one plan if the road is level with the ground, as it is he
 
 <PlanViewer name="infra-dam" alt="A wide stone dam across a grassy valley. Behind it a lake fills the valley, and in front the valley is dry." open="dam.ae" />
 
-`ae solve --stale` does the wall first and the lake after it. Accept them together.
+`ae solve --assembly crossing --stale` does the wall first and the lake after it. Accept them together.
 
 Put the water on the left of a dam’s path and on the right of a quay’s. A quay needs ground behind it:
 
@@ -324,7 +324,7 @@ The floor is 11 blocks below the road here, which is as close as it gets with a 
 
 If the road stands on a bank of its own, build it first, with an earthwork that lists only the road. Add the tunnel after that. A bored tunnel works there too, where the ground is deep enough: the earthwork keeps its soil out of the passage.
 
-`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This design has an element of Earthworks itself, so `uses` names it too.
+`ae solve --assembly crossing --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This design has an element of Earthworks itself, so `uses` names it too.
 
 ## When a solve stops
 

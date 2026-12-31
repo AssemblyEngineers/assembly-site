@@ -19,6 +19,7 @@ import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
+import Output from '../../../../components/reference/Output.astro';
 
 You’ve found the spot for a cabin, and it’s on a slope. You could write a box for every layer of dirt. With Earthworks you write “flat at Y 69 here, and don’t touch the trees over there,” and it works out the ground in between.
 
@@ -237,31 +238,13 @@ The ground and the cabin are now in one plan. Before you apply it, read [what ha
 
 If you skip the solve, there’s no plan. A new earthwork holds up the whole assembly until you’ve solved and accepted it:
 
-<Files>
-<File name="Output">
-
-```text
-AE3005 absent at grounds/ground.ae:1:11: The solved data for grounds.hillside is absent.
-Planning is waiting for a solve.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is absent.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 The same happens if you change the earthwork after accepting, until you solve again:
 
-<Files>
-<File name="Output">
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
-```text
-AE3005 stale at grounds/ground.ae:1:11: The solved data for grounds.hillside is stale.
-Planning is waiting for a solve.
-```
-
-</File>
-</Files>
-
-`ae solve --stale` solves everything that’s waiting, new or changed. Under each one it prints the summary, or [the reason if it stops](/docs/latest/guides/infrastructure/#read-the-result). Pass it the same `--snapshot` and `--registry`, or it can’t tell what’s waiting. You still accept each result yourself.
+`ae solve --assembly grounds --stale` solves everything that’s waiting, new or changed. Under each one it prints the summary, or [the reason if it stops](/docs/latest/guides/infrastructure/#read-the-result). Pass it the same `--snapshot` and `--registry`, or it can’t tell what’s waiting. You still accept each result yourself.
 
 You can solve while something would float or fall, such as a treetop left over from a clearing. Fix it before you apply: `ae plan` keeps reporting it until it’s gone.
 
@@ -334,16 +317,7 @@ Earthworks clears plants where the ground moves and replants to match what’s n
 
 Get the ground right before you apply. You can solve it as often as you like until then, and also afterwards while nothing stands on it. Once something does, `ae plan` can stop, even if you haven’t changed anything:
 
-<Files>
-<File name="Output">
-
-```text
-AE3005 stale at grounds/ground.ae:1:11: The solved data for grounds.hillside is stale.
-Planning is waiting for a solve.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 Run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`. What it does with your building depends on your version of Earthworks.
 

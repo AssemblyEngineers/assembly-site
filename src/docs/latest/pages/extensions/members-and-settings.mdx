@@ -15,6 +15,7 @@ import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
@@ -198,15 +199,7 @@ Seen from above. The first row uses the default spacing of 2, and the second set
 
 If a builder picks a wood you didn’t list, they get a finding with the exact place, and your lowerer never runs:
 
-<Files>
-<File name="Output">
-
-```text
-AE2500 unsupported_choice at garden.ae:2:10: The value of wood is not one of its choices: unsupported_choice.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
 
 ## Types
 
@@ -323,16 +316,7 @@ final class Walkable implements Lowerer {
 
 If the deck is two blocks wide, the plan stops there:
 
-<Files>
-<File name="Output">
-
-```text
-AE3003 refused at yard/river.ae:15:10: yard.check cannot be lowered:
-refused: the deck has to be at least 3 blocks wide
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
 
 The list has to be empty. If the lowerer returns a form, the engine refuses it.
 
@@ -396,14 +380,6 @@ Member.records(
 
 If the rail ends at a post that isn’t there, the builder gets [AE2520](/docs/latest/reference/findings/ae2520/):
 
-<Files>
-<File name="Output">
-
-```text
-AE2520 undefined_name at fence.ae:3:28: The name c cannot be used in this element: undefined_name.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: Define each name once in the element that uses it, and spell each use as its definition does. Go to a member's hover in the editor to see which names it takes."} />
 
 These names belong to one element. Two fences can both have a post called `a`.

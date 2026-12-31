@@ -233,7 +233,7 @@ This street climbs seven blocks and turns on the way. The [earthwork](/docs/late
 
 <PlanViewer name="road-climb" alt="A street with sidewalks and a dashed white line climbs from a lawn and curves up into a grassy hillside, which is cut back in steps beside it." open="roads.ae" />
 
-A road only builds itself. List it in the `fits` of an earthwork, and the earthwork shapes the ground on both sides to match. `ae solve --stale` does the road first and the ground after it.
+A road only builds itself. List it in the `fits` of an earthwork, and the earthwork shapes the ground on both sides to match. `ae solve --assembly streets --stale` does the road first and the ground after it.
 
 Write the earthwork before you solve. Without one, a road stops as soon as it cuts into a hill. A raised road is left hanging in the air, and your plan warns about that with [`AE4091`](/docs/latest/reference/findings/ae4091/).
 
@@ -292,7 +292,7 @@ Draw the road straight across, and add a [bridge](/docs/latest/guides/infrastruc
 
 <PlanViewer name="road-bridge" alt="A street with sidewalks and a dashed white line runs from a lawn onto a low bridge, crosses a blue lake between railings, and comes down on the far bank." open="bridge.ae" />
 
-The road brings the lanes, the sidewalks, and the railings. The bridge brings what holds them up. It needs no `path` or `width`, because it follows the road, also when you move it or change its width. `ae solve --stale` does the road first. If a change stops at the bridge, [take the bridge out for it](#change-a-road-on-a-bridge).
+The road brings the lanes, the sidewalks, and the railings. The bridge brings what holds them up. It needs no `path` or `width`, because it follows the road, also when you move it or change its width. `ae solve --assembly streets --stale` does the road first. If a change stops at the bridge, [take the bridge out for it](#change-a-road-on-a-bridge).
 
 You don’t have to say where the bridge starts. The road’s summary does:
 
@@ -435,7 +435,7 @@ If something’s wrong, it stops and saves nothing. These are all real:
 
 </Table>
 
-One road that stops ends the whole `ae solve --stale`. The message names it. To carry on with another road while you fix that one, solve it by name:
+One road that stops ends the whole `ae solve --assembly streets --stale`. The message names it. To carry on with another road while you fix that one, solve it by name:
 
 <Files>
 <File name="Terminal">

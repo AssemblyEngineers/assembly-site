@@ -18,6 +18,7 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 This is what you’re going to build. Turn it around, then open `teahouse.ae` to see that it’s made of the same kind of box as your platform. There are just more of them.
 
@@ -30,16 +31,17 @@ If you haven’t done [Your first plan](/docs/latest/guides/first-plan/) yet, st
 
 ## Start a new world
 
-Make a <Term>world</Term> called `riverside` beside `first_plan`, with a folder for an <Term>assembly</Term> called `teahouse`. The last line saves a small file that tells `ae` how the world is stored:
+Make a <Term>world</Term> called `riverside` beside `first_plan`, with an <Term>assembly</Term> called `teahouse` in it. The teahouse needs more room than the platform did, so these bounds are 32 blocks wide and 32 deep, which is two chunks each way:
 
-{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p ~/assembly/riverside/.ae-world ~/assembly/riverside/teahouse
+mkdir ~/assembly/riverside
 cd ~/assembly/riverside
-printf '{"features":[],"format":2,"world":"riverside"}' > .ae-world/format.json
+ae world create riverside --assembly teahouse \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 31,-40,31
 ```
 
 </File>
@@ -52,31 +54,6 @@ Then add the world’s full path to `sites` in `servers.json`, after the first o
 
 ```json
 "sites": ["/Users/you/assembly/first_plan", "/Users/you/assembly/riverside"],
-```
-
-</File>
-</Files>
-
-The teahouse needs more room than the platform did. These bounds are 32 blocks wide and 32 deep, which is two chunks each way:
-
-<Files>
-<File name="world.ae">
-
-```ae
-world riverside {
-  format = 2
-  language = 1
-}
-```
-
-</File>
-<File name="teahouse/assembly.ae">
-
-```ae
-assembly teahouse {
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [31, -40, 31] }
-}
 ```
 
 </File>
@@ -215,18 +192,9 @@ ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash
 
 </File>
 </Files>
-<Files>
-<File name="Answer">
+<Output name="Answer" text={"warning[AE4091]: The cells of teahouse.upper_eaves leave a component of blocks in the air.\n --> teahouse/teahouse.ae:176:7\n    |\n176 | cells upper_eaves {\n    |       ^\n  = help: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.\nplanned: .ae-world/plans/p-456f52aa36ee4956"} />
 
-```text
-AE4091 built_in_air at teahouse/teahouse.ae:176:7: The cells of teahouse.upper_eaves leave a component of blocks in the air.
-planned: .ae-world/plans/p-1401ddd04cad4dfd
-```
-
-</File>
-</Files>
-
-The first line is a <Term>finding</Term>. Read it from left to right: a code, a short name for the problem, where to look, and what’s wrong. Line 176 of `teahouse.ae` is where `upper_eaves` starts. The upper roof doesn’t touch anything.
+This is a <Term>finding</Term>. The first line has its code and what’s wrong. Below that come the place to look, the line from your file, and some help. Line 176 of `teahouse.ae` is where `upper_eaves` starts. The upper roof doesn’t touch anything.
 
 This one is a warning. Some builds are meant to float, so `ae` would let you apply the plan, and you’d get a roof that hangs in the air. Don’t apply it yet.
 

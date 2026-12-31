@@ -142,36 +142,23 @@ mkdir -p ~/assembly/first_plan
 
 ## Test the connection
 
-If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). `ae` only works inside a world, so start one in the empty folder. It gets an <Term>assembly</Term> called `platform`, which is what you build in your first plan:
+If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). `ae` only works inside a world, so start one in the empty folder. It gets an <Term>assembly</Term> called `platform`, which is what you build in your first plan. `--min` and `--max` are opposite corners of the box it may build in:
 
-{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
 cd ~/assembly/first_plan
-mkdir .ae-world platform
-printf '{"features":[],"format":2,"world":"first_plan"}' > .ae-world/format.json
+ae world create first_plan --assembly platform \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 15,-45,15
 ```
 
 </File>
-<File name="world.ae">
+<File name="Answer">
 
-```ae
-world first_plan {
-  format = 2
-  language = 1
-}
-```
-
-</File>
-<File name="platform/assembly.ae">
-
-```ae
-assembly platform {
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
-}
+```text
+Created world first_plan. Put designs in platform/, then run ae plan --assembly platform --snapshot <hash> --registry <hash>.
 ```
 
 </File>

@@ -257,15 +257,15 @@ With `--json`, the engine prints one JSON object per line. The last line has the
       "path": "market/stall.ae"
     }
   ],
-  "path": ".ae-world/plans/p-a6c6c9dca5fbcb0e",
-  "plan_id": "p-a6c6c9dca5fbcb0e"
+  "path": ".ae-world/plans/p-295c1790207c29a0",
+  "plan_id": "p-295c1790207c29a0"
 }
 ```
 
 </File>
 </Files>
 
-Each finding names the file, the line, and the element. The second one lists the block that floats.
+Each finding names the file, the line, and the element. The second one lists the block that floats. Each one also has an `explanation` with the notes and the help that `ae` prints in a terminal. We left it out here.
 
 Look at what else is there: a plan id. The engine saved a plan, and the command’s exit status was 0. The plan still can’t be applied, because the first finding is an error. The second is a warning. It wouldn’t stop you, and you’d have a lantern hanging from nothing. That’s why the instructions tell the agent to read `findings`.
 

@@ -14,6 +14,7 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 A <Term>protection</Term> is a box your assembly won’t build in. Use it around an old build, a farm, or anything else you’d hate to overwrite by accident.
 
@@ -27,15 +28,7 @@ The box covers the well from the bottom of the world to a few blocks above groun
 
 If any other element reaches into the box, the plan stops you. This is what you see when `paving_west` is one block too wide:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE5001 protected at protect/courtyard.ae:22:7: The cells of protect.paving_west cannot be planned: protected.
-```
-
-</File>
-</Files>
+<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^\n  = help: …"} />
 
 The whole element is held back, and the plan can’t be applied until you change it.
 

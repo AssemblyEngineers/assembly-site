@@ -18,6 +18,7 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 The same teahouse looks different beside water. On this page, you’ll move it to a lakeshore, then add a jetty and a gate that stands in the lake.
 
@@ -52,45 +53,23 @@ Stand at the northwest corner of your patch, press F3, and write down the number
 
 ## Set the bounds
 
-Start another world, called `lakeside`, and add its folder to `sites` in `servers.json`:
+Start another world, called `lakeside`. For its bounds, take in the building, the jetty, and some room around them. Go low enough for the bed of the lake and high enough for the roof:
 
-{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p ~/assembly/lakeside/.ae-world ~/assembly/lakeside/teahouse
+mkdir ~/assembly/lakeside
 cd ~/assembly/lakeside
-printf '{"features":[],"format":2,"world":"lakeside"}' > .ae-world/format.json
+ae world create lakeside --assembly teahouse \
+  --dimension minecraft:overworld \
+  --min 84,50,78 --max 112,90,130
 ```
 
 </File>
 </Files>
 
-For the bounds, take in the building, the jetty, and some room around them. Go low enough for the bed of the lake and high enough for the roof.
-
-<Files>
-<File name="world.ae">
-
-```ae
-world lakeside {
-  format = 2
-  language = 1
-}
-```
-
-</File>
-<File name="teahouse/assembly.ae">
-
-```ae
-assembly teahouse {
-  dimension = "minecraft:overworld"
-  bounds = { min = [84, 50, 78] max = [112, 90, 130] }
-}
-```
-
-</File>
-</Files>
+Add the new folder to `sites` in `servers.json`.
 
 To fetch the ground, you need chunk numbers instead of block numbers. Divide x and z by 16 and round down, also when they’re negative. Our bounds go from x = 84 to 112, which is chunk 5 to 7, and from z = 78 to 130, which is chunk 4 to 8. That makes three chunks by five, starting at 5, 4:
 
@@ -216,16 +195,7 @@ ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash
 
 </File>
 </Files>
-<Files>
-<File name="Answer">
-
-```text
-AE5004 unwritten_dependent at teahouse/teahouse.ae:2:7: The cells of teahouse.terrace_edge change the support of a block the plan does not write.
-planned: .ae-world/plans/p-0733ca323f2cd6f8
-```
-
-</File>
-</Files>
+<Output name="Answer" text={"error[AE5004]: The cells of teahouse.terrace_edge change the support of a block the plan does not write.\n --> teahouse/teahouse.ae:2:7\n  |\n2 | cells terrace_edge {\n  |       ^\n  = help: …\nplanned: .ae-world/plans/p-6f159ab623e67296"} />
 
 There’s a plant by the terrace that would lose its footing, and the plan doesn’t say what should happen to it. Say so, with a box of air at the very top of `teahouse.ae`:
 
@@ -335,7 +305,7 @@ So fetch the snapshot again first, then plan with the new hash:
 ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
   --cx 5 --cz 4 --count-x 3 --count-z 5
-ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
+ae --short plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -345,16 +315,16 @@ ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash
 
 ```text
 …
-AE5007 nothing_written at teahouse/teahouse.ae:295:7: teahouse.lantern_east wrote nothing: nothing_written.
-AE5007 nothing_written at teahouse/teahouse.ae:302:7: teahouse.shrub_west wrote nothing: nothing_written.
-AE5007 nothing_written at teahouse/teahouse.ae:308:7: teahouse.shrub_east wrote nothing: nothing_written.
+warning[AE5007] at teahouse/teahouse.ae:295:7: teahouse.lantern_east wrote nothing: all the cells are already in place.
+warning[AE5007] at teahouse/teahouse.ae:302:7: teahouse.shrub_west wrote nothing: all the cells are already in place.
+warning[AE5007] at teahouse/teahouse.ae:308:7: teahouse.shrub_east wrote nothing: all the cells are already in place.
 planned: .ae-world/plans/p-5a2dafda67a94f00
 ```
 
 </File>
 </Files>
 
-This prints 73 lines like these, so we left most of them out. They’re warnings, and here they’re good news. Each one names an element that’s already standing the way you designed it. The first plan changed 1,770 blocks. This one changes 76, and all of them belong to the gate.
+`--short` puts each finding on one line. There are 73 of them, so we left most out. They’re warnings, and here they’re good news. Each one names an element that’s already standing the way you designed it. The first plan changed 1,770 blocks. This one changes 76, and all of them belong to the gate.
 
 It’s the same when you edit something. We swapped the gate’s mangrove for crimson, fetched, and planned again, and the plan had 38 blocks in it.
 

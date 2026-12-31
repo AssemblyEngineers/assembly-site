@@ -15,6 +15,7 @@ import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
 import Since from '../../../../components/Since.astro';
 
 Roads, walls, and hedges are the same shape repeated along a route. You describe that shape once, as seen looking along the route, and a `Sweep` does the rest.
@@ -204,15 +205,7 @@ With any radius above 0, the engine walks the route so that each block shares a 
 
 A walked route has to be level, and each curve needs enough room. If not, the builder gets this:
 
-<Files>
-<File name="Output">
-
-```text
-AE3003 unfit_path at yard/garden.ae:1:6: yard.lane cannot be lowered: unfit_path.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE3003]: yard.lane cannot be lowered: unfit path.\n --> yard/garden.ae:1:6\n  |\n1 | walk lane {\n  |      ^\n  = note: Element yard.lane\n  = note: Kind walk\n  = note: Component walks\n  = help: …"} />
 
 That doesn’t say much, so check the route yourself and refuse it with a better message. `Path` is the same code the engine uses. `fitsAt` tells you whether a strip fits, and `cells` gives you its blocks.
 

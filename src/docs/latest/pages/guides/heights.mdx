@@ -67,7 +67,7 @@ With halves, 1.25 is right between 1 and 1.5, so it goes up. And you always get 
 A role in a kit names one whole block. List its lower pieces under `surfaces`, by the same name, and say how high each one is:
 
 <Files>
-<File name="data/kits/halves.aekit">
+<File name="teahouse/data/kits/halves.aekit">
 
 ```ae
 kit halves {
@@ -83,7 +83,7 @@ kit halves {
 ```
 
 </File>
-<File name="data/kits/eighths.aekit">
+<File name="teahouse/data/kits/eighths.aekit">
 
 ```ae
 kit eighths {
@@ -114,7 +114,7 @@ A kit with `surfaces` needs `version = 2`. Leave the whole block out of the list
 Blocks from a mod work the same way, and the extension doesn’t have to know about them. Say your server has a mod called `masonry`, with a stone layer that comes in eighths:
 
 <Files>
-<File name="data/kits/masonry.aekit">
+<File name="teahouse/data/kits/masonry.aekit">
 
 ```ae
 kit masonry {
@@ -145,10 +145,10 @@ The mod is made up. To do this with a real one:
 [`ae kit heights`](/docs/latest/reference/commands/kit-heights/) lists the heights of a kit. With `--role` and `--height`, it also shows what one height becomes:
 
 ```sh
-ae kit heights data/kits/halves.aekit --registry <registry-hash> --role floor --height 1.4
+ae kit heights teahouse/data/kits/halves.aekit --registry <registry-hash> --role floor --height 1.4
 ```
 
-<Output text={['data/kits/halves.aekit', 'floor minecraft:stone', '  floor 1/2 minecraft:stone_slab{type=bottom} declared', '  floor 1/1 minecraft:stone declared', 'floor requested 7/5 actual 3/2 difference +1/10', '  minecraft:stone', '  minecraft:stone_slab{type=bottom}'].join('\n')} />
+<Output text={['teahouse/data/kits/halves.aekit', 'floor minecraft:stone', '  floor 1/2 minecraft:stone_slab{type=bottom} declared', '  floor 1/1 minecraft:stone declared', 'floor requested 7/5 actual 3/2 difference +1/10', '  minecraft:stone', '  minecraft:stone_slab{type=bottom}'].join('\n')} />
 
 The floor comes out a tenth of a block higher than you asked. The last lines are the blocks, from the bottom up. If a block isn’t on your server, the command says so with [`AE2601`](/docs/latest/reference/findings/ae2601/). Without `--registry`, it only shows what the file says, marked `unverified`.
 

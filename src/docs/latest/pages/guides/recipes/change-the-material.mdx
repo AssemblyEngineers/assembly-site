@@ -13,6 +13,7 @@ facts:
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 Say you built the platform from [your first plan](/docs/latest/guides/first-plan/), and you’d like it in stone bricks. Change `block` and leave the rest alone.
 
@@ -51,15 +52,7 @@ The plan changes all 80 blocks from andesite to stone bricks.
 
 A plan leaves out blocks that already match. If the assembly has ten elements and you change one, the plan only writes that one. The other nine each get a warning like this:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE5007 nothing_written at platform/walls.ae:1:7: platform.walls wrote nothing: nothing_written.
-```
-
-</File>
-</Files>
+<Output text={"warning[AE5007]: platform.walls wrote nothing: all the cells are already in place.\n --> platform/walls.ae:1:7\n  |\n1 | cells walls {\n  |       ^\n  = help: Nothing needs fixing when the element is meant to stay as it is. …"} />
 
 That’s what you want to see. It means `walls` is already as you designed it.
 

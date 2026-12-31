@@ -23,7 +23,7 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"AE2002 not_accepted at floor.ae:1:1: The cell block is not accepted: not_accepted."} />
+<Output text={"error[AE2002]: `cell` is not a block type here. Did you mean `cells`?\n --> cabin/floor.ae:1:1\n  |\n1 | cell floor {\n  | ^\n  = note: Block type cell\n  = note: File cabin/floor.ae\n  = note: Visible block types cells, downgrade, owns, protection, settings, view\n  = help: Change `cell` to `cells`."} />
 
 Here, “block” means a piece of your design file, such as `cells floor { … }`, and not a Minecraft block. The message names the word it doesn’t know, which here is `cell`.
 

@@ -52,24 +52,37 @@ ae world convert --assembly teahouse --preview
 </File>
 </Files>
 
-This changes nothing. It prints one long line of JSON, and four parts of it matter to you:
+This changes nothing. For a small teahouse, the answer looks like this:
 
-<Table label="What to look for in the preview" cols="22-78" first="option">
+<Files>
+<File name="Answer">
 
-| Part | What it tells you |
-| --- | --- |
-| `refusals` | What stops the conversion. If the list is empty, you can go ahead. |
-| `warnings` | What was missing or out of date before, such as an old plan you deleted or a solve that’s stale. Converting doesn’t fix these, and they don’t stop it. |
-| `moves` | Where each file goes. |
-| `fingerprint` | The code you need for the next step. |
+```text
+Convert to a world
+Root /Users/you/assembly/hillside
+World hillside, assembly teahouse
+Files moved 34, created 7, removed 3
+  Move ae.lock -> world.lock (1 file)
+  Move ./ -> teahouse/ (3 files)
+  …
+No blocks or server records will change.
+Undo restores files only and ends at the first change, including a design edit.
+Warning at site.ae  AE3005 The solved data for ground is stale.
+  …
+To confirm, run this command in the root shown above.
+ae world convert --assembly teahouse --confirm sha256:<fingerprint>
+```
 
-</Table>
+</File>
+</Files>
+
+A warning is something that was missing or out of date before, such as a stale solve. Converting doesn’t fix it, and it doesn’t stop you. You’ll probably see many with `AE5007`, one for each element that’s already built. If something does stop the conversion, a line that starts with `Refusal at` says what, and there’s no command at the end.
 
 If a warning says `AE8006` and `missing`, don’t convert yet. The files of an extension aren’t there, so `ae` can’t tell which solved results belong to your designs, and you’d have to solve everything again. Put the files back first. If you’ve already converted, [undo it](#change-your-mind), put them back, and convert again.
 
 ## Convert
 
-Run the command again with the fingerprint from your preview:
+Copy the last line of your preview and run it:
 
 <Files>
 <File name="Terminal">
@@ -81,9 +94,9 @@ ae world convert --assembly teahouse --confirm sha256:<fingerprint>
 </File>
 </Files>
 
-<Output text={'entries 47 of 47\n{"reason":"The converted world is ready.","status":"converted"}'} />
+<Output text={'entries 58 of 58\nconverted. The converted world is ready.'} />
 
-If a file changed since the preview, `ae` says `Preview changed. Review it again.` and moves nothing. Run the preview once more, and use the new fingerprint.
+If a file changed since the preview, `ae` says `Preview changed. Review it again.` and moves nothing. Run the preview once more, and use its new command.
 
 If the conversion is interrupted, run `ae world recover` in the same folder. It finishes the conversion or puts your files back.
 
@@ -148,7 +161,7 @@ Keep `.ae-world/history/` and `.ae-world/ownership/` together with the rest of t
 
 ## Change your mind
 
-You can go back to the site until you change something. Editing a design, solving, or applying ends that, and so does `ae fmt` if it rewrites a file. Look first, and then confirm with the fingerprint, as before:
+You can go back to the site until you change something. Editing a design, solving, or applying ends that. Look first, and then run the command from the end of the preview, as before:
 
 <Files>
 <File name="Terminal">
@@ -161,7 +174,7 @@ ae world undo-conversion --confirm sha256:<fingerprint>
 </File>
 </Files>
 
-If it’s too late, `refusals` names the first file that changed, with `Changed since conversion.`
+If it’s too late, the preview names the first file that changed, with `Changed since conversion.`
 
 Undoing restores your files as they were, and `ae` 0.5.2 can open the site again. It doesn’t change any blocks.
 

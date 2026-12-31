@@ -23,9 +23,9 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"AE2003 missing at bench.ae:1:1: The member block is missing.\nAE2003 unknown at bench.ae:3:3: The member blocks is unknown."} />
+<Output text={"error[AE2003]: `cells bench` is missing `block`, and `blocks` on line 3 looks like `block` misspelled.\n --> garden/bench.ae:1:1\n  |\n1 | cells bench {\n  | ^\n  = note: Member block\n  = note: Block cells bench\n  = note: Declared members `box` (BOX), `block` (RESOURCE_ID), `adopt` (ADOPTION), `properties` (PROPERTIES)\n  = note: Expected type RESOURCE_ID\n  = note: Misspelled as blocks\n  = help: Rename `blocks` to `block`; that clears this finding and the one on `blocks`.\nerror[AE2003]: `cells bench` has no member `blocks`. Did you mean `block`, a resource id in quotes, such as `\"minecraft:stone\"`?\n --> garden/bench.ae:3:3\n  |\n3 |   blocks = \"minecraft:spruce_slab\"\n  |   ^\n  = note: Member blocks\n  = note: Block cells bench\n  = note: Declared members `box` (BOX), `block` (RESOURCE_ID), `adopt` (ADOPTION), `properties` (PROPERTIES)\n  = help: Rename `blocks` to `block`."} />
 
-A member is one `name = value` line inside a block. `missing` points at the block that needs the member, and `unknown` points at the member itself.
+A member is one `name = value` line inside a block. A missing member is reported at the block that needs it, and an unknown one at the member itself.
 
 ## An example
 

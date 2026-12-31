@@ -37,21 +37,21 @@ If you come from [Your first plan](/docs/latest/guides/first-plan/), make a new 
 </File>
 </Files>
 
-This folder becomes a new world called `valley`, with an assembly called `crossing` for the bridge. In it, make the two folders and the file that tells `ae` how the world is stored:
+This folder becomes a new world called `valley`, with an assembly called `crossing` for the bridge. Run this in it:
 
-{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir .ae-world crossing
-printf '{"features":[],"format":2,"world":"valley"}' > .ae-world/format.json
+ae world create valley --assembly crossing \
+  --dimension minecraft:overworld \
+  --min 0,40,0 --max 191,140,191
 ```
 
 </File>
 </Files>
 
-Then write these two files. `world.ae` only has to name the extension you use, and `crossing/assembly.ae` has the bounds:
+Then add `uses` to the new `world.ae`. It only has to name the extension you use:
 
 <Files>
 <File name="world.ae">
@@ -61,16 +61,6 @@ world valley {
   format = 2
   language = 1
   uses = ["urban_infrastructure"]
-}
-```
-
-</File>
-<File name="crossing/assembly.ae">
-
-```ae
-assembly crossing {
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
 }
 ```
 
@@ -243,18 +233,19 @@ If a solve stops, the reason is in the same place. This is what you get without 
 <File name="Output">
 
 ```text
-AE8026 stopped: The solve for crossing.lake_bridge cannot finish: stopped.
+error[AE8026]: The solve for crossing.lake_bridge cannot finish: the solver stopped.
+  = help: Read the report and correct the inputs or the solver.
 stopped: crossing.lake_bridge, job <job>, result in .ae-world/jobs/<job>/result.json
   The bridge lake_bridge has no layout: at station 18, a support
   would stand in water, and in_water is not yes. Set in_water = yes,
   or give a type or path that needs no support there.
-  … at 70 -56 70 to 73 -43 73, in crossing.lake_bridge.in_water
+  … at 70 57 70 to 73 69 73, in crossing.lake_bridge.in_water
 ```
 
 </File>
 </Files>
 
-The first text is the summary. After it, the terminal lists each place that stopped the solve. It repeats the reason there, which we’ve shortened to `…`, and ends with the corners of the place and the setting to look at.
+The first text under `stopped:` is the summary. After it, the terminal lists each place that stopped the solve. It repeats the reason there, which we’ve shortened to `…`, and ends with the corners of the place and the setting to look at.
 
 </Step>
 <Step>
@@ -540,7 +531,7 @@ A solve stops before it does damage or builds something that can’t stand. [Its
 
 | What it says | What to change |
 | --- | --- |
-| AE3003 unknown_read at crossing/bridge.ae:1:8: crossing.lake_bridge cannot be lowered: unknown_read: no extension element is named over_the_tube, so correct the name or declare it | A name in its `crosses`, `carries`, or `fits` isn’t in your design, or its `type` is misspelled. |
+| AE3003: `crossing.lamps` cannot read `crossing.over_the_tube` through `carries` … | A name in its `crosses`, `carries`, or `fits` isn’t in your design, or its `type` is misspelled. |
 | The bridge lake_bridge cannot be planned: outside_bounds. | Part of it would leave the `bounds` in `crossing/assembly.ae`. Check that the path is at the height of your ground, then make them bigger if you need to. |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
 | at station 4, the bridge leaves 4 blocks clear over water, which needs 6. Water at [74, 63, 58]. | Raise the path there, or lower `clear_over_water`. |

@@ -15,6 +15,7 @@ import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
 import Table from '../../../../components/Table.astro';
 
 Your lowerer returns forms. A form says where blocks go, and a part says which block and what it’s for. The engine works out the rest.
@@ -236,30 +237,13 @@ Two planters in one file. The second one cuts into the first.
 
 In different files, neither goes first, so the plan stops at both:
 
-<Files>
-<File name="Output">
-
-```text
-AE3004 structure at yard/b.ae:1:9: The element yard.b and another element set one cell, and they conflict: structure.
-AE3004 structure at yard/garden.ae:5:9: The element yard.flowers and another element set one cell, and they conflict: structure.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE3004]: `yard.b` and another element conflict because they both put a structure part in the same cell.\n --> yard/b.ae:1:9\n  |\n1 | terrace b {\n  |         ^\n  = help: …\nerror[AE3004]: `yard.flowers` and another element conflict because they both put a structure part in the same cell.\n --> yard/garden.ae:5:9\n  |\n5 | terrace flowers {\n  |         ^\n  = help: …"} />
 
 ## Refuse what you can’t build
 
 Throw a `LoweringRefusal` and say what to change. The builder sees your words after the code:
 
-<Files>
-<File name="Output">
-
-```text
-AE3003 refused at yard/garden.ae:1:9: yard.lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE3003]: yard.lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks\n --> yard/garden.ae:1:9\n  |\n1 | terrace lookout {\n  |         ^\n  = note: Element yard.lookout\n  = note: Kind terrace\n  = note: Component terraces\n  = note: Members `at = { min = [3, -57, 3] max = [6, -57, 8] }`\n  = help: Change the members to values `terrace` accepts. The component decides what it accepts; its documentation for `terrace` is the place to check."} />
 
 The message is one line of up to 200 characters. The element builds nothing, the others still get checked, and the plan can’t be applied until it’s fixed.
 

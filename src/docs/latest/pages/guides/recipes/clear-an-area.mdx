@@ -13,6 +13,7 @@ facts:
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 Fill the space with air, then write what you want to build after it in the same file.
 
@@ -24,29 +25,13 @@ Fill the space with air, then write what you want to build after it in the same 
 
 This spot had grass, flowers, and an oak on it. Without `clearing`, you can’t lay the floor. The engine won’t take the ground from under a plant:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE5004 unwritten_dependent at clearing/clearing.ae:1:7: The cells of clearing.floor change the support of a block the plan does not write.
-```
-
-</File>
-</Files>
+<Output text={"error[AE5004]: The cells of clearing.floor change the support of a block the plan does not write.\n --> clearing/clearing.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: …"} />
 
 ## Take the whole tree
 
 If the box stops halfway up the tree, the rest of it would hang in the air:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE4090 newly_floating at clearing/clearing.ae:2:7: The cells of clearing.clearing leave a component of blocks with no support.
-```
-
-</File>
-</Files>
+<Output text={"error[AE4090]: The cells of clearing.clearing leave a component of blocks with no support.\n --> clearing/clearing.ae:2:7\n  |\n2 | cells clearing {\n  |       ^\n  = help: Keep what holds the component up, or build another support for it, or remove it in the same plan. …"} />
 
 The same happens when the box clips the leaves of a tree next door. Make it bigger until it holds the whole tree, or smaller so it misses it.
 

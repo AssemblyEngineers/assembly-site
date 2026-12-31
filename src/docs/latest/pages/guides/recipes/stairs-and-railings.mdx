@@ -13,6 +13,7 @@ facts:
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 A flight of stairs is one row per step. Each row needs something under it, because the engine doesn’t count blocks that only touch at an edge as holding each other up.
 
@@ -22,15 +23,7 @@ A flight of stairs is one row per step. Each row needs something under it, becau
 
 Stairs and fences change shape to fit their neighbors. The rules for that are in the vanilla block pack, which you [add to your world once](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack). Without it, this design reports `AE5271` for every stair and fence:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE5271 undescribed_state at stairs/porch.ae:17:7: The state of minecraft:stone_brick_stairs cannot be predicted: undescribed_state.
-```
-
-</File>
-</Files>
+<Output text={"error[AE5271]: The state of minecraft:stone_brick_stairs cannot be predicted: the block state is not described.\n --> stairs/porch.ae:17:7\n   |\n17 | cells step_1 {\n   |       ^\n  = help: Lock a block pack that describes how the block follows its neighbors, or use another block. …"} />
 
 ## The steps
 

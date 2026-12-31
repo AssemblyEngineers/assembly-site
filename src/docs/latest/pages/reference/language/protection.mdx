@@ -17,6 +17,7 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 A `protection` marks a box that no element may write in. Put one around anything you’d hate to lose.
 
@@ -24,15 +25,7 @@ A `protection` marks a box that no element may write in. Put one around anything
 
 The path is missing from the picture on purpose. It would cross the protected garden, so the engine leaves the whole path out and the plan can’t be applied:
 
-<Files>
-<File name="Terminal">
-
-```text
-AE5001 protected at garden.ae:5:7: The cells of path cannot be planned: protected.
-```
-
-</File>
-</Files>
+<Output text={"error[AE5001]: The cells of kitchen_garden.path cannot be planned: protected.\n --> kitchen_garden/garden.ae:5:7\n  |\n5 | cells path {\n  |       ^\n  = help: …"} />
 
 ## Members
 

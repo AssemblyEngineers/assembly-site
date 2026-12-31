@@ -23,7 +23,7 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"AE4091 built_in_air at cabin/shelter.ae:6:7: The cells of cabin.roof leave a component of blocks in the air.\nplanned: .ae-world/plans/p-591b9020a58a4998"} />
+<Output text={"warning[AE4091]: The cells of cabin.roof leave a component of blocks in the air.\n --> cabin/shelter.ae:6:7\n  |\n6 | cells roof {\n  |       ^\n  = help: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.\nplanned: .ae-world/plans/p-591b9020a58a4998"} />
 
 A “component” is a group of blocks that touch each other. This one belongs to `roof`, and no chain of touching blocks leads from it to the ground.
 
