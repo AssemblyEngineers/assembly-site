@@ -1,5 +1,0 @@
-site bridge {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [32, 50, 64] max = [79, 90, 119] }
-}

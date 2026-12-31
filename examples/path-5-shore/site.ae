@@ -1,5 +1,0 @@
-site lakeside {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [84, 50, 78] max = [112, 90, 130] }
-}

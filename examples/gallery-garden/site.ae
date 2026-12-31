@@ -1,5 +1,0 @@
-site garden {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [63, -40, 63] }
-}

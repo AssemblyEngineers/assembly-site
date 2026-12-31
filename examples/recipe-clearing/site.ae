@@ -1,5 +1,0 @@
-site clearing {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [64, 50, 128] max = [127, 120, 191] }
-}

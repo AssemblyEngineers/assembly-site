@@ -1,5 +1,0 @@
-site cabin {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [16, 50, 32] max = [79, 120, 95] }
-}

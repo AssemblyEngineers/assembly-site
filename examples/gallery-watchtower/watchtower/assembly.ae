@@ -1,0 +1,4 @@
+assembly watchtower {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 60, 96] max = [47, 110, 127] }
+}

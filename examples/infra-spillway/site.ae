@@ -1,6 +1,0 @@
-site works {
-  language = 1
-  uses = ["earthworks", "urban_infrastructure"]
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, 40, 0] max = [143, 140, 191] }
-}

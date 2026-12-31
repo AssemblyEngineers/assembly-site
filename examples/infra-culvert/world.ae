@@ -1,0 +1,5 @@
+world gorge {
+  format = 2
+  language = 1
+  uses = ["earthworks", "urban_infrastructure", "roadways"]
+}
