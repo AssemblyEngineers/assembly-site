@@ -192,7 +192,65 @@ DesignEdit bridge =
 - The bridge is only written down, not solved. The next `ae solve --assembly crossing --stale` does that.
 - You can’t change it later. If the design has an element of that name and kind, the engine leaves it as it is.
 
-To find out first whether a type of bridge fits the ground, ask `TypeSupports` and `Supports`. They answer where its supports can stand, or why they can’t.
+### Check that it fits first
+
+`TypeSupports` tries a type of bridge on the ground without building anything. `stretch` is the part of the road’s line that the bridge would carry, and `BODY`, `DECK`, `EDGE`, and `FIXTURE` are roles of your own:
+
+<Files>
+<File name="Solver.java">
+
+```java
+TypeRoles roles = new TypeRoles(BODY, DECK, EDGE, FIXTURE);
+TypeRequest request =
+    new TypeRequest(
+            stretch, problem::lower, kit, Ground.level(problem.bounds().min().y()), roles,
+            TypeDeck.carried(road.width(), 1))
+        .keeping(new KeepOut(lane.name(), List.of(), List.of()));
+
+var trial =
+    TypeSupports.of(bridgeType, request)
+        .settle(
+            problem, problem.world(), road.claimed(), List.of(), false, Set.of(),
+            Optional.empty());
+
+if (trial.answer() instanceof Supports.Answer.Placed) {
+  // It fits. Propose it.
+}
+```
+
+</File>
+</Files>
+
+Any other answer means that you shouldn’t propose it. `Refused` says what stopped it. `Unknown` names an element whose blocks are in the way and that the trial knows nothing about.
+
+- The fourth argument lists what’s below, such as a road. The next one is `true` if supports may stand in water.
+- `Set.of()` is for the names of other bridges nearby.
+- The last argument is empty for a new bridge. To try one that’s already in the design, give its name.
+
+`TypeTunnel` does the same for a tunnel:
+
+<Files>
+<File name="Solver.java">
+
+```java
+var answer =
+    TypeTunnel.check(
+        problem,
+        new TypeTunnel.Question(
+            tunnelType, stretch, kit, problem.world(), road.claimed(), List.of(), road.width(),
+            roles));
+
+if (answer instanceof TypeTunnel.Refused refused) {
+  // refused.reason() says why, and refused.station() where.
+}
+```
+
+</File>
+</Files>
+
+If it fits, you get `TypeTunnel.Fits`, with the first and last station of the tunnel. `List.of()` is where you list the roads that pass over it.
+
+Both are only a first check. The bridge or tunnel still gets its own solve, and that one decides.
 
 ## Let a bridge carry your road
 

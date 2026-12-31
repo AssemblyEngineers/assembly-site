@@ -133,7 +133,7 @@ fixtures fixtures_1 {
 }
 ```
 
-Solve and accept the lamps like the bridge. A bridge with `type = std_truss` has no parapet, so write `slot = chord` there. If the bridge’s type gives the slot a `spacing` of its own, delete `every`.
+Solve and accept the lamps like the bridge. The tool picks a slot that the bridge has, so on a `std_truss` bridge it writes `slot = chord`. It only knows the slots of a bridge that’s solved. To use another slot, select the lamps and choose it in the Inspector, which lists the ones the bridge has. If the bridge’s type gives the slot a `spacing` of its own, delete `every`.
 
 ## Draw a wall or a tunnel
 
