@@ -37,6 +37,7 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE2602: ['The kit uses a name it doesn’t declare', 'Every role, part, and letter in a kit has to be declared in the same file.'],
   AE2603: ['The kit section’s grid is wrong', 'A section is a grid with rows of equal length, and this one doesn’t fit that.'],
   AE2604: ['The kit part can’t be used', 'A part sets the same place twice, or its fallbacks go around in a loop.'],
+  AE2605: ['The kit’s heights can’t be used', 'A list of lower pieces in a kit is empty, repeats something, or has a height that isn’t between 0 and 1.'],
   AE3002: ['Two protections overlap', 'Protected areas can’t share a block unless both of them have an allows list.'],
   AE3003: ['The element can’t be built', 'An extension couldn’t turn this element into blocks.'],
   AE3005: ['The element needs a solve', 'The saved result of a solver is missing, out of date, or damaged.'],

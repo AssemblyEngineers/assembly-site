@@ -25,6 +25,7 @@
     ],
     "subcommands": [
       "ae fmt",
+      "ae kit",
       "ae fix",
       "ae fetch",
       "ae info",
@@ -78,6 +79,70 @@
     "subcommands": [],
     "usage": [
       "ae fmt [--check] [--help] [<file>...]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Inspects a kit.",
+    "name": "ae kit",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae kit heights"
+    ],
+    "usage": [
+      "ae kit [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "The kit's path relative to the project.",
+        "name": "<path>",
+        "repeatable": false,
+        "required": true
+      }
+    ],
+    "description": "Shows the heights offered by a kit and optionally the nearest stack.",
+    "name": "ae kit heights",
+    "options": [
+      {
+        "description": "The stored registry dump, by digest or prefix.",
+        "name": "--registry",
+        "repeatable": false,
+        "required": false,
+        "value": "<hash>"
+      },
+      {
+        "description": "The role to query with --height.",
+        "name": "--role",
+        "repeatable": false,
+        "required": false,
+        "value": "<name>"
+      },
+      {
+        "description": "The positive height to request with --role.",
+        "name": "--height",
+        "repeatable": false,
+        "required": false,
+        "value": "<number>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae kit heights <path> [--registry <hash>] [--role <name> --height <number>] [--help]"
     ]
   },
   {

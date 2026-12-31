@@ -1,0 +1,162 @@
+---
+title: Heights below a whole block
+description: Ask for a height such as 1.4, see which one your blocks can reach, and add slabs, layers, or finer blocks from a mod.
+summary: Slabs, layers, and finer steps from mods
+section: guides
+group: Write designs
+order: 3
+facts:
+  - { label: ae, value: 0.5.3 or newer }
+  - { label: You need, value: An extension that asks for heights }
+  - { label: You edit, value: 'The kit, *.aekit' }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
+import Table from '../../../../components/Table.astro';
+
+Minecraft builds in whole blocks, but a floor doesn’t have to. A slab is half a block high, a layer of snow is an eighth, and some mods have fine steps in stone or wood. With an extension that supports it, you write the height you want, and your [kit](/docs/latest/reference/language/kits/) decides how close you get.
+
+None of our own extensions ask for a height yet. The `floor` on this page comes from a small example, which [you can build yourself](/docs/latest/extensions/kits-and-libraries/#ask-for-a-height).
+
+## Ask for a height
+
+<Files>
+<File name="garden.ae">
+
+```ae
+floor terrace {
+  at = { min = [4, -60, 4] max = [7, -60, 6] }
+  height = 1.4
+  kit = "kits/halves.aekit"
+}
+```
+
+</File>
+</Files>
+
+You can write a height as `1.4` or `7/5`. Both mean exactly the same.
+
+The kit has a stone block and a stone slab. They can make 1 or 1.5, and 1.5 is closer to 1.4, so the floor is a block with a slab on top.
+
+## How a height is rounded
+
+The extension stacks whole blocks and can put one lower piece on top. From everything it can build that way, it takes the height closest to yours. If two are equally close, it takes the higher one.
+
+Here’s what you get with whole blocks only, with slabs, and with layers that are an eighth of a block:
+
+<Table label="The same heights with three kits" cols="25-25-25-25">
+
+| You ask for | Whole blocks | With halves | With eighths |
+| --- | --- | --- | --- |
+| 0.1 | 1 | 0.5 | 0.125 |
+| 1 | 1 | 1 | 1 |
+| 1.2 | 1 | 1 | 1.25 |
+| 1.25 | 1 | 1.5 | 1.25 |
+| 1.4 | 1 | 1.5 | 1.375 |
+| 1.5 | 2 | 1.5 | 1.5 |
+| 1.8 | 2 | 2 | 1.75 |
+
+</Table>
+
+With halves, 1.25 is right between 1 and 1.5, so it goes up. And you always get something: 0.1 becomes the lowest piece the kit has, even if that’s a whole block.
+
+## Add slabs or layers to a kit
+
+A role in a kit names one whole block. List its lower pieces under `surfaces`, by the same name, and say how high each one is:
+
+<Files>
+<File name="data/kits/halves.aekit">
+
+```ae
+kit halves {
+  version = 2
+  roles = { floor = "minecraft:stone" }
+  legend = { f = floor }
+  surfaces = {
+    floor = [
+      { block = "minecraft:stone_slab[type=bottom]" height = 1/2 }
+    ]
+  }
+}
+```
+
+</File>
+<File name="data/kits/eighths.aekit">
+
+```ae
+kit eighths {
+  version = 2
+  roles = { floor = "minecraft:snow_block" }
+  legend = { f = floor }
+  surfaces = {
+    floor = [
+      { block = "minecraft:snow[layers=1]" height = 1/8 },
+      { block = "minecraft:snow[layers=2]" height = 1/4 },
+      { block = "minecraft:snow[layers=3]" height = 3/8 },
+      { block = "minecraft:snow[layers=4]" height = 1/2 },
+      { block = "minecraft:snow[layers=5]" height = 5/8 },
+      { block = "minecraft:snow[layers=6]" height = 3/4 },
+      { block = "minecraft:snow[layers=7]" height = 7/8 }
+    ]
+  }
+}
+```
+
+</File>
+</Files>
+
+A kit with `surfaces` needs `version = 2`. Leave the whole block out of the list, because the role already has it. The steps don’t have to be even, and you can leave some out.
+
+## Use finer blocks from a mod
+
+Blocks from a mod work the same way, and the extension doesn’t have to know about them. Say your server has a mod called `masonry`, with a stone layer that comes in eighths:
+
+<Files>
+<File name="data/kits/masonry.aekit">
+
+```ae
+kit masonry {
+  version = 2
+  roles = { floor = "minecraft:stone" }
+  legend = { f = floor }
+  surfaces = {
+    floor = [
+      { block = "masonry:stone_layer[layers=1]" height = 1/8 },
+      { block = "masonry:stone_layer[layers=2]" height = 1/4 },
+      { block = "masonry:stone_layer[layers=3]" height = 3/8 }
+    ]
+  }
+}
+```
+
+</File>
+</Files>
+
+The mod is made up. To do this with a real one:
+
+1. Look up the block’s name and its states. In the game, press F3 and look at the block: both are on the right.
+2. Give each height its own line. `layers=1` and `layers=2` are two entries, even though they’re the same block.
+3. [Fetch the registry](/docs/latest/reference/commands/fetch-registry/) from the server that has the mod. `ae` only accepts blocks that are in it.
+
+## Check what a kit can build
+
+[`ae kit heights`](/docs/latest/reference/commands/kit-heights/) lists the heights of a kit. With `--role` and `--height`, it also shows what one height becomes:
+
+```sh
+ae kit heights data/kits/halves.aekit --registry <registry-hash> --role floor --height 1.4
+```
+
+<Output text={['data/kits/halves.aekit', 'floor minecraft:stone', '  floor 1/2 minecraft:stone_slab{type=bottom} declared', '  floor 1/1 minecraft:stone declared', 'floor requested 7/5 actual 3/2 difference +1/10', '  minecraft:stone', '  minecraft:stone_slab{type=bottom}'].join('\n')} />
+
+The floor comes out a tenth of a block higher than you asked. The last lines are the blocks, from the bottom up. If a block isn’t on your server, the command says so with [`AE2601`](/docs/latest/reference/findings/ae2601/). Without `--registry`, it only shows what the file says, marked `unverified`.
+
+An extension gets the difference too. Whether it tells you is up to the extension.
+
+## What to watch out for
+
+- `ae` believes the heights in the kit. It doesn’t measure the blocks, so if you write `1/2` for a block that’s a quarter high, your floor ends up too low.
+- Only one lower piece goes on top. `ae` doesn’t put two slabs or two kinds of layer into one block to get closer.
+- Older versions of `ae` can’t read a kit with `version = 2`. Kits without `surfaces` stay at version 1 and work everywhere.
+- After you change a kit, plan again. An extension that solves its elements first, as Urban Infrastructure does, needs [one more solve](/docs/latest/reference/commands/solve/) for those that use the kit.

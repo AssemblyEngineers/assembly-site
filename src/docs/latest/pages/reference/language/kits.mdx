@@ -76,11 +76,40 @@ A kit file has exactly one `kit` entry, and any number of the others.
 
 | Member | Default | Value | What it sets |
 | --- | --- | --- | --- |
-| `version` | Required | `1` | The version of the format. |
+| `version` | Required | `1`, or `2` with `surfaces` | The version of the format. |
 | `roles` | Required | Record of names and blocks | Names for the blocks you use. |
 | `legend` | Required | Record of letters, `a` to `z` | A letter for each role or brace you draw with. |
+| `surfaces` | None | Record of roles and lists | Lower pieces for a role, such as slabs. See below. |
 
 </Table>
+
+#### surfaces
+
+Some extensions build to [heights below a whole block](/docs/latest/guides/heights/). `surfaces` names a role from `roles` and lists the lower pieces it can use on top of its whole block. It needs `version = 2` and `ae` 0.5.3 or newer.
+
+```ae
+kit stone_floor {
+  version = 2
+  roles = { floor = "minecraft:stone" }
+  legend = { f = floor }
+  surfaces = {
+    floor = [
+      { block = "minecraft:stone_slab[type=bottom]" height = 1/2 }
+    ]
+  }
+}
+```
+
+<Table label="Members of an entry in surfaces" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `block` | Required | Block | The block, with the state that has this height. |
+| `height` | Required | Number between 0 and 1 | How high its top is. `ae` takes your word for it. |
+
+</Table>
+
+Each list needs at least one entry, and no two can have the same height or the same block and state. The whole block doesn’t go in the list.
 
 ### section
 
@@ -142,6 +171,7 @@ In a kit, a block’s state goes in brackets after its name, with no spaces, as 
 | [AE2602](/docs/latest/reference/findings/ae2602/) | A letter, role, or part is used but never declared. |
 | [AE2603](/docs/latest/reference/findings/ae2603/) | The rows have different lengths, or `at` is outside the drawing. |
 | [AE2604](/docs/latest/reference/findings/ae2604/) | Two blocks of a part are in one place, or parts name each other in a circle. |
+| [AE2605](/docs/latest/reference/findings/ae2605/) | A list in `surfaces` is empty, has something twice, or has a height that isn’t between 0 and 1. |
 
 </Table>
 

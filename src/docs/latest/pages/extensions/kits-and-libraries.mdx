@@ -15,6 +15,7 @@ import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
 Your extension knows what a road is. It shouldn’t have to decide that every road is cobblestone. A [kit](/docs/latest/reference/language/kits/) is a text file with the blocks and the cross-section, and builders can write their own.
@@ -213,6 +214,184 @@ The kit knows blocks, but not what they’re for in your element. That’s the j
 Write the painter as a class. The engine part can’t use lambdas, and `ae component add` refuses a jar that has one.
 
 Builders write kits, so expect surprises. Ask `hasSection` or `hasPart` first, and refuse with a message that names what’s missing. A kit with mistakes of its own never reaches your code: the engine reports those in the kit file.
+
+## Ask for a height
+
+Builders can write a height such as 1.4, and the kit decides [how close you get](/docs/latest/guides/heights/). You don’t have to know about slabs, or about the mods on their server. <Since api="extension" version="0.5.29" />
+
+This `floor` asks its kit for the closest height and lays the blocks it gets back:
+
+<Files>
+<File name="garden.ae">
+
+```ae
+floor terrace {
+  at = { min = [4, -60, 4] max = [7, -60, 6] }
+  height = 1.4
+  kit = "kits/halves.aekit"
+}
+```
+
+</File>
+<File name="Floor.java">
+
+```java
+package floors;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.kit.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Floor implements Lowerer {
+  static final Name AT = new Name("at");
+  static final Name HEIGHT = new Name("height");
+  static final Name KIT = new Name("kit");
+  private static final Name TOP = new Name("floor");
+  private final Role role;
+
+  Floor(Role role) {
+    this.role = role;
+  }
+
+  @Override
+  public List<Form> lower(Element floor) throws LoweringRefusal {
+    Rational height = floor.number(HEIGHT);
+    if (height.numerator() <= 0 || height.ceil() > 64) {
+      throw new LoweringRefusal("a floor is more than 0 and at most 64 blocks high");
+    }
+    if (!floor.kit(KIT).hasRole(TOP)) throw new LoweringRefusal("the kit has no role floor");
+    Box at = floor.box(AT);
+    var layers = new ArrayList<Form>();
+    long y = at.min().y();
+    for (BlockState block : nearest(floor).stack()) {
+      Box layer =
+          new Box(
+              new Position(at.min().x(), y, at.min().z()),
+              new Position(at.max().x(), y, at.max().z()));
+      layers.add(new Form.Solid(layer, Part.of(role, "floor", block)));
+      y++;
+    }
+    return layers;
+  }
+
+  /** The closest height that the kit can build. */
+  static Surface.Answer nearest(Element floor) {
+    Kit kit = floor.kit(KIT);
+    // A role that lists no heights is one full block.
+    Surface surface = null;
+    for (Name name : kit.surfaces()) if (name.equals(TOP)) surface = kit.surface(TOP);
+    if (surface == null) surface = kit.wholeSurface(TOP);
+    return surface.nearest(floor.number(HEIGHT));
+  }
+}
+```
+
+</File>
+<File name="Heights.java">
+
+```java
+package floors;
+
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.kit.Surface;
+import org.assemblyengine.extension.api.read.Facet;
+import org.assemblyengine.extension.api.report.*;
+
+final class Heights implements ReportContributor {
+  @Override
+  public Report contribute(Element floor, Facet planned) {
+    Surface.Answer answer = Floor.nearest(floor);
+    return new Report.Obj(
+        Map.of(
+            "asked", new Report.Str(text(answer.requested())),
+            "built", new Report.Str(text(answer.actual())),
+            "difference", new Report.Str(answer.difference())));
+  }
+
+  private static String text(Rational height) {
+    return height.numerator() + "/" + height.denominator();
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package floors;
+
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Name floor = new Name("floor");
+    Role role = registry.role(new RoleDeclaration(floor, SpatialClass.SURFACE, Scope.UNSCOPED));
+    registry.elementKind(
+        new ElementKind(
+            floor,
+            List.of(
+                new Member(Floor.AT, Member.Type.BOX),
+                Member.number(Floor.HEIGHT),
+                Member.kitFile(Floor.KIT)),
+            List.of(),
+            List.of(),
+            new Floor(role)));
+    registry.report(new ReportDeclaration(floor, new Name("floors"), new Heights()));
+  }
+}
+```
+
+</File>
+<File name="halves.aekit">
+
+```ae
+kit halves {
+  version = 2
+  roles = { floor = "minecraft:stone" }
+  legend = { f = floor }
+  surfaces = {
+    floor = [
+      { block = "minecraft:stone_slab[type=bottom]" height = 1/2 }
+    ]
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "floors",
+  "api": "0.5.29",
+  "entry": "floors.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+`nearest` rounds for you. Its answer has the blocks from the bottom up in `stack`, the height they reach in `actual`, and in `difference` how far that is from the request. The builder doesn’t see any of it unless you show it. Here, a [report](/docs/latest/extensions/rules-and-reports/) in the plan says it:
+
+```json
+{ "terrace": { "asked": "7/5", "built": "3/2", "difference": "1/10" } }
+```
+
+Three things to handle yourself:
+
+- `surface` stops with an error for a role that lists no lower pieces, which most kits have. Use `wholeSurface` for those, as above. It takes the role’s block to be a whole one, so only call it for a role that should be.
+- `nearest` refuses a height of 0 or less, and one that needs too many blocks. Check the number first, so that the builder gets a message from you.
+- In the engine part, `List.contains` isn’t allowed. Go through `surfaces()` in a loop.
+
+Solvers get the same answers. If the kit or one of the listed blocks changes later, the solve goes stale by itself.
 
 ## Ship a library
 

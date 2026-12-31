@@ -32,6 +32,20 @@ export const commandNotes: CommandNotes[] = [
     notes: ['It only touches your own design files. Locked libraries stay as they are, and `ae fmt` formats kits.'],
   },
   {
+    name: 'ae kit heights',
+    description: 'Lists the heights a kit can build, and shows which one a height becomes.',
+    summary: 'See the heights a kit can build',
+    reads: 'A kit, the registry you name',
+    writes: 'Nothing',
+    contacts: 'No',
+    example: 'ae kit heights data/kits/halves.aekit --registry <hash> --role floor --height 1.4',
+    notes: [
+      'Give the path from the site’s folder, so it starts with `data/`.',
+      'With `--registry`, it checks that your server has the blocks. Without it, the heights are only what the file says.',
+      'A role with no lower pieces shows its whole block. The guide to [heights below a whole block](/docs/latest/guides/heights/) explains how a height is rounded.',
+    ],
+  },
+  {
     name: 'ae info',
     description: 'Asks a server for its dimensions and its game, mod, and protocol versions.',
     summary: 'Check a server connection',

@@ -7,7 +7,7 @@ group: Share it
 order: 2
 facts:
   - { label: Authoring API, value: 0.2.19 }
-  - { label: Extension API, value: 0.5.28 }
+  - { label: Extension API, value: 0.5.29 }
   - { label: Studio API, value: 2.3.0 }
   - { label: Published on, value: GitHub Packages }
 ---
@@ -66,6 +66,15 @@ The last one is easy to miss, because everything works on your own newer engine.
 <Callout tone="careful" title="ae --version doesn’t show the API versions.">
   `ae` 0.5.2 has extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 has Studio API 2.3.0. The public releases of `ae` 0.5.0 and 0.5.1 have extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 come with `ae` 0.5.0, and have Studio API 2.2.1. Earlier builds from source also call themselves 0.5.0, so if your extension doesn’t load for somebody, ask them to install the release.
 </Callout>
+
+## Extension API 0.5.29
+
+Comes with `ae` 0.5.3.
+
+- `Kit.surfaces`, `Kit.surface`, and `Kit.wholeSurface` give you a `Surface`, which finds [the blocks closest to a height](/docs/latest/extensions/kits-and-libraries/#ask-for-a-height).
+- Kits can be version 2, which adds [`surfaces`](/docs/latest/reference/language/kits/#surfaces).
+
+Extensions that are already built keep working, and so do version 1 kits. Nothing solved with them needs a new solve.
 
 ## Studio API 2.3.0
 
