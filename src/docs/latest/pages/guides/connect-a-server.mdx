@@ -175,7 +175,7 @@ If you see your server’s dimensions, the connection works. This command only r
 
 ## Connect it in Studio
 
-Click **New site from a server…** on the welcome screen. If you made a `servers.json`, choose it and select your server. Otherwise, choose **Add a new server** and fill in the form:
+Click **New world from a server…** on the welcome screen. If you made a `servers.json`, choose it and select your server. Otherwise, choose **Add a new server**. Studio asks for its details once you’ve named your world:
 
 - **Server name** is up to you.
 - **Port** is 28741, unless you changed it in the mod’s configuration. It’s not 25565, which is Minecraft’s own port.
@@ -184,7 +184,17 @@ Click **New site from a server…** on the welcome screen. If you made a `server
 
 Studio writes the file for you, after it shows you what will change. It’s `~/.config/assembly-studio/servers.json`. If you use `ae` in the terminal too, pass that path to `--servers`.
 
-The same window takes you through naming the site, choosing a region, and fetching the world. Press **Run ae info** when it asks for the dimension. The folder you put the site in has to exist already.
+The same window takes you through the rest:
+
+1. Choose a folder that already exists, and give your world a name. Studio makes a new folder for it in there, and lists it in `servers.json`.
+2. Press **Run ae info** and choose the dimension you want to build in.
+3. Choose the region to fetch, in chunks. A chunk is 16 by 16 blocks. The region also becomes the <Term>bounds</Term>, the box your designs have to stay inside, so leave some room around the place you want to build.
+4. Add Minecraft’s textures, or continue without them.
+5. Press **Fetch world**, and then **Open the world**.
+
+Studio creates the world when you press **Fetch world**. If you cancel before that, only the empty folder and its line in `servers.json` stay behind.
+
+Your designs go in the folder `main` inside the world. That’s the <Term>assembly</Term> Studio starts with. In the terminal, name it with `--assembly main`.
 
 ## Connect to another computer
 
