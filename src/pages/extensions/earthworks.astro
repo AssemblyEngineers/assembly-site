@@ -142,7 +142,7 @@ const facts = [
           <h2>Add to your site</h2>
           <p>
             Download <a href={`${source}/releases/download/v${earthworks.version}/earthworks-${earthworks.version}.jar`}>the Earthworks jar</a> into your site folder. The
-            Vanilla 1.20.1 block pack came with <code>ae</code>, and the first line copies it.
+            Vanilla 1.20.1 block pack came with <code>ae</code>, and the first line copies it. With Homebrew, it’s in <code>$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1</code>.
           </p>
           <CodeBlock lang="console" code={`cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .\nae component add \\\n  --file vanilla-1.20.1.jar \\\n  --file earthworks-${earthworks.version}.jar`} />
         </section>
