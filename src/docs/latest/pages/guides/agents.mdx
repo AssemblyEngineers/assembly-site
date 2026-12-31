@@ -42,7 +42,7 @@ Add the vanilla block pack as well; without it, stairs, fences, and panes fail w
 
 ### Keep the server file outside
 
-Keep `servers.json` and the key file it references outside the world folder so the agent cannot apply plans to your server:
+Keep `servers.json` and the key file it references outside the world folder. This only helps if the agent stays inside the world folder:
 
 <Files>
 <File name="Your folders">
@@ -205,7 +205,7 @@ up, and plan again. Change nothing else.
 
 ## What the loop looks like
 
-Below is a real example of planning a draft of that market stall with two errors and fixing them.
+Below is a real example of planning a draft of that market stall with two mistakes and fixing them.
 
 ### The draft
 
@@ -421,5 +421,5 @@ ae apply <plan> --servers ../servers.json --server sandbox
 Inspect the rendered images and design diffs before applying. Tracking the world folder in Git makes it straightforward to review every change the agent made.
 
 <Callout title="Using Studio?">
-  Studio includes an **Agent** pane that asks for confirmation before planning, blocks commands that modify a server, and stages edits in **Review** so you can choose **Keep changes** or **Undo changes**. See [Find your way around Studio](/docs/latest/guides/studio/find-your-way/).
+  Studio includes an **Agent** pane that asks for confirmation before planning, blocks commands that modify a server, and shows the agent's edits in **Review**, where you choose **Keep changes** or **Undo changes**. See [Find your way around Studio](/docs/latest/guides/studio/find-your-way/).
 </Callout>

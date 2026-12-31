@@ -220,7 +220,7 @@ The road would leave lane_lamps unsupported at (80, 68, 140).
 
 To resolve this, split the move into two applies:
 
-1. Add a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box to `lane_lamps` covering the road while leaving the road unchanged. Solve, accept, and apply to remove the lamps.
+1. Add a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box to `lane_lamps` around the whole road, including the lamps beside it, while leaving the road unchanged. Solve, accept, and apply to remove the lamps.
 2. Fetch a new snapshot, remove the `keep` box, and update the road in the same edit. Run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply to place the lamps along the new alignment.
 
 Plants that originally stood under the lamps are restored as well, including tall plants. Because fixture removal can defer a few plant restorations to the following plan, solve and plan again after removing the lamps until no changes remain.
@@ -231,9 +231,9 @@ This street climbs 7 blocks while turning into a slope. An [earthwork](/docs/lat
 
 <PlanViewer name="road-climb" alt="A street with sidewalks and a dashed white line climbs from a lawn and curves up into a grassy hillside, which is cut back in steps beside it." open="roads.ae" />
 
-A road only builds its own deck and markings. To grade the surrounding terrain, list the road in an earthwork’s `fits` field before solving. `ae solve --assembly streets --stale` automatically solves the road first and the earthwork second. Without a matching earthwork, a road fails as soon as it cuts into a hill, and an elevated road leaves blocks floating with [`AE4091`](/docs/latest/reference/findings/ae4091/).
+A road only builds its own deck and markings. To grade the surrounding terrain, list the road in an earthwork’s `fits` field before solving. `ae solve --assembly streets --stale` automatically solves the road first and the earthwork second. Without a matching earthwork, a road fails as soon as it cuts into a hill. An elevated road is left hanging in the air, and `ae plan` warns about it with [`AE4091`](/docs/latest/reference/findings/ae4091/).
 
-Elevation changes linearly between consecutive points in `line`. To control where a climb begins or ends, place a point there with `radius = 0` (as on the second point above, where the street stays straight).
+Elevation changes linearly between consecutive points in `line`. To control where a climb begins or ends, place a point there. The second point above does this, and its `radius` is 0 because the street does not turn there.
 
 By default, a road stays on graded terrain up to 6 blocks of fill above the ground or 8 blocks of cut below it; beyond those limits, it requires a [bridge or tunnel](#cross-water). You can adjust these thresholds in a `settings` block:
 
@@ -250,7 +250,7 @@ settings roadways {
 </File>
 </Files>
 
-Because an earthwork only modifies terrain inside its `areas`, make sure those areas extend past both ends of the street. If the earthwork reports rows outside its areas, check the plan for overhanging terrain above the road.
+Because an earthwork only modifies terrain inside its `areas`, make sure those areas extend past both ends of the street. The road cannot detect when a corner of the cut is left out. If the earthwork reports rows outside its areas, check the plan for ground above the road.
 
 You can edit a street’s width, elevation, or alignment after it has been applied. On raised ground, Minecraft eventually turns [grass under a road](/docs/latest/guides/earthworks/#grass-under-a-road) into dirt; when that happens, `ae plan` prompts you to re-solve the earthwork.
 
@@ -275,7 +275,7 @@ You can edit a street’s width, elevation, or alignment after it has been appli
 
 </Table>
 
-Every built-in type accepts any odd width. Extra width is added to the driving lanes (or the walkway on `std_path`, and only the right-hand lanes on `std_avenue`).
+You can use each built-in type at another odd width, as long as its fixed strips still fit. The driving lanes become wider or narrower to make up the difference (on `std_path` the walkway does, and on `std_avenue` only the right-hand lanes do).
 
 To override a type’s geometry limits on a single road, set `min_radius` or `max_grade` directly on that `road` element.
 
@@ -345,7 +345,7 @@ route over_way {
 </File>
 </Files>
 
-Solve the `route` the same way as a road. Across the lake, the solver finds two distinct options and pauses so you can choose:
+Solve the `route` the same way as a road. Across the lake, the solver finds two distinct options and stops so you can choose one and solve again:
 
 ```text
 This road needs less bridge work. It is 152 blocks long,
@@ -469,7 +469,7 @@ road lawn_lane {
 </File>
 </Files>
 
-Lamps that reference the road in `carries` are removed automatically. If a bridge or tunnel carries the road, add `remove = yes` to the bridge or tunnel as well so its solver does not fail. Keep the road in its earthwork’s `fits` list during removal so the earthwork can grade over the road’s footprint.
+Lamps that reference the road in `carries` are removed automatically. If a bridge or tunnel carries the road, add `remove = yes` to the bridge or tunnel as well so its solver does not fail. Keep the road in its earthwork’s `fits` list during removal. Otherwise, the earthwork’s solve fails at the road’s blocks.
 
 1. Solve, accept, and apply, then verify in-game that the terrain is restored.
 2. Fetch a new snapshot and solve once more. (If you want to re-lay the road later, change `remove = yes` to `remove = no`, then solve and accept both the road and the earthwork.)
@@ -480,12 +480,12 @@ To rename a road, remove it using the steps above before adding it under the new
 
 ## After an update
 
-To upgrade Roadways, remove its entry from `world.lock` and add the new jar with `ae component add`. If the release requires a newer engine, upgrade `ae` and the `vanilla_1_20_1` block pack first. Then run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the updated proposals. Until you re-solve, `ae plan` can fail with [`AE3005`](/docs/latest/reference/findings/ae3005/) because the new version may generate different blocks (for example, this version adds [a half-step transition](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk).
+To upgrade Roadways, remove its entry from `world.lock` and add the new jar with `ae component add`. If the release requires a newer engine, upgrade `ae` and the `vanilla_1_20_1` block pack first. Then run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the updated proposals. Until you re-solve, `ae plan` can fail with [`AE3005`](/docs/latest/reference/findings/ae3005/) because the new version may generate different blocks (for example, this version adds [a half-step transition](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk). After you re-solve, the next plan changes any built blocks that differ.
 
 Key compatibility notes for this version:
 
-- **Earthworks and Urban Infrastructure:** Requires Earthworks 0.1.6 or newer (0.1.8 recommended; 0.1.7+ preserves grass under roads). [Update Earthworks](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure together. Updating resolves `The restoration of minecraft:grass would be unsupported` on hillside streets and unblocks roads that previously failed on their own lamps. Keep your edits, `data` folder, and `.ae-world`, fetch a new snapshot, and run `ae solve --assembly streets --stale`.
-- **Previously locked streets:** If an older version locked a street with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`, update Roadways, fetch a new snapshot, and run `ae solve --assembly streets --stale` without editing the street. Accept, plan, and apply that run to restore missing blocks (such as plants under removed lamps), after which you can edit the street normally.
+- **Earthworks and Urban Infrastructure:** Requires Earthworks 0.1.6 or newer (0.1.8 recommended; 0.1.7+ preserves grass under roads). [Update Earthworks](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure together. Updating resolves `The restoration of minecraft:grass would be unsupported` on hillside streets and unblocks roads that previously failed on their own lamps. Keep your edits, `data` folder, and `.ae-world`, fetch a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`.
+- **Previously locked streets:** If an older version locked a street with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`, update Roadways, fetch a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` without editing the street. Accept, plan, and apply that run to restore missing blocks (such as plants under removed lamps), after which you can edit the street normally.
 
 ## In Studio
 

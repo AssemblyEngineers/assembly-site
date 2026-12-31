@@ -26,7 +26,7 @@ Street grid populates a bounding box with intersecting streets. Draw the box, re
 
 <PlanViewer name="road-grid" alt="Three streets cross three others on a meadow and leave four square lots of grass between them. The middle street each way is wider, with raised sidewalks and a dashed white line." open="streets.ae" />
 
-The tool generates six standard [roads](/docs/latest/guides/roads/) in a design file. Because they are independent elements after creation, you can bend, restyle, or delete any street individually.
+In this example, the tool generates six [roads](/docs/latest/guides/roads/) in a design file. Because they are independent elements after creation, you can bend, restyle, or delete any street individually.
 
 If the tool does not appear in the toolbar, verify that [Roadways is installed in your world and your Studio version is up to date](/docs/latest/guides/roads/#add-it-to-your-world).
 
@@ -112,7 +112,7 @@ road town_x_3 {
 - For a slope along the edge or a bank below, add an [earthwork](/docs/latest/guides/roads/#climb-a-hill) that lists the streets in its `fits` field.
 - After a street is built on the server, [move or remove it](/docs/latest/guides/join-roads/#change-roads-that-are-built) like any other road using `remove = yes`.
 
-<Callout title="It only adds.">Street grid does not inspect existing structures inside the box and cannot remove them. Any building or tree obstructing a street is reported when you solve; move the street or clear the obstruction first.</Callout>
+<Callout title="It only adds.">Street grid does not inspect existing structures inside the box and cannot remove them. A building in the way of a street, or a tree beside one, is reported when you solve; move the street or clear the spot first.</Callout>
 
 ## When it stops
 
@@ -120,7 +120,7 @@ If the grid cannot be generated, the survey proposes nothing and reports the rea
 
 <Table label="Reasons Street grid fails and how to fix them" cols="56-44">
 
-| Solver message | How to fix it |
+| Message | How to fix it |
 | --- | --- |
 | The box is too small for two streets at Spacing along Z (spacing_z). | Draw a larger box, or reduce **Spacing along Z**. |
 | Increase Spacing along X (spacing_x) so parallel streets do not overlap. | The streets are wider than the spacing between their centerlines. Increase **Spacing along X** or narrow the streets. |

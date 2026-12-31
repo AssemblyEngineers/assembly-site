@@ -53,7 +53,7 @@ Expanding the door’s `box` to two blocks tall resolves the error; because `doo
 <Causes>
 <Cause name="unlisted_block">The server registry does not contain a block with this ID. Check the spelling (for example, `oak_planks` rather than `oak_plank`), or fetch a registry dump from a server that has the required mod installed.</Cause>
 <Cause name="lone_half">A two-block structure such as a door or tall flower would be missing one of its halves. Make the element’s height an even number of blocks, and if your design replaces an existing two-block structure, replace both halves or neither.</Cause>
-<Cause name="invalid_state">A property name or value in `properties` is invalid for this block (for example, stairs do not accept `facing = up`). Check the valid block states in the registry.</Cause>
+<Cause name="invalid_state">A property name or value in `properties` is invalid for this block (for example, stairs do not accept `facing = up`). Check the property’s name and its value.</Cause>
 <Cause name="protected">The element would modify cells inside a `protection` box. Move one of the boxes, or allow the element explicitly in the protection (for example, `allows = [floor]`).</Cause>
 <Cause name="unknown_content">The <Term>snapshot</Term> does not cover this region, so the engine cannot inspect the existing blocks. [Fetch a snapshot](/docs/latest/reference/commands/fetch-snapshot/) that includes the area.</Cause>
 <Cause name="block_entity">The block stores block-entity data (such as a chest), and no installed block pack defines how to populate it. Because the vanilla pack does not cover chests, place those manually after applying the plan.</Cause>

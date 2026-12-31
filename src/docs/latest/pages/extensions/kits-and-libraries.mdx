@@ -385,7 +385,7 @@ kit halves {
 
 Handle two edge cases in your lowerer:
 
-- `surface` throws an error if a role defines no sub-block heights (which is the case in most kits). Check `hasSurface` first and fall back to `wholeSurface`, which treats the role's block as a full 1-block height.
+- `surface` throws an error if a role defines no sub-block heights (which is the case in most kits). Check `hasSurface` first and fall back to `wholeSurface`, which treats the role's block as a full 1-block height, so only call it for a role whose block should be a whole one.
 - `nearest` rejects heights of `0` or less and heights requiring too many blocks. Validate the requested height first so you can return a clear `LoweringRefusal`.
 
 Solvers can call the same `Surface` API. If the kit or any referenced block changes later, the engine automatically marks the saved solve as stale.
@@ -428,6 +428,6 @@ lane plain {
 
 `defaultDataFile` accepts the same `<library>:<path>` format and only resolves files from a library, so default kits must be shipped in a library.
 
-<Callout title="Kit edits trigger replanning">
+<Callout title="Changing a kit changes the build">
   Plans track the data files read by each element. When a builder modifies a kit, the next `ae plan` computes the resulting block changes.
 </Callout>

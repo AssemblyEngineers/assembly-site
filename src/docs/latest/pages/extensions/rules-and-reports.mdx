@@ -360,6 +360,6 @@ A `ReportContributor` writes structured JSON metrics into the plan's `reports/` 
 </File>
 </Files>
 
-The output file is named `<extension>.<report>.json`. Reports only include elements with block changes in the current plan; an already-built bridge with no changes is omitted.
+The output file is named `<extension>.<report>.json`. A report covers only the blocks that the current plan changes, so a bridge that is already built is omitted.
 
 To inspect replaced blocks, override the three-argument `contribute` method, whose third parameter provides the blocks being overwritten by the plan. <Since api="extension" version="0.5.24" />

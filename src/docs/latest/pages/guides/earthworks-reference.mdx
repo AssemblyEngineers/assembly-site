@@ -29,7 +29,7 @@ Modifies terrain blocks. Among the four Earthworks elements, only `earthwork` wr
 | `areas` | Boxes where ground may change. Each entry is `{ box = … }`. | Required |
 | `pads` | Level platforms. Each entry is `{ box = … level = … }`, where `level` is the top ground layer. | None |
 | `terraces` | Sloped regions to cut into stepped flats. See below. | None |
-| `fits` | Names of `landform`, `water_body`, or [road](/docs/latest/guides/roads/) elements to grade terrain around. | None |
+| `fits` | Names of `landform` and `water_body` elements to shape. You can also list [roads](/docs/latest/guides/roads/), and the earthwork grades the terrain to match them. | None |
 | `edges` | Names of `terrace_edge` elements that override automatically traced terrace edges. Requires `terraces`. | None |
 | `keep` | Boxes of terrain that must not change. | None |
 | `repair` | Boxes around holes or terrain damage to reconstruct from intact ground on opposite sides. | None |
@@ -62,7 +62,7 @@ After a solve, Earthworks populates a `solved` field on the element automaticall
 | `min_width` | Minimum accepted width of each flat, at least `1`. | Required |
 | `shape` | `contour` follows the natural hill shape; `axis` produces straight terraces. | `contour` |
 | `axis` | `x` or `z`. Valid only when `shape = axis`. | None |
-| `edge_smooth` | Averaging radius in blocks applied before tracing terrace edges. `0` disables smoothing. | Assembly setting (`8`) |
+| `edge_smooth` | Width in blocks of the area averaged before tracing terrace edges. `0` disables smoothing. | Assembly setting (`8`) |
 | `edge_slope` | Slope of the drop between flats. | Gentler of `cut_slope` and `fill_slope` |
 
 </Table>
@@ -171,7 +171,7 @@ settings earthworks {
 | `shore_blend` | Distance in blocks over which terrain blends back after `shore_hold`. | `20` |
 | `clear` | Vegetation clearing mode: `changed` or `all`. | `changed` |
 | `replant` | Replanting mode: `match` or `none`. | `match` |
-| `edge_smooth` | Averaging radius in blocks before tracing terrace edges. `0` disables smoothing. | `8` |
+| `edge_smooth` | Width in blocks of the area averaged before tracing terrace edges. `0` disables smoothing. | `8` |
 | `extra_natural` | Additional blocks treated as natural terrain. Each entry is `{ block = "…" }`. | None |
 
 </Table>

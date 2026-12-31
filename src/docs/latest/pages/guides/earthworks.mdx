@@ -311,7 +311,7 @@ Earthworks provides three levels of terrain constraint:
 
 To protect blocks from all elements in a design, not only Earthworks, use [protection](/docs/latest/reference/language/protection/).
 
-Earthworks clears vegetation where ground moves and replants species matching the surrounding area. Trees in the way are also removed whole. In dense woods, branches whose parent tree cannot be determined may be left behind and should be checked. Trees at the edge of your snapshot are also left untouched because part of the tree may lie outside the captured chunks; if such a tree blocks the earthwork, the solve fails and names the side (for example, "Capture more chunks to the east."). Capture a wider snapshot on that side or move the earthwork away from the tree. Because logs placed on or against a tree can be removed along with it, inspect the render before applying and wrap any structures you want to preserve in a `keep` box.
+Earthworks clears vegetation where ground moves and replants species matching the surrounding area. Trees in the way are also removed whole. In dense woods, branches whose parent tree cannot be determined may be left behind and should be checked. Trees at the edge of your snapshot are also left untouched because part of the tree may lie outside the captured chunks; if such a tree blocks the earthwork, the solve fails and names the side (for example, "Capture more chunks to the east."). Capture a wider snapshot on that side or move the earthwork away from the tree. Because logs placed on or against a tree can be removed along with it, inspect the render before applying and put a `keep` box around any trees or logs you want to preserve.
 
 ## Change the ground after you’ve built on it
 

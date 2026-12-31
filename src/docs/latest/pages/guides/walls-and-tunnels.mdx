@@ -260,7 +260,7 @@ Because the protection is a single axis-aligned box, around a curved or diagonal
 
 If you add lamps inside a guarded tunnel later, run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` so the solver adds the lamps to `allows` and places them. Solving only the lamps skips all positions as `protected`; running the `--stale` command afterward corrects it.
 
-To remove the protection, set `guard = none` and re-solve the tunnel. Simply deleting the `guard` line leaves the `protection` block in place and detaches it from future tunnel moves. Removing a tunnel with `remove = yes` removes its protection when you accept the solve. If you delete a tunnel or its lamps directly, also delete the protection or remove the deleted element from `allows`; otherwise `ae` reports `AE2490 unknown_element`, because solvers never remove names from `allows` automatically.
+To remove the protection, set `guard = none` and re-solve the tunnel. Simply deleting the `guard` line leaves the `protection` block in place and detaches it from future tunnel moves. Removing a tunnel with `remove = yes` removes its protection when you accept the solve. If you delete a tunnel directly, delete its protection too. If you delete its lamps, remove their name from `allows`. Otherwise `ae` reports `AE2490 unknown_element`, because solvers never remove names from `allows` automatically.
 
 ### Under a street
 

@@ -215,7 +215,7 @@ The solver returns the summary `Plants 5 flowers.` and one stop (`"Nothing grows
 </Table>
 
 <Callout tone="careful" title="Do not use block in a solver">
-  The engine does not record queries made through `block`. If a stone block is placed in a solved flowerbed, `ae plan` marks the solution stale when the solver used `blockState`, but leaves it valid when the solver used `block` and plans a flower over the stone. Always use `blockState(x, y, z).block()` instead.
+  The engine does not record queries made through `block`. If a stone block is placed in a solved flowerbed, `ae plan` marks the solution stale when the solver used `blockState`. When the solver used `block`, `ae plan` leaves the solution valid and plans a flower in place of the stone. Always use `blockState(x, y, z).block()` instead.
 </Callout>
 
 ## Read the design
@@ -331,7 +331,7 @@ An element can declare more than one `Member.solvedDataFile`. Pass the primary f
 
 ### Files for next time
 
-The store holds private files that only your solvers can read. Use it to cache intermediate data that is expensive to compute so subsequent solves can reuse it.
+The store holds files that only your solvers use. Use it to cache intermediate data that is expensive to compute so subsequent solves can reuse it.
 
 <Files>
 <File name="Solver.java">
@@ -456,7 +456,7 @@ If the protection already exists, missing names are appended to its `allows` lis
 Document these two behaviors for users of your extension, as both require manual edits to `allows`:
 
 - When a user adds a sprinkler that builds inside the guard box, `ae solve` fails with [AE5001](/docs/latest/reference/findings/ae5001/) before your solver runs. The user must add the sprinkler’s name to `allows` first.
-- When a user deletes or renames an element listed in `allows`, the stale name remains in the list and planning fails with [AE2490](/docs/latest/reference/findings/ae2490/) until the user removes it.
+- When a user deletes or renames an element listed in `allows`, the old name remains in the list, and everything, including `ae solve` and `ae plan`, stops with [AE2490](/docs/latest/reference/findings/ae2490/) until the user removes it.
 
 Name each protection after the element that owns it. Because any element listed in `allows` can have its solver move or remove the protection, two solvers should not share the same protection.
 

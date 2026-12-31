@@ -47,7 +47,7 @@ Warning. Walk at (31, -61, 32) rises from path at y = -60
 to street at y = -59 across the face toward (30, -60, 32).
 ```
 
-The warning includes a suggested `walk_ends` entry. If the elevation change is intentional, copy the coordinate pairs from each warning along that edge into a single `walk_ends` list on the road:
+The warning continues with a change that fixes that place. If you want the path to end there instead, use the `walk_ends` entry from the warning. You get one warning for each block along the edge, so copy the coordinate pairs from all of them into a single `walk_ends` list on the road:
 
 <Files>
 <File name="roads.ae">

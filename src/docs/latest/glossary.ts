@@ -9,7 +9,7 @@ export const glossary: Term[] = [
   {
     name: 'world',
     group: 'design',
-    text: 'The project folder for everything built on one server, containing `world.ae`, one or more assembly folders, and `.ae-world/` build history.',
+    text: 'The project folder for everything built on one server, containing `world.ae`, an assembly folder, and `.ae-world/` build history.',
     pages: ['reference/language/world', 'guides/first-plan'],
   },
   {

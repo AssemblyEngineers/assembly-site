@@ -35,7 +35,7 @@ Include the road, culvert, and stream in the `fits` array of one earthwork so `a
 
 ### If the road is too low
 
-At least 2 blocks of ground are required between the culvert roof and the underside of the road. With the stream at Y 68, the lowest valid road elevation is Y 72 (the example above places it at Y 74). Lowering the road by 1 block produces this error:
+At least 2 blocks of ground are required between the culvert roof and the underside of the road. With the stream at Y 68, the lowest valid road elevation is Y 72 (the example above places it at Y 74). A road at Y 71, 1 block below that minimum, produces this error:
 
 <Files>
 <File name="Summary">
@@ -121,7 +121,7 @@ To remove a culvert, weir, or spillway, set `remove = yes` and follow [the remov
 
 - Removing a spillway closes the opening in its dam within the same plan.
 - To remove a dam together with its spillway, set `remove = yes` on both and remove the lake from the earthwork’s `fits` list.
-- If a weir is the only barrier separating two canals, move the start of the lower canal back in the same step (4 blocks is enough in the example above) so the earthwork does not reject the adjacent canals. If the earthwork fails at the shoreline, add `shoreline = change`.
+- If a weir is the only barrier separating two canals, move the start of the lower canal away from the upper canal in the same step (4 blocks is enough in the example above) so the earthwork does not reject the adjacent canals. If the earthwork fails at the shoreline, add `shoreline = change`.
 - After removing a weir between two canals, follow-up plans may still place a few clay blocks along the bank. Apply each plan, update your snapshot, and re-solve until no changes remain.
 - When removing a culvert whose stream is a `water_body`, remove the stream from the earthwork’s `fits` list in the same step so the earthwork fills it in rather than failing where the stream would intersect the road.
 

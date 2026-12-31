@@ -109,7 +109,7 @@ A `route` [compares candidate alignments between points](/docs/latest/guides/roa
 
 </Table>
 
-Total horizontal distance across all waypoints can be up to 4,096 blocks. Because the route solver samples terrain at roughly 8-block intervals, it can miss narrow gaps; if it reports that a waypoint is unreachable, insert an intermediate waypoint or split the route.
+The distances between consecutive waypoints can add up to 4,096 blocks, counting the X and Z differences separately. Because the route solver searches for a line in steps of about 8 blocks, it can miss narrow gaps; if it reports that a waypoint is unreachable, insert an intermediate waypoint or split the route.
 
 After a solve, Roadways populates `solved` automatically. Do not write `solved` manually.
 
@@ -188,7 +188,7 @@ After a solve, Roadways populates `solved` and `formation` automatically. Do not
 | `splitter` | Width of the raised splitter island on each arm in blocks. | `0` |
 | `paint` | Kit role for the ring lanes. | Required |
 | `curb` | Kit role for both curbs and splitter islands. | Required |
-| `sidewalk` | Kit role for the outer sidewalk. Set only when `walk` is greater than `0`. | None |
+| `sidewalk` | Kit role for the outer sidewalk. Required when `walk` is greater than `0`, and not allowed otherwise. | None |
 
 </Table>
 

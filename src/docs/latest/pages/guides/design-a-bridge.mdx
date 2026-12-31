@@ -206,7 +206,7 @@ Kits follow the same pattern: copy a `.aekit` file from `data/kits/` in the libr
 The solver validates custom types using the same checks as built-in types:
 
 - Referencing a role that does not exist in the kit causes the solve to fail: `record 2 of guides: the kit plain_stone (urban_infrastructure:kits/plain_stone.aekit) has no role unicorn.`
-- A brace connected only along an edge or corner is treated as loose and fails the solve. Add a `joint` (when `floating = yes`, this produces warning [`AE4091`](/docs/latest/reference/findings/ae4091/) during planning instead).
+- A brace connected only along an edge or corner is treated as loose and fails the solve. Add a `joint`. With `floating = yes`, a loose brace does not fail the solve and only produces the warning [`AE4091`](/docs/latest/reference/findings/ae4091/) during planning.
 - A guide beside the deck that leans inward below 4 blocks above the roadway fails the solve. Increase `across` to move it outward, or lower `clear_over_deck` on the type if the low clearance is intentional.
 
 Two issues do not fail validation, so inspect the rendered plan: cross beams are placed at any height unless you set `clear_over_deck`, and a brace is silently omitted wherever either of its endpoint guides is absent.

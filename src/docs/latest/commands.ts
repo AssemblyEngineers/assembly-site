@@ -54,7 +54,7 @@ export const commandNotes: CommandNotes[] = [
     contacts: 'Yes',
     example: `ae info ${servers}`,
     notes: [
-      'Use this command to verify that the port and token in `servers.json` can reach the server.',
+      'Use this command to verify that the port and key in `servers.json` can reach the server.',
       'It also works in a directory that is not initialized as a world yet, provided `sites` in `servers.json` lists that folder.',
     ],
   },
@@ -101,7 +101,7 @@ export const commandNotes: CommandNotes[] = [
     example: 'ae render <plan> --assets <archive> --view iso --image after',
     notes: [
       'Built-in `top` and `iso` views are always available, and `view` blocks in your design add custom frames. Camera overrides (`--orbit`, `--tilt`, `--distance`, `--shift`) write separate images without overwriting the default view image.',
-      '`iso` faces from the southeast; `--orbit 45` faces south, `135` west, `225` north, and `315` east.',
+      '`iso` views the build from the southeast; `--orbit 45` shows its south side, `135` the west side, `225` the north side, and `315` the east side.',
       'If a view cannot be rendered, the engine records a finding and still exits with status `0`.',
     ],
   },
@@ -116,7 +116,7 @@ export const commandNotes: CommandNotes[] = [
     notes: [
       'Any unambiguous prefix of the plan ID is accepted.',
       'Servers not marked as a sandbox in `servers.json` require a recorded review first via `ae receipt note`.',
-      'If a player or process modified a block in the plan region since your snapshot, apply fails with `AE6007` (`expectation_failed`) and reverts any partial changes. Fetch a fresh snapshot, re-plan, and apply the new plan. Plans with blocking errors or stale state are rejected with `AE5002` before contacting the server.',
+      'If a player or process modified a block that the plan depends on since your snapshot, apply fails with `AE6007` (`expectation_failed`) and reverts any partial changes. Fetch a fresh snapshot, re-plan, and apply the new plan. Plans with blocking errors or stale state are rejected with `AE5002` before contacting the server.',
       'On snowy ground, `AE6007` can recur when a plan removes snow from grass because the underlying grass block state changes; no blocks are written. Engine builds with extension API 0.5.26 fix this in the vanilla block pack (delete the `vanilla_1_20_1` line from `world.lock` and re-add the updated pack with `ae component add`). On older builds, clear the snow in-game, fetch a new snapshot, and re-plan.',
     ],
   },
@@ -143,7 +143,7 @@ export const commandNotes: CommandNotes[] = [
       'Servers not marked as a sandbox in `servers.json` require a rollback review first via `ae receipt note --rollback`.',
       'For staged plans, pass `--stage` before the receipt ID to roll back all completed stages in reverse order.',
       'Grass, mycelium, and dirt that naturally converted into one another since the apply are accepted without blocking rollback.',
-      'After running a rollback with `ae` 0.5.2, version 0.5.1 and earlier cannot open that world and fail with `AE6008`, although no data is corrupted.',
+      'After running a rollback with `ae` 0.5.2, version 0.5.1 and earlier cannot open the site it was run in and fail with `AE6008`, although no data is corrupted.',
       'Rollback reverts in-game blocks only and does not restore local files; revert your design files and `data` folder before running a new solve.',
       'Flowing water is tolerated where the plan wrote air or flowing water when the sync mod is 0.5.2 or newer and still has the apply record. Otherwise, rollback can fail with `AE6007` while water is still settling; wait about 40 seconds and retry.',
     ],
@@ -237,7 +237,7 @@ export const commandNotes: CommandNotes[] = [
   },
   {
     name: 'ae world inspect',
-    description: 'Reports whether a directory is a valid world and summarizes its format state.',
+    description: 'Reports whether a directory is a valid world, and lists what it contains.',
     summary: 'Look at a world',
     reads: 'The headers and the world’s format',
     writes: 'Nothing',
@@ -267,9 +267,9 @@ export const commandNotes: CommandNotes[] = [
     example: 'ae solve --assembly <name> --stale --snapshot <hash> --registry <hash>',
     usage: ['ae solve (<element> --component <id> --solver <name> | --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
     notes: [
-      'Target a single element by component and solver name, or pass `--stale` to solve every outdated element. Solvers write proposals without modifying your design until accepted.',
+      'Target a single element by component and solver name, or pass `--stale` to solve every element that is waiting for a solve. Solvers write proposals without modifying your design until accepted.',
       'With `--stale`, the terminal prints each result path and summary, or the failure reason and locations if a solve fails. Targeting a single element prints one JSON line containing the summary.',
-      'Pass the same snapshot and registry used for planning. Without them, `--stale` cannot determine which elements are outdated, lists unchecked elements, and exits with status `0`.',
+      'Pass the same snapshot and registry used for planning. Without them, `--stale` cannot determine which elements need a solve, lists the ones it did not check, and exits with status `0`.',
       'Most design errors block a solve from starting, except post-build findings that the solver itself may resolve (`AE4090`, `AE4160`, `AE4161`, `AE4170`, `AE4171`, `AE4173`, and `AE5004`), which still block `ae apply`.',
     ],
   },

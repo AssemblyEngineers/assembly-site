@@ -374,7 +374,7 @@ Here are the two longest bridge types over the same gorge: `std_arch` with the d
 
 Both types require high banks and cannot be built over the practice lake; the arches start 9 blocks below the deck and would intersect the water there.
 
-These seven built-in types are starting points. Each is a short design file that you can inspect, copy, and modify. See [Design your own bridge](/docs/latest/guides/design-a-bridge/) to build a custom type from scratch.
+These seven built-in types are starting points. Each is a short element in a design file that you can inspect, copy, and modify. See [Design your own bridge](/docs/latest/guides/design-a-bridge/) to build a custom type from scratch.
 
 ### Kits that come with it
 
@@ -583,7 +583,7 @@ In earlier versions, bridge lamps faced along the path by default unless `faces`
 
 Keep these constraints in mind when modifying built structures:
 
-- Keep the `.ae-world` folder intact. It records what was built so the bridge recognizes its own lamps; without that record, raising the bridge fails with `cells_allowed`. If the record is lost, remove the lamps in a separate plan using a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around them, raise the bridge, and remove the `keep` box in the following plan.
+- Keep the `.ae-world` folder intact. It records what was built so the bridge recognizes its own lamps; without that record, raising the bridge fails with `cells_allowed`. If the record is lost, first remove the lamps in a separate plan, using a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around them. Then raise the bridge and remove the `keep` box together in the next plan.
 - Apply the entire plan before digging or building where the old bridge stood. If a plan is only partially applied, the next solve may refill what you excavated.
 - Remove the old bridge through a plan rather than breaking it manually. If you break blocks by hand first, terrain that water flows into may not be restored.
 
@@ -616,7 +616,7 @@ Lamps that reference the bridge in `carries` are removed automatically alongside
 
 If another structure has been built in the bridge’s space since it was applied, the removal solve fails and names the obstructing block. To restore the bridge instead of removing it, set `remove = no`.
 
-You can also undo the removal plan with `ae rollback`. Because rollback restores the in-game blocks without restoring your local files, restore the design files, the `data` folder, and `.ae-world/bindings` (for example from Git) before solving again. Otherwise the next solve may report `there is nothing to give back, and the element can be deleted` while the bridge still stands on the server. Do not delete the element in that state; if you do, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/) and `ae apply` rejects the plan, preventing accidental loss.
+You can also undo the removal plan with `ae rollback`. Because rollback restores the in-game blocks without restoring your local files, restore the design files, the `data` folder, and `.ae-world/bindings` to how they were before you removed the bridge (for example from Git) before solving again. Otherwise the next solve may report `there is nothing to give back, and the element can be deleted` while the bridge still stands on the server. Do not delete the element in that state; if you do, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/) and `ae apply` rejects the plan, preventing accidental loss.
 
 ### If you’ve already deleted it
 
