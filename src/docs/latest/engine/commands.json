@@ -1,7 +1,7 @@
 [
   {
     "arguments": [],
-    "description": "Compiles .ae design files into exact world edits, applies them through the sync mod and rolls them back. Works on the site in the current directory.",
+    "description": "Compiles .ae design files into exact world edits, applies them through the sync mod and rolls them back. Finds the world at or above the current directory.",
     "name": "ae",
     "options": [
       {
@@ -45,7 +45,8 @@
       "ae check-solve",
       "ae lsp",
       "ae serve",
-      "ae batch"
+      "ae batch",
+      "ae world"
     ],
     "usage": [
       "ae [--json] [--version] [--help] COMMAND"
@@ -54,13 +55,13 @@
   {
     "arguments": [
       {
-        "description": "A design file or kit to format alone, by its path in the site.",
+        "description": "A design file or kit to format alone, by its path relative to the world root.",
         "name": "<file>",
         "repeatable": true,
         "required": false
       }
     ],
-    "description": "Writes every file of the site in canonical form.",
+    "description": "Writes the world's headers, design files and kits in canonical form.",
     "name": "ae fmt",
     "options": [
       {
@@ -147,7 +148,7 @@
   },
   {
     "arguments": [],
-    "description": "Applies the fixes the finding catalog marks mechanical, then writes every design file of the site in canonical form. ae fmt formats kits.",
+    "description": "Applies the fixes the finding catalog marks mechanical, then writes every design file of the world in canonical form. ae fmt formats kits.",
     "name": "ae fix",
     "options": [
       {
@@ -164,7 +165,7 @@
   },
   {
     "arguments": [],
-    "description": "Fetches a file from a server and stores it in the site, named by its hash.",
+    "description": "Fetches a file from a server and stores it in the world, named by its hash.",
     "name": "ae fetch",
     "options": [
       {
@@ -188,7 +189,7 @@
     "name": "ae fetch registry",
     "options": [
       {
-        "description": "The servers.json, relative to the site.",
+        "description": "The path to servers.json relative to the world root.",
         "name": "--servers",
         "repeatable": false,
         "required": true,
@@ -219,7 +220,7 @@
     "name": "ae fetch snapshot",
     "options": [
       {
-        "description": "The servers.json, relative to the site.",
+        "description": "The path to servers.json relative to the world root.",
         "name": "--servers",
         "repeatable": false,
         "required": true,
@@ -298,7 +299,7 @@
     "name": "ae info",
     "options": [
       {
-        "description": "The servers.json, relative to the site.",
+        "description": "The path to servers.json relative to the world root.",
         "name": "--servers",
         "repeatable": false,
         "required": true,
@@ -325,7 +326,7 @@
   },
   {
     "arguments": [],
-    "description": "Removes stored files that nothing in the site needs.",
+    "description": "Removes stored files that nothing in the world needs.",
     "name": "ae prune",
     "options": [
       {
@@ -411,9 +412,16 @@
   },
   {
     "arguments": [],
-    "description": "Compiles the site against a stored snapshot and registry dump into a plan.",
+    "description": "Compiles an assembly against a stored snapshot and registry dump into a plan.",
     "name": "ae plan",
     "options": [
+      {
+        "description": "The assembly to plan.",
+        "name": "--assembly",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
       {
         "description": "The stored snapshot: its digest or a prefix of it.",
         "name": "--snapshot",
@@ -451,7 +459,7 @@
     ],
     "subcommands": [],
     "usage": [
-      "ae plan --snapshot <hash> --registry <hash> [--time-limit <duration>] [--stage <cells>] [--help]"
+      "ae plan --assembly <name> --snapshot <hash> --registry <hash> [--time-limit <duration>] [--stage <cells>] [--help]"
     ]
   },
   {
@@ -463,11 +471,11 @@
         "required": true
       }
     ],
-    "description": "Applies a plan of the site to a server and keeps a receipt of the transaction in the site.",
+    "description": "Applies a plan of the world to a server and keeps a receipt of the transaction in the world.",
     "name": "ae apply",
     "options": [
       {
-        "description": "The servers.json, relative to the site.",
+        "description": "The path to servers.json relative to the world root.",
         "name": "--servers",
         "repeatable": false,
         "required": true,
@@ -511,7 +519,7 @@
     "name": "ae rollback",
     "options": [
       {
-        "description": "The servers.json, relative to the site.",
+        "description": "The path to servers.json relative to the world root.",
         "name": "--servers",
         "repeatable": false,
         "required": true,
@@ -814,7 +822,7 @@
   },
   {
     "arguments": [],
-    "description": "Verifies the site's ownership index, or finds and accepts its drift.",
+    "description": "Verifies the world's ownership index, or finds and accepts its drift.",
     "name": "ae index",
     "options": [
       {
@@ -835,7 +843,7 @@
   },
   {
     "arguments": [],
-    "description": "Verifies that the site's ownership index agrees with its contract.",
+    "description": "Verifies that the world's ownership index agrees with its contract.",
     "name": "ae index verify",
     "options": [
       {
@@ -852,7 +860,7 @@
   },
   {
     "arguments": [],
-    "description": "Answers whether the site's ownership index has drift against a snapshot.",
+    "description": "Answers whether the world's ownership index has drift against a snapshot.",
     "name": "ae index diff",
     "options": [
       {
@@ -876,7 +884,7 @@
   },
   {
     "arguments": [],
-    "description": "Retires the records of the site's ownership index that drifted against a snapshot. It has no undo.",
+    "description": "Retires the records of the world's ownership index that drifted against a snapshot. It has no undo.",
     "name": "ae index accept-drift",
     "options": [
       {
@@ -900,7 +908,7 @@
   },
   {
     "arguments": [],
-    "description": "Adds components to the site's lock from a signed index or from disk.",
+    "description": "Adds components to the world's lock from a signed index or from disk.",
     "name": "ae component",
     "options": [
       {
@@ -926,7 +934,7 @@
         "required": false
       }
     ],
-    "description": "Adds a component, and the components it requires, to the site's lock.",
+    "description": "Adds a component, and the components it requires, to the world's lock.",
     "name": "ae component add",
     "options": [
       {
@@ -1000,6 +1008,13 @@
     "name": "ae solve",
     "options": [
       {
+        "description": "Required for a local element name or --stale.",
+        "name": "--assembly",
+        "repeatable": false,
+        "required": false,
+        "value": "<name>"
+      },
+      {
         "description": "The component that registers the solver.",
         "name": "--component",
         "repeatable": false,
@@ -1042,7 +1057,7 @@
     ],
     "subcommands": [],
     "usage": [
-      "ae solve <element> --component <id> --solver <name> | --stale [--snapshot <hash>] [--registry <hash>] [--help]"
+      "ae solve <element> [--assembly <name>] --component <id> --solver <name> | --assembly <name> --stale [--snapshot <hash>] [--registry <hash>] [--help]"
     ]
   },
   {
@@ -1153,6 +1168,178 @@
     "subcommands": [],
     "usage": [
       "ae batch [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Inspect the selected world or settle unfinished work.",
+    "name": "ae world",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [
+      "ae world inspect",
+      "ae world settle",
+      "ae world convert",
+      "ae world undo-conversion",
+      "ae world recover"
+    ],
+    "usage": [
+      "ae world [--help] COMMAND"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Read the world identity and report whether it can be opened.",
+    "name": "ae world inspect",
+    "options": [
+      {
+        "description": "Write one canonical JSON object.",
+        "name": "--json",
+        "repeatable": false,
+        "required": true
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae world inspect --json [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Reconcile unfinished world operations.",
+    "name": "ae world settle",
+    "options": [
+      {
+        "description": "The server configuration relative to the world, default servers.json.",
+        "name": "--servers",
+        "repeatable": false,
+        "required": false,
+        "value": "<file>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae world settle [--servers <file>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Convert original files into a world.",
+    "name": "ae world convert",
+    "options": [
+      {
+        "description": "Write one canonical JSON object.",
+        "name": "--json",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Assembly name.",
+        "name": "--assembly",
+        "repeatable": false,
+        "required": true,
+        "value": "<name>"
+      },
+      {
+        "description": "Inspect changes without writing files.",
+        "name": "--preview",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Confirm the exact preview.",
+        "name": "--confirm",
+        "repeatable": false,
+        "required": false,
+        "value": "<fingerprint>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae world convert [--json] --assembly <name> [--preview] [--confirm <fingerprint>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Restore original files before the first change.",
+    "name": "ae world undo-conversion",
+    "options": [
+      {
+        "description": "Write one canonical JSON object.",
+        "name": "--json",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Inspect changes without writing files.",
+        "name": "--preview",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Confirm the exact preview.",
+        "name": "--confirm",
+        "repeatable": false,
+        "required": false,
+        "value": "<fingerprint>"
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae world undo-conversion [--json] [--preview] [--confirm <fingerprint>] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Recover an interrupted conversion or undo.",
+    "name": "ae world recover",
+    "options": [
+      {
+        "description": "Write one canonical JSON object.",
+        "name": "--json",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae world recover [--json] [--help]"
     ]
   }
 ]

@@ -68,7 +68,7 @@ test('extensions filter by kind and by words', async ({ page }) => {
 test('smart punctuation leaves option names alone', async ({ page }) => {
   await page.goto('/docs/latest/reference/commands/plan/');
   const options = page.getByRole('region', { name: 'Options' }).locator('td:first-child code');
-  await expect(options).toHaveText(['--snapshot', '--registry', '--time-limit', '--stage']);
+  await expect(options).toHaveText(['--assembly', '--snapshot', '--registry', '--time-limit', '--stage']);
 });
 
 test('the hand-written command page lists what the engine has', async ({ page }) => {

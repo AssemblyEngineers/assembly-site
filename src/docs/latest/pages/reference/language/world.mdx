@@ -1,0 +1,63 @@
+---
+title: 'world'
+description: 'Names the world, and lists the extensions its designs use.'
+summary: 'The name and the extensions'
+section: reference
+group: Language
+order: 2
+mono: true
+facts:
+  - { label: Goes in, value: 'world.ae', mono: true }
+  - { label: How many, value: 'Exactly one' }
+  - { label: Required members, value: '2' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Table from '../../../../../components/Table.astro';
+
+A world is the folder for everything you build on one server. `world.ae` sits at the top of it and has one `world` block.
+
+<Files>
+<File name="world.ae">
+
+```ae
+world hillside {
+  format = 2
+  language = 1
+  uses = ["earthworks"]
+}
+```
+
+</File>
+</Files>
+
+The dimension and the bounds are in [`assembly.ae`](/docs/latest/reference/language/assembly/), one folder down.
+
+## Members
+
+<Table label="Members of world" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `format` | Required | `2` | The version of the folder’s layout. |
+| `language` | Required | `1` | The version of the design language. |
+| `uses` | None | List of text | The extensions whose block types your design files use. For example, `["earthworks"]`. |
+
+</Table>
+
+## The name
+
+Give each world on a server its own name. The server keeps [protected areas](/docs/latest/reference/language/protection/) under the world’s name, so two worlds with the same name would replace each other’s.
+
+Don’t rename a world once you’ve built from it. A world that you [converted from a site](/docs/latest/guides/convert-a-site/) keeps the site’s name.
+
+## Using an extension
+
+Lock the extension with `ae component add` first, then name it in `uses`. The lock is in `world.lock`.
+
+A block pack, such as the one for vanilla Minecraft, only needs to be locked. It adds no block types, so it doesn’t go in `uses`.
+
+## The hidden folder
+
+`.ae-world` belongs to the world too. It holds the receipts, the record of which blocks are yours, and the snapshots and plans. Don’t edit it by hand, and don’t delete it. `ae` can’t open a world without it.
