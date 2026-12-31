@@ -7,6 +7,7 @@ import type { Version } from '../../lib/versions';
 import Cause from './Cause.astro';
 import Causes from './Causes.astro';
 import EngineText from './EngineText.astro';
+import Marked from './Marked.astro';
 import Output from './Output.astro';
 
 interface Props {
@@ -54,7 +55,9 @@ const short = explanation.length < 420;
   problem && (
     <>
       <h2 id="known-problem">{problem.title}</h2>
-      {problem.text.map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)}
+      {problem.text.map((text) => <p><Marked text={text} /></p>)}
+      {problem.steps && <ol>{problem.steps.map((text) => <li><Marked text={text} /></li>)}</ol>}
+      {problem.after && <p><Marked text={problem.after} /></p>}
     </>
   )
 }

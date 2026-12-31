@@ -15,20 +15,30 @@ export const families: Record<string, string> = {
   AE8: 'World and components',
 };
 
-/** Known problems that end in a finding, for the page of that finding. */
-export const knownProblems: Record<string, { title: string; text: string[] }> = {
+/** Known problems that end in a finding, for the page of that finding. `code` and [links](/docs/…) work here. */
+export const knownProblems: Record<string, { title: string; text: string[]; steps?: string[]; after?: string }> = {
   AE6007: {
     title: 'Large builds next to flowing water',
     text: [
-      'A very large apply next to flowing water can fail with expectation_failed even though nobody changed a block. The first blocks that ae apply writes set nearby water moving, so a later write finds different water than the plan expects. This happens in ae 0.5.2 and 0.6.0.',
-      'The blocks that the apply had written are removed again, but a few water cells can stay changed. The next solve can then fail with AE8026. Applying again can fail in the same way at another place.',
+      'A very large apply next to flowing water can fail with `expectation_failed` even though nobody changed a block. The first blocks that `ae apply` writes set nearby water moving, so a later write finds different water than the plan expects. This happens in `ae` 0.5.2 and 0.6.0.',
+      'The blocks that the apply had written are removed again, but a few water blocks can stay changed. Leave them as they are. Wait until the water has settled, fetch a new snapshot, and plan again.',
+      'If a solve then fails with [`AE8026`](/docs/latest/reference/findings/ae8026/), [the steps on its page](/docs/latest/reference/findings/ae8026/#known-problem) get you to a new plan. The next apply can still fail in the same way.',
     ],
   },
   AE8026: {
     title: 'After a failed apply next to flowing water',
     text: [
-      'When a very large apply next to flowing water fails with AE6007, a few water cells can stay changed on the server. A solve with a new snapshot can then fail with stopped, because the water no longer matches an accepted solution, even if that element was never built. This happens in ae 0.5.2 and 0.6.0.',
+      'When a very large apply next to flowing water fails with [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem), a few water blocks can stay changed. A solve with a new snapshot can then fail with `stopped`, because the water no longer matches the saved result of an element that was never built. This happens in `ae` 0.5.2 and 0.6.0.',
+      'These steps remove that saved result. Use them only for an element that was never built, which means that no apply with it has ever succeeded. If it was built at any time, or you are not sure, leave its files where they are. `ae` needs them to remove the element from the server later.',
     ],
+    steps: [
+      'Copy the whole world folder and keep the copy unchanged.',
+      'Wait until the water near the build has settled, which takes about a minute. Do not put the changed water back by hand. Then fetch a new snapshot.',
+      'Move the element’s own files out of the world folder. For a bridge named `river_bridge` in the assembly `works`, these are `works/data/solved/river_bridge.solved`, `works/data/solved/river_bridge.formation`, and `works/data/stores/urban_infrastructure/river_bridge/ground.aeground`. Leave your design, the files of other elements, and everything in `.ae-world` in place.',
+      'Run `ae solve --assembly works --stale` with the new snapshot and your registry, then review and accept the results. If the solve fails at another element that was never built, move its files out too.',
+      'Solve until nothing is waiting. Then plan again, and look at the new plan before you apply it.',
+    ],
+    after: 'This gets you to a new plan, but the next apply can still fail in the same way. The changed water stays as it is, even if you roll the build back later.',
   },
 };
 

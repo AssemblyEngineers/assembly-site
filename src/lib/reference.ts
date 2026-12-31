@@ -48,7 +48,7 @@ export interface Finding {
   explanation: string;
   example: string;
   /** A known problem that ends in this finding, in the site's own words. */
-  problem?: { title: string; text: string[] };
+  problem?: { title: string; text: string[]; steps?: string[]; after?: string };
   fixes?: { cause: string; title: string; effect: string; mechanical: boolean }[];
 }
 
@@ -82,7 +82,7 @@ const files = {
   findingNotes: import.meta.glob<{
     families: Record<string, string>;
     findingNotes: Record<string, [string, string]>;
-    knownProblems?: Record<string, { title: string; text: string[] }>;
+    knownProblems?: Record<string, { title: string; text: string[]; steps?: string[]; after?: string }>;
     nameSlots?: Record<string, string>;
   }>('../docs/*/findings.ts', { eager: true }),
 };

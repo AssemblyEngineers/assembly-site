@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { glob } from 'node:fs/promises';
 import { join } from 'node:path';
 import { select, selectAll } from 'hast-util-select';
+import { toText } from 'hast-util-to-text';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
 
@@ -23,6 +24,7 @@ for await (const file of glob('**/*.html', { cwd: root })) {
 const problems = [];
 const slots = [];
 for (const [page, tree] of pages) {
+  if (/\]\(\/docs\//.test(toText(tree))) problems.push(`${page} shows the source of a link`);
   const ids = selectAll('[id]', tree).map((node) => node.properties.id);
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) problems.push(`${page} uses the id "${id}" twice`);
   if (selectAll('[style], style', tree).length) problems.push(`${page} has an inline style`);
