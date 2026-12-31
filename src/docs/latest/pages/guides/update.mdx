@@ -86,6 +86,7 @@ Key differences after conversion:
 - Design files live inside the assembly subfolder, and `site.ae` is replaced by `world.ae` and `assembly.ae`.
 - Plans, snapshots, and receipts are stored in `.ae-world`. Keep this directory because it holds the build history for the world.
 - `servers.json` and its `sites` entries do not need to change.
+- In Studio 0.6.0, **Rename element** is unavailable in a world. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
 
 If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocations and update any hardcoded paths referencing `.ae/` or `receipts/`.
 
