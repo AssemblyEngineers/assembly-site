@@ -84,7 +84,7 @@ ae component add --file earthworks-<version>.jar
 </File>
 </Files>
 
-If your world uses Urban Infrastructure or Roadways, update all of them together. When you go from `ae` 0.5.1 to 0.5.2, most earthworks need [one more solve](/docs/latest/guides/update/#solve-once-more).
+If your world uses Urban Infrastructure or Roadways, update all of them together. If you come from `ae` 0.5.1 or older, most earthworks need [one more solve](/docs/latest/guides/update/#if-you-come-from-051-or-older).
 
 When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
 
