@@ -217,7 +217,7 @@ Builders write kits, so expect surprises. Ask `hasSection` or `hasPart` first, a
 
 ## Ask for a height
 
-Builders can write a height such as 1.4, and the kit decides [how close you get](/docs/latest/guides/heights/). You don’t have to know about slabs, or about the mods on their server. <Since api="extension" version="0.5.29" />
+Builders can write a height such as 1.4, and the kit decides [how close you get](/docs/latest/guides/heights/). You don’t have to know about slabs, or about the mods on their server. <Since api="extension" version="0.5.30" />
 
 This `floor` asks its kit for the closest height and lays the blocks it gets back:
 
@@ -281,9 +281,7 @@ final class Floor implements Lowerer {
   static Surface.Answer nearest(Element floor) {
     Kit kit = floor.kit(KIT);
     // A role that lists no heights is one full block.
-    Surface surface = null;
-    for (Name name : kit.surfaces()) if (name.equals(TOP)) surface = kit.surface(TOP);
-    if (surface == null) surface = kit.wholeSurface(TOP);
+    Surface surface = kit.hasSurface(TOP) ? kit.surface(TOP) : kit.wholeSurface(TOP);
     return surface.nearest(floor.number(HEIGHT));
   }
 }
@@ -369,7 +367,7 @@ kit halves {
 ```json
 {
   "id": "floors",
-  "api": "0.5.29",
+  "api": "0.5.30",
   "entry": "floors.Entry",
   "requires": [],
   "exports": []
@@ -385,11 +383,10 @@ kit halves {
 { "terrace": { "asked": "7/5", "built": "3/2", "difference": "1/10" } }
 ```
 
-Three things to handle yourself:
+Two things to handle yourself:
 
-- `surface` stops with an error for a role that lists no lower pieces, which most kits have. Use `wholeSurface` for those, as above. It takes the role’s block to be a whole one, so only call it for a role that should be.
+- `surface` stops with an error for a role that lists no lower pieces, as in most kits. Ask `hasSurface` first, and use `wholeSurface` for those. It takes the role’s block to be a whole one, so only call it for a role that should be.
 - `nearest` refuses a height of 0 or less, and one that needs too many blocks. Check the number first, so that the builder gets a message from you.
-- In the engine part, `List.contains` isn’t allowed. Go through `surfaces()` in a loop.
 
 Solvers get the same answers. If the kit or one of the listed blocks changes later, the solve goes stale by itself.
 
