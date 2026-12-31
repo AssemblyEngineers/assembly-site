@@ -126,7 +126,9 @@ A finding has either a title in `findings.ts` or a written page, never both. The
 
 ## Versions
 
-Each version of the documentation is a folder in `src/docs` with its pages, engine data, and notes. `/docs/latest/` shows `latest`, and `/docs/` leads there. When the engine releases a new version, check out its tag and run:
+Each version of the documentation is a folder in `src/docs` with its pages, engine data, and notes. `/docs/latest/` shows `latest`, and `/docs/` leads there. So do addresses with its number, such as `/docs/0.6/`, until it has a folder of its own.
+
+Its `version.json` also has the exact release that the pages describe, which every page shows and the download links use. Change `release` there when the engine releases a patch. When the engine releases a new version, check out its tag and run:
 
 ```sh
 node scripts/new-version.mjs 0.7
