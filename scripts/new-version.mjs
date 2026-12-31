@@ -26,5 +26,5 @@ if (version && existsSync(folder(version))) {
   process.exit(1);
 }
 if (version) cpSync(folder('latest'), folder(version), { recursive: true });
-writeFileSync(file, `${JSON.stringify({ version: next })}\n`);
+writeFileSync(file, `${JSON.stringify({ version: next, release: `${next}.0` })}\n`);
 console.log(version ? `Kept ${version} in src/docs/${version}. The latest is now ${next}.` : `The latest is now ${next}.`);

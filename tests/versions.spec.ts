@@ -1,9 +1,43 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './site';
 
 test('/docs/ leads to the latest version', async ({ page }) => {
   await page.goto('/docs/');
   await expect(page).toHaveURL(/\/docs\/latest\/$/);
+});
+
+const { version, release } = JSON.parse(readFileSync('src/docs/latest/version.json', 'utf8'));
+
+test('every documentation page says which release it is for', async ({ page, request }) => {
+  test.skip(!release, 'the sample versions have their own numbers');
+  for (const path of ['', 'guides/first-plan/', 'reference/commands/plan/', 'reference/findings/ae4091/']) {
+    await page.goto(`/docs/latest/${path}`);
+    await expect(page.getByText(`For version ${release}`, { exact: true })).toBeVisible();
+  }
+  expect(await (await request.get('/docs/latest/guides/first-plan.md')).text()).toContain(`documentation for version ${release}`);
+  expect(await (await request.get('/llms.txt')).text()).toContain(`for version ${release}`);
+});
+
+test('an address with the latest version’s number leads to the latest pages', async ({ request }) => {
+  test.skip(!(await request.get('/healthz')).ok(), 'needs the container or the Worker');
+  const page = '/guides/first-plan';
+  for (const [from, to] of [
+    [`${version}${page}/`, `latest${page}/`],
+    [`${version}${page}.md`, `latest${page}.md`],
+    [`${version}/`, 'latest/'],
+    [version, 'latest/'],
+    [`${release}${page}/`, `latest${page}/`],
+    [release, 'latest/'],
+  ]) {
+    const answer = await request.get(`/docs/${from}`);
+    expect(answer.status(), from).toBe(200);
+    expect(new URL(answer.url()).pathname, from).toBe(`/docs/${to}`);
+  }
+  const first = await request.get(`/docs/${version}${page}/?a=b`, { maxRedirects: 0 });
+  expect(first.status()).toBe(302);
+  expect(first.headers().location).toMatch(new RegExp(`/docs/latest${page}/\\?a=b$`));
+  for (const unknown of ['99.9', '99.9.1', `${version}1`]) expect((await request.get(`/docs/${unknown}${page}/`)).status(), unknown).toBe(404);
 });
 
 /* The rest needs the two versions that scripts/try-versions.sh builds. */

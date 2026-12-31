@@ -1,5 +1,5 @@
 ---
-/** Switches the version of the page. It appears once there are two versions. */
+/** Says which release the page is for. Once there are two versions, a menu to switch between them. */
 import { allDocs } from '../lib/docs';
 import { latest, versionName, versions, type Version } from '../lib/versions';
 
@@ -33,8 +33,15 @@ const links = await Promise.all(
     </details>
   )
 }
+{version.release && <section class="release" aria-label="Version" data-release={version.release}>For version {version.release}</section>}
 
 <style>
+  .release {
+    padding: 0 14px;
+    color: var(--muted);
+    font-size: 15px;
+    white-space: nowrap;
+  }
   .versions {
     position: relative;
   }

@@ -1,3 +1,4 @@
+import latest from '../src/docs/latest/version.json';
 import { everywhere, hashed, page, withCharset } from './headers.mjs';
 
 interface Env {
@@ -18,6 +19,9 @@ export default {
     if (pathname === '/healthz') return answer(new Response('ok\n', { headers: { 'Content-Type': 'text/plain' } }));
 
     if (/\.(mp4|webm)$/.test(pathname)) return film(request, env);
+
+    const versioned = versionedPage(pathname);
+    if (versioned) return answer(new Response(null, { status: 302, headers: { Location: versioned + url.search } }));
 
     const wantsMarkdown = /text\/markdown/i.test(request.headers.get('Accept') ?? '');
     const file = (path: string) => env.ASSETS.fetch(new Request(new URL(path, url), request));
@@ -45,6 +49,17 @@ export default {
     }
   },
 };
+
+/**
+ * Where an address with a version leads, if it isn't a folder of its own. The
+ * version that is the latest has its pages under /docs/latest/, and a release such
+ * as 0.5.2 has them with its version, 0.5.
+ */
+function versionedPage(pathname: string): string | undefined {
+  const [, version, patch, rest = '/'] = pathname.match(/^\/docs\/(\d+\.\d+)(\.\d+)?(\/[\w./-]*)?$/) ?? [];
+  if (version === latest.version) return `/docs/latest${rest}`;
+  return patch && `/docs/${version}${rest}`;
+}
 
 /** Cloudflare always sends a file whole. The films are a few megabytes, so one fits in memory. */
 async function film(request: Request, env: Env): Promise<Response> {
