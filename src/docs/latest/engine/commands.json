@@ -301,11 +301,11 @@
   },
   {
     "arguments": [],
-    "description": "Lists the dimensions of a server, with the game, mod and protocol it reports. It sends one request, and writes nothing.",
+    "description": "Lists the dimensions of a server, with the game, mod and protocol it reports. It sends one request, and writes nothing. Before creation, run it in the final world folder. The server must list it.",
     "name": "ae info",
     "options": [
       {
-        "description": "The path to servers.json relative to the world root.",
+        "description": "Absolute path or path relative to the world folder.",
         "name": "--servers",
         "repeatable": false,
         "required": true,

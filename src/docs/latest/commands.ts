@@ -53,7 +53,10 @@ export const commandNotes: CommandNotes[] = [
     writes: 'Nothing',
     contacts: 'Yes',
     example: `ae info ${servers}`,
-    notes: ['This is a quick way to check that the port and key in `servers.json` work.'],
+    notes: [
+      'This is a quick way to check that the port and key in `servers.json` work.',
+      'It also works in a folder that isn’t a world yet, as long as `sites` in `servers.json` lists the folder.',
+    ],
   },
   {
     name: 'ae fetch registry',

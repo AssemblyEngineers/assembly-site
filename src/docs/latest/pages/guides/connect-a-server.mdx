@@ -142,34 +142,13 @@ mkdir -p ~/assembly/first_plan
 
 ## Test the connection
 
-If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). `ae` only works inside a world, so start one in the empty folder. It gets an <Term>assembly</Term> called `platform`, which is what you build in your first plan. `--min` and `--max` are opposite corners of the box it may build in:
+If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). Then ask the server for its details, from the folder of your world:
 
 <Files>
 <File name="Terminal">
 
 ```console
 cd ~/assembly/first_plan
-ae world create first_plan --assembly platform \
-  --dimension minecraft:overworld \
-  --min 0,-64,0 --max 15,-45,15
-```
-
-</File>
-<File name="Answer">
-
-```text
-Created world first_plan. Put designs in platform/, then run ae plan --assembly platform --snapshot <hash> --registry <hash>.
-```
-
-</File>
-</Files>
-
-Then ask the server for its details from the world’s folder:
-
-<Files>
-<File name="Terminal">
-
-```console
 ae info --servers ../servers.json --server sandbox
 ```
 

@@ -201,7 +201,7 @@ test.describe('your values', () => {
   test('fill every matching command and what Copy copies', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(firstPlan);
-    const plan = command(page, 'ae plan');
+    const plan = command(page, 'ae plan').filter({ has: page.locator('.fill-form') });
     // The dry run and the real apply have a box each.
     const apply = command(page, 'ae apply').first();
     await plan.getByRole('textbox', { name: 'Snapshot' }).fill('/Users/me/first_plan/.ae-world/snapshots/bda553aa.json');
@@ -234,7 +234,7 @@ test.describe('your values', () => {
 
   test('refuse anything that isn’t a plain value', async ({ page }) => {
     await page.goto(firstPlan);
-    const plan = command(page, 'ae plan');
+    const plan = command(page, 'ae plan').filter({ has: page.locator('.fill-form') });
     const snapshot = plan.getByRole('textbox', { name: 'Snapshot' });
     const server = command(page, 'ae rollback').getByRole('textbox', { name: 'Server name' });
     for (const bad of ['$(id)', 'abc; id', 'abc`id`', '../x y.json', '-rf', 'ABC', 'abc\u2028']) {

@@ -78,7 +78,7 @@ Now run `ae --version`. If it prints a version, you’re set.
 
 ## Connect a test server
 
-Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a server with a flat world and the sync mod. When you finish, you have a `servers.json` file beside a folder called `first_plan`, which is ready for your first design.
+Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a server with a flat world and the sync mod. When you finish, you have a `servers.json` file beside an empty folder called `first_plan`.
 
 </Step>
 <Step>
@@ -87,7 +87,29 @@ Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a ser
 
 The `first_plan` folder is your <Term>world</Term>, the place for everything you build on this server. Your design goes in a folder inside it, called an <Term>assembly</Term>. This one is `platform`.
 
-`world.ae` and `platform/assembly.ae` are already there. The first names the world. The second sets the <Term>bounds</Term>, a box that your changes have to stay inside. Create `platform/platform.ae`, which says what to build:
+Start the world in the empty folder. `--min` and `--max` are opposite corners of the <Term>bounds</Term>, a box that your changes have to stay inside:
+
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+ae world create first_plan --assembly platform \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 15,-45,15
+```
+
+</File>
+<File name="Answer">
+
+```text
+Created world first_plan. Put designs in platform/, then run ae plan --assembly platform --snapshot <hash> --registry <hash>.
+```
+
+</File>
+</Files>
+
+`ae` writes two files. `world.ae` names the world, and `platform/assembly.ae` has the bounds. Now create `platform/platform.ae`, which says what to build:
 
 <PlanViewer name="platform" alt="A low platform of polished andesite, ten blocks long and eight wide, on flat grass" open="platform.ae" />
 
