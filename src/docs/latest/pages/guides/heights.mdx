@@ -6,7 +6,7 @@ section: guides
 group: Write designs
 order: 3
 facts:
-  - { label: ae, value: 0.5.3 or newer }
+  - { label: ae, value: The next release }
   - { label: You need, value: An extension that asks for heights }
   - { label: You edit, value: 'The kit, *.aekit' }
 ---
@@ -151,6 +151,8 @@ ae kit heights data/kits/halves.aekit --registry <registry-hash> --role floor --
 <Output text={['data/kits/halves.aekit', 'floor minecraft:stone', '  floor 1/2 minecraft:stone_slab{type=bottom} declared', '  floor 1/1 minecraft:stone declared', 'floor requested 7/5 actual 3/2 difference +1/10', '  minecraft:stone', '  minecraft:stone_slab{type=bottom}'].join('\n')} />
 
 The floor comes out a tenth of a block higher than you asked. The last lines are the blocks, from the bottom up. If a block isn’t on your server, the command says so with [`AE2601`](/docs/latest/reference/findings/ae2601/). Without `--registry`, it only shows what the file says, marked `unverified`.
+
+In Studio, open the kit with **Kit** in the toolbar. A role with lower pieces lists its blocks there, each with its height, starting with the whole block as `1 block`. Studio shows what the kit has, not what a height such as 1.4 becomes.
 
 An extension gets the difference too. Whether it tells you is up to the extension.
 
