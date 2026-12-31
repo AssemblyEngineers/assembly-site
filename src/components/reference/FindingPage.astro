@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { version, entry } = Astro.props;
-const { code, causes, remedy, explanation, fixes } = entry;
+const { code, causes, remedy, explanation, fixes, problem } = entry;
 const example = exampleKind(entry.example);
 const message = filledMessage(entry, version);
 const slots = /<[^<>]+>/.test(message);
@@ -47,6 +47,15 @@ const short = explanation.length < 420;
     <p>Each cause has its own fix. Find yours <a href="#causes">in the list below</a>.</p>
   ) : (
     paragraphs(remedy, causes).map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)
+  )
+}
+
+{
+  problem && (
+    <>
+      <h2 id="known-problem">{problem.title}</h2>
+      {problem.text.map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)}
+    </>
   )
 }
 

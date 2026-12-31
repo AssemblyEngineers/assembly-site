@@ -47,6 +47,8 @@ export interface Finding {
   steps?: Record<string, string>;
   explanation: string;
   example: string;
+  /** A known problem that ends in this finding, in the site's own words. */
+  problem?: { title: string; text: string[] };
   fixes?: { cause: string; title: string; effect: string; mechanical: boolean }[];
 }
 
@@ -80,6 +82,7 @@ const files = {
   findingNotes: import.meta.glob<{
     families: Record<string, string>;
     findingNotes: Record<string, [string, string]>;
+    knownProblems?: Record<string, { title: string; text: string[] }>;
     nameSlots?: Record<string, string>;
   }>('../docs/*/findings.ts', { eager: true }),
 };
@@ -97,7 +100,7 @@ function read(version: Version) {
   const engineCommands = from(files.commands, 'engine/commands.json');
   const findings = from(files.findings, 'engine/findings.json');
   const { commandNotes, exitStatuses } = from(files.commandNotes, 'commands.ts');
-  const { families, findingNotes, nameSlots = {} } = from(files.findingNotes, 'findings.ts');
+  const { families, findingNotes, knownProblems = {}, nameSlots = {} } = from(files.findingNotes, 'findings.ts');
   const runnable = engineCommands.filter((command) => !command.subcommands.length);
   const folder = `src/docs/${version.id}`;
 
@@ -108,6 +111,8 @@ function read(version: Version) {
   releaseUrl(version.id, 'extension', api.extension);
 
   const written = writtenFindings(version);
+  const lost = Object.keys(knownProblems).filter((code) => !findingNotes[code]);
+  if (lost.length) throw new Error(`${folder}/findings.ts has known problems for ${lost.join(', ')}, which have no generated page`);
   const twice = written.filter((code) => findingNotes[code]);
   if (twice.length) throw new Error(`${folder}/findings.ts describes ${twice.join(', ')}, which has a page of its own`);
   mustMatch('finding', `${folder}/findings.ts`, [...Object.keys(findingNotes), ...written], findings.map(({ code }) => code));
@@ -192,6 +197,7 @@ function read(version: Version) {
 
   const findingDocs: Doc[] = findings
     .filter(({ code }) => findingNotes[code])
+    .map((entry) => ({ ...entry, problem: knownProblems[entry.code] }))
     .map((entry) => ({
       version,
       id: idOf(findingUrl(entry.code)),
@@ -218,6 +224,7 @@ function read(version: Version) {
       contents: [
         heading('What you see'),
         heading('How to fix it'),
+        entry.problem && { text: entry.problem.title, slug: 'known-problem' },
         entry.fixes && heading('Automatic fixes'),
         entry.causes.length > 1 && heading('Causes'),
         { text: 'An example that raises it', slug: 'example' },

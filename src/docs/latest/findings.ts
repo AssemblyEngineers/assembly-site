@@ -15,6 +15,23 @@ export const families: Record<string, string> = {
   AE8: 'World and components',
 };
 
+/** Known problems that end in a finding, for the page of that finding. */
+export const knownProblems: Record<string, { title: string; text: string[] }> = {
+  AE6007: {
+    title: 'Large builds next to flowing water',
+    text: [
+      'A very large apply next to flowing water can fail with expectation_failed even though nobody changed a block. The first blocks that ae apply writes set nearby water moving, so a later write finds different water than the plan expects. This happens in ae 0.5.2 and 0.6.0.',
+      'The blocks that the apply had written are removed again, but a few water cells can stay changed. The next solve can then fail with AE8026. Applying again can fail in the same way at another place.',
+    ],
+  },
+  AE8026: {
+    title: 'After a failed apply next to flowing water',
+    text: [
+      'When a very large apply next to flowing water fails with AE6007, a few water cells can stay changed on the server. A solve with a new snapshot can then fail with stopped, because the water no longer matches an accepted solution, even if that element was never built. This happens in ae 0.5.2 and 0.6.0.',
+    ],
+  },
+};
+
 export const findingNotes: Record<string, [title: string, description: string]> = {
   AE1002: ['File is not formatted', 'The design is valid, but its formatting does not match the standard `ae fmt` layout.'],
   AE1004: ['Number cannot be parsed', 'A decimal or fraction overflows exact storage or divides by zero.'],
