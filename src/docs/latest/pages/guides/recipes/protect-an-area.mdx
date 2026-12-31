@@ -28,7 +28,7 @@ The box covers the well from the bottom of the world to a few blocks above groun
 
 If any other element reaches into the box, the plan stops you. This is what you see when `paving_west` is one block too wide:
 
-<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^\n  = help: …"} />
+<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
 
 The whole element is held back, and the plan can’t be applied until you change it.
 

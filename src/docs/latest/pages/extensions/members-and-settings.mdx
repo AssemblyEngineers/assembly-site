@@ -380,6 +380,6 @@ Member.records(
 
 If the rail ends at a post that isn’t there, the builder gets [AE2520](/docs/latest/reference/findings/ae2520/):
 
-<Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: Define each name once in the element that uses it, and spell each use as its definition does. Go to a member's hover in the editor to see which names it takes."} />
+<Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: See ae explain AE2520 for the next step."} />
 
 These names belong to one element. Two fences can both have a post called `a`.

@@ -25,7 +25,7 @@ A `protection` marks a box that no element may write in. Put one around anything
 
 The path is missing from the picture on purpose. It would cross the protected garden, so the engine leaves the whole path out and the plan can’t be applied:
 
-<Output text={"error[AE5001]: The cells of kitchen_garden.path cannot be planned: protected.\n --> kitchen_garden/garden.ae:5:7\n  |\n5 | cells path {\n  |       ^\n  = help: …"} />
+<Output text={"error[AE5001]: The cells of kitchen_garden.path cannot be planned: protected.\n --> kitchen_garden/garden.ae:5:7\n  |\n5 | cells path {\n  |       ^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
 
 ## Members
 

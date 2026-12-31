@@ -25,7 +25,7 @@ import Output from '../../../../../components/reference/Output.astro';
 
 Here a bridge named `lake_bridge` was deleted from the design, and its two files are still in `data/solved`:
 
-<Output text={"error[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.formation. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae\n  = help: Put the declaration and its files back. …\nerror[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.solved. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae\n  = help: Put the declaration and its files back. …"} />
+<Output text={"error[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.formation. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae\n  = help: Put the declaration and its files back. If built, take the element out or let go of it as its kind describes. To take it out, mark it for removal (often remove = yes), then solve, plan and apply. Delete the files after the documented steps, or if the element was never built.\nerror[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.solved. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae"} />
 
 There’s no plan until every file in `data/solved` belongs to an element again.
 

@@ -25,7 +25,7 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"error[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n  |\n1 | cells clearing {\n  |       ^\n  = help: Keep what holds the component up, or build another support for it, or remove it in the same plan. …\nplanned: .ae-world/plans/p-c64a2f538d70c5f2"} />
+<Output text={"error[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n  |\n1 | cells clearing {\n  |       ^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2"} />
 
 A “component” is a group of blocks that touch each other. This one was already there and doesn’t belong to your design. After `clearing`, no chain of touching blocks would lead from it to the ground. You still get a plan, so you can look at it, but you can’t apply it.
 

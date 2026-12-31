@@ -52,7 +52,7 @@ The plan changes all 80 blocks from andesite to stone bricks.
 
 A plan leaves out blocks that already match. If the assembly has ten elements and you change one, the plan only writes that one. The other nine each get a warning like this:
 
-<Output text={"warning[AE5007]: platform.walls wrote nothing: all the cells are already in place.\n --> platform/walls.ae:1:7\n  |\n1 | cells walls {\n  |       ^\n  = help: Nothing needs fixing when the element is meant to stay as it is. …"} />
+<Output text={"warning[AE5007]: platform.walls wrote nothing: all the cells are already in place.\n --> platform/walls.ae:1:7\n  |\n1 | cells walls {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
 
 That’s what you want to see. It means `walls` is already as you designed it.
 

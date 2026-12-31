@@ -43,6 +43,8 @@ export interface Finding {
   causes: string[];
   message: string;
   remedy: string;
+  /** One short instruction per cause, for some findings. */
+  steps?: Record<string, string>;
   explanation: string;
   example: string;
   fixes?: { cause: string; title: string; effect: string; mechanical: boolean }[];

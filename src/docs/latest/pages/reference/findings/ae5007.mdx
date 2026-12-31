@@ -22,7 +22,7 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"warning[AE5007]: garden.lawn wrote nothing: all the cells are already in place.\n --> garden/garden.ae:1:7\n  |\n1 | cells lawn {\n  |       ^\n  = help: Nothing needs fixing when the element is meant to stay as it is. …\nplanned: .ae-world/plans/p-e168daed69638a62"} />
+<Output text={"warning[AE5007]: garden.lawn wrote nothing: all the cells are already in place.\n --> garden/garden.ae:1:7\n  |\n1 | cells lawn {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built.\nplanned: .ae-world/plans/p-e168daed69638a62"} />
 
 This is a warning, so it doesn’t stop you. The rest of the plan works as usual. The engine tells you about it in case you expected `lawn` to do something.
 

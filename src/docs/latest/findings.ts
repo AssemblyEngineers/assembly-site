@@ -21,6 +21,7 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE2001: ['The site block is missing or repeated', 'The folder is a site from ae 0.5, and its site.ae needs exactly one site block.'],
   AE2005: ['Two blocks have the same name', 'Every element and protection in an assembly needs a name of its own.'],
   AE2006: ['The component can’t be used', 'The uses list in world.ae names a component twice, or one that isn’t in world.lock.'],
+  AE2007: ['world.ae or assembly.ae isn’t right', 'One of the two files has a wrong format, a missing or repeated block, or a name that doesn’t fit.'],
   AE2320: ['The owns block can’t be used', 'An owns block names an element or role that doesn’t exist, or repeats one.'],
   AE2340: ['The data file can’t be used', 'A design points to a data file that is missing or can’t be read.'],
   AE2341: ['A solved member is written by hand', 'The solver fills in this member, so it can’t appear in the design.'],

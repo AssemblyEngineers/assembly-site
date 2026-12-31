@@ -51,6 +51,6 @@ If the plan says [AE3004](/docs/latest/reference/findings/ae3004/), the opening 
 
 You’ll probably see warnings like this one:
 
-<Output text={"warning[AE5007]: openings.doorway wrote nothing: all the cells are already in place.\n --> openings/shed.ae:16:7\n   |\n16 | cells doorway {\n   |       ^\n  = help: Nothing needs fixing when the element is meant to stay as it is. …"} />
+<Output text={"warning[AE5007]: openings.doorway wrote nothing: all the cells are already in place.\n --> openings/shed.ae:16:7\n   |\n16 | cells doorway {\n   |       ^"} />
 
 There’s already air where the doorway goes, so it changes nothing on the server. It still keeps the bricks out, and you can apply the plan. To get rid of the warning, add `adopt = in_place` to the opening. Your assembly then [owns that air](/docs/latest/reference/language/cells/#take-over-whats-already-there), and `ae apply` checks that it’s still empty.

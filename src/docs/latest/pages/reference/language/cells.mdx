@@ -45,7 +45,7 @@ Fill with `"minecraft:air"` to leave a hole. Write it after the wall.
 
 This plan comes with a warning:
 
-<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^\n  = help: Nothing needs fixing when the element is meant to stay as it is. …"} />
+<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
 
 There was already air where the opening goes, so `opening` had nothing to change. It still kept the wall out. The warning doesn’t stop you from applying the plan. For a door or a window you don’t need air at all, since the door takes its blocks from the wall.
 

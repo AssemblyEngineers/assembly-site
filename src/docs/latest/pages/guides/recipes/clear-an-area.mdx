@@ -25,13 +25,13 @@ Fill the space with air, then write what you want to build after it in the same 
 
 This spot had grass, flowers, and an oak on it. Without `clearing`, you can’t lay the floor. The engine won’t take the ground from under a plant:
 
-<Output text={"error[AE5004]: The cells of clearing.floor change the support of a block the plan does not write.\n --> clearing/clearing.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: …"} />
+<Output text={"error[AE5004]: The cells of clearing.floor change the support of a block the plan does not write.\n --> clearing/clearing.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: Remove the block that stands on, hangs from or is attached to the cell in the same plan, by giving it a cells element that sets air, or by widening the element's box over it, and place it again in a later plan. Leaving the cell that supports it out of the element also clears the finding."} />
 
 ## Take the whole tree
 
 If the box stops halfway up the tree, the rest of it would hang in the air:
 
-<Output text={"error[AE4090]: The cells of clearing.clearing leave a component of blocks with no support.\n --> clearing/clearing.ae:2:7\n  |\n2 | cells clearing {\n  |       ^\n  = help: Keep what holds the component up, or build another support for it, or remove it in the same plan. …"} />
+<Output text={"error[AE4090]: The cells of clearing.clearing leave a component of blocks with no support.\n --> clearing/clearing.ae:2:7\n  |\n2 | cells clearing {\n  |       ^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason."} />
 
 The same happens when the box clips the leaves of a tree next door. Make it bigger until it holds the whole tree, or smaller so it misses it.
 

@@ -55,7 +55,7 @@ If you installed `ae` with Homebrew, the pack is in another folder. Use `$(brew 
 
 Stairs, fences, panes, bars, and walls need the pack. Slabs, logs, and doors don’t. This is a fence in a world without it:
 
-<Output text={"error[AE5271]: The state of minecraft:oak_fence cannot be predicted: the block state is not described.\n --> garden_bed/fence.ae:1:7\n  |\n1 | cells fence_north {\n  |       ^\n  = help: Lock a block pack that describes how the block follows its neighbors, or use another block. …"} />
+<Output text={"error[AE5271]: The state of minecraft:oak_fence cannot be predicted: the block state is not described.\n --> garden_bed/fence.ae:1:7\n  |\n1 | cells fence_north {\n  |       ^\n  = help: Lock a block pack that describes this block's connections, or give every property that depends on neighboring blocks explicitly."} />
 
 You can also get past [AE5271](/docs/latest/reference/findings/ae5271/) by writing the connections yourself: `shape` for stairs, or all of `north`, `south`, `west`, and `east` for a fence. That’s only practical for a block or two.
 

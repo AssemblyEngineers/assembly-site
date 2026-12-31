@@ -20,7 +20,9 @@ const example = exampleKind(entry.example);
 const message = filledMessage(entry, version);
 const slots = /<[^<>]+>/.test(message);
 const meanings = causeMeanings(entry);
-const others = causes.filter((cause) => !meanings.has(cause));
+const others = causes.filter((cause) => !meanings.has(cause) && !entry.steps?.[cause]);
+/** Every cause has a fix of its own, so the long text for all of them isn't needed. */
+const ownSteps = causes.length > 1 && causes.every((cause) => entry.steps?.[cause]);
 const sentence = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}.`;
 /** A short explanation needs no unfolding. */
 const short = explanation.length < 420;
@@ -40,7 +42,13 @@ const short = explanation.length < 420;
 </p>
 
 <h2 id="how-to-fix-it">How to fix it</h2>
-{paragraphs(remedy, causes).map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)}
+{
+  ownSteps ? (
+    <p>Each cause has its own fix. Find yours <a href="#causes">in the list below</a>.</p>
+  ) : (
+    paragraphs(remedy, causes).map((text) => <p><EngineText version={version} text={text} finding={entry} /></p>)
+  )
+}
 
 {
   fixes && (
@@ -60,18 +68,21 @@ const short = explanation.length < 420;
   causes.length > 1 && (
     <>
       <h2 id="causes">Causes</h2>
-      {meanings.size > 0 && (
+      {others.length < causes.length && (
         <Causes>
           {causes
-            .filter((cause) => meanings.has(cause))
+            .filter((cause) => !others.includes(cause))
             .map((cause) => (
-              <Cause name={cause}><EngineText version={version} text={sentence(meanings.get(cause)!)} finding={entry} /></Cause>
+              <Cause name={cause}>
+                {meanings.has(cause) && <p><EngineText version={version} text={sentence(meanings.get(cause)!)} finding={entry} /></p>}
+                {entry.steps?.[cause] && <p><EngineText version={version} text={entry.steps[cause]} finding={entry} /></p>}
+              </Cause>
             ))}
         </Causes>
       )}
       {others.length > 0 && (
         <>
-          {meanings.size > 0 && <p>It can also be one of these:</p>}
+          {others.length < causes.length && <p>It can also be one of these:</p>}
           <ul class="names">{others.map((cause) => <li><code class="cause">{cause}</code></li>)}</ul>
         </>
       )}

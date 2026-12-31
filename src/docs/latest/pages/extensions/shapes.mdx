@@ -237,7 +237,7 @@ Two planters in one file. The second one cuts into the first.
 
 In different files, neither goes first, so the plan stops at both:
 
-<Output name="Output" text={"error[AE3004]: `yard.b` and another element conflict because they both put a structure part in the same cell.\n --> yard/b.ae:1:9\n  |\n1 | terrace b {\n  |         ^\n  = help: …\nerror[AE3004]: `yard.flowers` and another element conflict because they both put a structure part in the same cell.\n --> yard/garden.ae:5:9\n  |\n5 | terrace flowers {\n  |         ^\n  = help: …"} />
+<Output name="Output" text={"error[AE3004]: `yard.b` and another element conflict because they both put a structure part in the same cell.\n --> yard/b.ae:1:9\n  |\n1 | terrace b {\n  |         ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `yard.flowers` and another element conflict because they both put a structure part in the same cell.\n --> yard/garden.ae:5:9\n  |\n5 | terrace flowers {\n  |         ^"} />
 
 ## Refuse what you can’t build
 
