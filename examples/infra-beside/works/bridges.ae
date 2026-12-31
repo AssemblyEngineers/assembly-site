@@ -1,0 +1,13 @@
+bridge viaduct {
+  path = [[32, 71, 124], [112, 71, 124]]
+  width = 7
+  in_water = yes
+}
+
+bridge ramp {
+  path = [[32, 71, 131], [64, 71, 131], [112, 71, 144]]
+  radius = [24]
+  width = 7
+  in_water = yes
+  beside = [viaduct]
+}

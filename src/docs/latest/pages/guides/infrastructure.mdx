@@ -352,6 +352,7 @@ The element lamps names slot parapet, which lake_bridge does not have. Its slots
 | --- | --- | --- |
 | `std_piers` | A pier every 8 blocks. The default | Any length |
 | `std_bents` | Two legs and a beam every 12, with room for a road below | Any length |
+| `std_flared` | Thick piers about 15 apart that widen at the top, and a covered underside | Any length |
 | `std_beam` | One beam, for a stream | 16 |
 | `std_truss` | One span between two trusses | 96 |
 | `std_arch` | One span under two arches | 320 |
@@ -359,7 +360,13 @@ The element lamps names slot parapet, which lake_bridge does not have. Its slots
 
 </Table>
 
-Here are the two longest over a gorge in another of our examples. The arch wears the default stone, and the other one wears concrete:
+`std_flared` is for a bridge that people see from below. This one crosses a gorge in another of our examples. Its deck is covered underneath, so the road’s markings don’t show through:
+
+<PlanViewer name="infra-flared" alt="A long gray stone viaduct over a gorge with water in it, on four thick piers." open="bridge.ae" />
+
+The cover is one block deep, so there’s a block less room under the deck. Turn the picture to see how the piers widen.
+
+Here are the two longest over the same gorge. The arch wears the default stone, and the other one wears concrete:
 
 <PlanViewer name="infra-arch" alt="A gray stone arch bridge over a gorge. Two arches rise above the deck and thin hangers hold it." open="bridge.ae" />
 
@@ -367,7 +374,7 @@ Here are the two longest over a gorge in another of our examples. The arch wears
 
 Both need high banks, so you can’t build them over the practice lake. The arches start 9 blocks below the deck, and over our lake they’d end up in the water.
 
-These six are a start and not the full range. Each is a few lines in a file that you can open, copy, and change. [Design your own bridge](/docs/latest/guides/design-a-bridge/) builds one from nothing.
+These seven are a start and not the full range. Each is a few lines in a file that you can open, copy, and change. [Design your own bridge](/docs/latest/guides/design-a-bridge/) builds one from nothing.
 
 ### Kits that come with it
 
@@ -522,6 +529,21 @@ bridge over_the_tube {
 The supports then keep clear of the tunnel, and it doesn’t matter which of the two you build first. You can also build both in one plan. If you leave the name out, a support can come down in the tunnel. It then has to move after it’s built, or the next solve stops. If that has happened, add the name and solve again. The next plan moves the supports and repairs the tunnel. If the solve then says that the tunnel is in the way, move the bridge aside as well.
 
 A cellar or another build below the bridge can’t be named. One block of natural ground on top of it is enough for the bridge to pass over. Build it before the bridge, because the bridge only sees it once it’s on the server. If a repeated support would come down on it, the support moves along.
+
+## Put two bridges side by side
+
+Where a ramp leaves a viaduct, their decks touch for a while. Name one of the bridges in the `beside` of the other:
+
+<PlanViewer name="infra-beside" alt="Two stone bridges over a gorge. They start side by side, and then one turns away from the other." open="bridges.ae" />
+
+The one with `beside` is solved second, and it gives way. Its supports keep clear of the other bridge. If one has no free place, the solve stops and names the bridge in its way. At an end where both have a wall in the ground, the two share it.
+
+In our example nothing had to move. Name the bridge anyway, because two bridges that don’t know of each other only clash when you plan.
+
+- Put `beside` on the new bridge and name the older one. Then the older one stays as it is.
+- Two bridges can’t name each other, and neither can three in a circle.
+- If you rename or delete a bridge, change the lists that name it too.
+- Don’t take a bridge out, delete it, and draw a new one in the same place while another bridge names it. The new one can then stop at blocks that still count as the old one’s. Bring the old bridge back instead.
 
 ## When a solve stops
 

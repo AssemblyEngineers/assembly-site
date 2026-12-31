@@ -32,6 +32,7 @@ A type is made of a few kinds of parts:
 | `supports` | Columns that go down to rock, such as piers and towers |
 | `braces` | Straight pieces from one line to another, such as hangers and cross beams |
 | `sections` | A drawing from the kit, repeated along a line, such as a roof |
+| `heads` | Steps that widen the top of a support |
 | `slots` | Rows of places where lamps and other things can stand |
 
 </Table>
@@ -128,6 +129,22 @@ Every role in the drawing of a deck can have one, so you can close a railing the
 - Over a pier, a cap, or an abutment, you don’t need it. There the solve makes a top slab in the deck a double slab, if the block has one.
 - Keep `_step` for this. If a role ends in it and there’s nothing to go with, the solve stops.
 - It only works for a bridge with a `path`. On a bridge that carries a road, the edge belongs to the road.
+
+## Widen the top of a pier
+
+A pier ends flat under the deck unless you give it a top. `heads` builds one in steps, and the first step is right under the deck. `support` says which support a step belongs to, so give that support a `name`. `out` is how far the step sticks out past the pier:
+
+<PlanViewer name="infra-own-4" alt="A gray stone viaduct over a gorge. Its three thick piers get wider in two steps right under the deck." open="types.ae" />
+
+`along`, `outward`, and `inward` set the sides apart. With `along = 0`, the top only widens across the bridge. The steps end at the edge of the deck. For a beam over the whole width, give the support a `cap` instead.
+
+## Cover the underside
+
+A deck is often one block thick, so you see the road’s blocks and markings from below. `underside = beam` in the type above covers it with the kit’s `beam`. `underside_deep` makes the cover thicker.
+
+The piers move down with it, and so does everything whose `base` is `soffit`, and there’s less room under the bridge. If a road or water passes below, you may have to raise the path.
+
+In `std_truss` and `std_suspension`, the cover also joins the crossbeams to the rest. Where solid rock at a bank takes its place, a copy of one of these can stop with `braces_reach_both_ends` or `nothing_floats`. Raise the end of the brace, or its guide, by the depth of the cover.
 
 ## Copy a built-in type
 

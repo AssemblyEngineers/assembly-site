@@ -49,6 +49,7 @@ After a solve, an element also has `solved` and `formation` values. The extensio
 | `width` | How wide the deck is, an odd number up to 33. The kits that come with it draw 5, 7, and 9. | Required with `path`, unless you give `section` |
 | `span` | How far apart repeated supports are, in place of the type’s `every`. | The type’s |
 | `crosses` | [Roads and tunnels the bridge passes over](/docs/latest/guides/infrastructure/#cross-a-road-or-a-tunnel). | None |
+| `beside` | [Bridges that stand right next to this one](/docs/latest/guides/infrastructure/#put-two-bridges-side-by-side). This one gives way to them. | None |
 | `in_water` | `yes` lets supports stand in water. Keep them [out from under waterfalls](/docs/latest/guides/infrastructure/#draw-the-path). | `no` |
 | `gaps` | Stretches with no deck, such as `[{ from = 10 to = 12 }]`. Only with `path`. | None |
 | `max_step` | The most blocks the deck may step up at once. | `1` |
@@ -234,6 +235,8 @@ Put these in a `settings urban_infrastructure` block, in any design file except 
 | `abutment` | What those walls are made of. | The first support’s `part` |
 | `abutment_bearing` | What they stand on: `rock` or `ground`. | Same as the first support |
 | `floating` | `yes` if nothing has to reach the ground. | `no` |
+| `underside` | What covers the deck from below. | None |
+| `underside_deep` | How many blocks deep that cover is, up to 16. | `1` |
 | `clear_over_deck` | How high above the road to keep supports, guides, and their braces away. | `4` |
 
 </Table>
@@ -302,6 +305,24 @@ Give each one either `every`, to repeat it, or `at`, to place it once.
 | `start` | The station of the first one, with `spacing = fixed`. | `0` |
 | `least` | The closest two repeated ones may stand. | Half of `every` |
 | `within` | How far one with `at` may move to find ground. | `4` |
+
+</Table>
+
+### Heads
+
+These widen the top of a support in steps, [from the deck down](/docs/latest/guides/design-a-bridge/#widen-the-top-of-a-pier). Only bridges have them.
+
+<Table label="Fields of a head" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `support` | The `name` of the support it belongs to. | Required |
+| `part` | What the step is made of. | Required |
+| `deep` | How many blocks deep the step is. | `1` |
+| `out` | How far it sticks out past the support on every side. | `1` |
+| `along` | The same, only along the bridge. | `out` |
+| `outward`, `inward` | The same, only to one side of the bridge or the other. | `out` |
+| `edge`, `corner` | Other blocks for its rim and the corners of the rim, such as stairs. | `part` |
 
 </Table>
 
