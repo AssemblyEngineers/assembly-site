@@ -17,7 +17,7 @@ import Files from '../../../../components/Files.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-Big builds are made of parts that depend on each other. A pier has to meet the bridge, and the bridge needs a pier. This page shows how elements find that out from each other instead of from the world.
+Big builds are made of parts that depend on each other. A pier has to meet the bridge, and the bridge needs a pier. This page shows how elements find that out from each other instead of from the ground.
 
 ## An example
 
@@ -276,13 +276,13 @@ Without the east pier, you get this:
 <File name="Output">
 
 ```text
-AE4173 uncarried at river.ae:1:8: No element carries this span of crossing: the deck needs a pier every 8 blocks
+AE4173 uncarried at yard/river.ae:1:8: No element carries this span of yard.crossing: the deck needs a pier every 8 blocks
 ```
 
 </File>
 </Files>
 
-This is about the design, not the world. An old pier that’s no longer in the design doesn’t count, even while its blocks are still standing.
+This is about the design, not about what stands on the server. An old pier that’s no longer in the design doesn’t count, even while its blocks are still standing.
 
 ## Check your own rules
 
@@ -292,7 +292,7 @@ A rule looks at the finished build, just before the plan is written. It sees you
 <File name="Output">
 
 ```text
-AE4360 failed at river.ae:1:8: bridges/headroom: nobody can walk here, leave 2 blocks of air
+AE4360 failed at yard/river.ae:1:8: bridges/headroom: nobody can walk here, leave 2 blocks of air
 ```
 
 </File>
@@ -323,7 +323,7 @@ The code is a `Rule` or a `PositionedRule`, as before. If someone builds a roof 
 <File name="Output">
 
 ```text
-AE4361 failed at river.ae:1:8: bridges/open_sky: the deck needs open sky, 20 blocks up
+AE4361 failed at yard/river.ae:1:8: bridges/open_sky: the deck needs open sky, 20 blocks up
 ```
 
 </File>

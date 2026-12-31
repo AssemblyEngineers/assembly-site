@@ -8,7 +8,7 @@ order: 3
 facts:
   - { label: You need, value: The teahouse and a hillside }
   - { label: Extension, value: Earthworks }
-  - { label: Accepting, value: 'In Studio, or by copying two files' }
+  - { label: Accepting, value: 'In Studio, or by copying files' }
 ---
 
 import Callout from '../../../../../components/Callout.astro';
@@ -32,15 +32,39 @@ This slope climbs six blocks from one side of the teahouse to the other. Put the
 
 ## Read the slope
 
-Make a new site called `hillside`, the same way as [on the shore](/docs/latest/guides/teahouse/on-the-shore/). Leave at least ten blocks of room around the building, because the ground around it changes too. Our bounds need three chunks by four:
+Start a new world called `hillside`, and add its folder to `sites` in `servers.json`, the same way as [on the shore](/docs/latest/guides/teahouse/on-the-shore/#set-the-bounds):
+
+{/* ASS-907: replace with the command that starts a world */}
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p ~/assembly/hillside/.ae-world ~/assembly/hillside/teahouse
+cd ~/assembly/hillside
+printf '{"features":[],"format":2,"world":"hillside"}' > .ae-world/format.json
+```
+
+</File>
+</Files>
+
+Leave at least ten blocks of room around the building, because the ground around it changes too. Our bounds need three chunks by four:
 
 <Files>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
-site hillside {
+world hillside {
+  format = 2
   language = 1
   uses = ["earthworks"]
+}
+```
+
+</File>
+<File name="teahouse/assembly.ae">
+
+```ae
+assembly teahouse {
   dimension = "minecraft:overworld"
   bounds = { min = [144, 50, 70] max = [191, 100, 116] }
 }
@@ -49,7 +73,7 @@ site hillside {
 </File>
 </Files>
 
-`uses` says that this site’s design files use an extension.
+`uses` says that this world’s design files use an extension.
 
 Fetch the registry and the snapshot, then look at a row across the hill. We left out everything but the grass:
 
@@ -85,7 +109,7 @@ The ground goes from y = 67 to y = 73. A pad in the middle, at y = 70, tak
 
 ## Add Earthworks
 
-Earthworks is a separate jar, and it needs the vanilla block pack. [Download Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) into your site’s folder. The pack came with `ae`, and the first line copies it:
+Earthworks is a separate jar, and it needs the vanilla block pack. [Download Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) into your world’s folder. The pack came with `ae`, and the first line copies it:
 
 <Files>
 <File name="Terminal">
@@ -110,14 +134,14 @@ added: earthworks sha256:955393fe7806720fd8b504efb05ab7cf9fec5f70561c69565d2fbf1
 </File>
 </Files>
 
-You’ll see a new file, `ae.lock`. It lists the extensions this site uses, so keep it with your design. The codes after the names depend on the versions you downloaded.
+You’ll see a new file, `world.lock`. It lists the extensions this world uses, so keep it with your design. The codes after the names depend on the versions you downloaded.
 
 </Step>
 <Step>
 
 ## Ask for a pad
 
-An <Term>earthwork</Term> has an area it may change and one or more <Term name="pad">pads</Term>, which it makes level. Put this in `ground.ae`:
+An <Term>earthwork</Term> has an area it may change and one or more <Term name="pad">pads</Term>, which it makes level. Put this in `teahouse/ground.ae`:
 
 <Files>
 <File name="ground.ae">
@@ -150,7 +174,7 @@ Earthworks works out every block of the new ground. That’s called solving:
 <File name="Terminal">
 
 ```console
-ae solve ground --component earthworks --solver earthwork \
+ae solve teahouse.ground --component earthworks --solver earthwork \
   --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
@@ -163,8 +187,8 @@ Ours didn’t work the first time. The answer starts with one long line of JSON,
 <File name="Answer">
 
 ```text
-AE8026 stopped: The solve for ground cannot finish: stopped.
-stopped: ground, job <job>, result in .ae/jobs/<job>/result.json
+AE8026 stopped: The solve for teahouse.ground cannot finish: stopped.
+stopped: teahouse.ground, job <job>, result in .ae-world/jobs/<job>/result.json
   Pad 1's level of 70 is below what Area 1's slopes can reach (lowest 74).
   At X 178, Z 105 the ground must be at least Y 75 to meet Area 1 but no
   higher than Y 70 to meet Pad 1.
@@ -199,31 +223,34 @@ Until you accept the proposal, `ae plan` stops with `AE3005 absent`, because thi
 
 ## Accept it
 
-Nothing in your site has changed yet. Open the `hillside` folder in Studio with **Open site…**, then press ⌥⌘J for **Preview job result…** and paste the code. Look at the new ground from a few sides. If you like it, click **Accept changes**.
+Nothing in your design has changed yet. Open the `hillside` folder in Studio with **Open world or site…**, then press ⌥⌘J for **Preview job result…** and paste the code. Look at the new ground from a few sides. If you like it, click **Accept changes**.
 
-No Studio? The terminal has no command for this yet, but you can copy the two files that make up the proposal. Put your whole code in place of `<job>`:
+No Studio? The terminal has no command for this yet, but you can copy the files that make up the proposal. Put your whole code in place of `<job>`:
 
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p data/solved data/stores/earthworks
-cp .ae/jobs/<job>/solution data/solved/ground.solved
-cp -R .ae/jobs/<job>/store/ground data/stores/earthworks/
+mkdir -p teahouse/data/solved teahouse/data/stores/earthworks .ae-world/bindings
+cp .ae-world/jobs/<job>/solution teahouse/data/solved/ground.solved
+cp -R .ae-world/jobs/<job>/store/ground teahouse/data/stores/earthworks/
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/teahouse.json
 ```
 
 </File>
 </Files>
 
-You can also do the whole thing in Studio. Select `ground` in the site tree, click **Solve ground**, and review the result when it’s done.
+The last line saves which element the result belongs to. Without it, `ae plan` calls the ground stale.
 
-Your site now has a `data` folder with the accepted ground in it. Keep it with your design files. If you change `ground.ae` later, the saved ground no longer matches, and `ae plan` tells you to solve again:
+You can also do the whole thing in Studio. Select `ground` in the **World** pane, click **Solve ground**, and review the result when it’s done.
+
+The `teahouse` folder now has a `data` folder with the accepted ground in it. Keep it with your design files. If you change `ground.ae` later, the saved ground no longer matches, and `ae plan` tells you to solve again:
 
 <Files>
 <File name="Answer">
 
 ```text
-AE3005 stale at ground.ae:2:11: The solved data for ground is stale.
+AE3005 stale at teahouse/ground.ae:2:11: The solved data for teahouse.ground is stale.
 Planning is waiting for a solve.
 ```
 
@@ -235,13 +262,13 @@ Planning is waiting for a solve.
 
 ## Put the teahouse on it
 
-Copy `teahouse.ae` from [the flat world](/docs/latest/guides/teahouse/walls-and-roof/) again and move it. The pad’s surface is at y = 70, so the terrace goes at y = 71. Its corner moves from [5, -60, 4] to [158, 71, 83]:
+Copy `teahouse.ae` from [the flat world](/docs/latest/guides/teahouse/walls-and-roof/) into the `teahouse` folder again and move it. The pad’s surface is at y = 70, so the terrace goes at y = 71. Its corner moves from [5, -60, 4] to [158, 71, 83]:
 
 <Files>
 <File name="Terminal">
 
 ```console
-perl -pi -e 's/\[(-?\d+), (-?\d+), (-?\d+)\]/sprintf "[%d, %d, %d]", $1+153, $2+131, $3+79/ge' teahouse.ae
+perl -pi -e 's/\[(-?\d+), (-?\d+), (-?\d+)\]/sprintf "[%d, %d, %d]", $1+153, $2+131, $3+79/ge' teahouse/teahouse.ae
 ```
 
 </File>
@@ -253,7 +280,7 @@ You don’t need the box of air from the last page. Earthworks has already clear
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -262,7 +289,7 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-7a61c8a34cd110a4
+planned: .ae-world/plans/p-bbfaf92186170a71
 ```
 
 </File>

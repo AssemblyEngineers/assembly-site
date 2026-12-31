@@ -16,7 +16,7 @@ import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import Table from '../../../../components/Table.astro';
 
-The test kit has a stand-in for Studio. You give it a site, start your module, select things, and check what the module does. It runs without a screen, so it works on a build server too.
+The test kit has a stand-in for Studio. You give it design files, start your module, select things, and check what the module does. It runs without a screen, so it works on a build server too.
 
 <Files>
 <File name="PathsStudioTest.java">
@@ -215,7 +215,7 @@ DrawingScreenshots.paintProfile(studio, Path.of("shots"));
 PaneScreenshots.paint(new PathsStudio(), "paths", Path.of("shots"));
 ```
 
-There’s also `paintSide`, and `paintPicture` for an element’s picture. The first two use the context you prepared. `PaneScreenshots` starts your module with nothing selected and an empty site, so it shows the pane’s first state.
+There’s also `paintSide`, and `paintPicture` for an element’s picture. The first two use the context you prepared. `PaneScreenshots` starts your module with nothing selected and an empty design, so it shows the pane’s first state.
 
 `TokenLint.assertUsesTokens` reads your source and finds colors and sizes that you typed in by hand, and names that Studio doesn’t have:
 

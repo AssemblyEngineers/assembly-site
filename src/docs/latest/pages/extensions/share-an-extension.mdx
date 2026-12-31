@@ -1,13 +1,13 @@
 ---
 title: Share an extension
-description: Send people the jar, or run a signed index that they can download from. Either way, everybody on a site gets the same file.
+description: Send people the jar, or run a signed index that they can download from. Either way, everybody who works on a world gets the same file.
 summary: Hand out the jar, or host a signed index
 section: extensions
 group: Share it
 order: 1
 facts:
   - { label: Simplest way, value: Send the jar }
-  - { label: Checked by, value: 'SHA-256, in ae.lock' }
+  - { label: Checked by, value: 'SHA-256, in world.lock' }
   - { label: Index signed with, value: Ed25519 }
 ---
 
@@ -18,9 +18,9 @@ import Table from '../../../../components/Table.astro';
 
 ## Before you share it
 
-- Pick an id that nobody else will use, such as `yourname.paths`. The id goes in every site’s `uses`, so changing it later breaks designs.
+- Pick an id that nobody else will use, such as `yourname.paths`. The id goes in every world’s `uses`, so changing it later breaks designs.
 - Declare the [API versions you need](/docs/latest/extensions/what-changed/#declare-the-version-you-need), and tell people which engine release that means.
-- Try the jar on a fresh site, not only on the one you built it with.
+- Try the jar on a fresh world, not only on the one you built it with.
 - Include a license, so people know what they may do with it.
 
 `component.json` has no version of its own. Put the version in the file’s name, such as `paths-1.0.0.jar`.
@@ -39,7 +39,7 @@ ae component add --file paths-1.0.0.jar
 </File>
 </Files>
 
-The site’s `ae.lock` now holds the jar’s checksum. The jar itself goes in `.ae/components/`. Somebody else who works on the site runs the same command with the same file. A different file with that id is refused.
+`world.lock` now holds the jar’s checksum. The jar itself goes in `.ae-world/components/`. Somebody else who works on the world runs the same command with the same file. A different file with that id is refused.
 
 ## Host an index
 
@@ -150,9 +150,9 @@ ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 | If you change | Then |
 | --- | --- |
 | A member’s name or type | Designs that use it stop compiling. Add a new member instead. |
-| What an element builds | The next plan changes blocks that are already in the world. Say so in your notes. |
-| What a solver saves | Old results may no longer read. Refuse them with `stale_solution`, so the site asks for a new solve. |
+| What an element builds | The next plan changes blocks that are already on the server. Say so in your notes. |
+| What a solver saves | Old results may no longer read. Refuse them with `stale_solution`, so `ae` asks for a new solve. |
 
 </Table>
 
-To update, people remove the extension from `ae.lock` and add the new jar. The next `ae plan` shows them what it would change.
+To update, people remove the extension from `world.lock` and add the new jar. The next `ae plan` shows them what it would change.

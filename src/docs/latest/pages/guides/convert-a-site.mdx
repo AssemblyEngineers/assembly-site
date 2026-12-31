@@ -29,7 +29,8 @@ Converting only moves files. It doesn’t contact your server, and no block chan
 
 1. Finish what’s still open with `ae` 0.5.2: an apply or rollback that stopped halfway, for example. If you’ve already updated, the preview names what’s left, and you need 0.5.2 again to finish it.
 2. Close Studio, your editor, and every other program that uses the site.
-3. Copy the site’s folder to a safe place. Don’t keep working in the copy. It would still build on the same server, and neither folder would know what the other one did.
+3. If you got the site from Git, or cleared its `.ae` folder, add its extensions again with `ae` 0.5.2 and the same jar files. `ae plan` must not report `AE8006 missing`.
+4. Copy the site’s folder to a safe place. Don’t keep working in the copy. It would still build on the same server, and neither folder would know what the other one did.
 
 ## Choose a name
 
@@ -63,6 +64,8 @@ This changes nothing. It prints one long line of JSON, and four parts of it matt
 | `fingerprint` | The code you need for the next step. |
 
 </Table>
+
+If a warning says `AE8006` and `missing`, don’t convert yet. The files of an extension aren’t there, so `ae` can’t tell which solved results belong to your designs, and you’d have to solve everything again. Put the files back first. If you’ve already converted, [undo it](#change-your-mind), put them back, and convert again.
 
 ## Convert
 

@@ -54,10 +54,10 @@ You’ll probably see warnings like this one:
 <File name="Terminal">
 
 ```text
-AE5007 nothing_written at shed.ae:16:7: doorway wrote nothing: nothing_written.
+AE5007 nothing_written at openings/shed.ae:16:7: openings.doorway wrote nothing: nothing_written.
 ```
 
 </File>
 </Files>
 
-There’s already air where the doorway goes, so it changes nothing in the world. It still keeps the bricks out, and you can apply the plan. To get rid of the warning, add `adopt = in_place` to the opening. Your site then [owns that air](/docs/latest/reference/language/cells/#take-over-whats-already-there), and `ae apply` checks that it’s still empty.
+There’s already air where the doorway goes, so it changes nothing on the server. It still keeps the bricks out, and you can apply the plan. To get rid of the warning, add `adopt = in_place` to the opening. Your assembly then [owns that air](/docs/latest/reference/language/cells/#take-over-whats-already-there), and `ae apply` checks that it’s still empty.

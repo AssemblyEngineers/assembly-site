@@ -1,6 +1,6 @@
 ---
 title: Your first plan
-description: Define a small stone platform in code, preview the block changes, apply it to a world, and roll it back.
+description: Define a small stone platform in code, preview the block changes, apply it on a server, and roll it back.
 summary: Build a small platform, then roll it back
 section: guides
 group: Start here
@@ -66,14 +66,16 @@ Now run `ae --version`. If it prints a version, you’re set.
 
 ## Connect a test server
 
-Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a server with a flat world and the sync mod. When you finish, you have a `servers.json` file beside an empty folder called `first_plan`.
+Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a server with a flat world and the sync mod. When you finish, you have a `servers.json` file beside a folder called `first_plan`, which is ready for your first design.
 
 </Step>
 <Step>
 
 ## Write a design
 
-A <Term>site</Term> is a folder of design files. Create these two in `first_plan`. `site.ae` sets the <Term>bounds</Term>, a box that your changes have to stay inside. `platform.ae` says what to build.
+The `first_plan` folder is your <Term>world</Term>, the place for everything you build on this server. Your design goes in a folder inside it, called an <Term>assembly</Term>. This one is `platform`.
+
+`world.ae` and `platform/assembly.ae` are already there. The first names the world. The second sets the <Term>bounds</Term>, a box that your changes have to stay inside. Create `platform/platform.ae`, which says what to build:
 
 <PlanViewer name="platform" alt="A low platform of polished andesite, ten blocks long and eight wide, on flat grass" open="platform.ae" />
 
@@ -85,7 +87,7 @@ You’ll take this design through three stages:
   items={[
     { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Written in a file.' },
     { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks, not placed yet.' },
-    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Placed in the world.' },
+    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Placed on the server.' },
   ]}
 />
 
@@ -112,7 +114,7 @@ It answers with one line:
 <File name="Answer">
 
 ```text
-stored: .ae/registry/00bcae6dbd6c7b2ebfe949552eef60a9ac514c915b249d4ca8382d4c61f2548e.json
+stored: .ae-world/registry/00bcae6dbd6c7b2ebfe949552eef60a9ac514c915b249d4ca8382d4c61f2548e.json
 ```
 
 </File>
@@ -123,9 +125,9 @@ The long name between `registry/` and `.json` is the registry’s hash. Yours ca
 </Step>
 <Step>
 
-## Fetch the world
+## Fetch the ground
 
-The engine doesn’t plan against the running server. It works from a saved copy of the blocks, called a <Term>snapshot</Term>. Your site fits in one chunk, so fetch that chunk:
+The engine doesn’t plan against the running server. It works from a saved copy of the blocks, called a <Term>snapshot</Term>. Your design fits in one chunk, so fetch that chunk:
 
 <Files>
 <File name="Terminal">
@@ -143,7 +145,7 @@ ae fetch snapshot --servers ../servers.json --server sandbox \
 <File name="Answer">
 
 ```text
-stored: .ae/snapshots/f4ea2ceabd63a0c65f843dcc65abb285ea8975e43bfe9b4b162b4f2b13d1e6e9.json
+stored: .ae-world/snapshots/f4ea2ceabd63a0c65f843dcc65abb285ea8975e43bfe9b4b162b4f2b13d1e6e9.json
 ```
 
 </File>
@@ -162,7 +164,7 @@ A <Term>plan</Term> is the exact list of blocks that would change. Put your two 
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly platform --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -172,13 +174,13 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-0119754bd6bcf718
+planned: .ae-world/plans/p-0119754bd6bcf718
 ```
 
 </File>
 </Files>
 
-Copy everything from `p-` to the end. That’s your `<plan>`, and you need all of it. If you look at the world now, you’ll still see plain grass, because planning doesn’t touch the server.
+Copy everything from `p-` to the end. That’s your `<plan>`, and you need all of it. If you look around in the game now, you’ll still see plain grass, because planning doesn’t touch the server.
 
 If a line starting with `AE` comes before the answer, that’s a <Term>finding</Term>. It names the file and the line to look at. The one you’re most likely to meet here is [`AE4091`](/docs/latest/reference/findings/ae4091/), which means the platform would float. It’s only a warning, so the plan would still go ahead. Before you do, check that the world is flat, or move the platform and the bounds to the height of your ground.
 
@@ -191,7 +193,7 @@ If a line starting with `AE` comes before the answer, that’s a <Term>finding</
 
 ## Rehearse it
 
-A dry run makes the checks that come before the first block is written, and places nothing. It doesn’t compare every block with your snapshot. If the world has changed since, the real apply finds out. It then stops with `AE6007 expectation_failed`, and nothing stays changed. Fetch a new snapshot and plan again.
+A dry run makes the checks that come before the first block is written, and places nothing. It doesn’t compare every block with your snapshot. If something has changed since, the real apply finds out. It then stops with `AE6007 expectation_failed`, and nothing stays changed. Fetch a new snapshot and plan again.
 
 <Files>
 <File name="Terminal">
@@ -236,13 +238,13 @@ ae apply <plan> --servers ../servers.json --server sandbox
 <File name="Answer">
 
 ```text
-applied: receipts/r-000000000001
+applied: .ae-world/history/entries/r-000000000001
 ```
 
 </File>
 </Files>
 
-The platform is in the world, and you can walk on it. The answer names your <Term>receipt</Term>, the record of what changed. Copy everything from `r-` to the end. That’s your `<receipt>`.
+The platform is there, and you can walk on it. The answer names your <Term>receipt</Term>, the record of what changed. Copy everything from `r-` to the end. That’s your `<receipt>`.
 
 </Step>
 <Step>
@@ -263,7 +265,7 @@ ae rollback <receipt> --servers ../servers.json --server sandbox
 <File name="Answer">
 
 ```text
-rolled back: receipts/r-000000000002
+rolled back: .ae-world/history/entries/r-000000000002
 ```
 
 </File>

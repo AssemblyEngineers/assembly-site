@@ -26,12 +26,12 @@ Each module is only loaded by the tool that needs it. If your extension just def
 <Diagram
   name="extension"
   width={568}
-  alt="Flowchart. The fingerprint in ae.lock leads to one extension jar with an engine part, an authoring part and a Studio part. ae plan loads the engine part, ae solve loads the authoring part and Studio loads the Studio part."
+  alt="Flowchart. The fingerprint in world.lock leads to one extension jar with an engine part, an authoring part and a Studio part. ae plan loads the engine part, ae solve loads the authoring part and Studio loads the Studio part."
 >
 
 ```mermaid
 flowchart LR
-  L["ae.lock<br>fingerprint"]:::file --> J
+  L["world.lock<br>fingerprint"]:::file --> J
   subgraph J["One extension jar"]
     direction TB
     E["Engine part"]:::file
@@ -43,7 +43,7 @@ flowchart LR
   S --> U["Studio"]:::run
 ```
 
-<Fragment slot="caption">The jar must match its checksum in <code>ae.lock</code> before the engine loads any code from it.</Fragment>
+<Fragment slot="caption">The jar must match its checksum in <code>world.lock</code> before the engine loads any code from it.</Fragment>
 </Diagram>
 
 <Table label="Parts of an extension" cols="24-44-32">

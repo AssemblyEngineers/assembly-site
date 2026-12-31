@@ -9,7 +9,7 @@ finding: { code: AE5002, family: AE5xxx, familyName: Planning }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae apply, mono: true }
-  - { label: The world, value: Isn’t changed }
+  - { label: Your blocks, value: Stay as they are }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -20,7 +20,7 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 ## What you see
 
-<Output text={"AE5002 blocking at .ae/plans/p-3098d6e544ef8f68: The plan p-3098d6e544ef8f68 cannot be applied: blocking."} />
+<Output text={"AE5002 blocking at .ae-world/plans/p-c64a2f538d70c5f2: The plan p-c64a2f538d70c5f2 cannot be applied: blocking."} />
 
 The cause after the code tells you why. `blocking` is the one you’ll see most, and it means the plan had an error when you made it. A dry run shows the same finding.
 
@@ -32,7 +32,7 @@ This clearing stops halfway up a tree.
 
 `ae plan` reports the treetop left in the air and still prints a `planned:` line, so it’s easy to miss that something is wrong.
 
-<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at clearing.ae:1:7: The cells of clearing leave a component of blocks with no support.\nplanned: .ae/plans/p-3098d6e544ef8f68\n$ ae apply p-3098d6e544ef8f68 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae/plans/p-3098d6e544ef8f68: The plan p-3098d6e544ef8f68 cannot be applied: blocking."} />
+<Output text={"$ ae plan --assembly cabin --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at cabin/clearing.ae:1:7: The cells of cabin.clearing leave a component of blocks with no support.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2\n$ ae apply p-c64a2f538d70c5f2 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae-world/plans/p-c64a2f538d70c5f2: The plan p-c64a2f538d70c5f2 cannot be applied: blocking."} />
 
 ## How to fix it
 
@@ -40,7 +40,7 @@ A plan never changes after you make it. Whatever the cause, you nearly always fi
 
 For `blocking`, scroll up to where you made the plan, or run `ae plan` again. Fix the errors it lists, starting with the first. Warnings don’t block a plan, and `ae explain` tells you which is which. [AE4090](/docs/latest/reference/findings/ae4090/) explains this one. With the whole tree in the box, the new plan has no findings and gets an ID of its own.
 
-<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae/plans/p-480a85483eae01f6"} />
+<Output text={"$ ae plan --assembly cabin --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae-world/plans/p-480a85483eae01f6"} />
 
 <PlanViewer name="finding-ae4090-fixed" alt="The same clearing with the whole oak gone." open="clearing.ae" />
 

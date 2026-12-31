@@ -294,7 +294,7 @@ Pack it like [a solver](/docs/latest/extensions/write-a-solver/#pack-it).
 
 ## In Studio
 
-Add the extension to a site, and the tool shows up in Studio under a name made from yours: `draw_hedge` becomes "Draw hedge". You don’t need a Studio module for that. With [a module of your own](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool), you can choose the title and icon yourself and put the tool in the toolbar.
+Add the extension to a world, and the tool shows up in Studio under a name made from yours: `draw_hedge` becomes "Draw hedge". You don’t need a Studio module for that. With [a module of your own](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool), you can choose the title and icon yourself and put the tool in the toolbar.
 
 To start on a new element, the tool must list exactly one kind. A tool for several kinds only works on an element that’s selected.
 
@@ -404,7 +404,7 @@ The elements are as they were when the session began. Changes made since then do
 
 ## Look at the neighbors
 
-A hedge may have to join the one next to it. Take a `ToolView` when the drawing starts, and you can read the other elements of your extension and the site’s settings (<Since version="0.2.18" />):
+A hedge may have to join the one next to it. Take a `ToolView` when the drawing starts, and you can read the other elements of your extension and the assembly’s settings (<Since version="0.2.18" />):
 
 <Files>
 <File name="DrawHedge.java">

@@ -1,10 +1,10 @@
 ---
 title: 'settings'
-description: 'Sets an extension’s options once, for every element in the site.'
-summary: 'Options for a whole site'
+description: 'Sets an extension’s options once, for every element in the assembly.'
+summary: 'Options for a whole assembly'
 section: reference
 group: Language
-order: 9
+order: 10
 mono: true
 facts:
   - { label: Goes in, value: 'Design files' }
@@ -15,7 +15,7 @@ facts:
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
 
-An extension can offer settings that apply to the whole site. You write them in a `settings` block named after the extension’s group. Here, Earthworks may leave slopes a little steeper than it normally would, clears all the plants from its work areas, and doesn’t plant new ones.
+An extension can offer settings that apply to the whole assembly. You write them in a `settings` block named after the extension’s group. Here, Earthworks may leave slopes a little steeper than it normally would, clears all the plants from its work areas, and doesn’t plant new ones.
 
 <PlanViewer name="lang-settings" alt="Four short fence posts marking the corners of a square of grass" open="settings.ae" />
 
@@ -38,7 +38,7 @@ The members come from the extension, so there’s no fixed list. In Studio, hove
 
 ## Rules to know
 
-- The extension has to be in the site’s [`uses`](/docs/latest/reference/language/site/#using-an-extension).
+- The extension has to be in the world’s [`uses`](/docs/latest/reference/language/world/#using-an-extension).
 - Write one block per group. It can go in any design file.
 - An extension can make a setting required. You get [AE3510](/docs/latest/reference/findings/ae3510/) if an element needs it and you have no block for the group.
 

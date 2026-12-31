@@ -1,7 +1,7 @@
 ---
-title: The element is outside the site
-description: Part of your design reaches past the edge of the site, and a plan never changes anything out there.
-summary: The element is outside the site
+title: The element is outside the assembly
+description: Part of your design reaches past the edge of the assembly, and a plan never changes anything out there.
+summary: The element is outside the assembly
 section: reference
 group: Findings
 order: 3001
@@ -24,13 +24,13 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"AE3001 outside_bounds at path.ae:2:3: The element's box reaches outside the site's bounds."} />
+<Output text={"AE3001 outside_bounds at garden/path.ae:2:3: The element's box reaches outside the assembly's bounds."} />
 
-The finding points at the box that’s too big or in the wrong place. The site’s bounds are in `site.ae`.
+The finding points at the box that’s too big or in the wrong place. The bounds are in `assembly.ae`, in the assembly’s folder.
 
 ## An example
 
-The site ends at X 15, but the path carries on to X 19.
+The assembly ends at X 15, but the path carries on to X 19.
 
 <Files>
 <File name="path.ae">
@@ -43,11 +43,10 @@ cells path {
 ```
 
 </File>
-<File name="site.ae">
+<File name="garden/assembly.ae">
 
 ```ae
-site garden {
-  language = 1
+assembly garden {
   dimension = "minecraft:overworld"
   bounds = { min = [0, -64, 0] max = [15, -45, 15] }
 }
@@ -57,9 +56,9 @@ site garden {
 </Files>
 
 <BlockPicture
-  alt="Top view. A path two blocks wide starts inside the dashed edge of the site and runs four blocks past it."
+  alt="Top view. A path two blocks wide starts inside the dashed edge of the assembly and runs four blocks past it."
   rows={['                    ', '                    ', '  ooooooooooooooxxxx', '  ooooooooooooooxxxx', '                    ', '                    ']}
-  names={{ o: 'Inside the site', x: 'Outside the site' }}
+  names={{ o: 'Inside the assembly', x: 'Outside the assembly' }}
   frame={{ x: 0, y: 0, width: 16, height: 6, name: 'Bounds' }}
 >
 Top view of the rows around the path. Four blocks of its length are past the edge.
@@ -71,13 +70,13 @@ The engine doesn’t cut off the extra blocks for you. The bounds protect everyt
 
 Was the design meant to go that far?
 
-If it wasn’t, shorten or move the box. Check X, Y, and Z, because a tower can be too tall for the site as well.
+If it wasn’t, shorten or move the box. Check X, Y, and Z, because a tower can be too tall for the assembly as well.
 
-If it was, make `bounds` larger in `site.ae`. Then fetch a new <Term>snapshot</Term> if the old one doesn’t cover the new area.
+If it was, make `bounds` larger in `assembly.ae`. Then fetch a new <Term>snapshot</Term> if the old one doesn’t cover the new area.
 
 The path only had to reach the edge of the garden, so here it stops at X 15.
 
-<PlanViewer name="finding-ae3001-fixed" alt="A gravel path two blocks wide on grass, ending at the edge of the site." open="path.ae" />
+<PlanViewer name="finding-ae3001-fixed" alt="A gravel path two blocks wide on grass, ending at the edge of the assembly." open="path.ae" />
 
 ## What the cause means
 

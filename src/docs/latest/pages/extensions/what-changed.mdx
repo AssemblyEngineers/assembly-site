@@ -55,7 +55,7 @@ An engine or a Studio that’s too old for your extension fails in a different p
 | What you declared | What happens on an older version |
 | --- | --- |
 | An extension API it doesn’t have | `ae component add` refuses the jar with [AE8006](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`. |
-| An authoring API it doesn’t have | The extension is added, but then no extension on the site can solve, not only yours. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
+| An authoring API it doesn’t have | The extension is added, but then no extension in the world can solve, not only yours. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
 | A Studio API it doesn’t have | The engine adds the extension and uses its other parts. Studio leaves the module out and says “This version of paths doesn’t work with Studio.” The notice’s details list the version your module wants and the ones Studio has. |
 | A lower authoring API than you use | The solver starts, then stops at the missing call with `AE8026` and `solver_failed`. The job’s result names the call in a `NoSuchMethodError`. |
 
@@ -99,7 +99,7 @@ December 29, 2026. Comes with `ae` 0.5.2.
 - `Registry.elementKind` takes a `PeerPlace`, and `elementKindWithReferencePlace` a `ReferencePlace`. They say [how far an element reaches](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby), so that solvers can ask about nearby elements only.
 - `Read.OfDigest` can [wait for another element’s solve](/docs/latest/extensions/rules-and-reports/#read-another-element).
 
-Extensions that are already built keep working. The block pack that comes with `ae` 0.5.2 declares this version too, and is otherwise the same as before. A site can keep its old one.
+Extensions that are already built keep working. The block pack that comes with `ae` 0.5.2 declares this version too, and is otherwise the same as before. A world can keep its old one.
 
 ## Authoring API 0.2.19
 
@@ -125,7 +125,7 @@ December 29, 2026. Works with extension API 0.5.28.
 
 December 29, 2026. Works with extension API 0.5.28.
 
-- `Problem.protectionsForNewElement` lists [every protection on the site](/docs/latest/extensions/solver-toolbox/#protections), for when you add an element.
+- `Problem.protectionsForNewElement` lists [every protection in the assembly](/docs/latest/extensions/solver-toolbox/#protections), for when you add an element.
 
 ## Authoring API 0.2.15
 
@@ -173,9 +173,9 @@ December 27, 2026.
 
 - `Registry.takeOut` says [how your elements are taken out](/docs/latest/extensions/members-and-settings/#take-an-element-out), so that nobody deletes one that’s still standing. A plan then reports [AE5009](/docs/latest/reference/findings/ae5009/), and can’t be applied.
 
-The block pack for Minecraft 1.20.1 changed with this engine. It no longer compares whether grass, mycelium, and podzol are snowy, which used to stop some plans on snowy ground with `AE6007`. A site gets this when it locks the new pack:
+The block pack for Minecraft 1.20.1 changed with this engine. It no longer compares whether grass, mycelium, and podzol are snowy, which used to stop some plans on snowy ground with `AE6007`. A world gets this when it locks the new pack:
 
-- Delete the `vanilla_1_20_1` line from `ae.lock`, add the new pack with `ae component add`, and plan again.
+- Delete the `vanilla_1_20_1` line from `world.lock`, add the new pack with `ae component add`, and plan again.
 - If a block pack of your own describes one of those three blocks, take that part out first. Otherwise the two can’t be locked together, and you get [AE8011](/docs/latest/reference/findings/ae8011/).
 - Plans that you applied with the old pack still compare it when you check them or roll them back.
 
@@ -232,7 +232,7 @@ December 26, 2026. Loads modules for 1.6.0 and later.
 
 - Listing a file with `SiteFiles.list` is safe now. Before, it could close a file that something else had open, so a save elsewhere in Studio could fail. If your module [lists a path to see whether it’s a folder](/docs/latest/extensions/studio-module/#dont-block-the-window), declare 2.2.1.
 - In the test kit, listing a file fails with `NotDirectoryException`, as it does in Studio. Before, you got an empty list, so a test that counted on that fails now.
-- `list(".")` gives the site’s top folder in the test kit too.
+- `list(".")` gives the assembly’s top folder in the test kit too.
 - There are two new [icons](/docs/latest/extensions/studio-panels/#icons), `canal-lock` and `weir`.
 
 There are no new calls. Modules that are already built keep working.
@@ -293,8 +293,8 @@ New in the authoring API:
 
 - A solver can [propose changes to the design](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) along with its result. A `DesignEdit` changes its element’s values, adds an element, or adds, moves, or removes a protection.
 - [`Problem.digestWith`](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) gives the digest that the element will have once those changes are accepted. If you save the digest in your result and also change the element, save this one.
-- `AuthoringRegistry.survey` registers [a survey](/docs/latest/extensions/surveys/). It starts from boxes in the world instead of an element, and proposes new data files and elements.
-- [`RangeLine`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) tells an editor where each station of a range is in the world. A tool returns it in its `State`.
+- `AuthoringRegistry.survey` registers [a survey](/docs/latest/extensions/surveys/). It starts from boxes on the ground instead of an element, and proposes new data files and elements.
+- [`RangeLine`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) tells an editor where each station of a range is on the ground. A tool returns it in its `State`.
 
 New in the extension API:
 

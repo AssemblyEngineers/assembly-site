@@ -4,7 +4,7 @@ description: 'Names a picture of your build, so you can render the same angle af
 summary: 'Name a picture to render'
 section: reference
 group: Language
-order: 6
+order: 7
 mono: true
 facts:
   - { label: Goes in, value: 'Design files' }
@@ -17,7 +17,7 @@ import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
 
-A `view` frames part of your build for [`ae render`](/docs/latest/reference/commands/render/). It adds nothing to the world.
+A `view` frames part of your build for [`ae render`](/docs/latest/reference/commands/render/). It builds nothing.
 
 <PlanViewer name="lang-view" alt="A white garden wall with a square opening and a dark tiled coping, and a stone path passing under it" open="views.ae" />
 
@@ -28,7 +28,7 @@ Pass the view’s name to draw it:
 
 ```console
 $ ae render <plan> --assets <archive> --view arch --image after
-rendered: .ae/plans/p-c176c04e1e4d707f/renders/arch.after.png
+rendered: .ae-world/plans/p-ba07773b38571933/renders/arch.after.png
 ```
 
 </File>
@@ -41,7 +41,7 @@ rendered: .ae/plans/p-c176c04e1e4d707f/renders/arch.after.png
 | Member | Default | Value | What it sets |
 | --- | --- | --- | --- |
 | `look` | Required | `top` or `iso` | Where to look from: straight down, or from above at an angle. |
-| `box` | Required | Box | The part of the site to fit in the picture. |
+| `box` | Required | Box | The part of the assembly to fit in the picture. |
 
 </Table>
 
@@ -60,6 +60,6 @@ You can turn a view when you render it with `--orbit` and `--tilt`, so you don�
 | [AE2004](/docs/latest/reference/findings/ae2004/) | `look` is in quotes, or isn’t `top` or `iso`. |
 | [AE2005](/docs/latest/reference/findings/ae2005/) | An element or a protection has the same name as the view. |
 | [AE2480](/docs/latest/reference/findings/ae2480/) | The view is called `top` or `iso`, and those names are taken. |
-| [AE3480](/docs/latest/reference/findings/ae3480/) | The box reaches past the site’s bounds. |
+| [AE3480](/docs/latest/reference/findings/ae3480/) | The box reaches past the assembly’s bounds. |
 
 </Table>

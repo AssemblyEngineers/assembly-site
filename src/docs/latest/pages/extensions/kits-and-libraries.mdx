@@ -192,7 +192,7 @@ section lane {
 Both lanes cut across. The Java is the same, and only the kit is different.
 </BlockPicture>
 
-`planked.aekit` is the builder’s own file, in the site’s `data/kits` folder. It’s a copy of `cobbled.aekit` with other blocks in it.
+`planked.aekit` is the builder’s own file, in the assembly’s `data/kits` folder. It’s a copy of `cobbled.aekit` with other blocks in it.
 
 ## Read a kit
 
@@ -409,7 +409,7 @@ META-INF/assembly/library/data/kits/cobbled.aekit
 </File>
 </Files>
 
-`library.json` lists the extensions that the library’s own design files use. `ae component add` adds the library along with the extension, and locks both in `ae.lock`.
+`library.json` lists the extensions that the library’s own design files use. `ae component add` adds the library along with the extension, and locks both in `world.lock`.
 
 Builders can use its files too, with the library’s name and a colon in front:
 

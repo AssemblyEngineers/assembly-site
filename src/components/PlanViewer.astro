@@ -120,7 +120,7 @@ const ae = langs.find(({ name }) => name === 'ae');
       <div class="visually-hidden" aria-live="polite" data-said data-pagefind-ignore></div>
     </div>
     <div class="plan-source">
-      <Files open={Math.max(0, files.findIndex(({ path }) => path === open))}>
+      <Files open={Math.max(0, files.findIndex(({ path }) => path === open || path.endsWith(`/${open}`)))}>
         {files.map(({ path, code }) => <File name={path}><Code code={code} lang={ae as any} theme={theme as any} transformers={[classes, elements(code)] as any} /></File>)}
       </Files>
     </div>

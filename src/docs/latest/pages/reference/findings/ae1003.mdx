@@ -33,7 +33,7 @@ Here, someone wants to make a plan and gives `ae` only the snapshot.
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash>
+ae plan --assembly garden --snapshot <snapshot-hash>
 ```
 
 </File>
@@ -55,7 +55,7 @@ ae plan --help
 </File>
 </Files>
 
-<Output text={"Usage: ae plan --snapshot <hash> --registry <hash> [--time-limit <duration>]\n               [--stage <cells>] [--help]\nCompiles the site against a stored snapshot and registry dump into a plan.\n\u2026"} />
+<Output text={"Usage: ae plan --assembly garden --snapshot <hash> --registry <hash> \n               [--time-limit <duration>] [--stage <cells>] [--help]\nCompiles an assembly against a stored snapshot and registry dump into a plan.\n\u2026"} />
 
 Compare the `Usage` line with what you typed, one part at a time. You can leave out anything in square brackets. Everything else is required. Words in angle brackets, such as `<hash>`, are for you to replace, brackets included.
 
@@ -63,7 +63,7 @@ Compare the `Usage` line with what you typed, one part at a time. You can leave 
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly garden --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>

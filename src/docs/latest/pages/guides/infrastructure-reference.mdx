@@ -34,7 +34,7 @@ These settings work on all three.
 | `kit` | The blocks. | Plain stone |
 | `section` | A drawing in the kit to use for the deck or the lining. Walls don’t read it. | Chosen from the type and width |
 | `keep` | Boxes that nothing may be built in. | None |
-| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) on the server. | `no` |
 
 </Table>
 
@@ -102,7 +102,7 @@ A chamber [between two levels of water](/docs/latest/guides/locks/).
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `path` | Two points, one at the upper water and one at the lower, in either order. | Required |
-| `upper`, `lower` | The `water_body` at each end. | The water in the world |
+| `upper`, `lower` | The `water_body` at each end. | The water that’s there |
 | `clear_width` | The water between the walls, from 1 to 64 blocks. | The type’s |
 | `chamber` | The level inside, `lower` or `upper`. | `lower` |
 | `gates` | `solid`, or `none` to leave both openings free. | `solid` |
@@ -110,7 +110,7 @@ A chamber [between two levels of water](/docs/latest/guides/locks/).
 | `kit` | The blocks. | Plain stone |
 | `section` | A drawing in the kit to take the blocks from. | `lock` |
 | `keep` | Boxes that nothing may be built in. | None |
-| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) on the server. | `no` |
 
 </Table>
 
@@ -125,7 +125,7 @@ A pipe that takes [water under a road or a bank](/docs/latest/guides/culverts-an
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `path` | A line along the water. The end walls stand at its first and last point. | Required |
-| `channel` | The `water_body` it serves, with `shape = channel`. | The water in the world |
+| `channel` | The `water_body` it serves, with `shape = channel`. | The water that’s there |
 | `crosses` | Roads that pass over it. | None |
 | `headwall` | The type of the end walls, a [`wall_type`](#wall_type). | `std_headwall` |
 | `clear_width` | The least width between the walls, from 1 to 64 blocks. | The type’s |
@@ -134,7 +134,7 @@ A pipe that takes [water under a road or a bank](/docs/latest/guides/culverts-an
 | `kit` | The blocks. | Plain stone |
 | `section` | A drawing in the kit to take the blocks from. | `culvert` |
 | `keep` | Boxes that nothing may be built in. | None |
-| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) on the server. | `no` |
 
 </Table>
 
@@ -147,14 +147,14 @@ An edge that [water falls over](/docs/latest/guides/culverts-and-weirs/#let-a-ca
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `path` | Two points, one where the water goes over and one in the lower water. | Required |
-| `upper`, `lower` | The `water_body` on each side. | The water in the world |
+| `upper`, `lower` | The `water_body` on each side. | The water that’s there |
 | `dam` | The wall it’s the spillway of, one that holds water. | None |
 | `clear_width` | The water between the walls, from 1 to 64 blocks. | The type’s |
 | `type` | The sizes, a `weir_type`. | `std_weir` |
 | `kit` | The blocks. | Plain stone |
 | `section` | A drawing in the kit to take the blocks from. | `weir` |
 | `keep` | Boxes that nothing may be built in. | None |
-| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) on the server. | `no` |
 
 </Table>
 
@@ -198,17 +198,17 @@ Repeats one part of a kit, such as a lamp. The kits that come with the extension
 | `from_at`, `to_at` | The same stretch, as positions. | The whole line |
 | `kit` | The kit that has the part. | Plain stone |
 | `keep` | Boxes that nothing may be built in. | None |
-| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) on the server. | `no` |
 
 </Table>
 
 A place that can’t take a part is skipped, and the summary of the solve says why. If you leave `faces` out and no road is near a place, the part stands there anyway and faces the way the slot does. With `faces = road` written out, that place is skipped.
 
-## Settings for the site
+## Settings for the assembly
 
-Put these in a `settings urban_infrastructure` block, in any file except `site.ae`.
+Put these in a `settings urban_infrastructure` block, in any design file except `assembly.ae`.
 
-<Table label="Settings for the whole site" cols="24-44-32" first="option">
+<Table label="Settings for the whole assembly" cols="24-44-32" first="option">
 
 | Setting | What it does | Default |
 | --- | --- | --- |

@@ -12,26 +12,16 @@ facts:
   - { label: Required members, value: '2' }
 ---
 
-import File from '../../../../../components/File.astro';
-import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
 
 An assembly is one design in a [world](/docs/latest/reference/language/world/), such as a teahouse with its garden. It has its own folder, and `assembly.ae` in that folder says which dimension you’re building in and how far your plans can reach.
 
 For now, a world holds one assembly.
 
-<Files>
-<File name="teahouse/assembly.ae">
+<PlanViewer name="lang-site" alt="A cobblestone well full of water under a small plank roof on two log posts" open="assembly.ae" />
 
-```ae
-assembly teahouse {
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [31, -45, 31] }
-}
-```
-
-</File>
-</Files>
+This well can’t change anything outside a square of 9 by 9 blocks, whatever its design files say.
 
 The name has to match the folder. `shared` is reserved. Choose the name well, because you can’t change it after you’ve built from it.
 
@@ -57,3 +47,14 @@ The bounds don’t have to follow chunk borders, but your snapshot has to cover 
 Your design files go in the assembly’s folder, or in folders inside it. Paths in a design, such as a kit’s, start from the assembly’s `data` folder.
 
 Commands and findings use an element’s full name: the assembly, a dot, and the element, such as `teahouse.roof`. Inside the assembly’s own files, `roof` is enough, and `teahouse.roof` means the same.
+
+## Rules to know
+
+<Table label="Findings about bounds" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | An element’s box reaches past the bounds. |
+| [AE3480](/docs/latest/reference/findings/ae3480/) | A view’s box reaches past the bounds. |
+
+</Table>

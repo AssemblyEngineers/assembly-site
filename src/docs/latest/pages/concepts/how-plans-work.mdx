@@ -1,6 +1,6 @@
 ---
 title: How plans work
-description: A plan is a complete list of block changes saved on disk. You can inspect, render, and share it before touching the world.
+description: A plan is a complete list of block changes saved on disk. You can inspect, render, and share it before anything changes on the server.
 summary: What a plan contains and how it gets applied
 section: concepts
 group: How it works
@@ -8,9 +8,9 @@ order: 1
 picture: { src: /art/icon-plan.svg, size: small }
 facts:
   - { label: Created by, value: ae plan, mono: true }
-  - { label: Stored in, value: .ae/plans/, mono: true }
+  - { label: Stored in, value: .ae-world/plans/, mono: true }
   - { label: Requires a server, value: 'No' }
-  - { label: Modifies the world, value: 'No' }
+  - { label: Changes blocks, value: 'No' }
 ---
 
 import Callout from '../../../../components/Callout.astro';
@@ -19,7 +19,7 @@ import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import Table from '../../../../components/Table.astro';
 
-## From design to world
+## From design to server
 
 You declare what you want to build. The engine computes every block change, saves it as a plan, and stops. Applying the plan is a separate step that produces a receipt.
 
@@ -27,20 +27,20 @@ You declare what you want to build. The engine computes every block change, save
   name="pipeline"
   phone
   width={852}
-  alt="Flowchart. A design and a snapshot of the world go into ae plan, which makes a plan. The plan goes into ae apply, which changes the world and leaves a receipt."
+  alt="Flowchart. A design and a snapshot of the server go into ae plan, which makes a plan. The plan goes into ae apply, which changes the server’s blocks and leaves a receipt."
 >
 
 ```mermaid
 flowchart LR
   SRC["Design<br>.ae files"]:::file --> P["ae plan"]:::run
-  SNAP["Snapshot<br>of the world"]:::file --> P
+  SNAP["Snapshot<br>of the server"]:::file --> P
   P --> PLAN["Plan<br>p-…"]:::file
   PLAN --> A["ae apply"]:::run
-  A --> W["World"]:::world
+  A --> W["Server"]:::world
   A --> REC["Receipt<br>r-…"]:::file
 ```
 
-<Fragment slot="caption">Outlined boxes are files you can inspect, diff, and store. White boxes are commands. Only <code>ae apply</code> touches the world.</Fragment>
+<Fragment slot="caption">Outlined boxes are files you can inspect, diff, and store. White boxes are commands. Only <code>ae apply</code> touches the server.</Fragment>
 </Diagram>
 
 ## What goes in
@@ -51,16 +51,16 @@ Plans are built entirely from local files. The engine never connects to a server
 
 | Input | Source | Purpose |
 | --- | --- | --- |
-| Design | The `.ae` files in your site folder | Defines what to build and the bounding box it must stay within. |
+| Design | The `.ae` files in your assembly’s folder | Defines what to build and the bounding box it must stay within. |
 | Snapshot | `ae fetch snapshot` | The current state of the target chunks for diffing. |
 | Registry | `ae fetch registry` | The blocks and block states available on the server. |
-| Extensions | The jars listed in `ae.lock` | Custom element kinds and block metadata, verified by checksum. |
-| Records | State saved by previous applies | Which blocks belong to which element. Taking an element out of a design gives up its blocks but leaves them in the world. [How to remove them](/docs/latest/reference/language/#deleting-an-element). |
+| Extensions | The jars listed in `world.lock` | Custom element kinds and block metadata, verified by checksum. |
+| Records | State saved by previous applies | Which blocks belong to which element. Taking an element out of a design gives up its blocks but leaves them on the server. [How to remove them](/docs/latest/reference/language/#deleting-an-element). |
 
 </Table>
 
 <Callout title="What you review is what gets applied.">
-  `ae apply` writes the plan you looked at and never computes a new one. If those blocks have changed in the world since, it stops before writing anything.
+  `ae apply` writes the plan you looked at and never computes a new one. If those blocks have changed on the server since, it stops before writing anything.
 </Callout>
 
 ## What's in a plan
@@ -71,7 +71,7 @@ A plan is a directory of plain JSON files. This example is a stone floor coverin
 <File name="Folder">
 
 ```text
-.ae/plans/p-fa33de085ac59a25/
+.ae-world/plans/p-fa33de085ac59a25/
 ├── manifest.json      what the plan is, and a fingerprint of every file
 ├── order.json         the order the blocks go in
 ├── registry.json      the blocks the server knew about
@@ -110,22 +110,22 @@ Studio, the CLI, and agents all call the same engine, so you can switch between 
 <div class="showing">
 <img src="/art/world-plan.svg" alt="A planned pavilion drawn over the terrain" loading="lazy" />
 
-Preview the plan in 3D before applying it. Orbit the terrain and compare the proposed changes against the existing world.
+Preview the plan in 3D before applying it. Orbit the terrain and compare the proposed changes against what’s there now.
 
 </div>
 </File>
 <File name="Command line">
 
 ```console
-ae plan --snapshot bda553 --registry 0fd2c7
+ae plan --assembly garden --snapshot bda553 --registry 0fd2c7
 ```
 
 </File>
-<File name="Agent" copy="ae --json plan --snapshot bda553 --registry 0fd2c7">
+<File name="Agent" copy="ae --json plan --assembly garden --snapshot bda553 --registry 0fd2c7">
 
 ```console
-ae --json plan --snapshot bda553 --registry 0fd2c7
-{"event":"finished","findings":[],"path":".ae/plans/p-fa33de085ac59a25","plan_id":"p-fa33de085ac59a25"}
+ae --json plan --assembly garden --snapshot bda553 --registry 0fd2c7
+{"event":"finished","findings":[],"path":".ae-world/plans/p-fa33de085ac59a25","plan_id":"p-fa33de085ac59a25"}
 ```
 
 </File>
@@ -133,7 +133,7 @@ ae --json plan --snapshot bda553 --registry 0fd2c7
 
 ## Applying a plan
 
-A world can change while you're planning. Before writing any blocks, the sync mod checks every target block against what the plan expects. If anything has changed in that area, the apply aborts.
+The server can change while you're planning. Before writing any blocks, the sync mod checks every target block against what the plan expects. If anything has changed in that area, the apply aborts.
 
 <Diagram
   name="apply"
@@ -145,7 +145,7 @@ A world can change while you're planning. Before writing any blocks, the sync mo
 sequenceDiagram
   participant E as ae apply
   participant M as Sync mod
-  participant W as World
+  participant W as Server
   E->>M: Send the plan's blocks
   M->>W: Read every block
   alt Something changed

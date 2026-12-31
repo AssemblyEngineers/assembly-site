@@ -7,12 +7,11 @@ group: Shape the ground
 order: 2
 facts:
   - { label: Requires, value: The Earthworks extension }
-  - { label: World, value: Natural ground with rock under it }
+  - { label: Ground, value: 'Natural, with rock under it' }
   - { label: You write, value: The shape you want }
   - { label: It works out, value: Slopes, soil, and plants }
 ---
 
-import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
@@ -25,9 +24,9 @@ You’ve found the spot for a cabin, and it’s on a slope. You could write a bo
 
 Earthworks is an extension. It adds four kinds of element to your design files. An `earthwork` moves ground. A `landform`, a `water_body`, and a `terrace_edge` describe shapes for an `earthwork` to use, and do nothing alone.
 
-## Add it to your site
+## Add it to your world
 
-[Download Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar). You don’t need to sign in. It also needs the block pack for Minecraft 1.20.1, which came with `ae`. Put Earthworks in your site folder, copy the pack there, and add both:
+[Download Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar). You don’t need to sign in. It also needs the block pack for Minecraft 1.20.1, which came with `ae`. Put Earthworks in your world’s folder, copy the pack there, and add both:
 
 <Files>
 <File name="Terminal">
@@ -40,15 +39,24 @@ ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 </File>
 </Files>
 
-Then tell the site to use it:
+Then tell the world to use it:
 
 <Files>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
-site valley {
+world valley {
+  format = 2
   language = 1
   uses = ["earthworks"]
+}
+```
+
+</File>
+<File name="grounds/assembly.ae">
+
+```ae
+assembly grounds {
   dimension = "minecraft:overworld"
   bounds = { min = [0, 40, 0] max = [191, 140, 191] }
 }
@@ -57,11 +65,11 @@ site valley {
 </File>
 </Files>
 
-The engine writes down which files it loaded in `ae.lock`. Keep that file with your design.
+The engine writes down which files it loaded in `world.lock`. Keep that file with your world.
 
 ### Update it later
 
-`ae component add` won’t replace a version that’s already in `ae.lock`. It stops with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Take the `earthworks` line out of `ae.lock`, then add the new jar:
+`ae component add` won’t replace a version that’s already in `world.lock`. It stops with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Take the `earthworks` line out of `world.lock`, then add the new jar:
 
 <Files>
 <File name="Terminal">
@@ -73,9 +81,9 @@ ae component add --file earthworks-<version>.jar
 </File>
 </Files>
 
-If your site uses Urban Infrastructure or Roadways, update all of them together. When you go from `ae` 0.5.1 to 0.5.2, most earthworks need [one more solve](/docs/latest/guides/update/#solve-once-more).
+If your world uses Urban Infrastructure or Roadways, update all of them together. When you go from `ae` 0.5.1 to 0.5.2, most earthworks need [one more solve](/docs/latest/guides/update/#solve-once-more).
 
-When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
+When you go to 0.1.8 from 0.1.4 or newer, you keep the ground you’ve already accepted. If a road or something else already stands on it, get a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before you plan. The next plan can then swap some grass for dirt [under what you’ve built](#roll-back-after-the-grass-has-turned).
 
 From 0.1.6 on, Earthworks needs a newer engine, one with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An engine without that extension API refuses the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
 
@@ -99,9 +107,9 @@ New in 0.1.5:
 - Trees that grow at a slant, such as acacias, come down whole. If you solve old ground again, it can take more trees than before.
 - Grass that turned to dirt [under a road](#grass-under-a-road) no longer blocks the earthwork.
 
-### Pick the right world
+### Pick the right ground
 
-Use a world with natural ground. In a superflat world there’s no stone under the soil for Earthworks to copy, and it refuses.
+Use a Minecraft world with natural ground. In a superflat world there’s no stone under the soil for Earthworks to copy, and it refuses.
 
 ## Level a pad for a cabin
 
@@ -157,7 +165,7 @@ Working out ground takes longer than checking a design, so it’s a separate ste
 <File name="Terminal">
 
 ```console
-ae solve hillside --component earthworks --solver earthwork \
+ae solve grounds.hillside --component earthworks --solver earthwork \
   --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
@@ -176,7 +184,7 @@ Independent terrain checks passed for 1419 columns; cut 249, fill 203, vegetatio
 </File>
 </Files>
 
-This is only a proposal. It’s saved in a folder under `.ae/jobs`, and your design still uses the old ground.
+This is only a proposal. It’s saved in a folder under `.ae-world/jobs`, and your design still uses the old ground.
 
 </Step>
 <Step>
@@ -185,21 +193,23 @@ This is only a proposal. It’s saved in a folder under `.ae/jobs`, and your des
 
 In Studio, look at the proposal in **Review** and press **Accept**. [Shape ground in Studio](/docs/latest/guides/studio/shape-ground/) shows how.
 
-The command line has no accept command yet. Accepting means saving two files from the job’s folder into your site, so you can copy them. The folder’s name is `job` in the output.
+The command line has no accept command yet. Accepting means saving the results from the job’s folder into your world, so you can copy them. The folder’s name is `job` in the output.
 
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p data/solved data/stores/earthworks
-cp .ae/jobs/<job>/solution data/solved/hillside.solved
-cp -R .ae/jobs/<job>/store/hillside data/stores/earthworks/
+mkdir -p grounds/data/solved grounds/data/stores/earthworks
+cp .ae-world/jobs/<job>/solution grounds/data/solved/hillside.solved
+cp -R .ae-world/jobs/<job>/store/hillside grounds/data/stores/earthworks/
+mkdir -p .ae-world/bindings
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/grounds.json
 ```
 
 </File>
 </Files>
 
-The two belong together. Always copy both from the same job, and keep the `data` folder with your design.
+The three belong together. Always copy all of them from the same job, and keep the `data` folder with your design. Without `bindings.json`, `ae plan` says that the result is stale.
 
 </Step>
 <Step>
@@ -210,7 +220,7 @@ The two belong together. Always copy both from the same job, and keep the `data`
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly grounds --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -223,13 +233,13 @@ The ground and the cabin are now in one plan. Before you apply it, read [what ha
 </Step>
 </Steps>
 
-If you skip the solve, there’s no plan. A new earthwork holds up the whole site until you’ve solved and accepted it:
+If you skip the solve, there’s no plan. A new earthwork holds up the whole assembly until you’ve solved and accepted it:
 
 <Files>
 <File name="Output">
 
 ```text
-AE3005 absent at ground.ae:1:11: The solved data for hillside is absent.
+AE3005 absent at grounds/ground.ae:1:11: The solved data for grounds.hillside is absent.
 Planning is waiting for a solve.
 ```
 
@@ -242,7 +252,7 @@ The same happens if you change the earthwork after accepting, until you solve ag
 <File name="Output">
 
 ```text
-AE3005 stale at ground.ae:1:11: The solved data for hillside is stale.
+AE3005 stale at grounds/ground.ae:1:11: The solved data for grounds.hillside is stale.
 Planning is waiting for a solve.
 ```
 
@@ -314,7 +324,7 @@ There are three ways to hold ground back, from small to large.
 - `max_change` caps how far any column may go up or down, in blocks.
 - `shoreline = hold` leaves existing shores as they are. It’s the default.
 
-For blocks that no element may touch, Earthworks or not, use [protection](/docs/latest/reference/language/protection/) in `site.ae`.
+For blocks that no element may touch, Earthworks or not, use [protection](/docs/latest/reference/language/protection/) in a design file.
 
 Earthworks clears plants where the ground moves and replants to match what’s nearby. Trees in the way can go too, whole. If it isn’t clear which tree a branch belongs to, the branch stays, so look for leftovers in a dense wood. A tree at the edge of your snapshot stays too, because part of it may be missing. If it’s in the way, the solve stops and names the side: “Capture more chunks to the east.” Get a snapshot that goes further on that side, or keep the earthwork away from the tree. Logs that you hung in a tree or laid against one can go with it. Check the picture before you apply, and put a `keep` box around any you love.
 
@@ -326,24 +336,24 @@ Get the ground right before you apply. You can solve it as often as you like unt
 <File name="Output">
 
 ```text
-AE3005 stale at ground.ae:1:11: The solved data for hillside is stale.
+AE3005 stale at grounds/ground.ae:1:11: The solved data for grounds.hillside is stale.
 Planning is waiting for a solve.
 ```
 
 </File>
 </Files>
 
-Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. What it does with your building depends on your version of Earthworks.
+Run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`. What it does with your building depends on your version of Earthworks.
 
 ### From 0.1.6 on
 
-Earthworks recognizes what this site built, such as the cabin above or a road that isn’t in `fits`. The solve goes through, and you can plan again. If an older version has already stopped at your building, [update](#update-it-later) and solve again. The site needs its `receipts` and `index` folders for this.
+Earthworks recognizes what you built from this world, such as the cabin above or a road that isn’t in `fits`. The solve goes through, and you can plan again. If an older version has already stopped at your building, [update](#update-it-later) and solve again. The world needs its `.ae-world` folder for this, because the record of what was built is in there.
 
 Blocks that somebody placed by hand on the new ground still stop it. Take them away, or put back what the earthwork laid, and get a new snapshot.
 
 With 0.1.8, a cut is different. If you put a block of the old ground back into it, such as grass, the next solve can leave it there. Break the block to open the cut again.
 
-There’s one exception from 0.1.7 on. If somebody fills a hole in dug ground with the same block that was there before, such as dirt where there was dirt, it stays. The solve can’t tell it from a floor in your design. To get rid of it, break it in the world.
+There’s one exception from 0.1.7 on. If somebody fills a hole in dug ground with the same block that was there before, such as dirt where there was dirt, it stays. The solve can’t tell it from a floor in your design. To get rid of it, break it in the game.
 
 You can still change the ground around the building. If the ground under it would move, the solve stops:
 
@@ -352,7 +362,7 @@ The work would change the ground where another element
 of this design stands, at X 32, Y 70, Z 138.
 ```
 
-[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. Deleting the building from your design isn’t enough, because its blocks stay in the world.
+[Roll back](/docs/latest/reference/commands/rollback/) the plans that built it, or change the ground somewhere else. Deleting the building from your design isn’t enough, because its blocks stay on the server.
 
 In 0.1.6, stone and logs in a building on raised ground can still stop it. The solve then says “The terrain change would fill part of an existing cave” or “A non-ground block (minecraft:oak_log) sits directly above the changed surface.” [Update](#update-it-later), and solve again.
 
@@ -369,7 +379,7 @@ The solve gives one of these reasons:
 
 </Table>
 
-If the first reason names a block of your road, add the road to the earthwork’s `fits`. Do that even if it only crosses the area and needs no ground of its own. Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The plan may lay new soil under the road.
+If the first reason names a block of your road, add the road to the earthwork’s `fits`. Do that even if it only crosses the area and needs no ground of its own. Then run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The plan may lay new soil under the road.
 
 For the second reason, put back the block that the earthwork laid, or take yours away, and get a new snapshot.
 
@@ -379,34 +389,30 @@ A building made of `cells` can’t go in `fits`. For that, let go of the earthwo
 
 This keeps the ground as it is and takes the earthwork out of your design:
 
-1. Copy your whole site folder somewhere safe.
-2. Delete the earthwork from your design, and its file from `data/solved`. For the cabin that’s `hillside.solved`. Leave `data/stores` alone.
-3. Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` if a road or bridge was in its `fits`, and accept the result. Then plan as usual.
+1. Copy your world’s whole folder somewhere safe.
+2. Delete the earthwork from your design, and its file from `grounds/data/solved`. For the cabin that’s `hillside.solved`. Leave `grounds/data/stores` alone.
+3. Run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>` if a road or bridge was in its `fits`, and accept the result. Then plan as usual.
 
 The ground stays as it is. From then on it doesn’t follow the road if you move it. Don’t put the earthwork back without its solved file, because it stops then, too.
 
-For a new building, you can avoid all this with two sites: one for the ground, and one for the building. Apply the ground, update the snapshot, and plan the building from its own folder.
+For a new building, you can avoid all this with two worlds: one for the ground, and one for the building. Apply the ground, update the snapshot, and plan the building from its own folder.
 
 ### Grass under a road
 
 The game turns grass to dirt when a solid block covers it. That happens under a road on raised ground, and `ae plan` then says the earthwork is stale. What you do next depends on your version of Earthworks:
 
-- From 0.1.5 on, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
+- From 0.1.5 on, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the result. The dirt stays, and there’s nothing new to build. The earthwork lays the grass again once the road is gone.
 - With 0.1.4, that solve stops with “This block changed since the Saved solution was accepted.” [Let go of the earthwork](#let-go-of-the-earthwork).
 
-We tried both on copies of a world where we changed the grass to dirt by hand, not on a running server.
+We tried both on copies of a Minecraft world where we changed the grass to dirt by hand, not on a running server.
 
 ### Roll back after the grass has turned
 
-The game turns grass to dirt when a solid block covers it. If a plan laid that grass, the world no longer matches the plan. [`ae rollback`](/docs/latest/reference/commands/rollback/) accepts that from `ae` 0.5.2 on, also for plans that you applied with an older version. It takes any of grass, mycelium, and dirt for one of the others, and puts back what stood there before the plan.
+The game turns grass to dirt when a solid block covers it. If a plan laid that grass, the ground no longer matches the plan. [`ae rollback`](/docs/latest/reference/commands/rollback/) accepts that from `ae` 0.5.2 on, also for plans that you applied with an older version. It takes any of grass, mycelium, and dirt for one of the others, and puts back what stood there before the plan.
 
 Natural grass that no plan wrote is different. If it turned to dirt under your building, it stays dirt after the rollback, until grass spreads there again.
 
-<Callout tone="careful" title="After a rollback with 0.5.2, an older ae can’t open the site.">
-  It stops with [`AE6008`](/docs/latest/reference/findings/ae6008/). Your site is fine, and `ae` 0.5.2 or newer reads it.
-</Callout>
-
-An earthwork lays dirt right under the roads, bridges, and walls in its `fits`. Under a building made of `cells`, it does that only once the building stands. So after you apply a plan with such a building, get a new snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and plan. The new plan swaps the grass that’s still under the building for dirt. Where the game has already done it, there’s nothing to change. To undo both plans, roll back the second one first.
+An earthwork lays dirt right under the roads, bridges, and walls in its `fits`. Under a building made of `cells`, it does that only once the building stands. So after you apply a plan with such a building, get a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and plan. The new plan swaps the grass that’s still under the building for dirt. Where the game has already done it, there’s nothing to change. To undo both plans, roll back the second one first.
 
 With an older `ae`, a rollback on a sandbox stops at the turned grass with [`AE6007`](/docs/latest/reference/findings/ae6007/) and changes nothing. [Update](/docs/latest/guides/update/), and roll back again.
 

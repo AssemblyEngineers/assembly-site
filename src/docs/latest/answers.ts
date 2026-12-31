@@ -39,13 +39,13 @@ export const answers: Answer[] = [
   {
     words: ['undo', 'revert', 'restore', 'rollback', 'reverse'],
     title: 'Roll back the receipt',
-    text: '`ae rollback` takes an applied build back out of the world. Every apply prints the receipt id that it needs.',
+    text: '`ae rollback` takes an applied build back out of the game. Every apply prints the receipt id that it needs.',
     pages: ['reference/commands/rollback', 'guides/first-plan#roll-it-back', 'concepts/how-plans-work#how-receipts-work'],
   },
   {
     words: ['delete', 'remove', 'erase', 'demolish', 'destroy', 'clear', 'dig', 'excavate', 'air'],
     title: 'Roll it back, or fill it with air',
-    text: 'To take a build out, roll back its receipt. Deleting an element from a design leaves its blocks in the world. To clear a space, fill a box with `minecraft:air`.',
+    text: 'To take a build out, roll back its receipt. Deleting an element from a design leaves its blocks standing. To clear a space, fill a box with `minecraft:air`.',
     pages: ['guides/recipes/remove-part-of-a-build', 'guides/recipes/clear-an-area', 'reference/commands/rollback', 'reference/language/cells'],
   },
   {
@@ -59,7 +59,7 @@ export const answers: Answer[] = [
     words: ['worldedit', 'wand', 'selection', 'fawe', 'axiom'],
     missing: true,
     title: 'Assembly Engine doesn’t work with WorldEdit',
-    text: 'You write boxes in a design file instead of selecting them in the game. If you change the world with WorldEdit, fetch a new snapshot before you plan again.',
+    text: 'You write boxes in a design file instead of selecting them in the game. If you change blocks with WorldEdit, fetch a new snapshot before you plan again.',
     pages: ['guides/first-plan', 'reference/commands/fetch-snapshot', 'concepts/how-plans-work'],
   },
   {
@@ -92,7 +92,7 @@ export const answers: Answer[] = [
   {
     words: ['float', 'floating', 'gravity', 'fall', 'falling'],
     title: 'The engine checks what holds a build up',
-    text: 'A plan warns you when part of your build floats, and you can apply it anyway. It’s blocked if it would leave something else in the world hanging or, with the Vanilla block pack, if blocks would fall.',
+    text: 'A plan warns you when part of your build floats, and you can apply it anyway. It’s blocked if it would leave something else hanging or, with the Vanilla block pack, if blocks would fall.',
     pages: ['reference/findings/ae4091', 'reference/findings/ae4090', 'reference/findings/ae4160'],
   },
   {

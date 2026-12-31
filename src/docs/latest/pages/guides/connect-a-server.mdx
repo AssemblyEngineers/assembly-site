@@ -1,7 +1,7 @@
 ---
 title: Connect a server
-description: Add the sync mod to a Minecraft server so that the CLI and Studio can read its world and apply plans.
-summary: Add the mod that reads and changes the world
+description: Add the sync mod to a Minecraft server so that the CLI and Studio can read its blocks and apply plans.
+summary: Add the mod that reads and changes blocks
 section: guides
 group: Start here
 order: 2
@@ -17,6 +17,7 @@ import Files from '../../../../components/Files.astro';
 import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
 import { syncMod } from '../../downloads';
 
 <Callout tone="careful" title="Start with a test server.">
@@ -24,7 +25,7 @@ import { syncMod } from '../../downloads';
 </Callout>
 
 <Callout title="On a Mac with Apple silicon?">
-  You don’t need a server to have a look. [Explore the sample in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first, and set up a server when you want to build in a world.
+  You don’t need a server to have a look. [Explore the sample in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first, and set up a server when you want to build in the game.
 </Callout>
 
 <Steps>
@@ -46,7 +47,7 @@ level-type=minecraft\:flat
 </File>
 </Files>
 
-The setting only counts when a world is made. If this new server already made one, stop it and delete its `world` folder.
+The setting only counts when the server makes its Minecraft world. If this new server already made one, stop it and delete its `world` folder.
 
 You can also use a Fabric 1.20.1 server that you already have for testing. It needs Fabric Loader 0.16.10 or newer. With Java 25, take 0.17.3 or newer, because the mod doesn’t start on 0.16.10 there.
 
@@ -94,9 +95,9 @@ backup_schedule=none, this is a test server
 
 | Setting | What it does |
 | --- | --- |
-| `key` | Lets `ae` and Studio in. Anyone with the key can change the world, so keep it private. |
+| `key` | Lets `ae` and Studio in. Anyone with the key can change what’s built on the server, so keep it private. |
 | `port` | The port the mod listens on. The default is 28741. |
-| `backup_schedule` | Says in your own words how the world is backed up. It's required, but the mod doesn't make backups for you. |
+| `backup_schedule` | Says in your own words how the server is backed up. It's required, but the mod doesn't make backups for you. |
 | `transaction_item_drops` | Set it to `true` if blocks removed by a plan should drop as items. The default is `false`. |
 
 </Table>
@@ -108,7 +109,7 @@ Start the server. The log says `Assembly sync listens on /127.0.0.1:28741`. Whil
 
 ## List the server
 
-`ae` finds servers in a file called `servers.json`. Make a folder for your site, and put the file beside it. The file holds your key, so don't share it or commit it to a repository.
+`ae` finds servers in a file called `servers.json`. Make a folder for your <Term>world</Term>, which is everything you build on this server, and put the file beside it. The file holds your key, so don't share it or commit it to a repository.
 
 <Files open={1}>
 <File name="Terminal">
@@ -134,20 +135,54 @@ mkdir -p ~/assembly/first_plan
 </File>
 </Files>
 
-`sites` lists the full path of each site that may use the server. Set `sandbox` to `true` only for a test server. On any other server, someone has to [sign off on a plan](/docs/latest/reference/commands/receipt-note/) before `ae` applies it.
+`sites` lists the full path of each world’s folder that may use the server. Set `sandbox` to `true` only for a test server. On any other server, someone has to [sign off on a plan](/docs/latest/reference/commands/receipt-note/) before `ae` applies it.
 
 </Step>
 <Step>
 
 ## Test the connection
 
-If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). Then ask the server for its details from the site's folder:
+If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). `ae` only works inside a world, so start one in the empty folder. It gets an <Term>assembly</Term> called `platform`, which is what you build in your first plan:
 
+{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
 cd ~/assembly/first_plan
+mkdir .ae-world platform
+printf '{"features":[],"format":2,"world":"first_plan"}' > .ae-world/format.json
+```
+
+</File>
+<File name="world.ae">
+
+```ae
+world first_plan {
+  format = 2
+  language = 1
+}
+```
+
+</File>
+<File name="platform/assembly.ae">
+
+```ae
+assembly platform {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
+}
+```
+
+</File>
+</Files>
+
+Then ask the server for its details from the world’s folder:
+
+<Files>
+<File name="Terminal">
+
+```console
 ae info --servers ../servers.json --server sandbox
 ```
 
@@ -167,7 +202,7 @@ dimensions:
 </File>
 </Files>
 
-If you see your server’s dimensions, the connection works. This command only reads, so nothing in the world has changed. You’re ready to [make your first plan](/docs/latest/guides/first-plan/).
+If you see your server’s dimensions, the connection works. This command only reads, so nothing on the server has changed. You’re ready to [make your first plan](/docs/latest/guides/first-plan/).
 
 </Step>
 </Steps>
@@ -210,6 +245,6 @@ Everything else on this page stays the same. You don't need to open the port in 
 | The server stops with `Assembly sync refuses to start` | Read the rest of the message. It names the missing file or the setting to fix. |
 | `ConnectException` | Check that the server is running and that both files have the same port. If you forward the port, check that SSH is still connected. If the server’s log says that the mod listens on `[0:0:0:0:0:0:0:1]`, you have mod 0.5.0. Stop the server, replace the jar in `mods` with [the new one](#add-the-mod), and start it again. Your settings stay as they are. |
 | `AE6001 unauthorized` | Copy the key from `assembly-sync.properties` into `servers.json` again. |
-| `AE8002 site_not_listed` | Add the full path of your site's folder to `sites`. |
+| `AE8002 site_not_listed` | Add the full path of your world’s folder to `sites`. |
 
 </Table>

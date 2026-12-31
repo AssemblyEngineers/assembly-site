@@ -26,7 +26,7 @@ This canal drops by three blocks:
 
 The two canals are [`water_body`](/docs/latest/guides/earthworks/#dig-a-pond) elements of Earthworks. `path` goes from the edge of one to the edge of the other, and the gates stand on its two points. Each point is on land, one block past the end of the water.
 
-`upper` and `lower` name the two waters, so the lock knows their levels before anything is dug. For a lake or a river that’s already in the world, leave them out. The lock then looks for water next to the point.
+`upper` and `lower` name the two waters, so the lock knows their levels before anything is dug. For a lake or a river that’s already there, leave them out. The lock then looks for water next to the point.
 
 List all three in the `fits` of one earthwork, and `ae solve --stale` does the lock first and the digging after it. Accept them together.
 
@@ -89,7 +89,7 @@ The lock can’t tell whether a gate really closes the opening. Look at both bef
 
 Don’t put other blocks into the chamber or a gate opening. The next solve stops at them and tells you where they are.
 
-To take a lock out, write `remove = yes` into it, and delete it from your design once it’s gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps. If you delete it first, its blocks stay in the world.
+To take a lock out, write `remove = yes` into it, and delete it from your design once it’s gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps. If you delete it first, its blocks stay on the server.
 
 If you move an open lock downstream after water has run, the first plan can leave ground across the upper canal. Apply it, update your snapshot, and solve once more. The second plan clears it.
 

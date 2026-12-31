@@ -1,6 +1,6 @@
 ---
 title: See what players changed
-description: 'Compare the world with what you built, find the blocks that differ, and decide which version to keep.'
+description: 'Compare the server with what you built, find the blocks that differ, and decide which version to keep.'
 summary: Find changes to your build
 section: guides
 group: Work with a world
@@ -16,12 +16,12 @@ import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
 
-Your site remembers every block it placed. When something in the world no longer matches, that’s called <Term>drift</Term>.
+`ae` remembers every block it placed. When something on the server no longer matches, that’s called <Term>drift</Term>.
 
 <Steps>
 <Step>
 
-## Fetch the world as it is now
+## Fetch the blocks as they are now
 
 <Files>
 <File name="Terminal">
@@ -35,7 +35,7 @@ ae fetch snapshot --servers ../servers.json --server sandbox \
 </File>
 </Files>
 
-Cover everything your site has built. If part of it is missing, the next command can’t say that all is well.
+Cover everything your assembly has built. If part of it is missing, the next command can’t say that all is well.
 
 </Step>
 <Step>
@@ -87,7 +87,7 @@ drifted: 1 of 17 records read, receipts r-000000000001
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <new-snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <new-snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -98,7 +98,7 @@ If your design is still the one you applied, the plan holds only the blocks that
 </Step>
 </Steps>
 
-This finds changes to blocks your site placed. If a player builds something new next to your house, it isn’t reported. The comparison also can’t tell you who changed a block, or when.
+This finds changes to blocks `ae` placed. If a player builds something new next to your house, it isn’t reported. The comparison also can’t tell you who changed a block, or when.
 
 ## Decide what to keep
 
@@ -126,7 +126,7 @@ A live server refuses a rollback that has no review record, with [AE6016](/docs/
 <File name="Terminal">
 
 ```text
-rolled back: receipts/r-000000000002
+rolled back: .ae-world/history/entries/r-000000000002
 left: 0 0 0 changed
 left: 1 0 0 changed
 left: 3 0 0 changed

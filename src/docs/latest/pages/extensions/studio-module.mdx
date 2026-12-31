@@ -32,7 +32,7 @@ Your elements already work in Studio without a module. Write one when people nee
 
 </Table>
 
-A module can’t change the world or read server keys through the API. Plans, applies, and rollbacks stay with Studio.
+A module can’t change blocks on the server or read server keys through the API. Plans, applies, and rollbacks stay with Studio.
 
 ## A complete module
 
@@ -119,7 +119,7 @@ public final class PathsStudio implements StudioModule {
 </File>
 </Files>
 
-The entry class is public and has a public constructor without arguments. Studio makes one instance for each open site.
+The entry class is public and has a public constructor without arguments. Studio makes one instance for each open world.
 
 ### Start
 
@@ -159,7 +159,7 @@ If the jar and `component.json` disagree, `ae component add` refuses the extensi
 
 ## People decide whether to load it
 
-The first time a site with your module opens, Studio asks before it loads any of your code. The question shows the extension’s name and fingerprint, and says that the code can read the site’s files. Studio remembers the answer for that exact file, so a new version asks again.
+The first time a world with your module opens, Studio asks before it loads any of your code. The question shows the extension’s name and fingerprint, and says that the code can read your files. Studio remembers the answer for that exact file, so a new version asks again.
 
 <Callout tone="careful" title="Your module isn’t in a sandbox.">
   It runs inside Studio with the permissions of the person using it. Keep it small, and do your heavy work in the solver.

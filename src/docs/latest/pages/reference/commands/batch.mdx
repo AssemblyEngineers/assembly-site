@@ -7,8 +7,8 @@ group: Commands
 order: 32
 mono: true
 facts:
-  - { label: Reads, value: The site each request names }
-  - { label: Writes, value: '.ae/jobs/, .ae/plans/', mono: true }
+  - { label: Reads, value: The world each request names }
+  - { label: Writes, value: '.ae-world/jobs/, .ae-world/plans/', mono: true }
   - { label: Contacts a server, value: 'No' }
   - { label: Runs, value: 'solve, plan, check' }
 ---
@@ -32,7 +32,7 @@ ae batch
 
 This command is for scripts and tools, not for typing. Each `ae` you start takes a moment to get going. `ae batch` starts once, then reads requests from standard input and writes replies to standard output for as long as you keep it open.
 
-On one of our small road sites, a plan took about 2 seconds as a command of its own. In an open batch, the second plan of that site took less than half a second.
+On one of our small road networks, a plan took about 2 seconds as a command of its own. In an open batch, the second plan of it took less than half a second.
 
 ## Send a request
 
@@ -42,7 +42,7 @@ Write one JSON object on one line, in UTF-8, and end it with a line feed:
 <File name="Request">
 
 ```json
-{"id":"plan-1","site":"/work/market","args":["--json","plan","--snapshot","e7a24b","--registry","00bcae"]}
+{"id":"plan-1","site":"/work/north","args":["--json","plan","--assembly","market","--snapshot","e7a24b","--registry","00bcae"]}
 ```
 
 </File>
@@ -53,14 +53,14 @@ Write one JSON object on one line, in UTF-8, and end it with a line feed:
 | Member | What goes in it |
 | --- | --- |
 | `id` | A name for the request, which can’t be empty. Use a new one each time, so you can tell the replies apart. |
-| `site` | The full path of the site folder. Each request can name a different site. |
+| `site` | The full path of the world’s folder. Each request can name a different world. |
 | `args` | What you would type after `ae`, as a list of strings. |
 
 </Table>
 
 All three are required, and nothing else is allowed. The commands you can run are [`solve`](/docs/latest/reference/commands/solve/), [`plan`](/docs/latest/reference/commands/plan/) without `--time-limit`, and [`check`](/docs/latest/reference/commands/check/).
 
-Every request reads the site’s files again, so you can edit a design between two of them.
+Every request reads the design files again, so you can edit a design between two of them.
 
 ## Read the reply
 
@@ -70,7 +70,7 @@ Each request gets one line back, with the same `id`:
 <File name="Reply">
 
 ```json
-{"id":"plan-1","status":0,"stderr":"","stdout":"{\"command\":\"plan\",\"event\":\"started\",\"registry\":\"00bcae\",\"snapshot\":\"e7a24b\"}\n{\"event\":\"finished\",\"findings\":[],\"path\":\".ae/plans/p-1a12517ef0981b70\",\"plan_id\":\"p-1a12517ef0981b70\"}\n"}
+{"id":"plan-1","status":0,"stderr":"","stdout":"{\"command\":\"plan\",\"event\":\"started\",\"registry\":\"00bcae\",\"snapshot\":\"e7a24b\"}\n{\"event\":\"finished\",\"findings\":[],\"path\":\".ae-world/plans/p-1a12517ef0981b70\",\"plan_id\":\"p-1a12517ef0981b70\"}\n"}
 ```
 
 </File>
@@ -91,7 +91,7 @@ A request that can’t run gets an `error` instead of a status, and the batch ca
 
 ## Keep it open until the last reply
 
-This Python script plans two sites:
+This Python script plans two worlds:
 
 <Files>
 <File name="plan_all.py">
@@ -100,16 +100,16 @@ This Python script plans two sites:
 import json
 import subprocess
 
-sites = ["/work/market", "/work/harbor"]
-args = ["--json", "plan", "--snapshot", "e7a24b", "--registry", "00bcae"]
+worlds = {"/work/north": "market", "/work/south": "harbor"}
+args = ["--snapshot", "e7a24b", "--registry", "00bcae"]
 
 batch = subprocess.Popen(["ae", "batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-for site in sites:
-    request = {"id": site, "site": site, "args": args}
+for world, assembly in worlds.items():
+    request = {"id": world, "site": world, "args": ["--json", "plan", "--assembly", assembly, *args]}
     batch.stdin.write(json.dumps(request).encode() + b"\n")
     batch.stdin.flush()
     reply = json.loads(batch.stdout.readline())
-    print(site, reply.get("status", reply.get("error")))
+    print(world, reply.get("status", reply.get("error")))
 
 batch.stdin.close()
 batch.wait()
@@ -140,7 +140,7 @@ Send the `id` of the solve that’s running:
 
 This line has no reply of its own. The solve answers instead, with status 1 and [AE8026](/docs/latest/reference/findings/ae8026/) `cancelled`, and the batch is ready for the next request. If the solve has already finished, nothing happens. A plan, a check, or a request that’s still waiting can’t be cancelled.
 
-## Large sites
+## Large assemblies
 
 A batch gets the same 6 GiB Java heap as `ae plan`. Set `AE_PLAN_MAX_HEAP` when you start it to change that:
 

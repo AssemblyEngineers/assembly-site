@@ -128,7 +128,7 @@ test('the download is a zip with the design files', async ({ page }) => {
   expect(answer.headers()['content-type']).toContain('zip');
   const body = await answer.body();
   expect(body.subarray(0, 4).toString('latin1')).toBe('PK\x03\x04');
-  expect(body.toString('latin1')).toContain('/site.ae');
+  expect(body.toString('latin1')).toContain('/world.ae');
 });
 
 test.describe('without WebGL', () => {
@@ -156,7 +156,7 @@ test.describe('without scripts', () => {
     await page.goto(await findPage(page));
     const viewer = page.locator('.plan').first();
     await expect(viewer.getByRole('img')).toBeVisible();
-    await expect(viewer.getByText(/^site /)).toBeVisible();
+    await expect(viewer.getByText(/^world /)).toBeVisible();
     await expect(viewer.getByRole('button')).toHaveCount(0);
   });
 });

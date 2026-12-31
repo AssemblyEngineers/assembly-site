@@ -55,9 +55,9 @@ Look at the word in the message and find the row that fits.
 | The word is | What to do |
 | --- | --- |
 | A misspelling | Correct it. The types you can always use in a design file are `cells`, `protection`, `view`, `owns`, `downgrade`, and `settings`. |
-| `site` | Move the block to `site.ae`. That file holds one `site` block and nothing else. |
-| `cells` or another type, reported in `site.ae` | Move the block to a design file of its own, such as `floor.ae`. |
-| From an extension | List the extension in `uses` in `site.ae`, such as `uses = ["earthworks"]`. It also has to be [added to the site](/docs/latest/reference/commands/component-add/). |
+| `world` or `assembly` | Move the block to `world.ae` or `assembly.ae`. Each of them holds that one block and nothing else. |
+| `site` | This is from `ae` 0.5. Its members are now in [`world.ae`](/docs/latest/reference/language/world/) and [`assembly.ae`](/docs/latest/reference/language/assembly/). |
+| From an extension | List the extension in `uses` in `world.ae`, such as `uses = ["earthworks"]`. It also has to be [added to the world](/docs/latest/reference/commands/component-add/). |
 
 </Table>
 
@@ -68,7 +68,7 @@ In the example, one letter fixes it.
 ## What each cause means
 
 <Causes>
-<Cause name="not_accepted">This file doesn’t accept that type. It’s misspelled, in the wrong file, or from an extension the site doesn’t use.</Cause>
+<Cause name="not_accepted">This file doesn’t accept that type. It’s misspelled, in the wrong file, or from an extension the world doesn’t use.</Cause>
 <Cause name="ambiguous">Two extensions in `uses` both have a type with this name, so the engine can’t tell which one you mean. Keep only one of them in `uses`.</Cause>
 </Causes>
 

@@ -7,22 +7,28 @@ import type { Term } from '../../lib/glossary';
 export const glossary: Term[] = [
   // What you write
   {
-    name: 'site',
+    name: 'world',
     group: 'design',
-    text: 'A folder that holds one project: its design files, and a `site.ae` that says which dimension it builds in and how far it may reach.',
-    pages: ['reference/language/site', 'guides/first-plan'],
+    text: 'The folder for everything you build on one server. It has a `world.ae`, a folder for your assembly, and the record of what `ae` has built.',
+    pages: ['reference/language/world', 'guides/first-plan'],
+  },
+  {
+    name: 'assembly',
+    group: 'design',
+    text: 'One design in a world, in a folder of its own. Its `assembly.ae` says which dimension it builds in and how far it may reach.',
+    pages: ['reference/language/assembly', 'guides/first-plan'],
   },
   {
     name: 'design',
     aka: ['design file'],
     group: 'design',
-    text: 'What you want to build, written in `.ae` files. Every design file in the site’s folder is part of the same design.',
+    text: 'What you want to build, written in `.ae` files. Every design file in the assembly’s folder is part of the same design.',
     pages: ['guides/first-plan', 'reference/language'],
   },
   {
     name: 'element',
     group: 'design',
-    text: 'One named thing in a design, such as `cells platform { … }`. The name belongs to that element alone in the whole site.',
+    text: 'One named thing in a design, such as `cells platform { … }`. The name belongs to that element alone in the whole assembly.',
     pages: ['reference/language', 'reference/findings/ae2005'],
   },
   {
@@ -48,8 +54,8 @@ export const glossary: Term[] = [
     name: 'bounds',
     aka: ['bounding box'],
     group: 'design',
-    text: 'The box in `site.ae` that limits a site. No plan of the site can change a block outside it.',
-    pages: ['reference/language/site', 'guides/first-plan'],
+    text: 'The box in `assembly.ae` that limits an assembly. No plan of it can change a block outside it.',
+    pages: ['reference/language/assembly', 'guides/first-plan'],
   },
   {
     name: 'block state',
@@ -62,7 +68,7 @@ export const glossary: Term[] = [
     name: 'protection',
     aka: ['protected'],
     group: 'design',
-    text: 'A box that no plan of the site may write in, except for the elements you allow. Put one around anything you want to keep.',
+    text: 'A box that no plan of the assembly may write in, except for the elements you allow. Put one around anything you want to keep.',
     pages: ['reference/language/protection'],
   },
   {
@@ -94,7 +100,7 @@ export const glossary: Term[] = [
   {
     name: 'snapshot',
     group: 'inputs',
-    text: 'A copy of part of the world, saved on your computer. The engine plans against it, so planning never touches the server.',
+    text: 'A copy of part of your Minecraft world, saved on your computer. The engine plans against it, so planning never touches the server.',
     pages: ['reference/commands/fetch-snapshot', 'concepts/how-plans-work'],
   },
   {
@@ -114,7 +120,7 @@ export const glossary: Term[] = [
   {
     name: 'chunk',
     group: 'inputs',
-    text: 'Minecraft’s piece of the world, 16 blocks by 16 blocks and as tall as the world. You fetch a snapshot by the chunk.',
+    text: 'A piece of a Minecraft world, 16 blocks by 16 blocks and as tall as it goes. You fetch a snapshot by the chunk.',
     pages: ['reference/commands/fetch-snapshot'],
   },
   {
@@ -126,15 +132,15 @@ export const glossary: Term[] = [
   {
     name: 'dimension',
     group: 'inputs',
-    text: 'The Overworld, the Nether, the End, or one that a mod adds. A site builds in one dimension.',
-    pages: ['reference/language/site', 'reference/commands/info'],
+    text: 'The Overworld, the Nether, the End, or one that a mod adds. An assembly builds in one dimension.',
+    pages: ['reference/language/assembly', 'reference/commands/info'],
   },
 
   // What it makes
   {
     name: 'plan',
     group: 'outputs',
-    text: 'Every block change your design needs, saved in a folder that you can look through before anything happens to the world. Its id starts with `p-`.',
+    text: 'Every block change your design needs, saved in a folder that you can look through before anything happens on the server. Its id starts with `p-`.',
     pages: ['concepts/how-plans-work', 'reference/commands/plan'],
   },
   {
@@ -162,11 +168,11 @@ export const glossary: Term[] = [
     pages: ['reference/commands/plan', 'reference/commands/rollback'],
   },
 
-  // Changing the world
+  // Changing blocks on a server
   {
     name: 'sync mod',
     group: 'world',
-    text: 'The mod on the Minecraft server that lets `ae` and Studio read the world and apply plans. Players don’t need it.',
+    text: 'The mod on the Minecraft server that lets `ae` and Studio read blocks and apply plans. Players don’t need it.',
     pages: ['guides/connect-a-server'],
   },
   {
@@ -192,7 +198,7 @@ export const glossary: Term[] = [
     name: 'rollback',
     aka: ['roll back', 'rolled back'],
     group: 'world',
-    text: 'Taking an applied plan back out of the world, using its receipt. Blocks that someone has changed since stay as they are.',
+    text: 'Taking an applied plan back out of the game, using its receipt. Blocks that someone has changed since stay as they are.',
     pages: ['reference/commands/rollback', 'guides/first-plan'],
   },
   {
@@ -218,27 +224,27 @@ export const glossary: Term[] = [
     name: 'ownership index',
     aka: ['ownership', 'index'],
     group: 'world',
-    text: 'The site’s record of which element owns each block it has built.',
+    text: 'The world’s record of which element owns each block it has built.',
     pages: ['reference/commands/index-verify', 'reference/commands/index-diff'],
   },
   {
     name: 'drift',
     group: 'world',
-    text: 'Blocks that no longer match what the site built, because a player or something else changed them.',
+    text: 'Blocks that no longer match what `ae` built, because a player or something else changed them.',
     pages: ['reference/commands/index-diff', 'reference/commands/index-accept-drift'],
   },
   {
     name: 'adopt',
     aka: ['adopted', 'adoption'],
     group: 'world',
-    text: 'To take ownership of blocks that already stand in the world and match the design, instead of writing them again.',
+    text: 'To take ownership of blocks that already stand there and match the design, instead of writing them again.',
     pages: ['reference/language/cells', 'reference/findings/ae8009'],
   },
   {
     name: 'release',
     aka: ['released'],
     group: 'world',
-    text: 'What happens to an element’s blocks when you take the element out of the design. The site stops owning them, and they stay in the world.',
+    text: 'What happens to an element’s blocks when you take the element out of the design. The world stops owning them, and they stay on the server.',
     pages: ['reference/commands/rollback'],
   },
 
@@ -252,9 +258,9 @@ export const glossary: Term[] = [
   },
   {
     name: 'lock file',
-    aka: ['lock', 'ae.lock'],
+    aka: ['lock', 'world.lock'],
     group: 'extensions',
-    text: 'The file `ae.lock`, which lists the extensions and block packs of a site. The engine won’t load a jar that doesn’t match it.',
+    text: 'The file `world.lock`, which lists the extensions and block packs of a world. The engine won’t load a jar that doesn’t match it.',
     pages: ['reference/commands/component-add', 'extensions/inside-an-extension'],
   },
   {
@@ -273,14 +279,14 @@ export const glossary: Term[] = [
   {
     name: 'proposal',
     group: 'extensions',
-    text: 'A result that waits for you to look at it. Your site doesn’t change until you accept it.',
+    text: 'A result that waits for you to look at it. Your design doesn’t change until you accept it.',
     pages: ['reference/commands/solve'],
   },
   {
     name: 'settings',
-    aka: ['site settings'],
+    aka: ['assembly settings'],
     group: 'extensions',
-    text: 'Values an extension reads for the whole site, such as how steep a cut may be. They go in a `settings` block.',
+    text: 'Values an extension reads for the whole assembly, such as how steep a cut may be. They go in a `settings` block.',
     pages: ['reference/language/settings'],
   },
   {
@@ -310,7 +316,7 @@ export const glossary: Term[] = [
   {
     name: 'survey',
     group: 'extensions',
-    text: 'Code in an extension that looks at a box in the world and proposes new elements or files for the design.',
+    text: 'Code in an extension that looks at a box on the server and proposes new elements or files for the design.',
     pages: ['extensions/surveys', 'extensions/studio-jobs'],
   },
   {

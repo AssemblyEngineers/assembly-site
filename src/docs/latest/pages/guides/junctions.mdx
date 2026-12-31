@@ -49,7 +49,7 @@ Signals and signs are blocks that stand there. They don’t switch, and a sign h
 
 ### Drive on the left
 
-Signals and stop lines go where traffic arrives, which is on the right unless you say otherwise. Change it for the whole site:
+Signals and stop lines go where traffic arrives, which is on the right unless you say otherwise. Change it for the whole assembly:
 
 <Files>
 <File name="settings.ae">
@@ -138,7 +138,7 @@ Name the kit in the junction with `kit`. It needs the roles of every road that m
 
 Change the type, solve, accept, and apply. Signals can become a roundabout that way, if the roads have the room.
 
-To take a junction out, add `remove = yes` to it, then solve, accept, and apply. You get back the plain meeting of the two roads. After that you can delete the junction, together with its two files in `data/solved`, and solve once more.
+To take a junction out, add `remove = yes` to it, then solve, accept, and apply. You get back the plain meeting of the two roads. After that you can delete the junction, together with its two files in `streets/data/solved`, and solve once more.
 
 If an [earthwork](/docs/latest/guides/earthworks/) shapes the ground beside the roads, list the junction in its `fits` along with them.
 

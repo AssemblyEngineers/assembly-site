@@ -1,6 +1,6 @@
 ---
-title: Split a site into files
-description: 'Give each part of a big site its own file, and keep parts that overlap together.'
+title: Split an assembly into files
+description: 'Give each part of a big assembly its own file, and keep parts that overlap together.'
 summary: One file for each part
 section: guides
 group: Write designs
@@ -8,14 +8,14 @@ order: 16
 facts:
   - { label: Files, value: 'As many as you like' }
   - { label: Folders, value: 'Allowed' }
-  - { label: Names, value: 'Unique in the whole site' }
+  - { label: Names, value: 'Unique in the whole assembly' }
 ---
 
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 
-Any `.ae` file in the site’s folder is part of the design. You don’t have to list the files anywhere. Folders inside the site work too, such as `village/mill.ae`.
+Any `.ae` file in the assembly’s folder is part of the design. You don’t have to list the files anywhere. Folders inside it work too, such as `village/mill.ae`.
 
 <PlanViewer name="recipe-files" alt="A small mud brick house with a wide spruce roof and a gravel path to its door" open="walls.ae" />
 
@@ -31,7 +31,7 @@ Suppose you add a chimney that goes up through the roof, in a file called `chimn
 <File name="Terminal">
 
 ```text
-AE3004 structure at chimney.ae:1:7: The element chimney and another element set one cell, and they conflict: structure.
+AE3004 structure at files/chimney.ae:1:7: The element files.chimney and another element set one cell, and they conflict: structure.
 ```
 
 </File>
@@ -41,6 +41,6 @@ Move the chimney into the file it cuts through. If it cuts through two, those tw
 
 ## Names
 
-Names are shared by the whole site. A second element called `walls` in another file is an [AE2005](/docs/latest/reference/findings/ae2005/) error, and there’s no plan until you rename it. Start names with the part they belong to, such as `mill_walls`.
+Names are shared by the whole assembly. A second element called `walls` in another file is an [AE2005](/docs/latest/reference/findings/ae2005/) error, and there’s no plan until you rename it. Start names with the part they belong to, such as `mill_walls`.
 
 You can move an element to another file at any time. The engine knows it by its name, not by its file, so keep the name.

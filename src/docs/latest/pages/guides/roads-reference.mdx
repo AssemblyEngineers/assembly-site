@@ -1,6 +1,6 @@
 ---
 title: Road elements
-description: Every setting of roads, routes, junctions, and their types, and the site’s road settings.
+description: Every setting of roads, routes, junctions, and their types, and the assembly’s road settings.
 summary: Every setting and its default
 section: guides
 group: Roads
@@ -33,7 +33,7 @@ A station is one step along the road, counted from 0. On a straight run it’s o
 | `min_radius` | The smallest radius allowed on this road. | The type’s |
 | `max_grade` | The steepest climb allowed on this road, in blocks per station. | The type’s |
 | `walk_ends` | Places where a walk [ends on purpose](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk), as pairs of positions. | None |
-| `remove` | `yes` [takes the road out](/docs/latest/guides/roads/#move-it-or-take-it-out) of the world. | `no` |
+| `remove` | `yes` [takes the road out](/docs/latest/guides/roads/#move-it-or-take-it-out) on the server. | `no` |
 
 </Table>
 
@@ -205,11 +205,11 @@ After a solve it also has `solved` and `formation` values. Don’t write them yo
 
 </Table>
 
-## Settings for the whole site
+## Settings for the whole assembly
 
-These go in `settings roadways`, in any design file except `site.ae`.
+These go in `settings roadways`, in any design file except `assembly.ae`.
 
-<Table label="Settings for the whole site" cols="24-44-32" first="option">
+<Table label="Settings for the whole assembly" cols="24-44-32" first="option">
 
 | Setting | What it does | Default |
 | --- | --- | --- |
@@ -235,5 +235,5 @@ The engine accepts these, but they don’t change what gets built. They’re for
 
 Leave these out, because they stop the solve:
 
-- `interchange` elements, for ramps between big roads. One of them stops `ae solve --stale` for the whole site with `AE8029`.
+- `interchange` elements, for ramps between big roads. One of them stops `ae solve --stale` for the whole assembly with `AE8029`.
 - `follows` and `move` in a road, for following a planned route.

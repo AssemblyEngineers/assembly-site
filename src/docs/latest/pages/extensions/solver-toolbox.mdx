@@ -199,11 +199,11 @@ public final class Entry implements Component {
 
 The result says `Plants 5 flowers.` and has one stop, "Nothing grows here.", at the stone.
 
-## Read the world
+## Read the ground
 
 `problem.world()` is the snapshot you solve with. A block outside it is unknown, and asking for one throws an `IllegalStateException`. Without a snapshot, every block is unknown.
 
-<Table label="Questions for the world" cols="24-44-32">
+<Table label="Questions about the ground" cols="24-44-32">
 
 | Call | Answer | Goes stale when |
 | --- | --- | --- |
@@ -226,8 +226,8 @@ The result says `Plants 5 flowers.` and has one stop, "Nothing grows here.", at 
 | --- | --- | --- |
 | `element` | Your element | Your lowerer says so, by [its digest](/docs/latest/extensions/write-a-solver/#an-example) |
 | `named` | An element that yours names in a member | Your lowerer says so |
-| `setting` | A setting of the site | The setting changes |
-| `bounds` | The site’s box | The bounds change |
+| `setting` | A setting of the assembly | The setting changes |
+| `bounds` | The assembly’s box | The bounds change |
 | `protections` | The protected boxes your element must stay out of | One of those boxes changes |
 | `peers` | [The other elements of a kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind) | One is added, changed, or removed |
 | `namedBy` | [The names of the elements that name yours](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours) in a member | An element starts or stops naming yours |
@@ -240,7 +240,7 @@ The two calls about areas only see boxes that you declared with [`Member.peerAre
 
 `protections()` leaves out a box whose `allows` names your element. If you never call it, a new protection doesn’t make your result stale, though the plan still respects it.
 
-A [setting](/docs/latest/extensions/members-and-settings/#settings-for-the-whole-site) can be missing, so check before you read it:
+A [setting](/docs/latest/extensions/members-and-settings/#settings-for-the-whole-assembly) can be missing, so check before you read it:
 
 <Files>
 <File name="Solver.java">
@@ -290,7 +290,7 @@ switch (problem.lower(forms)) {
 </File>
 </Files>
 
-It doesn’t look at the world or at other elements. Forms that read the ground, or that hang on another element, throw an `IllegalArgumentException`.
+It doesn’t look at the ground or at other elements. Forms that read the ground, or that hang on another element, throw an `IllegalArgumentException`.
 
 ## Report problems
 
@@ -345,7 +345,7 @@ StoreFile after = new StoreFile(file, counts);
 </File>
 </Files>
 
-Leave the owner empty for a file that all your elements share. They’re saved in the site, in `data/stores/`, once the builder accepts.
+Leave the owner empty for a file that all your elements share. They’re saved in the assembly’s folder, in `data/stores/`, once the builder accepts.
 
 A changed store doesn’t make a saved result stale. If the lowerer needs something, put it in a solved member.
 
@@ -387,7 +387,7 @@ List<DesignEdit> edits = List.of(
 
 Changing your own element changes its digest, so the result would be stale as soon as it’s accepted. `digestWith` gives the digest it will have afterwards. If you call `digest()` and forget `digestWith`, the engine refuses the solution.
 
-An edit can’t touch `site.ae` or the files of a library.
+An edit can’t touch `world.ae`, `assembly.ae`, or the files of a library.
 
 ### Add an element with a free name
 

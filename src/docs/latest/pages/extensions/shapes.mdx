@@ -8,7 +8,7 @@ order: 2
 facts:
   - { label: You return, value: 'A list of forms' }
   - { label: Kinds of form, value: '13' }
-  - { label: Coordinates, value: 'The world’s own' }
+  - { label: Coordinates, value: 'The same as in the game' }
 ---
 
 import BlockPicture from '../../../../components/reference/BlockPicture.astro';
@@ -157,16 +157,16 @@ Seen from the south. The element gives the height of the floor, and the engine w
 | `Sweep` | Runs a cross-section [along a path](/docs/latest/extensions/paths-and-sections/). |
 | `Clear` | Empties a box. |
 | `Removal` | Empties only the blocks you list, such as plants. |
-| `GuardedSolid` | Fills a box, but only where the world has a block you list. |
+| `GuardedSolid` | Fills a box, but only where one of the blocks you list stands now. |
 
 </Table>
 
 The others place nothing. `Feature`, `Mark`, `Terminal`, `Span`, and `Carrier` tell [other elements](/docs/latest/extensions/rules-and-reports/) about yours.
 
-Your lowerer never sees the world. When something depends on the ground, use a form that asks the engine, such as `Columns`, or [write a solver](/docs/latest/extensions/write-a-solver/).
+Your lowerer never sees the blocks on the server. When something depends on the ground, use a form that asks the engine, such as `Columns`, or [write a solver](/docs/latest/extensions/write-a-solver/).
 
-<Callout tone="careful" title="The whole box has to fit in the site.">
-  A `Columns` box that reaches past the site’s `bounds` is refused with `AE5001 outside_bounds`, even if the ground is much higher. And if the box ends above the ground, the columns stop in the air. Pick a depth that suits your element.
+<Callout tone="careful" title="The whole box has to fit in the assembly.">
+  A `Columns` box that reaches past the assembly’s `bounds` is refused with `AE5001 outside_bounds`, even if the ground is much higher. And if the box ends above the ground, the columns stop in the air. Pick a depth that suits your element.
 </Callout>
 
 ## Parts and roles
@@ -206,7 +206,7 @@ Role flow = registry.role(
 
 Running and falling water then count as air for `ae plan`, `ae check`, and Studio’s editor. A source block still counts as a change, and so does anything else. Use a role of its own for this, so that the rest of your air stays dry.
 
-A structure that was applied before its role had this can’t be [rolled back](/docs/latest/reference/commands/rollback/) while water runs through it. A rollback can also fail if the water drains while it runs, which is likely with more than about 4,000 blocks. Take a look at the world, then try again, or take the structure out through the design.
+A structure that was applied before its role had this can’t be [rolled back](/docs/latest/reference/commands/rollback/) while water runs through it. A rollback can also fail if the water drains while it runs, which is likely with more than about 4,000 blocks. Take a look in the game, then try again, or take the structure out through the design.
 
 ## When forms overlap
 
@@ -240,8 +240,8 @@ In different files, neither goes first, so the plan stops at both:
 <File name="Output">
 
 ```text
-AE3004 structure at b.ae:1:9: The element b and another element set one cell, and they conflict: structure.
-AE3004 structure at garden.ae:5:9: The element flowers and another element set one cell, and they conflict: structure.
+AE3004 structure at yard/b.ae:1:9: The element yard.b and another element set one cell, and they conflict: structure.
+AE3004 structure at yard/garden.ae:5:9: The element yard.flowers and another element set one cell, and they conflict: structure.
 ```
 
 </File>
@@ -255,7 +255,7 @@ Throw a `LoweringRefusal` and say what to change. The builder sees your words af
 <File name="Output">
 
 ```text
-AE3003 refused at garden.ae:1:9: lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks
+AE3003 refused at yard/garden.ae:1:9: yard.lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks
 ```
 
 </File>

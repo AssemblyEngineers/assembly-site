@@ -23,7 +23,7 @@ You draw the line that people walk on. Urban Infrastructure finds the lakebed, s
 
 It adds bridges, walls, tunnels, [locks](/docs/latest/guides/locks/), [culverts, weirs](/docs/latest/guides/culverts-and-weirs/), [sewers](/docs/latest/guides/sewers/), and rows of things such as lamps. What a bridge looks like isn’t fixed. Its shape is a short list of parts in a design file, and the ones that come with the extension are examples written that way. Once you’ve built this bridge, you can [design your own](/docs/latest/guides/design-a-bridge/).
 
-## Add it to your site
+## Add it to your world
 
 If you come from [Your first plan](/docs/latest/guides/first-plan/), make a new folder beside `first_plan`, such as `~/assembly/valley`, and run everything on this page from there. Add its full path to `sites` in [`servers.json`](/docs/latest/guides/connect-a-server/#list-the-server):
 
@@ -37,7 +37,49 @@ If you come from [Your first plan](/docs/latest/guides/first-plan/), make a new 
 </File>
 </Files>
 
-Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.1 or newer if you use it. With another version of `ae`, change the number in the first line:
+This folder becomes a new world called `valley`, with an assembly called `crossing` for the bridge. In it, make the two folders and the file that tells `ae` how the world is stored:
+
+{/* ASS-907: replace with the command that starts a world */}
+<Files>
+<File name="Terminal">
+
+```console
+mkdir .ae-world crossing
+printf '{"features":[],"format":2,"world":"valley"}' > .ae-world/format.json
+```
+
+</File>
+</Files>
+
+Then write these two files. `world.ae` only has to name the extension you use, and `crossing/assembly.ae` has the bounds:
+
+<Files>
+<File name="world.ae">
+
+```ae
+world valley {
+  format = 2
+  language = 1
+  uses = ["urban_infrastructure"]
+}
+```
+
+</File>
+<File name="crossing/assembly.ae">
+
+```ae
+assembly crossing {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
+}
+```
+
+</File>
+</Files>
+
+The design files on this page, such as `bridge.ae`, go in `crossing` too.
+
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your world’s folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.1 or newer if you use it. With another version of `ae`, change the number in the first line:
 
 <Files>
 <File name="Terminal">
@@ -51,24 +93,9 @@ ae component add --file vanilla-1.20.1.jar \
 </File>
 </Files>
 
-If you leave out Earthworks or the block pack, it stops with `AE8006 unknown_requirement` and names what’s missing. Your site only has to name the one you use:
+If you leave out Earthworks or the block pack, it stops with `AE8006 unknown_requirement` and names what’s missing.
 
-<Files>
-<File name="site.ae">
-
-```ae
-site valley {
-  language = 1
-  uses = ["urban_infrastructure"]
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
-}
-```
-
-</File>
-</Files>
-
-In a new site, fetch the registry as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-list-of-blocks). Wait with the snapshot if you want the practice lake below, because the lake has to be in it.
+In a new world, fetch the registry as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-list-of-blocks). Wait with the snapshot if you want the practice lake below, because the lake has to be in it.
 
 ## Cross a lake
 
@@ -76,7 +103,7 @@ For this you want [Studio](/docs/latest/guides/install-studio/) as well as `ae`.
 
 ### Get a lake to try it on
 
-The numbers on this page belong to our example world. In a world of your own, change the path and the `bounds` to fit your ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand at X 95, Z 85, just east of where the lake will be, and run these commands in the chat, one at a time. They cover whatever is there with stone, grass, and water. Stay out of the area from X 56 to 88 and Z 40 to 130, because the first command fills it with stone, and you’d suffocate in it:
+The numbers on this page belong to the ground in our example. Anywhere else, change the path and the `bounds` to fit your own ground. In a flat test world, you can make a lake for this bridge. Type `op <your-name>` in the server’s console, stand at X 95, Z 85, just east of where the lake will be, and run these commands in the chat, one at a time. They cover whatever is there with stone, grass, and water. Stay out of the area from X 56 to 88 and Z 40 to 130, because the first command fills it with stone, and you’d suffocate in it:
 
 <Files label="A lake in a flat world">
 <File name="Commands">
@@ -90,12 +117,10 @@ The numbers on this page belong to our example world. In a world of your own, ch
 ```
 
 </File>
-<File name="site.ae">
+<File name="crossing/assembly.ae">
 
 ```ae
-site valley {
-  language = 1
-  uses = ["urban_infrastructure"]
+assembly crossing {
   dimension = "minecraft:overworld"
   bounds = { min = [0, -64, 0] max = [191, 40, 191] }
 }
@@ -119,7 +144,7 @@ Use this `bridge.ae` in the first step below, with the `settings.ae` that’s th
 
 ### Fetch the snapshot
 
-Now fetch the world, lake included. This site is 12 chunks wide each way. Stand near the middle of it first, and in a bigger one, fly over all of it. The game only makes ground near players, and `ae` can’t fetch ground that isn’t there yet. If some is missing, it tells you how many chunks came back without blocks. Fly over those and fetch again, because an apply next to a gap can stop with `AE6007 neighbor_unavailable`.
+Now fetch the ground, lake included. The bounds here are 12 chunks wide each way. Stand near the middle of them first, and if yours are bigger, fly over all of them. The game only makes ground near players, and `ae` can’t fetch ground that isn’t there yet. If some is missing, it tells you how many chunks came back without blocks. Fly over those and fetch again, because an apply next to a gap can stop with `AE6007 neighbor_unavailable`.
 
 Then run:
 
@@ -171,7 +196,7 @@ Each point of `path` is the middle of the deck, and its Y is the block you walk 
 
 Don’t stand a support under a waterfall. The solve doesn’t check for this, and once the support is built, the water can run off sideways onto dry ground. That water isn’t in the plan, and `ae rollback` leaves it there. Move the bridge, or [pick a type](#types-that-come-with-it) with a longer span.
 
-A bridge keeps 6 blocks clear above water and 4 above a road. This is a low footbridge, so `settings.ae` asks for 3. Settings go in a file of their own, not in `site.ae`.
+A bridge keeps 6 blocks clear above water and 4 above a road. This is a low footbridge, so `settings.ae` asks for 3. Settings go in a file of their own, not in `assembly.ae`.
 
 </Step>
 <Step>
@@ -184,14 +209,14 @@ Finding the ground under a bridge takes longer than checking a design, so it’s
 <File name="Terminal">
 
 ```console
-ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
+ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
 <File name="Output">
 
 ```text
-solved: lake_bridge, proposal in .ae/jobs/<job>/result.json
+solved: crossing.lake_bridge, proposal in .ae-world/jobs/<job>/result.json
   7 spans, the longest 7 stations. Checked: supports_reach_bearing, …
 review set: accept or refuse these proposals together, in a client
 ```
@@ -216,12 +241,12 @@ If a solve stops, the reason is in the same place. This is what you get without 
 <File name="Output">
 
 ```text
-AE8026 stopped: The solve for lake_bridge cannot finish: stopped.
-stopped: lake_bridge, job <job>, result in .ae/jobs/<job>/result.json
+AE8026 stopped: The solve for crossing.lake_bridge cannot finish: stopped.
+stopped: crossing.lake_bridge, job <job>, result in .ae-world/jobs/<job>/result.json
   The bridge lake_bridge has no layout: at station 18, a support
   would stand in water, and in_water is not yes. Set in_water = yes,
   or give a type or path that needs no support there.
-  … at 70 -56 70 to 73 -43 73, in lake_bridge.in_water
+  … at 70 -56 70 to 73 -43 73, in crossing.lake_bridge.in_water
 ```
 
 </File>
@@ -234,24 +259,26 @@ The first text is the summary. After it, the terminal lists each place that stop
 
 ### Accept it
 
-In Studio, open the proposal in **Review** and press **Accept**. [Build a bridge in Studio](/docs/latest/guides/studio/build-a-bridge/) shows how to draw and light one there too. On the command line, copy the results into your site:
+In Studio, open the proposal in **Review** and press **Accept**. [Build a bridge in Studio](/docs/latest/guides/studio/build-a-bridge/) shows how to draw and light one there too. On the command line, copy the results into your world:
 
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p data/solved data/stores/urban_infrastructure
-cp .ae/jobs/<job>/solution data/solved/lake_bridge.solved
-cp .ae/jobs/<job>/solution.formation data/solved/lake_bridge.formation
-cp -R .ae/jobs/<job>/store/lake_bridge data/stores/urban_infrastructure/
+mkdir -p crossing/data/solved crossing/data/stores/urban_infrastructure
+cp .ae-world/jobs/<job>/solution crossing/data/solved/lake_bridge.solved
+cp .ae-world/jobs/<job>/solution.formation crossing/data/solved/lake_bridge.formation
+cp -R .ae-world/jobs/<job>/store/lake_bridge crossing/data/stores/urban_infrastructure/
+mkdir -p .ae-world/bindings
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/crossing.json
 ```
 
 </File>
 </Files>
 
-Do this for every line that starts with `solved:`, each with its own job and its own name in place of `lake_bridge`. An earthwork is different: its folder goes into `data/stores/earthworks`, and it has no `.formation` file.
+Do this for every line that starts with `solved:`, each with its own job and its own name in place of `lake_bridge`. An earthwork is different: its folder goes into `crossing/data/stores/earthworks`, and it has no `.formation` file. `bindings.json` is the same in every job of one solve, so copy it once.
 
-Take all three from the same job, and keep the `data` folder with your design. The last one remembers the ground under the bridge, so that it can come back if you move the bridge later.
+Take the files of one element from the same job, and keep the `data` folder with your design. Without `bindings.json`, `ae plan` says that the results are stale. The folder from `store` remembers the ground under the bridge, so that it can come back if you move the bridge later.
 
 </Step>
 <Step>
@@ -277,13 +304,13 @@ fixtures lamps {
 
 A slot is a row of places that the bridge offers. This one runs along the top of both parapets. The lamps turn their arms toward the deck. To point them all the way the bridge runs, add `faces = line`. That also helps if the summary says that places are left out because an arm would reach into the space over the road.
 
-Solve and accept again. This time the element is `lamps`, so without Studio you copy `lamps.solved`, `lamps.formation`, and the folder `lamps`. Then plan:
+Solve and accept again. This time the element is `lamps`, so without Studio you copy `lamps.solved`, `lamps.formation`, the folder `lamps`, and the new `bindings.json`. Then plan:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly crossing --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -309,7 +336,7 @@ A truss needs no pier in the middle, so `in_water` is gone. Solve again after an
 The lamps are gone too, and they have to go first:
 
 1. If you’ve already built them, add `remove = yes` to `lamps` and solve. That can solve the bridge again too, so accept every result. Then plan, apply, and update your snapshot.
-2. Delete the element, its two files in `data/solved`, and its folder in `data/stores/urban_infrastructure`. If the files stay, the next solve stops with [`AE2342`](/docs/latest/reference/findings/ae2342/).
+2. Delete the element, its two files in `crossing/data/solved`, and its folder in `crossing/data/stores/urban_infrastructure`. If the files stay, the next solve stops with [`AE2342`](/docs/latest/reference/findings/ae2342/).
 3. Change the bridge.
 
 That’s because a truss has a slot named `chord` and none named `parapet`, and the solve says so:
@@ -339,7 +366,7 @@ The element lamps names slot parapet, which lake_bridge does not have. Its slots
 
 </Table>
 
-Here are the two longest over a gorge in our example world. The arch wears the default stone, and the other one wears concrete:
+Here are the two longest over a gorge in another of our examples. The arch wears the default stone, and the other one wears concrete:
 
 <PlanViewer name="infra-arch" alt="A gray stone arch bridge over a gorge. Two arches rise above the deck and thin hangers hold it." open="bridge.ae" />
 
@@ -364,7 +391,7 @@ These six are a start and not the full range. Each is a few lines in a file that
 
 ## Curve and climb
 
-The examples from here on use the hills of our example world. In a flat test world, read on, or raise some ground for them first.
+The examples from here on use the hills in our example. In a flat test world, read on, or raise some ground for them first.
 
 A corner is sharp unless you round it. `radius` takes one number for each corner between the ends:
 
@@ -384,7 +411,7 @@ bridge hill_turn {
 
 A bridge can climb and turn at once. The steepest climb is 1 block in 6, and `max_grade` changes that. `max_grade = 1/4` is steep, but people can still walk up it.
 
-The legs keep their size in a bend and on a slant. They stay square to the blocks of the world, and don’t turn with the bridge. Where there’s no room for that, such as for a pier as wide as a slanted deck, they follow the line and get a stepped outline.
+The legs keep their size in a bend and on a slant. They stay square to the block grid, and don’t turn with the bridge. Where there’s no room for that, such as for a pier as wide as a slanted deck, they follow the line and get a stepped outline.
 
 ## Shape the banks
 
@@ -408,7 +435,7 @@ earthwork banks {
 ```
 
 </File>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
 uses = ["earthworks", "urban_infrastructure"]
@@ -419,7 +446,7 @@ uses = ["earthworks", "urban_infrastructure"]
 
 Write both slopes. They start at 1/3, which is often too gentle for natural ground. The solve of the earthwork then stops with `The slopes cannot meet here`. If a solve stops there even with steep slopes, an edge of the box may lie on a drop. Move that edge a few blocks, onto gentler ground.
 
-Once you’ve applied the plan, the bridge stands on ground that its first solve didn’t know. So update your snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept every result, and plan again. This second plan can still change a few blocks around the supports, or move, add, or remove a support, although you changed nothing. That’s expected. Apply it, and the next plan should have nothing left to do.
+Once you’ve applied the plan, the bridge stands on ground that its first solve didn’t know. So update your snapshot, run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept every result, and plan again. This second plan can still change a few blocks around the supports, or move, add, or remove a support, although you changed nothing. That’s expected. Apply it, and the next plan should have nothing left to do.
 
 ## Light a street
 
@@ -501,7 +528,7 @@ bridge over_the_tube {
 
 The supports then keep clear of the tunnel, and it doesn’t matter which of the two you build first. You can also build both in one plan. If you leave the name out, a support can come down in the tunnel. It then has to move after it’s built, or the next solve stops. If that has happened, add the name and solve again. The next plan moves the supports and repairs the tunnel. If the solve then says that the tunnel is in the way, move the bridge aside as well.
 
-A cellar or another build below the bridge can’t be named. One block of natural ground on top of it is enough for the bridge to pass over. Build it before the bridge, because the bridge only sees it once it’s in the world. If a repeated support would come down on it, the support moves along.
+A cellar or another build below the bridge can’t be named. One block of natural ground on top of it is enough for the bridge to pass over. Build it before the bridge, because the bridge only sees it once it’s on the server. If a repeated support would come down on it, the support moves along.
 
 ## When a solve stops
 
@@ -511,8 +538,8 @@ A solve stops before it does damage or builds something that can’t stand. [Its
 
 | What it says | What to change |
 | --- | --- |
-| AE3003 unknown_read at bridge.ae:1:8: lake_bridge cannot be lowered: unknown_read: no extension element is named over_the_tube, so correct the name or declare it | A name in its `crosses`, `carries`, or `fits` isn’t in your design, or its `type` is misspelled. |
-| The bridge lake_bridge cannot be planned: outside_bounds. | Part of it would leave the box in `site.ae`. Check that the path is at the height of your ground, then make `bounds` bigger if you need to. |
+| AE3003 unknown_read at crossing/bridge.ae:1:8: crossing.lake_bridge cannot be lowered: unknown_read: no extension element is named over_the_tube, so correct the name or declare it | A name in its `crosses`, `carries`, or `fits` isn’t in your design, or its `type` is misspelled. |
+| The bridge lake_bridge cannot be planned: outside_bounds. | Part of it would leave the `bounds` in `crossing/assembly.ae`. Check that the path is at the height of your ground, then make them bigger if you need to. |
 | at station 17, a support would stand in water, and in_water is not yes. | Add `in_water = yes`, or pick a type with a longer span. |
 | at station 4, the bridge leaves 4 blocks clear over water, which needs 6. Water at [74, 63, 58]. | Raise the path there, or lower `clear_over_water`. |
 | at station 9, tube is in the way. | No support fits between the tunnel and the rest of the bridge. Move one of the two, or pick a type with a longer span. |
@@ -531,28 +558,28 @@ Trees that grew by themselves are different. If one is in the way, the bridge fe
 
 Move the path, solve, accept, and apply. The bridge goes up in its new place, and the ground comes back where it stood. Felled trees don’t come back.
 
-If the bridge has lamps, leave them in the design and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. If you solve and accept only the bridge, the plan stops until you’ve solved the lamps too. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
+If the bridge has lamps, leave them in the design and run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It solves the bridge and then the lamps. Accept both, and one plan moves everything. If you solve and accept only the bridge, the plan stops until you’ve solved the lamps too. Raising or lowering the bridge works the same way, and so does moving a wall or a tunnel with lamps.
 
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
-After you update the extension, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is. The next time you change a bridge, the new version works out all of it, so the plan may also change a few blocks elsewhere on it.
+After you update the extension, run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` once. A new version can change the files in `crossing/data/solved`, and then every structure has to be solved again. What you’ve built stays as it is. The next time you change a bridge, the new version works out all of it, so the plan may also change a few blocks elsewhere on it.
 
 Lamps on a bridge used to point along it unless you wrote `faces`. Built ones stay that way until the bridge or the lamps change, and then they turn toward the deck. To turn them now, add `faces = road`. To keep them as they are, add `faces = line`.
 
 Some things need care:
 
-- Keep the site’s `receipts` and `index` folders. They’re how a bridge knows that the lamps in its way are yours. Without them, raising it stops with `cells_allowed`. Then take the lamps away in a plan of their own first, with a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around them. Raise the bridge and take the box out again in the next plan.
+- Keep your world’s `.ae-world` folder whole. It has the record of what was built, and that’s how a bridge knows that the lamps in its way are yours. Without the record, raising it stops with `cells_allowed`. Then take the lamps away in a plan of their own first, with a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around them. Raise the bridge and take the box out again in the next plan.
 - Apply the whole plan before you dig or build where the old bridge stood. With only part of it applied, the next solve may fill in what you dug.
 - Take the old bridge away with the plan, not by hand. If you break the old blocks yourself first, ground that water has reached may not come back.
 
 ## Take it out again
 
-If you delete a bridge from your design, its blocks stay in the world, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
+If you delete a bridge from your design, its blocks stay on the server, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Take it out first. This works the same for walls, tunnels, locks, lamps, and [with a few differences](/docs/latest/guides/culverts-and-weirs/#once-its-built) for culverts and weirs. If a [sewer](/docs/latest/guides/sewers/#once-its-built) is joined to others that stay, leave out step 4.
 
 1. Add `remove = yes` to it, and leave the rest of it as it is.
-2. Run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` with your newest snapshot. Without the two hashes, it can’t tell what’s waiting, and solves nothing. Accept every result, then plan and apply. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
-3. Update your snapshot, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once more, and accept every result. Then run `ae plan --snapshot <snapshot-hash> --registry <registry-hash>`. Beside water, the plan can still line the banks. Apply it, and repeat this step until `ae plan` reports [`AE5007`](/docs/latest/reference/findings/ae5007/) and says that the bridge `wrote nothing`. That’s the result you want, and there’s nothing left to apply: `ae apply` would refuse that plan with `AE5002 empty`. Do this before you design something new in the same place.
-4. Delete it from your design, and take its name out of any `fits`. Delete its files in `data/solved` and its folder in `data/stores/urban_infrastructure` too.
+2. Run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` with your newest snapshot. Without the two hashes, it can’t tell what’s waiting, and solves nothing. Accept every result, then plan and apply. The ground, water, and plants that it replaced come back. Trees that were felled don’t.
+3. Update your snapshot, run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` once more, and accept every result. Then run `ae plan --assembly crossing --snapshot <snapshot-hash> --registry <registry-hash>`. Beside water, the plan can still line the banks. Apply it, and repeat this step until `ae plan` reports [`AE5007`](/docs/latest/reference/findings/ae5007/) and says that the bridge `wrote nothing`. That’s the result you want, and there’s nothing left to apply: `ae apply` would refuse that plan with `AE5002 empty`. Do this before you design something new in the same place.
+4. Delete it from your design, and take its name out of any `fits`. Delete its files in `crossing/data/solved` and its folder in `crossing/data/stores/urban_infrastructure` too.
 5. If it [met another structure](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) on the same road, solve, plan, and apply once more. The one that stays left room for its neighbor for as long as that was in your design. Until this plan, its end can be open.
 
 <Files>
@@ -574,13 +601,13 @@ Lamps that name the bridge in `carries` go with it. You don’t have to change t
 
 If something was built in its place since, the solve stops there and names the block. To put the bridge back instead, write `remove = no`.
 
-You can also roll the plan back with `ae rollback`. That gives you back the blocks but not your files, so put the design and the `data` folder back as they were before you took the bridge out, for example from Git. Do that before you solve again. Otherwise the solve can say `there is nothing to give back, and the element can be deleted` while the bridge stands. Don’t delete it then. If you do, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), `ae apply` refuses the plan, and nothing is lost.
+You can also roll the plan back with `ae rollback`. That gives you back the blocks but not your files, so put the design, the `data` folder, and `.ae-world/bindings` back as they were before you took the bridge out, for example from Git. Do that before you solve again. Otherwise the solve can say `there is nothing to give back, and the element can be deleted` while the bridge stands. Don’t delete it then. If you do, `ae plan` reports [`AE5009`](/docs/latest/reference/findings/ae5009/), `ae apply` refuses the plan, and nothing is lost.
 
 ### If you’ve already deleted it
 
-You need its files in `data/solved` and its folder in `data/stores/urban_infrastructure`, for example from Git. Put them back, write the element into your design again as it was, add `remove = yes`, and go on from step 2.
+You need its files in `crossing/data/solved` and its folder in `crossing/data/stores/urban_infrastructure`, for example from Git. Put them back, write the element into your design again as it was, add `remove = yes`, and go on from step 2.
 
-Without those files, the solve has nothing to give back. Leave the element deleted, break its blocks in the world, update your snapshot, and solve again.
+Without those files, the solve has nothing to give back. Leave the element deleted, break its blocks in the game, update your snapshot, and solve again.
 
 ## Known problems in 0.1.0
 

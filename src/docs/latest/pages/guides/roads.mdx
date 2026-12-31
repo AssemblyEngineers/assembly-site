@@ -29,9 +29,9 @@ What a road looks like is up to you. A type lists the strips across it, such as 
 
 Over water or a deep dip, a road needs a [bridge to carry it](#cross-water). You add that yourself, and it follows the road.
 
-## Add it to your site
+## Add it to your world
 
-Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use Earthworks 0.1.8 or newer. [Build a bridge](/docs/latest/guides/infrastructure/#add-it-to-your-site) has the links to download the first two:
+Roadways builds on [Urban Infrastructure](/docs/latest/guides/infrastructure/) and [Earthworks](/docs/latest/guides/earthworks/). Add them together, with the block pack for Minecraft 1.20.1. Use Earthworks 0.1.8 or newer. [Build a bridge](/docs/latest/guides/infrastructure/#add-it-to-your-world) has the links to download the first two:
 
 <Files>
 <File name="Terminal">
@@ -54,19 +54,28 @@ This version of roadways doesn’t work with Studio.
 Install a compatible version before reopening the site.
 ```
 
-Update Studio, not Roadways, and open the site again.
+Update Studio, not Roadways, and open the world again.
 
 The `ae` command can solve a road without Studio, but it has no command for accepting the result. Do that in Studio, or [copy the files by hand](#accept-it).
 
-In `site.ae`, name the ones whose elements you write. The lamps below come from Urban Infrastructure:
+In `world.ae`, name the ones whose elements you write. The lamps below come from Urban Infrastructure:
 
 <Files>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
-site valley {
+world valley {
+  format = 2
   language = 1
   uses = ["urban_infrastructure", "roadways"]
+}
+```
+
+</File>
+<File name="streets/assembly.ae">
+
+```ae
+assembly streets {
   dimension = "minecraft:overworld"
   bounds = { min = [0, 40, 0] max = [191, 140, 191] }
 }
@@ -112,7 +121,7 @@ Use the <Term>snapshot</Term> and registry that you plan with. Put in the first 
 <File name="Terminal">
 
 ```console
-ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
+ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -139,23 +148,25 @@ The cut is the grass that the road replaces. If the summary says “Needs an ear
 
 ### Accept it
 
-In Studio, open the proposal in **Review** and press **Accept**. On the command line, copy the results into your site:
+In Studio, open the proposal in **Review** and press **Accept**. On the command line, copy the results into your world:
 
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir -p data/solved data/stores/roadways
-cp .ae/jobs/<job>/solution data/solved/lawn_lane.detail
-cp .ae/jobs/<job>/solution.solved data/solved/lawn_lane.solved
-cp .ae/jobs/<job>/solution.formation data/solved/lawn_lane.formation
-cp .ae/jobs/<job>/store/ground.* data/stores/roadways/
+mkdir -p streets/data/solved streets/data/stores/roadways
+cp .ae-world/jobs/<job>/solution streets/data/solved/lawn_lane.detail
+cp .ae-world/jobs/<job>/solution.solved streets/data/solved/lawn_lane.solved
+cp .ae-world/jobs/<job>/solution.formation streets/data/solved/lawn_lane.formation
+cp .ae-world/jobs/<job>/store/ground.* streets/data/stores/roadways/
+mkdir -p .ae-world/bindings
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/streets.json
 ```
 
 </File>
 </Files>
 
-All your roads share the two `ground` files, which remember what was there before. If you solved several roads at once, copy the `ground` files of the last road that `ae solve` printed. It has everything from the ones before it.
+All your roads share the two `ground` files, which remember what was there before. If you solved several roads at once, copy the `ground` files of the last road that `ae solve` printed. It has everything from the ones before it. `bindings.json` is the same in every job of one solve, so copy it once. Without it, `ae plan` says that the results are stale.
 
 Keep the `data` folder with your design. If part of it goes missing, the next solve stops.
 
@@ -194,7 +205,7 @@ Two of the twelve places stay empty, because they have no level ground. The summ
 
 ## Change a road that has lamps
 
-Lamps can stand beside a road or on its sidewalk, but not in its lanes. Keep your site’s `receipts` and `index` folders. They’re how the road knows that the lamps are yours. Without them, its next solve stops at the first lamp.
+Lamps can stand beside a road or on its sidewalk, but not in its lanes. Keep your world’s `.ae-world` folder whole. It has the record of what was built, and that’s how the road knows that the lamps are yours. Without the record, its next solve stops at the first lamp.
 
 You can move a road and its lamps together, as long as no old lamp is in the way of the new road or loses the ground it stands on. If one is, the solve stops with one of these:
 
@@ -210,7 +221,7 @@ The road would leave lane_lamps unsupported at (80, 68, 140).
 Then do it in two builds:
 
 1. Give the lamps a [`keep`](/docs/latest/guides/infrastructure-reference/#fixtures) box around the whole road, and leave the road as it is. Solve, accept, and apply. That takes the lamps away.
-2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The lamps come back beside the new road.
+2. Get a new snapshot. Take the box out again and change the road in the same edit. Then run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The lamps come back beside the new road.
 
 The plants that stood there come back too, tall ones included. The lamps can leave a few of them for the next plan. So after you take them out, solve and plan until there’s nothing left to do.
 
@@ -409,7 +420,7 @@ If something’s wrong, it stops and saves nothing. These are all real:
 | --- | --- |
 | The radius 0 at corner 2 is below min_radius 4. | Add `radius`, with a number for each corner between the ends. |
 | The line from corner 1 to 2 changes height by 6 in 20 stations, above max_grade 1/6. | Make that part longer, or climb less. |
-| Road lawn_lane needs clear space at (82, 70, 138). Move the minecraft:dark_oak_fence or the road. | Something that this design didn’t build is in the way. Take it away, or move the road. If it’s your own lamp, the site’s `receipts` or `index` folder is missing. |
+| Road lawn_lane needs clear space at (82, 70, 138). Move the minecraft:dark_oak_fence or the road. | Something that this design didn’t build is in the way. Take it away, or move the road. If it’s your own lamp, the record of what was built is missing from `.ae-world`. |
 | Road lawn_lane needs clear space at (44, 68, 150). Move lane_lamps or the road. | One of your lamps is in the way of the new road. [Take two builds](#change-a-road-that-has-lamps). |
 | minecraft:dirt blocks the lane within clear_over_road. | The road cuts into a hill. List it in the `fits` of an earthwork. If it leaves a cliff at a slant, right onto a bridge, [run it straight out of the rock](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel) instead. |
 | minecraft:grass_block covers the road at (36, 65, 35). | The same, for the ground over a curb or a sidewalk. |
@@ -428,7 +439,7 @@ One road that stops ends the whole `ae solve --stale`. The message names it. To 
 <File name="Terminal">
 
 ```console
-ae solve lawn_lane --component roadways --solver road \
+ae solve streets.lawn_lane --component roadways --solver road \
   --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
@@ -467,19 +478,19 @@ road lawn_lane {
 
 Lamps that name the road in `carries` go with it. If a bridge or a tunnel carries the road, write `remove = yes` into that as well, or its solve stops. Leave the road in the `fits` of its earthwork for now. Without that, the earthwork stops at the road’s blocks.
 
-Then solve, accept, and apply, and look at the world. Once the old ground is back, update your snapshot and solve once more. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
+Then solve, accept, and apply, and look at it in the game. Once the old ground is back, update your snapshot and solve once more. To lay the road again, change the line to `remove = no`. Then solve, and accept both the road and the ground.
 
-If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `data/solved`. [Lamps, bridges, and tunnels](/docs/latest/guides/infrastructure/#take-it-out-again) that went with it have a folder to delete, too. Leave `data/stores/roadways` alone, because the other roads need it. If the road touched another one, solve once more after that.
+If it’s gone for good, take it out of `fits` now. Then you can delete the road and its three files in `streets/data/solved`. [Lamps, bridges, and tunnels](/docs/latest/guides/infrastructure/#take-it-out-again) that went with it have a folder to delete, too. Leave `streets/data/stores/roadways` alone, because the other roads need it. If the road touched another one, solve once more after that.
 
 To rename a road, take it out first. Once it’s gone, delete it and add it under the new name. If you do both at once, `ae plan` can report [`AE5009`](/docs/latest/reference/findings/ae5009/), which `ae apply` refuses, when you delete the old name, because the new road didn’t build those blocks.
 
 ## After an update
 
-To update Roadways, delete its line from `ae.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
+To update Roadways, delete its line from `world.lock` and add the new version with `ae component add`. If it needs a newer engine, update that first, and do the same with the engine’s block pack, `vanilla_1_20_1`. Then run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` once and accept the result. Until then, a plan can be refused with [`AE3005`](/docs/latest/reference/findings/ae3005/), because a new version may work a road out differently. The next plan changes the blocks that come out different. The version described here, for example, adds [a half step](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk.
 
-This version needs Earthworks 0.1.6 or newer. Use 0.1.8. Since 0.1.7, it keeps grass from under your roads. [Update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit and your `data`, `receipts`, and `index` folders, get a new snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. A road that had stopped at its own lamps solves again, too.
+This version needs Earthworks 0.1.6 or newer. Use 0.1.8. Since 0.1.7, it keeps grass from under your roads. [Update that](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure along with it. A street on a hill that had stopped with `The restoration of minecraft:grass would be unsupported` then solves again. Keep your edit, your `data` folder, and `.ae-world`, get a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`. A road that had stopped at its own lamps solves again, too.
 
-This version also frees a street that an older one had locked, with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`. Update, get a new snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. Leave the street as it is for this. Accept the result, then plan and apply. That one plan puts back what was missing, such as a plant where a lamp stood, and you can change the street again.
+This version also frees a street that an older one had locked, with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`. Update, get a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`. Leave the street as it is for this. Accept the result, then plan and apply. That one plan puts back what was missing, such as a plant where a lamp stood, and you can change the street again.
 
 ## In Studio
 

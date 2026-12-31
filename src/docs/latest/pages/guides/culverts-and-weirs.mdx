@@ -52,7 +52,7 @@ road or deepen the channel.
 
 ### Use a stream that’s already there
 
-Don’t write a `water_body` for water that’s in the world already, because the earthwork stops at it. Leave out `channel`, and both ends of the path find the water themselves:
+Don’t write a `water_body` for water that’s there already, because the earthwork stops at it. Leave out `channel`, and both ends of the path find the water themselves:
 
 <Files>
 <File name="stream.ae">
@@ -85,7 +85,7 @@ This canal ends at the edge of a terrace and goes on four blocks lower:
 
 <PlanViewer name="infra-weir" alt="A canal on a grass terrace that ends at a low stone sill between two posts. A second canal starts right below it." open="canal.ae" />
 
-The first point is where the water goes over the edge, one block past the end of the upper canal. The second point lies in the lower one. `upper` and `lower` name the two. For water that’s already in the world, leave them out.
+The first point is where the water goes over the edge, one block past the end of the upper canal. The second point lies in the lower one. `upper` and `lower` name the two. For water that’s already there, leave them out.
 
 The plan holds no falling water, so the opening is empty in the picture. The game fills it once the blocks are placed. Later plans leave that water alone, and `ae check` doesn’t report it.
 
@@ -151,7 +151,7 @@ If the server has lost its record of the plan, `ae` says so with [`AE6021`](/doc
 | No water is at [101, 64, 187] below the dam | Build a pond there first, or move the path to one. |
 | The upper water of spillway, reservoir at Y 68, has to lie at the point [115, 68, 174] and stand at Y 70 | Write `water_level = 68` on the dam. |
 | The finished cells of canal_weir fail the check water_as_stated. | You’ve lowered the canal below a weir that has a floor. [Take the weir out in the same plan](#let-a-canal-fall), then build it again. |
-| Water runs beside the waterway of spillway in 5 cells | Water got past the walls. Close the gap in the world, wait until the water is gone, update your snapshot, and solve again. |
+| Water runs beside the waterway of spillway in 5 cells | Water got past the walls. Close the gap in the game, wait until the water is gone, update your snapshot, and solve again. |
 
 </Table>
 

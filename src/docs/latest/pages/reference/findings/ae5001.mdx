@@ -22,7 +22,7 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"AE5001 lone_half at cabin.ae:7:7: The cells of door cannot be planned: lone_half.\nplanned: .ae/plans/p-a0bc5d9d920ba983"} />
+<Output text={"AE5001 lone_half at cabin/cabin.ae:7:7: The cells of cabin.door cannot be planned: lone_half.\nplanned: .ae-world/plans/p-91d413cd89a4fb26"} />
 
 This code covers several different problems, so the cause is the part to read. Here, it’s `lone_half`, and the element is `door`. The plan leaves out everything the element sets, and you can’t apply it.
 
@@ -52,13 +52,13 @@ For the door, make its box two blocks tall. It takes both blocks from the wall b
 
 <Causes>
 <Cause name="unlisted_block">The server doesn’t have a block with this name. Check the spelling, such as `oak_plank` for `oak_planks`. If the block comes from a mod, fetch the registry from a server that has the mod.</Cause>
-<Cause name="lone_half">A door, tall flower, or other block with two halves would lose one. Make its box an even number of blocks tall. If your design cuts into one that’s already in the world, take both halves or neither.</Cause>
+<Cause name="lone_half">A door, tall flower, or other block with two halves would lose one. Make its box an even number of blocks tall. If your design cuts into one that’s already there, take both halves or neither.</Cause>
 <Cause name="invalid_state">Something in `properties` doesn’t fit the block. Stairs can’t have `facing = up`, for example. Check the name of the property and its value.</Cause>
 <Cause name="protected">The element would build inside a `protection` box. Move one of them. If this element may build there, name it in the protection, such as `allows = [floor]`.</Cause>
 <Cause name="unknown_content">The <Term>snapshot</Term> doesn’t cover this place, so the engine can’t know what’s there now. [Fetch a snapshot](/docs/latest/reference/commands/fetch-snapshot/) that includes it.</Cause>
-<Cause name="block_entity">The block stores extra data, as a chest does, and no block pack in your site says what to put in it. The vanilla pack doesn’t cover chests, so place those by hand after you apply the plan.</Cause>
+<Cause name="block_entity">The block stores extra data, as a chest does, and no block pack in your world says what to put in it. The vanilla pack doesn’t cover chests, so place those by hand after you apply the plan.</Cause>
 <Cause name="claimed">Another element already has a claim on this place that can’t be shared. Move your element, or roll back the apply that made the claim.</Cause>
-<Cause name="outside_bounds">An extension’s element sets a block outside the site. Change its settings, or make `bounds` larger. For a `cells` element, you’d see [AE3001](/docs/latest/reference/findings/ae3001/).</Cause>
+<Cause name="outside_bounds">An extension’s element sets a block outside the assembly. Change its settings, or make `bounds` larger. For a `cells` element, you’d see [AE3001](/docs/latest/reference/findings/ae3001/).</Cause>
 <Cause name="no_block_entity">The block pack or extension has data for a block that doesn’t store any. Check that the block pack matches your Minecraft version, or report it to the author of the extension.</Cause>
 <Cause name="undeclared_field">An extension sets a piece of stored data that the block pack doesn’t allow. Report it to the author of the extension.</Cause>
 <Cause name="field_type">An extension stores data of the wrong type. Report it to the author of the extension.</Cause>

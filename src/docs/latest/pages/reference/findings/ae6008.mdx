@@ -9,7 +9,7 @@ finding: { code: AE6008, family: AE6xxx, familyName: Applying }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: 'ae plan, ae apply, ae rollback', mono: true }
-  - { label: The world, value: Isn’t changed }
+  - { label: Your blocks, value: Stay as they are }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -21,33 +21,29 @@ import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-<Output text={"AE6008 invalid_members at receipts: The receipt store is invalid: receipts/r-000000000004: request.json is not a transaction request (invalid_members)."} />
+<Output text={"AE6008 inconsistent at .ae-world/history/entries: The receipt store is invalid: .ae-world/history/entries/r-000000000001/request.json differs from the conversion inventory (inconsistent)."} />
 
-The `receipts` folder records what `ae` has built. If a receipt doesn’t add up, `ae` can’t tell what’s yours, so it stops.
+The folder `.ae-world/history` records what `ae` has built. If a receipt in it doesn’t add up, `ae` can’t tell what’s yours, so it stops.
 
 ## How to fix it
 
-First run `ae --version`. Is it 0.5.1 or older, and has anyone rolled back a plan in this site with 0.5.2, in Studio or in the terminal?
+First run `ae --version`. If someone else works in this world with a newer `ae`, [update yours](/docs/latest/guides/update/) to the same version. An older one can’t always read what a newer one wrote.
 
-Then your site is fine. `ae` 0.5.2 writes more into the receipt of a rollback, and older versions can’t read that. [Update `ae` and Studio](/docs/latest/guides/update/), and the site opens again. In 0.5.1 and older, `ae explain AE6008` still tells you to restore the `receipts` folder. That’s wrong here.
-
-If grass had turned to dirt before the rollback, the message can also say `a cell's expect is not the write of its cell`.
-
-<Callout tone="careful" title="Don’t delete the receipt.">
-  Don’t put back an older `receipts` folder either. The engine would forget what it has built since then.
-</Callout>
-
-If your `ae` is up to date, a file really was changed or lost:
+If your `ae` is up to date, a file was changed or lost:
 
 <Table label="How to choose a fix" cols="34-66">
 
 | What happened | What to do |
 | --- | --- |
-| Someone edited or deleted a file in `receipts` | Get that file back, for example from Git. Leave the other receipts as they are. |
-| Two copies of the site were merged | Keep the `receipts` folder of the copy that made the last apply. |
+| Someone edited or deleted a file in `.ae-world/history` | Get that file back, for example from Git. Leave the other receipts as they are. |
+| Two copies of the world were merged | Keep the `.ae-world` folder of the copy that made the last apply. |
 | You don’t know | The message names the receipt to look at. Compare it with the one in your newest backup, and copy back only that receipt. |
 
 </Table>
+
+<Callout tone="careful" title="Don’t delete the receipt.">
+  Don’t put back an older history folder either. The engine would forget what it has built since then.
+</Callout>
 
 ## What each cause means
 

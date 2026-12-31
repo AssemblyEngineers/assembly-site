@@ -20,7 +20,7 @@ Without stages, a plan goes in as a single step, and if it fails, the server put
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash> --stage 50000
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash> --stage 50000
 ```
 
 </File>
@@ -60,16 +60,16 @@ For a plan with two stages, that prints:
 <File name="Terminal">
 
 ```text
-applied: receipts/r-000000000001
-applied: receipts/r-000000000002
+applied: .ae-world/history/entries/r-000000000001
+applied: .ae-world/history/entries/r-000000000002
 ```
 
 </File>
 </Files>
 
-If a stage fails, the ones before it stay in the world and the command stops. Fix the cause and run the same command again. It continues with the first stage that isn’t applied yet.
+If a stage fails, the ones before it stay on the server and the command stops. Fix the cause and run the same command again. It continues with the first stage that isn’t applied yet.
 
-If the cause is a block that changed in the world, the old plan can’t get past it. Fetch a new snapshot and plan again. The new plan leaves out what’s already in place.
+If the cause is a block that changed on the server, the old plan can’t get past it. Fetch a new snapshot and plan again. The new plan leaves out what’s already in place.
 
 ## Undo it
 
@@ -87,4 +87,4 @@ ae rollback --stage <receipt> --servers ../servers.json --server sandbox
 
 ## Decide the order yourself
 
-If you want to see the foundation before you commit to the tower, make it two plans. Move the files for later parts out of the site’s folder, or don’t write them yet, and apply what you have. Add the next part, fetch a new snapshot, and plan again. Don’t take out something you’ve already applied. That [releases it](/docs/latest/guides/recipes/remove-part-of-a-build/).
+If you want to see the foundation before you commit to the tower, make it two plans. Move the files for later parts out of the assembly’s folder, or don’t write them yet, and apply what you have. Add the next part, fetch a new snapshot, and plan again. Don’t take out something you’ve already applied. That [releases it](/docs/latest/guides/recipes/remove-part-of-a-build/).

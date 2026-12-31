@@ -22,7 +22,7 @@ Members are the values inside an element’s braces. You declare each one with a
 
 ## An example
 
-This `planter` takes a box, a kind of wood, and a list of flower rows. The wood can also be set once for the whole site.
+This `planter` takes a box, a kind of wood, and a list of flower rows. The wood can also be set once for the whole assembly.
 
 <Files>
 <File name="garden.ae">
@@ -224,7 +224,7 @@ AE2500 unsupported_choice at garden.ae:2:10: The value of wood is not one of its
 | `RECORDS` | A list of small records, as in `rows` | `count` and `record` |
 | `ELEMENT` | The name of another element | `element` |
 | `ELEMENTS` | A list of names | `count` and `element` |
-| `DATA_FILE` | A file in the site’s `data` folder | `dataFile`, or `kit` for a kit |
+| `DATA_FILE` | A file in the assembly’s `data` folder | `dataFile`, or `kit` for a kit |
 | `NAME` | A name used only inside this element | `name` |
 
 </Table>
@@ -242,7 +242,7 @@ Reading a missing member with a plain call such as `integer` throws an exception
 | Set in the presentation | What a missing member gets | Read it with |
 | --- | --- | --- |
 | `defaultValue` | Your integer, number, or choice | `integerOrDefault`, `numberOrDefault`, `choiceOrDefault` |
-| `inherits` | The site’s setting, or that setting’s default | `integerOrSetting`, `numberOrSetting`, `choiceOrSetting` |
+| `inherits` | The assembly’s setting, or that setting’s default | `integerOrSetting`, `numberOrSetting`, `choiceOrSetting` |
 | `defaultElement` | The element with this name. <Since api="extension" version="0.5.24" /> | `elementOrDefault` |
 | `defaultDataFile` | A file from a library. <Since api="extension" version="0.5.24" /> | `dataFileOrDefault`, `kitOrDefault` |
 
@@ -250,7 +250,7 @@ Reading a missing member with a plain call such as `integer` throws an exception
 
 A member can inherit or have a default of its own, not both.
 
-## Settings for the whole site
+## Settings for the whole assembly
 
 An extension can have one group of settings. Builders write them once, in a [`settings` block](/docs/latest/reference/language/settings/), and every element can read them.
 
@@ -327,7 +327,7 @@ If the deck is two blocks wide, the plan stops there:
 <File name="Output">
 
 ```text
-AE3003 refused at river.ae:15:10: check cannot be lowered:
+AE3003 refused at yard/river.ae:15:10: yard.check cannot be lowered:
 refused: the deck has to be at least 3 blocks wide
 ```
 
@@ -338,7 +338,7 @@ The list has to be empty. If the lowerer returns a form, the engine refuses it.
 
 ## Take an element out
 
-When somebody deletes an element, its blocks stay in the world and the site forgets about them. If your elements can clean up after themselves, give them a member for it, and tell the engine: <Since api="extension" version="0.5.26" />
+When somebody deletes an element, its blocks stay on the server and `ae` forgets about them. If your elements can clean up after themselves, give them a member for it, and tell the engine: <Since api="extension" version="0.5.26" />
 
 <Files>
 <File name="Entry.java">

@@ -28,7 +28,7 @@ Street grid fills a box with streets that cross each other. You draw the box, lo
 
 What you get is six [roads](/docs/latest/guides/roads/) in a design file. Nothing ties them together afterwards, so you can bend, restyle, or delete each one.
 
-If the tool isn’t in the toolbar, check that [Roadways is in your site and your Studio is new enough](/docs/latest/guides/roads/#add-it-to-your-site).
+If the tool isn’t in the toolbar, check that [Roadways is in your world and your Studio is new enough](/docs/latest/guides/roads/#add-it-to-your-world).
 
 <Steps>
 <Step>
@@ -46,11 +46,11 @@ Choose **Street grid** in the Roadways part of the toolbar, or in **Find action�
 | Main street every | 2 | Makes every second street a main street, each way |
 | Main street type, Main street width | `std_street`, 13 | The type and width of those |
 | Name prefix | `town` | Names the streets `town_x_1`, `town_z_1`, and so on |
-| Design file | `streets.ae` | Where they go. It can’t be `site.ae`. |
+| Design file | `streets.ae` | Where they go. It can’t be `assembly.ae`. |
 
 </Table>
 
-For no main streets, set **Main street every** to more streets than fit in the box. Studio keeps your settings until you close the site, so it’s quick to try another spacing.
+For no main streets, set **Main street every** to more streets than fit in the box. Studio keeps your settings until you close the world, so it’s quick to try another spacing.
 
 </Step>
 <Step>
@@ -78,7 +78,7 @@ streets and any earthworks needed before building.
 
 All the streets lie at one height, a level that suits most of the ground. That’s why it works best where the land is nearly flat.
 
-Press **Accept** to save the design file, or **Reject** to leave your site as it was.
+Press **Accept** to save the design file, or **Reject** to leave your assembly as it was.
 
 </Step>
 <Step>
@@ -127,7 +127,7 @@ If the grid can’t work, it proposes nothing and says why. **Show** takes you t
 | The ground is too steep for a common level within Maximum cut (max_cut) and Maximum fill (max_fill). The low ground at (44, 69, 39) conflicts with the high ground at (49, 84, 20). | Draw a smaller box on flatter land, or [raise the limits](/docs/latest/guides/roads/#climb-a-hill) and add an earthwork. |
 | Lower the bottom of the box to y 72 or below to stay within Maximum fill (max_fill) over the ground at (44, 66, 124). | The box doesn’t reach down to the ground. Use the number it gives. |
 | Raise the top of the box to y 58 or higher to stay within Maximum cut (max_cut) for the ground at (44, 66, 124). | The box ends below the ground. Use the number it gives. |
-| Keep the street grid box inside the site. | Draw it again, or make `bounds` in `site.ae` bigger. |
+| Keep the street grid box inside the site. | Draw it again, or make `bounds` in `assembly.ae` bigger. |
 | The name town_x_1 is taken. Choose another prefix. | Each grid needs its own prefix. |
 | Shorten the prefix so each solved filename fits in 255 bytes. | Your prefix is more than about 240 letters long. |
 

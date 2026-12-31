@@ -1,7 +1,7 @@
 ---
 title: Write a survey
-description: A survey looks at a box in the world and proposes new elements and files for the design, with a working example.
-summary: Turn a box in the world into new elements
+description: A survey looks at a box in the game and proposes new elements and files for the design, with a working example.
+summary: Turn a box in the game into new elements
 section: extensions
 group: Authoring part
 order: 4
@@ -18,7 +18,7 @@ import Files from '../../../../components/Files.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-A survey starts from the world. Somebody marks a box and fills in a few settings, and your code proposes new elements and data files for the design. You could turn an old wall into an element, copy a facade into a kit, or fence in a field.
+A survey starts from the ground. Somebody marks a box and fills in a few settings, and your code proposes new elements and data files for the design. You could turn an old wall into an element, copy a facade into a kit, or fence in a field.
 
 A [solver](/docs/latest/extensions/write-a-solver/) works on an element that’s already in the design. A survey is for when there’s nothing yet. Surveys came with the authoring API 0.2.5.
 
@@ -55,7 +55,7 @@ final class Enclose implements Surveyor {
     Name name = problem.settings().name(NAME.name());
     if (problem.hasElement(name)) {
       return new Stopped(
-          "The site already has something called " + name.text() + ".",
+          "The assembly already has something called " + name.text() + ".",
           List.of(new Stop("Choose another name.", box)));
     }
 
@@ -219,7 +219,7 @@ This one becomes `data/notes/box.txt`. The folders `solved` and `stores` are tak
 
 ### Check a block before it goes in a kit
 
-If you propose a kit with a block that kits can’t hold, the engine refuses the whole proposal with [AE2601](/docs/latest/reference/findings/ae2601/). It names the block, but not where it stands in the world. Ask `kitTakes` first (<Since version="0.2.11" />), and you can show the builder the place:
+If you propose a kit with a block that kits can’t hold, the engine refuses the whole proposal with [AE2601](/docs/latest/reference/findings/ae2601/). It names the block, but not where it stands. Ask `kitTakes` first (<Since version="0.2.11" />), and you can show the builder the place:
 
 <Files>
 <File name="Survey.java">
@@ -240,17 +240,17 @@ if (!problem.kitTakes(state)) {
 It says no in these cases:
 
 - The registry doesn’t list the block, or the block doesn’t have that property or value.
-- The state leaves out `shape`, or one of the four sides of a block like a fence, and no block pack on the site describes the block.
+- The state leaves out `shape`, or one of the four sides of a block like a fence, and no block pack in the world describes the block.
 - The name can’t be written in a kit.
 
-Ask about the state as you’ll write it. A block from the world has all its properties, so if your kit leaves some out, leave them out here too.
+Ask about the state as you’ll write it. A block from the snapshot has all its properties, so if your kit leaves some out, leave them out here too.
 
 A yes is only about the kit. `ae plan` can still refuse the block with [AE5001](/docs/latest/reference/findings/ae5001/), for example a chest or another block that holds data, if no block pack describes it.
 
 When a survey stops, Studio puts a **Show** button beside each stop. It takes the person to the box and outlines it, so make the box as small as you can. Stops in a proposal don’t have the button yet.
 
 <Callout title="Point stops at the box.">
-  A `StopSubject` can only name an element that the site already has. For one that you’re proposing, give its box and say its name in the reason.
+  A `StopSubject` can only name an element that the assembly already has. For one that you’re proposing, give its box and say its name in the reason.
 </Callout>
 
 Progress and cancelling work [as in a solver](/docs/latest/extensions/solver-toolbox/#take-your-time).

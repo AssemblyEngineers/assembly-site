@@ -86,7 +86,7 @@ const facts = [
           <b>Grade terrain before you build.</b> Define where a road or pad belongs, and Earthworks cuts, fills, and
           replants the ground around it.
         </p>
-        <a class="button add" href="#add">Add to a site</a>
+        <a class="button add" href="#add">Add to a world</a>
       </div>
       <div class="hero-scene"><StageImages stages={stages} open={1} /></div>
       <div class="hero-stages"><StageControls stages={stages} open={1} /></div>
@@ -124,8 +124,8 @@ const facts = [
           </dl>
         </section>
         <section class="panel box">
-          <h2>Site settings</h2>
-          <div class="scroll-x" tabindex="0" role="region" aria-label="Site settings">
+          <h2>Settings</h2>
+          <div class="scroll-x" tabindex="0" role="region" aria-label="Settings">
             <table>
               <thead>
                 <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Description</th></tr>
@@ -139,9 +139,9 @@ const facts = [
       </div>
       <aside class="column side-column">
         <section id="add" class="panel box">
-          <h2>Add to your site</h2>
+          <h2>Add to your world</h2>
           <p>
-            Download <a href={`${source}/releases/download/v${earthworks.version}/earthworks-${earthworks.version}.jar`}>the Earthworks jar</a> into your site folder. The
+            Download <a href={`${source}/releases/download/v${earthworks.version}/earthworks-${earthworks.version}.jar`}>the Earthworks jar</a> into your world’s folder. The
             Vanilla 1.20.1 block pack came with <code>ae</code>, and the first line copies it.
           </p>
           <CodeBlock lang="console" code={`cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .\nae component add \\\n  --file vanilla-1.20.1.jar \\\n  --file earthworks-${earthworks.version}.jar`} />

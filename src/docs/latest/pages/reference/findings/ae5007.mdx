@@ -1,6 +1,6 @@
 ---
 title: The element changes nothing
-description: Everything this element asks for is already in the world, or it doesn’t set any blocks.
+description: Everything this element asks for is already there, or it doesn’t set any blocks.
 summary: The element changes nothing
 section: reference
 group: Findings
@@ -22,7 +22,7 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"AE5007 nothing_written at garden.ae:1:7: lawn wrote nothing: nothing_written.\nplanned: .ae/plans/p-7102128255c87393"} />
+<Output text={"AE5007 nothing_written at garden/garden.ae:1:7: garden.lawn wrote nothing: nothing_written.\nplanned: .ae-world/plans/p-e168daed69638a62"} />
 
 This is a warning, so it doesn’t stop you. The rest of the plan works as usual. The engine tells you about it in case you expected `lawn` to do something.
 
@@ -51,7 +51,7 @@ Did you expect this element to change something?
 | You already applied it | Nothing. It’s built, and it matches your design. Keep the element in your files, so that its blocks keep belonging to it. |
 | You expected new blocks | Check the height first, then the block name. The element is probably one block too low, as it is here. |
 | You renamed the element | Think about whether you need the new name. The engine sees a renamed element as a new one, so the blocks stop belonging to the old name and don’t belong to the new one. |
-| You don’t need it anymore | Remove the element from your design. Blocks it has already built stay in the world. |
+| You don’t need it anymore | Remove the element from your design. Blocks it has already built stay on the server. |
 
 </Table>
 

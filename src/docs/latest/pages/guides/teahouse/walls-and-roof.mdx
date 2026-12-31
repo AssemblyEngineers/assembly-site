@@ -28,27 +28,30 @@ If you haven’t done [Your first plan](/docs/latest/guides/first-plan/) yet, st
 <Steps>
 <Step>
 
-## Start a new site
+## Start a new world
 
-Make a folder called `teahouse` beside `first_plan`:
+Make a <Term>world</Term> called `riverside` beside `first_plan`, with a folder for an <Term>assembly</Term> called `teahouse`. The last line saves a small file that tells `ae` how the world is stored:
 
+{/* ASS-907: replace with the command that starts a world */}
 <Files>
 <File name="Terminal">
 
 ```console
-mkdir ~/assembly/teahouse
+mkdir -p ~/assembly/riverside/.ae-world ~/assembly/riverside/teahouse
+cd ~/assembly/riverside
+printf '{"features":[],"format":2,"world":"riverside"}' > .ae-world/format.json
 ```
 
 </File>
 </Files>
 
-Then add its full path to `sites` in `servers.json`, after the first one:
+Then add the world’s full path to `sites` in `servers.json`, after the first one:
 
 <Files>
 <File name="servers.json">
 
 ```json
-"sites": ["/Users/you/assembly/first_plan", "/Users/you/assembly/teahouse"],
+"sites": ["/Users/you/assembly/first_plan", "/Users/you/assembly/riverside"],
 ```
 
 </File>
@@ -57,11 +60,20 @@ Then add its full path to `sites` in `servers.json`, after the first one:
 The teahouse needs more room than the platform did. These bounds are 32 blocks wide and 32 deep, which is two chunks each way:
 
 <Files>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
-site teahouse {
+world riverside {
+  format = 2
   language = 1
+}
+```
+
+</File>
+<File name="teahouse/assembly.ae">
+
+```ae
+assembly teahouse {
   dimension = "minecraft:overworld"
   bounds = { min = [0, -64, 0] max = [31, -40, 31] }
 }
@@ -70,13 +82,12 @@ site teahouse {
 </File>
 </Files>
 
-Open a terminal in the new folder and fetch the registry and the world. Copy the two hashes, as you did before.
+Stay in the `riverside` folder and fetch the registry and the ground. Copy the two hashes, as you did before.
 
 <Files>
 <File name="Terminal">
 
 ```console
-cd ~/assembly/teahouse
 ae fetch registry --servers ../servers.json --server sandbox
 ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
@@ -93,7 +104,7 @@ You won’t need to fetch again on this page. You can plan as often as you like 
 
 ## Lay the terrace and the deck
 
-A good building starts with something to stand on. Copy `teahouse.ae` from here into your folder:
+A good building starts with something to stand on. Copy `teahouse.ae` from here into the `teahouse` folder:
 
 <PlanViewer name="path-1-ground" alt="A gray stone terrace with a raised wooden deck on it and a yellow bamboo floor in the middle" open="teahouse.ae" />
 
@@ -127,7 +138,7 @@ Make a plan to check your work:
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -136,7 +147,7 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-f36e339cab3648f4
+planned: .ae-world/plans/p-f36e339cab3648f4
 ```
 
 </File>
@@ -199,7 +210,7 @@ Now make a plan:
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -208,8 +219,8 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-AE4091 built_in_air at teahouse.ae:176:7: The cells of upper_eaves leave a component of blocks in the air.
-planned: .ae/plans/p-1401ddd04cad4dfd
+AE4091 built_in_air at teahouse/teahouse.ae:176:7: The cells of teahouse.upper_eaves leave a component of blocks in the air.
+planned: .ae-world/plans/p-1401ddd04cad4dfd
 ```
 
 </File>
@@ -255,7 +266,7 @@ Plan it again:
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-e5698df4854aa4f5
+planned: .ae-world/plans/p-e5698df4854aa4f5
 ```
 
 </File>
@@ -311,7 +322,7 @@ Plan the finished file, then do the dry run and the real one with the new plan�
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ae apply <plan> --servers ../servers.json --server sandbox --dry-run
 ae apply <plan> --servers ../servers.json --server sandbox
 ```
@@ -322,9 +333,9 @@ ae apply <plan> --servers ../servers.json --server sandbox
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-c6bf2697b70bc010
+planned: .ae-world/plans/p-c6bf2697b70bc010
 dry run passed: p-c6bf2697b70bc010
-applied: receipts/r-000000000001
+applied: .ae-world/history/entries/r-000000000001
 ```
 
 </File>

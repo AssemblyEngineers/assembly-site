@@ -27,13 +27,13 @@ export async function agentIndex(version: Version, site: URL): Promise<string> {
 ${version.release ? `This documentation is for version ${version.release}. ` : ''}These links lead to Markdown. Any documentation page is also Markdown when you add \`.md\` to its address, or ask for it with \`Accept: text/markdown\`.
 
 - To write a design, read [The .ae language](${at(`${version.base}reference/language.md`)}), [cells](${at(`${version.base}reference/language/cells.md`)}), and [Block states](${at(`${version.base}reference/language/block-states.md`)}) first. The language has no variables, loops, or functions.
-- To work in a site folder, follow [Work with an agent](${at(`${version.base}guides/agents.md`)}). Make plans, and leave \`ae apply\` and \`ae rollback\` to a person unless they told you to run them.
+- To work with someone’s designs, follow [Work with an agent](${at(`${version.base}guides/agents.md`)}). Make plans, and leave \`ae apply\` and \`ae rollback\` to a person unless they told you to run them.
 - To look up a finding such as AE4091, run \`ae explain AE4091\`, or read ${at(`${version.base}reference/findings/ae4091.md`)}. Every code has a page at that address, in lower case.
 - To write an extension, start with [What you can build](${at(`${version.base}extensions/overview.md`)}). A complete project to copy is at ${at('/samples/paths.zip')}.
 - All findings and commands are also data: ${at(`${version.base}findings.json`)} and ${at(`${version.base}commands.json`)}.
 - A skill with the language and command reference inside, for use without a network, is at ${at('/.well-known/agent-skills/assembly-engine.zip')}.
 
-Pages marked “Not released yet” describe extensions that nobody can install so far. Don’t use their elements unless the site already has them in \`ae.lock\`.
+Pages marked “Not released yet” describe extensions that nobody can install so far. Don’t use their elements unless the lock file already has them.
 
 ${lists.join('\n\n')}
 `;

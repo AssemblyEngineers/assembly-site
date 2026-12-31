@@ -4,7 +4,7 @@ description: 'Turn stairs, hang doors, and join fences. You set the direction, a
 summary: 'Stairs, slabs, doors, and fences'
 section: reference
 group: Language
-order: 4
+order: 5
 facts:
   - { label: Written in, value: 'properties', mono: true }
   - { label: Belongs to, value: 'cells', mono: true }
@@ -37,7 +37,7 @@ Values are words or whole numbers, without quotes. One `cells` block has one sta
 
 ## Lock the vanilla block pack
 
-The engine doesn’t know by itself how fences join or stairs turn corners. Those rules are in the vanilla block pack, which comes with `ae` but isn’t part of a site until you add it. Do that once, from the site’s folder. It writes the pack into `ae.lock`, so if you see `vanilla_1_20_1` in there, your site already has it.
+The engine doesn’t know by itself how fences join or stairs turn corners. Those rules are in the vanilla block pack, which comes with `ae` but isn’t part of a world until you add it. Do that once, from the world’s folder. It writes the pack into `world.lock`, so if you see `vanilla_1_20_1` in there, your world already has it.
 
 <Files>
 <File name="Terminal">
@@ -50,7 +50,7 @@ ae component add \
 </File>
 </Files>
 
-Stairs, fences, panes, bars, and walls need the pack. Slabs, logs, and doors don’t. This is a fence in a site without it:
+Stairs, fences, panes, bars, and walls need the pack. Slabs, logs, and doors don’t. This is a fence in a world without it:
 
 <Files>
 <File name="Terminal">
@@ -107,7 +107,7 @@ A door is two blocks tall, so make its box two blocks tall. The plan fills in th
 
 ## Fences, panes, and walls
 
-Leave their sides out entirely. The plan joins each one to its neighbors, including blocks that are already in the world.
+Leave their sides out entirely. The plan joins each one to its neighbors, including blocks that are already there.
 
 <PlanViewer name="lang-fence" alt="An oak fence around a garden bed with a gate in the south side, a leafy hedge, and a row of cornflowers" open="fence.ae" />
 

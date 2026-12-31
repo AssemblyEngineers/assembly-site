@@ -1,6 +1,6 @@
 ---
 title: Change what something is made of
-description: 'Edit the block, fetch the world again, and plan. Keep the name the same.'
+description: 'Edit the block, fetch a new snapshot, and plan. Keep the name the same.'
 summary: Swap one block for another
 section: guides
 group: Work with a world
@@ -38,7 +38,7 @@ Fetch a new <Term>snapshot</Term>, so the engine sees the platform that’s ther
 ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
   --cx 0 --cz 0 --count-x 1 --count-z 1
-ae plan --snapshot <new-snapshot-hash> --registry <registry-hash>
+ae plan --assembly platform --snapshot <new-snapshot-hash> --registry <registry-hash>
 ae apply <plan> --servers ../servers.json --server sandbox
 ```
 
@@ -49,13 +49,13 @@ The plan changes all 80 blocks from andesite to stone bricks.
 
 ## Only what’s different
 
-A plan leaves out blocks that already match. If the site has ten elements and you change one, the plan only writes that one. The other nine each get a warning like this:
+A plan leaves out blocks that already match. If the assembly has ten elements and you change one, the plan only writes that one. The other nine each get a warning like this:
 
 <Files>
 <File name="Terminal">
 
 ```text
-AE5007 nothing_written at walls.ae:1:7: walls wrote nothing: nothing_written.
+AE5007 nothing_written at platform/walls.ae:1:7: platform.walls wrote nothing: nothing_written.
 ```
 
 </File>
@@ -67,6 +67,6 @@ That’s what you want to see. It means `walls` is already as you designed it.
 
 The engine remembers which blocks belong to which element by its name. If you rename `platform`, the new name owns none of the blocks that were already in place.
 
-## Replace a block everywhere in the world
+## Replace a block everywhere
 
 You can’t ask for “all cobblestone in this area, but nothing else”. A `cells` block fills its whole box. To change blocks you didn’t design, write boxes that cover just those blocks. [ae query](/docs/latest/reference/commands/query/) lists what’s in an area, with coordinates.

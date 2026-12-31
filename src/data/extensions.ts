@@ -48,7 +48,7 @@ export const extensions: Extension[] = [
     id: 'vanilla_1_20_1',
     name: 'Vanilla 1.20.1',
     publisher: 'Assembly Engineers',
-    version: 'Comes with ae, added per site',
+    version: 'Comes with ae, added per world',
     kinds: ['packs'],
     adds: 'Block metadata for Minecraft 1.20.1',
     text: 'Definitions, support rules, and behavior for every vanilla block so plans resolve accurately.',

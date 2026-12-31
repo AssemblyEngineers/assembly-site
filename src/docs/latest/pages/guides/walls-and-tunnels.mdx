@@ -7,7 +7,7 @@ group: Bridges, walls, and tunnels
 order: 3
 facts:
   - { label: Written for, value: Urban Infrastructure 0.1.0 }
-  - { label: You need, value: A site from Build a bridge }
+  - { label: You need, value: The world from Build a bridge }
   - { label: You write, value: 'A path, and the width of a tunnel' }
 ---
 
@@ -118,7 +118,7 @@ The solve looks 4 blocks past each end and no further. It also doesn’t see a w
 - If you lower a lake that runs past a built quay, write the new level as the quay’s `water_level` too. To raise it again, raise the lake and apply, then take `water_level` out.
 - If you move the wall, move the edge of the lake with it.
 
-If you delete the wall from the design, its blocks stay in the world and go on holding the water.
+If you delete the wall from the design, its blocks stay on the server and go on holding the water.
 
 To let water over a dam, [give it a spillway](/docs/latest/guides/culverts-and-weirs/#give-a-dam-a-spillway).
 
@@ -210,7 +210,7 @@ If you move or shorten a tunnel that’s already built, even by a block or two, 
 
 Some small moves go through but leave part of the old cutting open, mostly on bare stone. Look over the slopes in the plan before you apply it.
 
-Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` again. The next plan adds the missing ones.
+Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` again. The next plan adds the missing ones.
 
 ### Take the lamps out again
 
@@ -252,11 +252,11 @@ protection hill_bore_guard {
 </File>
 </Files>
 
-The box fits closely around the tunnel and its lining. If you move the tunnel, the next solve moves the box too. It only guards the plans of this site, so players can still dig there.
+The box fits closely around the tunnel and its lining. If you move the tunnel, the next solve moves the box too. It only guards the plans of this assembly, so players can still dig there.
 
 It’s one straight box, so around a tunnel that bends or runs at a slant it takes in a lot of ground beside it. If something else has to go there, add its name to `allows` yourself. Leave `guard` out if the box would mostly hold ground you want to use.
 
-If you add lamps inside the tunnel later, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running this command after that puts it right.
+If you add lamps inside the tunnel later, run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running this command after that puts it right.
 
 To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you take the tunnel out with `remove = yes`, accepting that solve removes the protection as well. If you only delete the tunnel, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete. No solve removes a name from `allows`, so take it out by hand.
 
@@ -281,7 +281,7 @@ earthwork cover {
 ```
 
 </File>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
 uses = ["earthworks", "urban_infrastructure"]
@@ -324,7 +324,7 @@ The floor is 11 blocks below the road here, which is as close as it gets with a 
 
 If the road stands on a bank of its own, build it first, with an earthwork that lists only the road. Add the tunnel after that. A bored tunnel works there too, where the ground is deep enough: the earthwork keeps its soil out of the passage.
 
-`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This site writes an element of Earthworks itself, so `uses` names it too.
+`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This design has an element of Earthworks itself, so `uses` names it too.
 
 ## When a solve stops
 
@@ -354,7 +354,7 @@ If the road stands on a bank of its own, build it first, with an earthwork that 
 
 ## Make your own
 
-The types are elements like the ones for bridges. If there’s already a wall or a tunnel in your world that you like, Studio can [copy its style](/docs/latest/guides/studio/copy-a-style/#copy-a-wall). To write one yourself, copy one from the [library folder](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type), rename it, and change it. This wall is three blocks thick and leans back one block for every four up:
+The types are elements like the ones for bridges. If there’s already a wall or a tunnel on your server that you like, Studio can [copy its style](/docs/latest/guides/studio/copy-a-style/#copy-a-wall). To write one yourself, copy one from the [library folder](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type), rename it, and change it. This wall is three blocks thick and leans back one block for every four up:
 
 <Files>
 <File name="types.ae">

@@ -18,17 +18,17 @@ You click two points, one on each bank. Urban Infrastructure works out the piers
 
 ## Get ready
 
-Studio can’t add an extension to a site by itself. That takes the `ae` command, which is a separate download:
+Studio can’t add an extension to a world by itself. That takes the `ae` command, which is a separate download:
 
 1. [Install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
-2. In your site’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-site). You only need the part before `site.ae`. The one for this page comes next.
-3. The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. Make the lake in a flat test world, and use the `site.ae` that’s there. On a site of your own, add `urban_infrastructure` to `uses` instead.
-4. Save `site.ae`. If the site is open in Studio, the tools and **Solve** follow the new `uses` line without closing it.
+2. In your world’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-world). You only need the part before `world.ae`. The one for this page comes next.
+3. The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. Make the lake in a flat test world, and use the `world.ae` and `assembly.ae` that are there. In a world of your own, add `urban_infrastructure` to `uses` instead.
+4. Save `world.ae`. If the world is open in Studio, the tools and **Solve** follow the new `uses` line without closing it.
 5. Choose **Fetch world…** from the **Server** menu, so that Studio knows about the lake.
 
-If the tools don’t show up, or **Solve** says that the engine offers no solver, close the site and open it once more.
+If the tools don’t show up, or **Solve** says that the engine offers no solver, close the world and open it once more.
 
-You also need a design file to draw in. If the site only has `site.ae`, press **New file** in the Site pane first.
+You also need a design file to draw in. If the assembly only has `assembly.ae`, press **New file** in the World pane first.
 
 Studio asks whether to load the module for Urban Infrastructure, and for Earthworks if it hasn’t before. Choose **Load module** for each. The new tools are at the left of the preview, below the Earthworks ones. Scroll the toolbar if you can’t see them.
 
@@ -69,7 +69,7 @@ The bridge bridge_1 has no layout: at station 72,
 the bridge leaves 4 blocks clear over water, which needs 6.
 ```
 
-**Show in view** takes you to the place. You could raise the Y of both points by 2 in the Inspector, but then its ends stand above the banks. This is a low footbridge, so ask for less room instead. Press **New file** in the Site pane, name it `settings.ae`, and save this in it:
+**Show in view** takes you to the place. You could raise the Y of both points by 2 in the Inspector, but then its ends stand above the banks. This is a low footbridge, so ask for less room instead. Press **New file** in the World pane, name it `settings.ae`, and save this in it:
 
 ```ae
 settings urban_infrastructure {
@@ -77,7 +77,7 @@ settings urban_infrastructure {
 }
 ```
 
-Click `bridge_1` in the Site pane and solve again. Now it’s the piers:
+Click `bridge_1` in the World pane and solve again. Now it’s the piers:
 
 ```text
 The bridge bridge_1 has no layout: at station 18,
@@ -91,7 +91,7 @@ a support would stand in water, and in_water is not yes.
 
 ## Accept it
 
-The **Review** pane lists the files that the solve wants to save. Open **Details** to read how many spans there are and how long they get. Press **Accept** to save them, or **Reject** to drop them. The world doesn’t change either way.
+The **Review** pane lists the files that the solve wants to save. Open **Details** to read how many spans there are and how long they get. Press **Accept** to save them, or **Reject** to drop them. Nothing on the server changes either way.
 
 The bridge appears in the preview once you accept.
 
@@ -116,7 +116,7 @@ Solve and accept the bridge first, because the lamps stand on its parapet. If yo
 Open the file with your bridge first, because Studio adds the lamps to the file in front. Then choose **Fixtures**, but don’t click the bridge yet. A click places a point, and you’d be drawing a row of lamps on the ground. Tell Studio to pick an element instead:
 
 1. Press ⌥⇧P (Alt+Shift+P on Windows and Linux). You can also choose **Pick elements…** in **Find action…** (⇧⌘A).
-2. Leave **Element selection** on `structure`. Click the bridge in the Site pane, then press **Add selected element**.
+2. Leave **Element selection** on `structure`. Click the bridge in the World pane, then press **Add selected element**.
 3. Press **Preview selection**, then **Save edit**.
 
 To light only part of the bridge, click the two ends of that part before you press **Save edit**.
@@ -198,4 +198,4 @@ You accept or reject the results together. If **Accept** is gray, Review names a
 
 </Table>
 
-If every tool is gray, your site has no design file to draw in, or Studio is still checking the design. If only the Earthworks tools are gray, your site doesn’t have `earthworks` in `uses`.
+If every tool is gray, your assembly has no design file to draw in, or Studio is still checking the design. If only the Earthworks tools are gray, your world doesn’t have `earthworks` in `uses`.

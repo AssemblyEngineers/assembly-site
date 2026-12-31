@@ -25,7 +25,7 @@ So take the old one out first.
 
 ## Roll back the old build
 
-Use the <Term>receipt</Term> you got when you applied it. If you lost track of it, look in the site’s `receipts` folder.
+Use the <Term>receipt</Term> you got when you applied it. If you lost track of it, look in `.ae-world/history/entries`.
 
 <Files>
 <File name="Terminal">
@@ -59,9 +59,9 @@ cells platform {
 </File>
 </Files>
 
-There’s no setting that moves a whole site at once. Every box has its own coordinates, and you change them all. This is a good job for a [coding agent](/docs/latest/guides/agents/) or your editor.
+There’s no setting that moves a whole assembly at once. Every box has its own coordinates, and you change them all. This is a good job for a [coding agent](/docs/latest/guides/agents/) or your editor.
 
-Widen `bounds` in `site.ae` if the new place is outside them. Otherwise you’ll see [AE3001](/docs/latest/reference/findings/ae3001/).
+Widen `bounds` in `platform/assembly.ae` if the new place is outside them. Otherwise you’ll see [AE3001](/docs/latest/reference/findings/ae3001/).
 
 </Step>
 <Step>

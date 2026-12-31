@@ -9,7 +9,7 @@ finding: { code: AE6011, family: AE6xxx, familyName: Applying }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae apply, mono: true }
-  - { label: The world, value: Isn’t changed }
+  - { label: Your blocks, value: Stay as they are }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -21,7 +21,7 @@ import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-<Output text={"AE6011 no_record at .ae/reviews/p-bd998353b5126db3.json: The live apply of p-bd998353b5126db3 is refused: no_record."} />
+<Output text={"AE6011 no_record at .ae-world/reviews/p-bd998353b5126db3.json: The live apply of p-bd998353b5126db3 is refused: no_record."} />
 
 Nothing is wrong with your plan. The engine treats every server as live, meaning people play on it, unless `servers.json` says it’s a sandbox. For a live server, it wants a note that someone looked first. It hasn’t contacted the server yet.
 
@@ -78,7 +78,7 @@ ae render p-bd998353b5126db3 --assets <client-jar> \
 </File>
 </Files>
 
-<Output text={"rendered: .ae/plans/p-bd998353b5126db3/renders/iso.change.png"} />
+<Output text={"rendered: .ae-world/plans/p-bd998353b5126db3/renders/iso.change.png"} />
 
 Open the picture and check that it shows what you want, where you want it. Then record who looked, and which picture they saw. Write the name in lowercase, because `ae` doesn’t accept capitals here.
 
@@ -87,13 +87,13 @@ Open the picture and check that it shows what you want, where you want it. Then 
 
 ```console
 ae receipt note p-bd998353b5126db3 --by alex \
-  --render .ae/plans/p-bd998353b5126db3/renders/iso.change.png
+  --render .ae-world/plans/p-bd998353b5126db3/renders/iso.change.png
 ```
 
 </File>
 </Files>
 
-<Output text={"noted: .ae/reviews/p-bd998353b5126db3.json"} />
+<Output text={"noted: .ae-world/reviews/p-bd998353b5126db3.json"} />
 
 Now run the same `ae apply` command again. The note only counts for this plan. If you change the design, the new plan needs its own.
 

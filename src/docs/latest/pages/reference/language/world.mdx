@@ -56,7 +56,7 @@ Don’t rename a world once you’ve built from it. A world that you [converted 
 
 Lock the extension with `ae component add` first, then name it in `uses`. The lock is in `world.lock`.
 
-A block pack, such as the one for vanilla Minecraft, only needs to be locked. It adds no block types, so it doesn’t go in `uses`.
+A block pack, such as the one for vanilla Minecraft, only needs to be locked. It adds no block types, so it doesn’t go in `uses`. If `uses` names an extension that isn’t in `world.lock`, you’ll see [AE2006](/docs/latest/reference/findings/ae2006/).
 
 ## The hidden folder
 

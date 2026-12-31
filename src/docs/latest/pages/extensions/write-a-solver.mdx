@@ -27,10 +27,10 @@ Most elements don’t need a <Term>solver</Term>. Your lowerer reads the element
 Write a solver when the lowerer can’t do the job alone:
 
 - The work takes too long to repeat for every plan.
-- The result depends on the world, or on other elements of the same kind.
+- The result depends on the ground, or on other elements of the same kind.
 - The builder should look at the result before it counts.
 
-To let people draw an element, [write a drawing tool](/docs/latest/extensions/drawing-tools/) instead. To make new elements from what’s in the world, [write a survey](/docs/latest/extensions/surveys/).
+To let people draw an element, [write a drawing tool](/docs/latest/extensions/drawing-tools/) instead. To make new elements from what’s on the server, [write a survey](/docs/latest/extensions/surveys/).
 
 The solver saves its result in a file. From then on, the lowerer only reads that file.
 
@@ -253,29 +253,31 @@ META-INF/assembly/authoring.jar
 
 ### Run it
 
-Add the jar to a site, put `uses = ["paths"]` in its `site` block, and write the two paths. Then solve with the same snapshot and registry that you plan with:
+Add the jar to a world, put `uses = ["paths"]` in `world.ae`, and write the two paths. In the [test world](/docs/latest/extensions/set-up-a-project/#try-it-in-a-world), they go in `yard/garden.ae`. Then solve with the same snapshot and registry that you plan with:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file paths.jar
-ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
+ae solve --assembly yard --stale --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
 <File name="Output">
 
 ```text
-solved: east_west, proposal in .ae/jobs/5e530c7e…/result.json
-solved: north_south, proposal in .ae/jobs/a8d9cf87…/result.json
-review set: accept or refuse these proposals together in a client
+solved: yard.east_west, proposal in .ae-world/jobs/5e530c7e…/result.json
+  Paves east_west.
+solved: yard.north_south, proposal in .ae-world/jobs/a8d9cf87…/result.json
+  Paves north_south.
+review set: accept or refuse these proposals together, in a client
 ```
 
 </File>
 </Files>
 
-Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it), the site plans. If you then move one path, `ae plan` asks for a new solve of both, because the other path asked about it.
+Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it), you can plan. If you then move one path, `ae plan` asks for a new solve of both, because the other path asked about it.
 
 ## What a solver can ask
 
@@ -331,7 +333,7 @@ No answer doesn’t prove that somebody placed the block. The engine also gives 
 
 - An element <Term>adopted</Term> the block, or it was already there when the plan was made.
 - Your element was renamed, or was left out of the design for a while. `ownBlocks` never gets its earlier blocks back.
-- An <Term>apply</Term> is unfinished, or the site’s records can’t be read.
+- An <Term>apply</Term> is unfinished, or the world’s records can’t be read.
 
 An answer isn’t permission to take a block. The usual rules for overlapping elements still apply.
 

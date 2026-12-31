@@ -8,14 +8,14 @@ order: 6
 facts:
   - { label: Requires, value: Urban Infrastructure 0.1.0 }
   - { label: You need, value: A built bridge, wall, or tunnel }
-  - { label: Changes, value: 'Your design files, not the world' }
+  - { label: Changes, value: 'Your design files, not the server' }
 ---
 
 import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 
-Copy style looks at a bridge, or a [wall or tunnel](/docs/latest/guides/walls-and-tunnels/), in the world and writes a [kit](/docs/latest/reference/language/kits/) and a type from it. It works on one that somebody built by hand, too. The original stays as it is.
+Copy style looks at a bridge, or a [wall or tunnel](/docs/latest/guides/walls-and-tunnels/), on your server and writes a [kit](/docs/latest/reference/language/kits/) and a type from it. It works on one that somebody built by hand, too. The original stays as it is.
 
 It reads straight bridges, walls, and tunnels that run along X or Z. Bridges can be level, climb, or go up and come down again. If something bends or slants, it reads one straight part of at least 12 blocks and tells you which.
 

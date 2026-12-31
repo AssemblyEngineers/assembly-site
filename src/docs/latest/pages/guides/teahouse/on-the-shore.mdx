@@ -7,7 +7,7 @@ group: Build a teahouse
 order: 2
 facts:
   - { label: You need, value: The teahouse from the last page }
-  - { label: World, value: One with hills and water }
+  - { label: Terrain, value: Hills and water }
   - { label: Next, value: Ground that isn’t level }
 ---
 
@@ -23,14 +23,14 @@ The same teahouse looks different beside water. On this page, you’ll move it t
 
 <PlanViewer name="path-5-shore" alt="The teahouse on a grassy shore among cherry trees, with a lantern-lit jetty that runs out to a tall red gate in the water" open="jetty.ae" />
 
-This is a valley we use for our examples. Your world won’t have the same lake, so your numbers will be different from the ones here. Each step shows how we got ours and how to get yours.
+This is a valley we use for our examples. Your server won’t have the same lake, so your numbers will be different from the ones here. Each step shows how we got ours and how to get yours.
 
 <Steps>
 <Step>
 
 ## Find a place
 
-You need a world with normal terrain. On your test server, stop the server, change these two lines in `server.properties`, and start it again. The flat world stays where it is, in its own folder.
+You need a Minecraft world with normal terrain. On your test server, stop the server, change these two lines in `server.properties`, and start it again. The flat world stays where it is, in its own folder.
 
 <Files>
 <File name="server.properties">
@@ -52,14 +52,38 @@ Stand at the northwest corner of your patch, press F3, and write down the number
 
 ## Set the bounds
 
-Take in the building, the jetty, and some room around them. Go low enough for the bed of the lake and high enough for the roof.
+Start another world, called `lakeside`, and add its folder to `sites` in `servers.json`:
+
+{/* ASS-907: replace with the command that starts a world */}
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p ~/assembly/lakeside/.ae-world ~/assembly/lakeside/teahouse
+cd ~/assembly/lakeside
+printf '{"features":[],"format":2,"world":"lakeside"}' > .ae-world/format.json
+```
+
+</File>
+</Files>
+
+For the bounds, take in the building, the jetty, and some room around them. Go low enough for the bed of the lake and high enough for the roof.
 
 <Files>
-<File name="site.ae">
+<File name="world.ae">
 
 ```ae
-site lakeside {
+world lakeside {
+  format = 2
   language = 1
+}
+```
+
+</File>
+<File name="teahouse/assembly.ae">
+
+```ae
+assembly teahouse {
   dimension = "minecraft:overworld"
   bounds = { min = [84, 50, 78] max = [112, 90, 130] }
 }
@@ -68,15 +92,12 @@ site lakeside {
 </File>
 </Files>
 
-Put this in a new folder called `lakeside`, and add the folder to `sites` in `servers.json`.
-
-To fetch the world, you need chunk numbers instead of block numbers. Divide x and z by 16 and round down, also when they’re negative. Our bounds go from x = 84 to 112, which is chunk 5 to 7, and from z = 78 to 130, which is chunk 4 to 8. That makes three chunks by five, starting at 5, 4:
+To fetch the ground, you need chunk numbers instead of block numbers. Divide x and z by 16 and round down, also when they’re negative. Our bounds go from x = 84 to 112, which is chunk 5 to 7, and from z = 78 to 130, which is chunk 4 to 8. That makes three chunks by five, starting at 5, 4:
 
 <Files>
 <File name="Terminal">
 
 ```console
-cd ~/assembly/lakeside
 ae fetch registry --servers ../servers.json --server sandbox
 ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
@@ -163,7 +184,7 @@ The bed is at y = 57 and the water ends at y = 63. So the boards of the jett
 
 ## Move the teahouse
 
-Copy `teahouse.ae` from the last page into the new folder. Every box in it has to move by the same amount.
+Copy `teahouse.ae` from the last page into the new `teahouse` folder. Every box in it has to move by the same amount.
 
 In the flat world, the corner of the terrace was at [5, -60, 4]. Ours should be at [88, 66, 107]. Subtract the old numbers from the new ones, and you get 83, 126, and 103. This command adds them to every position in the file. Put your own three numbers after the plus signs. If one is negative, write it as `$1+-20`.
 
@@ -171,7 +192,7 @@ In the flat world, the corner of the terrace was at [5, -60, 4]. Ours should be 
 <File name="Terminal">
 
 ```console
-perl -pi -e 's/\[(-?\d+), (-?\d+), (-?\d+)\]/sprintf "[%d, %d, %d]", $1+83, $2+126, $3+103/ge' teahouse.ae
+perl -pi -e 's/\[(-?\d+), (-?\d+), (-?\d+)\]/sprintf "[%d, %d, %d]", $1+83, $2+126, $3+103/ge' teahouse/teahouse.ae
 ```
 
 </File>
@@ -190,7 +211,7 @@ Plan it, and you may meet a new finding:
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -199,8 +220,8 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 <File name="Answer">
 
 ```text
-AE5004 unwritten_dependent at teahouse.ae:2:7: The cells of terrace_edge change the support of a block the plan does not write.
-planned: .ae/plans/p-0733ca323f2cd6f8
+AE5004 unwritten_dependent at teahouse/teahouse.ae:2:7: The cells of teahouse.terrace_edge change the support of a block the plan does not write.
+planned: .ae-world/plans/p-0733ca323f2cd6f8
 ```
 
 </File>
@@ -229,7 +250,7 @@ For yours, use the box of the terrace, one and two blocks above it. The air remo
 
 ## Add a jetty
 
-Every `.ae` file in the folder is part of the design, so you can keep each part of a project in a file of its own. Copy `jetty.ae` from the top of this page and move it to fit your shore. It’s a path, a row of boards with dark edges, six piles, and a lantern on each pile.
+Every `.ae` file in the assembly’s folder is part of the design, so you can keep each part of a project in a file of its own. Copy `jetty.ae` from the top of this page and move it to fit your shore. It’s a path, a row of boards with dark edges, six piles, and a lantern on each pile.
 
 <Files>
 <File name="jetty.ae">
@@ -262,7 +283,7 @@ There’s one thing to know about using several files. Inside a file, the later 
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ae render <plan> --view iso --image after \
   --assets ~/Library/Application\ Support/minecraft/versions/1.20.1/1.20.1.jar
 ```
@@ -273,8 +294,8 @@ ae render <plan> --view iso --image after \
 <File name="Answer">
 
 ```text
-planned: .ae/plans/p-f83ce35f563eeb07
-rendered: .ae/plans/p-f83ce35f563eeb07/renders/iso.after.png
+planned: .ae-world/plans/p-f83ce35f563eeb07
+rendered: .ae-world/plans/p-f83ce35f563eeb07/renders/iso.after.png
 ```
 
 </File>
@@ -299,7 +320,7 @@ Your snapshot is from before the teahouse was built, so it’s out of date. If y
 <File name="Answer">
 
 ```text
-AE6007 expectation_failed at receipts/r-000000000002: The transaction failed: expectation_failed.
+AE6007 expectation_failed at .ae-world/history/entries/r-000000000002: The transaction failed: expectation_failed.
 ```
 
 </File>
@@ -314,7 +335,7 @@ So fetch the snapshot again first, then plan with the new hash:
 ae fetch snapshot --servers ../servers.json --server sandbox \
   --dimension minecraft:overworld \
   --cx 5 --cz 4 --count-x 3 --count-z 5
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
@@ -324,10 +345,10 @@ ae plan --snapshot <snapshot-hash> --registry <registry-hash>
 
 ```text
 …
-AE5007 nothing_written at teahouse.ae:295:7: lantern_east wrote nothing: nothing_written.
-AE5007 nothing_written at teahouse.ae:302:7: shrub_west wrote nothing: nothing_written.
-AE5007 nothing_written at teahouse.ae:308:7: shrub_east wrote nothing: nothing_written.
-planned: .ae/plans/p-5a2dafda67a94f00
+AE5007 nothing_written at teahouse/teahouse.ae:295:7: teahouse.lantern_east wrote nothing: nothing_written.
+AE5007 nothing_written at teahouse/teahouse.ae:302:7: teahouse.shrub_west wrote nothing: nothing_written.
+AE5007 nothing_written at teahouse/teahouse.ae:308:7: teahouse.shrub_east wrote nothing: nothing_written.
+planned: .ae-world/plans/p-5a2dafda67a94f00
 ```
 
 </File>
@@ -338,7 +359,7 @@ This prints 73 lines like these, so we left most of them out. They’re warnings
 It’s the same when you edit something. We swapped the gate’s mangrove for crimson, fetched, and planned again, and the plan had 38 blocks in it.
 
 <Callout tone="careful" title="Deleting an element doesn’t remove its blocks.">
-  If you take a lantern out of the file and plan again, the lantern stays in the world. The site just stops looking after it. The same goes for the old spot when you move something. To take blocks away, change the element’s block to `minecraft:air` and apply that before you delete it.
+  If you take a lantern out of the file and plan again, the lantern stays on the server. `ae` just stops looking after it. The same goes for the old spot when you move something. To take blocks away, change the element’s block to `minecraft:air` and apply that before you delete it.
 </Callout>
 
 Our lakeshore was nearly level when we found it. Most good views aren’t that kind. Next, you’ll [shape a hillside](/docs/latest/guides/teahouse/shape-the-ground/) so the teahouse can stand on it.

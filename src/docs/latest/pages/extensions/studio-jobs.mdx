@@ -8,7 +8,7 @@ order: 4
 facts:
   - { label: Studio API, value: 2.2.1 }
   - { label: Changes to the design, value: Always reviewed or undoable }
-  - { label: Changes to the world, value: Not possible }
+  - { label: Changes on the server, value: Not possible }
 ---
 
 import Callout from '../../../../components/Callout.astro';
@@ -130,12 +130,26 @@ The context has more to listen to:
 | --- | --- |
 | `selection()` | The selected elements, their files, and their solve state: absent, current, stale, or invalid. |
 | `findings()` | The findings on one element, as the engine reports them. |
-| `siteFiles()` | Design files, your solver’s own files, and other files of the site. |
+| `siteFiles()` | Design files, your solver’s own files, and other files of the assembly. |
 | `siteFiles().appliedReceipt(name)` | Whether an element was applied, and the command to roll it back. |
 
 </Table>
 
-You can’t read another extension’s solver files, or anything outside the site.
+You can’t read another extension’s solver files, or anything outside the assembly.
+
+Paths start at the assembly’s folder, and elements have their short names. `yard/garden.ae` in the world is `garden.ae` for your module, and `yard.east_west` is `east_west`. These paths are different from the ones on disk:
+
+<Table label="What your module sees" cols="34-66" first="option">
+
+| Path in your module | What it holds |
+| --- | --- |
+| `site.ae` | What `world.ae` and `assembly.ae` say, in one `site` block. There’s no such file on disk. |
+| `ae.lock` | `world.lock` |
+| `.ae/libraries/` | `.ae-world/libraries/` |
+
+</Table>
+
+You can read these, but not change them.
 
 ## Start your solver
 
@@ -198,7 +212,7 @@ If you change something else while a result is open, use `data.onDecision` to pu
 
 ## Start a survey
 
-A [survey](/docs/latest/extensions/surveys/) starts from a box in the world. Studio lets the person draw it, or takes the box around the selection:
+A [survey](/docs/latest/extensions/surveys/) starts from a box in the game. Studio lets the person draw it, or takes the box around the selection:
 
 ```java
 private void survey(String name) {
@@ -211,7 +225,7 @@ private void survey(String name) {
 }
 ```
 
-`find_path` is in [the sample project](/samples/paths.zip). You give the survey’s name, where the box comes from, its settings, and the design file for new elements. That file can’t be `site.ae` or anything in `data/`. <Since api="studio" version="2.0.0" />
+`find_path` is in [the sample project](/samples/paths.zip). You give the survey’s name, where the box comes from, its settings, and the design file for new elements. That file can’t be `site.ae`, `assembly.ae`, or anything in `data/`. <Since api="studio" version="2.0.0" />
 
 The sample gets the name by [asking a question](/docs/latest/extensions/studio-panels/#ask-a-question) first.
 

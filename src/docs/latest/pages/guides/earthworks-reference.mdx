@@ -35,13 +35,13 @@ Moves ground. It’s the only one of the four that changes blocks. The areas of 
 | `repair` | Boxes around holes and damage. It rebuilds the ground from the good ground on opposite sides. | None |
 | `smooth` | Boxes to even out. Each is `{ box = … radius = … }`. A bigger radius smooths bigger bumps. | None |
 | `max_change` | The most blocks any column may go up or down. | No limit |
-| `cut_slope` | The steepest bank where ground is dug away. | The site’s, `1/3` |
-| `fill_slope` | The steepest bank where ground is added. | The site’s, `1/3` |
-| `bench_every` | Adds a level step to a bank each time it climbs this many blocks. `0` is off. | The site’s, `0` |
-| `bench_width` | How wide those steps are. | The site’s, `3` |
+| `cut_slope` | The steepest bank where ground is dug away. | The assembly’s, `1/3` |
+| `fill_slope` | The steepest bank where ground is added. | The assembly’s, `1/3` |
+| `bench_every` | Adds a level step to a bank each time it climbs this many blocks. `0` is off. | The assembly’s, `0` |
+| `bench_width` | How wide those steps are. | The assembly’s, `3` |
 | `shoreline` | `hold` keeps existing shores. `change` lets them move. | `hold` |
-| `clear` | `changed` clears plants where ground moves. `all` clears the whole area. | The site’s, `changed` |
-| `replant` | `match` plants what grows nearby. `none` leaves the ground bare. | The site’s, `match` |
+| `clear` | `changed` clears plants where ground moves. `all` clears the whole area. | The assembly’s, `changed` |
+| `replant` | `match` plants what grows nearby. `none` leaves the ground bare. | The assembly’s, `match` |
 | `replant_slope` | The steepest ground to replant. | `1` |
 | `replant_from` | A box to copy plants from. | Nearby ground |
 
@@ -62,7 +62,7 @@ Once it’s solved, an earthwork also has a `solved` value. Earthworks looks aft
 | `min_width` | The narrowest flat to accept, at least 1. | Required |
 | `shape` | `contour` follows the hill. `axis` makes straight flats. | `contour` |
 | `axis` | `x` or `z`. Only with `shape = axis`. | None |
-| `edge_smooth` | How widely to average the ground before it traces the edges, in blocks. `0` is off. | The site’s, `8` |
+| `edge_smooth` | How widely to average the ground before it traces the edges, in blocks. `0` is off. | The assembly’s, `8` |
 | `edge_slope` | How steep the drop between flats is. | The gentler of `cut_slope` and `fill_slope` |
 
 </Table>
@@ -142,9 +142,9 @@ earthwork slope {
 </File>
 </Files>
 
-## Site settings
+## Assembly settings
 
-Put these in `site.ae` or `settings.ae` to change a default for every earthwork in the site.
+Put these in `settings.ae`, or in another design file, to change a default for every earthwork in the assembly.
 
 <Files>
 <File name="settings.ae">
@@ -159,7 +159,7 @@ settings earthworks {
 </File>
 </Files>
 
-<Table label="Site settings of Earthworks" cols="24-44-32" first="option">
+<Table label="Assembly settings of Earthworks" cols="24-44-32" first="option">
 
 | Setting | What it does | Default |
 | --- | --- | --- |

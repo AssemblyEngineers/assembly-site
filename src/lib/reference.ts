@@ -131,7 +131,7 @@ function read(version: Version) {
         mono: false,
         facts: [
           { label: 'Requires', value: 'macOS or Linux', mono: false },
-          { label: 'Runs from', value: 'Your site folder', mono: false },
+          { label: 'Runs from', value: 'The folder with your designs', mono: false },
           { label: 'Help', value: 'ae plan --help', mono: true },
         ],
       },

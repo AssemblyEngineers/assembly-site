@@ -1,7 +1,7 @@
 ---
-title: Something in the world would lose its support
+title: Something nearby would lose its support
 description: The plan takes away what holds up blocks that aren’t part of your design, and would leave them in the air.
-summary: Something in the world would lose its support
+summary: Something nearby would lose its support
 section: reference
 group: Findings
 order: 4090
@@ -25,9 +25,9 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"AE4090 newly_floating at clearing.ae:1:7: The cells of clearing leave a component of blocks with no support.\nplanned: .ae/plans/p-3098d6e544ef8f68"} />
+<Output text={"AE4090 newly_floating at cabin/clearing.ae:1:7: The cells of cabin.clearing leave a component of blocks with no support.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2"} />
 
-A “component” is a group of blocks that touch each other. This one was already in the world and doesn’t belong to your design. After `clearing`, no chain of touching blocks would lead from it to the ground. You still get a plan, so you can look at it, but you can’t apply it.
+A “component” is a group of blocks that touch each other. This one was already there and doesn’t belong to your design. After `clearing`, no chain of touching blocks would lead from it to the ground. You still get a plan, so you can look at it, but you can’t apply it.
 
 If an element is also waiting for a solve, you can [solve](/docs/latest/reference/commands/solve/) it before you fix this.
 
@@ -54,7 +54,7 @@ Side view. The clearing takes the trunk and leaves the top of the tree.
 | The rest of a tree or an old building | Make the box bigger until it takes all of it, or smaller until it misses it. |
 | Something you want to keep | Leave part of what holds it up, or build a new support under it. Blocks have to touch by a full side. |
 | Something at the edge of your <Term>snapshot</Term> | The engine can’t see what’s holding it up out there. Fetch a larger snapshot and plan again. |
-| Something you built with this site | The engine can’t tell that it’s yours. If you deleted folders from `.ae/plans`, put back the plan that built it. |
+| Something you built from this world | The engine can’t tell that it’s yours. If you deleted plans from `.ae-world`, put back the plan that built it. |
 
 </Table>
 
@@ -88,7 +88,7 @@ You don’t need this for blocks of your own design. Those only give the warning
 ## What the cause means
 
 <Causes>
-<Cause name="newly_floating">The group floats once the plan is built, and it holds at least one block that was standing before and isn’t part of your design. Islands that were already floating in your world don’t cause it. This is the only cause.</Cause>
+<Cause name="newly_floating">The group floats once the plan is built, and it holds at least one block that was standing before and isn’t part of your design. Islands that were already floating don’t cause it. This is the only cause.</Cause>
 </Causes>
 
 You can also read the engine’s own text in your terminal with `ae explain AE4090`.

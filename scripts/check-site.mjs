@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { glob } from 'node:fs/promises';
 import { join } from 'node:path';
-import { selectAll } from 'hast-util-select';
+import { select, selectAll } from 'hast-util-select';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
 
@@ -40,12 +40,15 @@ for (const [page, tree] of pages) {
   }
 }
 
+// The old address of a page that moved holds only a redirect.
+const articles = [...pages].filter(([, tree]) => !select('meta[http-equiv=refresh]', tree)).map(([page]) => page);
+
 // What agents read. Links in it must lead to something, and links to pages must lead to Markdown.
 const isFile = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
 const indexes = ['llms.txt'];
 for await (const file of glob('docs/*.md', { cwd: root })) indexes.push(file);
 let copies = 0;
-for (const page of pages.keys()) {
+for (const page of articles) {
   if (!/^\/docs\/[^/]+\/./.test(page)) continue;
   const copy = `${page.slice(1, -1)}.md`;
   copies++;
@@ -62,7 +65,7 @@ for (const file of indexes) {
   }
 }
 const index = readFileSync(join(root, 'llms.txt'), 'utf8');
-for (const page of pages.keys()) {
+for (const page of articles) {
   if (!/^\/docs\/latest\/./.test(page) || /\/findings\/ae\d+\/$/.test(page)) continue;
   if (!index.includes(`(${origin}${page.slice(0, -1)}.md)`)) problems.push(`llms.txt leaves out ${page}`);
 }

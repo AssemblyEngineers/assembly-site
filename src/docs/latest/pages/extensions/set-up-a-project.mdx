@@ -1,6 +1,6 @@
 ---
 title: Set up a project
-description: One Gradle build that compiles all three parts, packs them the way the engine expects, and gives you a jar to try on a site.
+description: One Gradle build that compiles all three parts, packs them the way the engine expects, and gives you a jar to try in a world.
 summary: A Gradle build that packs all three parts
 section: extensions
 group: Start here
@@ -149,15 +149,56 @@ gradle jar
 
 It lands in `build/libs/paths.jar`.
 
-## Try it on a site
+## Try it in a world
 
-Make a small site for testing, as in [Your first plan](/docs/latest/guides/first-plan/). Add the jar, then name the extension in the site’s `uses`:
+Make a small world for testing, in a folder called `test_world` beside `paths`. It needs these two files. `uses` names your extension:
+
+<Files>
+<File name="world.ae">
+
+```ae
+world test_world {
+  format = 2
+  language = 1
+  uses = ["paths"]
+}
+```
+
+</File>
+<File name="yard/assembly.ae">
+
+```ae
+assembly yard {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
+}
+```
+
+</File>
+</Files>
+
+{/* ASS-907: replace with the command that starts a world */}
+
+It also needs `.ae-world/format.json`. Make that one in the terminal, from the `test_world` folder. Many editors end a file with a line break, and `ae` refuses this one if it has any.
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae component add --file build/libs/paths.jar
+mkdir -p .ae-world
+printf '{"features":[],"format":2,"world":"test_world"}' > .ae-world/format.json
+```
+
+</File>
+</Files>
+
+Now add the jar:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file ../paths/build/libs/paths.jar
 ```
 
 </File>
@@ -168,23 +209,11 @@ added: paths sha256:4bdc1c72c14edc1266725216d78f08a001a9988f7dc99a86e5f63b006eb9
 ```
 
 </File>
-<File name="site.ae">
-
-```ae
-site test_site {
-  language = 1
-  uses = ["paths"]
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
-}
-```
-
-</File>
 </Files>
 
 ### Try a change
 
-A site never swaps a jar by itself, so adding your rebuilt jar gives this:
+A world never swaps a jar by itself, so adding your rebuilt jar gives this:
 
 <Files>
 <File name="Output">
@@ -196,13 +225,13 @@ AE8020 locked: The component paths cannot be added: locked.
 </File>
 </Files>
 
-Remove the extension’s line from `ae.lock`, then add the jar again. On a test site that uses nothing else, you can put this in a script:
+Remove the extension’s line from `world.lock`, then add the jar again. In a test world that uses nothing else, you can put this in a script:
 
 <Files>
 <File name="Terminal">
 
 ```console
-echo '{"components": {}, "libraries": {}}' > ae.lock
+echo '{"components": {}, "libraries": {}}' > world.lock
 ae component add --file ../paths/build/libs/paths.jar
 ```
 
