@@ -1,6 +1,20 @@
-# assembly-site
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/readme/assembly-engine-dark.svg">
+    <img src="brand/readme/assembly-engine-light.svg" alt="Assembly Engine" height="72">
+  </picture>
+</h1>
 
-The website and documentation at assemblyengine.org: static pages built with [Astro](https://astro.build). Cloudflare Workers serves the public site, and nginx serves QA.
+This is the source of [assemblyengine.org](https://assemblyengine.org), the website and
+documentation of Assembly Engine, which builds in Minecraft from code. To use the engine, start at
+[its repository](https://github.com/AssemblyEngineers/assembly-engine) or with
+[your first plan](https://assemblyengine.org/docs/latest/guides/first-plan/).
+
+If a page is wrong or unclear, please open an
+[issue](https://github.com/AssemblyEngineers/assembly-site/issues) with its address.
+
+The pages are static and built with [Astro](https://astro.build). The build examples in 3D are
+plans that the real engine made. Cloudflare Workers serves the public site, and nginx serves QA.
 
 ## Work on it
 
@@ -19,7 +33,7 @@ Searching the text of pages needs an index that only a build makes, so `pnpm dev
 pnpm check                          # types
 pnpm build && pnpm check:site       # links, inline styles and scripts, media still to record
 pnpm exec playwright install chromium
-pnpm test                           # accessibility and behaviour, at 1440 and 390 pixels
+pnpm test                           # accessibility and behavior, at 1440 and 390 pixels
 ```
 
 ## Run the container

@@ -15,6 +15,33 @@ export const families: Record<string, string> = {
   AE8: 'Site and components',
 };
 
+/** Known problems that end in a finding, for the page of that finding. `code` and [links](/docs/…) work here. */
+export const knownProblems: Record<string, { title: string; text: string[]; steps?: string[]; after?: string }> = {
+  AE6007: {
+    title: 'Large builds next to flowing water',
+    text: [
+      'A very large apply next to flowing water can fail with `expectation_failed` even though nobody changed a block. The first blocks that `ae apply` writes set nearby water moving, so a later write finds different water than the plan expects. This happens in `ae` 0.5.2.',
+      'The blocks that the apply had written are removed again, but a few water blocks can stay changed. Leave them as they are. Wait until the water has settled, fetch a new snapshot, and plan again.',
+      'If a solve then fails with [`AE8026`](/docs/latest/reference/findings/ae8026/), [the steps on its page](/docs/latest/reference/findings/ae8026/#known-problem) get you to a new plan. The next apply can still fail in the same way.',
+    ],
+  },
+  AE8026: {
+    title: 'After a failed apply next to flowing water',
+    text: [
+      'When a very large apply next to flowing water fails with [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem), a few water blocks can stay changed. A solve with a new snapshot can then fail with `stopped`, because the water no longer matches the saved result of an element that was never built. This happens in `ae` 0.5.2.',
+      'These steps remove that saved result. Use them only for an element that was never built, which means that no apply with it has ever succeeded. If it was built at any time, or you are not sure, leave its files where they are. `ae` needs them to remove the element from the server later.',
+    ],
+    steps: [
+      'Copy the whole site’s folder and keep the copy unchanged.',
+      'Wait until the water near the build has settled, which takes about a minute. Don’t put the changed water back by hand. Then fetch a new snapshot.',
+      'Move the element’s own files out of the site’s folder. For a bridge named `river_bridge`, these are `data/solved/river_bridge.solved`, `data/solved/river_bridge.formation`, and `data/stores/urban_infrastructure/river_bridge/ground.aeground`. Leave your design, the files of other elements, and everything in `.ae` in place.',
+      'Run `ae solve --stale` with the new snapshot and your registry, then review and accept the results. If the solve fails at another element that was never built, move its files out too.',
+      'Solve until nothing is waiting. Then plan again, and look at the new plan before you apply it.',
+    ],
+    after: 'This gets you to a new plan, but the next apply can still fail in the same way. The changed water stays as it is, even if you roll the build back later.',
+  },
+};
+
 export const findingNotes: Record<string, [title: string, description: string]> = {
   AE1002: ['The file isn’t formatted', 'The design is fine, but its layout isn’t the standard one.'],
   AE1004: ['The number can’t be read', 'A decimal or fraction is too large to store exactly, or divides by zero.'],
