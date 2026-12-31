@@ -1,13 +1,13 @@
 ---
 title: ae batch
-description: Stays open and runs one solve, plan, or check after another, for programs that send many.
+description: Keeps one engine process open to run sequential solve, plan, and check requests from scripts and tools.
 summary: Requests, replies, and how to cancel a solve
 section: reference
 group: Commands
 order: 32
 mono: true
 facts:
-  - { label: Reads, value: The world each request names }
+  - { label: Reads, value: The world named in each request }
   - { label: Writes, value: '.ae-world/jobs/, .ae-world/plans/', mono: true }
   - { label: Contacts a server, value: 'No' }
   - { label: Runs, value: 'solve, plan, check' }
@@ -30,13 +30,13 @@ ae batch
 </File>
 </Files>
 
-This command is for scripts and tools, not for typing. Each `ae` you start takes a moment to get going. `ae batch` starts once, then reads requests from standard input and writes replies to standard output for as long as you keep it open.
+`ae batch` is intended for scripts and automation rather than interactive terminal use. Instead of paying JVM startup overhead on every command, `ae batch` starts once, reads newline-delimited JSON requests from standard input, and writes corresponding JSON replies to standard output until stdin closes.
 
-On one of our small road networks, a plan took about 2 seconds as a command of its own. In an open batch, the second plan of it took less than half a second.
+On a small road network, a standalone `ae plan` invocation took about 2 seconds, whereas a subsequent plan in an open `ae batch` process completed in under 0.5 seconds.
 
 ## Send a request
 
-Write one JSON object on one line, in UTF-8, and end it with a line feed:
+Write one UTF-8 JSON object per line, terminated with a newline (`\n`):
 
 <Files>
 <File name="Request">
@@ -50,21 +50,21 @@ Write one JSON object on one line, in UTF-8, and end it with a line feed:
 
 <Table label="Members of a request" cols="20-80" first="option">
 
-| Member | What goes in it |
+| Member | Description |
 | --- | --- |
-| `id` | A name for the request, which can’t be empty. Use a new one each time, so you can tell the replies apart. |
-| `site` | The full path of the world’s folder. Each request can name a different world. |
-| `args` | What you would type after `ae`, as a list of strings. |
+| `id` | Non-empty request identifier echoed in the reply. Use a unique ID per request to correlate responses. |
+| `site` | Absolute path to the world folder. Each request may target a different world. |
+| `args` | Argument list that would follow `ae` on the command line. |
 
 </Table>
 
-All three are required, and nothing else is allowed. The commands you can run are [`solve`](/docs/latest/reference/commands/solve/), [`plan`](/docs/latest/reference/commands/plan/) without `--time-limit`, and [`check`](/docs/latest/reference/commands/check/).
+All three fields are required, and unknown fields are rejected. Supported subcommands are [`solve`](/docs/latest/reference/commands/solve/), [`plan`](/docs/latest/reference/commands/plan/) (without `--time-limit`), and [`check`](/docs/latest/reference/commands/check/).
 
-Every request reads the design files again, so you can edit a design between two of them.
+Each request reloads design files from disk, so you can modify `.ae` files between requests.
 
 ## Read the reply
 
-Each request gets one line back, with the same `id`:
+Each request produces one JSON line carrying the matching `id`:
 
 <Files>
 <File name="Reply">
@@ -76,22 +76,22 @@ Each request gets one line back, with the same `id`:
 </File>
 </Files>
 
-`status` is the exit status the command would have had, and `stdout` and `stderr` hold everything it printed. As with the command itself, a plan with status 0 can still have findings.
+`status` is the exit code the standalone command would have returned, and `stdout` and `stderr` capture its output. As with `ae plan`, a plan exiting with status `0` can still contain findings.
 
-A request that can’t run gets an `error` instead of a status, and the batch carries on with the next line:
+If a request cannot be executed, the reply contains an `error` field instead of `status`, and the batch process continues reading subsequent lines:
 
 <Table label="Errors in a reply" cols="36-64">
 
-| Reply | What to do |
+| Reply | Cause and fix |
 | --- | --- |
-| `{"error":"invalid request"}` | Check the line. It isn’t valid JSON, a member is missing or extra, or `site` isn’t a full path. There’s no `id` in this reply. |
-| `{"error":"unsupported command","id":"plan-1"}` | Run this one as a command of its own. A plan with `--time-limit` gets this reply too. |
+| `{"error":"invalid request"}` | The input line is not valid JSON, is missing a required field, includes an extra field, or `site` is not an absolute path. This reply omits `id`. |
+| `{"error":"unsupported command","id":"plan-1"}` | The subcommand is not supported in batch mode (including `plan --time-limit`). Run it as a standalone `ae` command instead. |
 
 </Table>
 
 ## Keep it open until the last reply
 
-This Python script plans two worlds:
+This Python script plans two worlds through a single batch process:
 
 <Files>
 <File name="plan_all.py">
@@ -119,14 +119,14 @@ batch.wait()
 </Files>
 
 <Callout tone="careful" title="Closing the input stops the work.">
-  When standard input closes, `ae batch` drops the requests that are still waiting and exits with status 0. That’s why `echo '…' | ae batch` prints nothing. Read every reply you want before you close it.
+  When standard input closes, `ae batch` discards queued requests and exits with status `0`, which is why piping with `echo '…' | ae batch` produces no output. Read all expected replies before closing stdin.
 </Callout>
 
-Commands run one at a time, in the order you send them. To run several at once, start several batches.
+Requests execute sequentially in the order received. To run multiple commands concurrently, spawn multiple `ae batch` processes.
 
 ## Cancel a solve
 
-Send the `id` of the solve that’s running:
+Send a cancel message with the `id` of the currently running solve:
 
 <Files>
 <File name="Request">
@@ -138,11 +138,11 @@ Send the `id` of the solve that’s running:
 </File>
 </Files>
 
-This line has no reply of its own. The solve answers instead, with status 1 and [AE8026](/docs/latest/reference/findings/ae8026/) `cancelled`, and the batch is ready for the next request. If the solve has already finished, nothing happens. A plan, a check, or a request that’s still waiting can’t be cancelled.
+The cancel line produces no reply of its own; instead, the running solve replies with status `1` and [AE8026](/docs/latest/reference/findings/ae8026/) (`cancelled`), and the batch process moves on to the next request. If the solve has already completed, the cancel message is ignored. `plan`, `check`, and queued requests cannot be cancelled.
 
 ## Large assemblies
 
-A batch gets the same 6 GiB Java heap as `ae plan`. Set `AE_PLAN_MAX_HEAP` when you start it to change that:
+`ae batch` uses the same 6 GiB default Java heap as `ae plan`. Override it with `AE_PLAN_MAX_HEAP` at startup:
 
 <Files>
 <File name="Terminal">

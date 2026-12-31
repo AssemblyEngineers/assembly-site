@@ -1,13 +1,13 @@
 ---
 title: Design your own road
-description: Write a road type from nothing, choose its blocks with a kit, and copy one that comes with Roadways.
+description: Write a road type from scratch, choose its blocks with a kit, and copy one that comes with Roadways.
 summary: Choose the strips, lines, and blocks
 section: guides
 group: Roads
 order: 4
 facts:
   - { label: Written for, value: Roadways }
-  - { label: You need, value: The world from Build a road }
+  - { label: Requires, value: The world from Build a road }
   - { label: You write, value: 'Design files, no code' }
 ---
 
@@ -19,13 +19,13 @@ import Unreleased from '../../../../components/Unreleased.astro';
 
 <Unreleased extension="Roadways" at="509051c2" />
 
-A road type is a list of strips from left to right. That’s all `std_street` is, and the engine treats yours the same way. It doesn’t have to be for cars, or look like a street at all.
+A `road_type` defines a cross-section as an ordered list of strips from left to right. Built-in types such as `std_street` use the exact same format, and custom types can represent footpaths, garden walks, or tracks just as well as vehicle streets.
 
-This one is a garden walk, with a wide path, a low hedge, and a dirt track:
+The example below defines a garden walk with a wide paved path, a low moss hedge, and a packed-mud track:
 
 <PlanViewer name="road-own" alt="A pale sandstone path with pink inlays curves past a lake under cherry trees. A low moss hedge runs between it and a brown dirt track." open="types.ae" />
 
-The type says what goes where, and the kit says which blocks to use. The road only names them both.
+The `road_type` defines the cross-section layout and role names, the kit maps each role name to a Minecraft block, and the `road` element references both.
 
 ## Lay out the strips
 
@@ -49,33 +49,33 @@ road_type garden_walk {
 </File>
 </Files>
 
-Left and right are as you walk along the road’s `line`, from its first point to its last. If the hedge should be on the other side, turn the list around.
+Left and right are oriented along the road's `line` from its first point to its last. Reverse the list of strips to place the hedge on the opposite side.
 
-`use` says what a strip is for:
+The `use` field sets how the solver treats each strip:
 
 <Table label="What a strip can be for" cols="22-78">
 
-| Use | What it’s for |
+| Use | Purpose |
 | --- | --- |
-| `drive` | Lanes. The solve keeps them connected and clear overhead. [Where roads meet](/docs/latest/guides/join-roads/#who-builds-what), they go first. |
-| `walk` | Paths and sidewalks |
-| `edge` | Everything in between, such as a curb, a hedge, or a median |
+| `drive` | Vehicle lanes. The solver keeps them continuous and checks overhead clearance; [where roads meet](/docs/latest/guides/join-roads/#who-builds-what), `drive` strips take highest priority. |
+| `walk` | Paths and sidewalks. |
+| `edge` | Borders and dividers such as curbs, hedges, or medians. |
 
 </Table>
 
-A road needs no `drive` strip. Without one, the solve checks the headroom over the `walk` strips instead. It never checks it over an `edge`, so that’s the place for a hedge or a planter.
+A `drive` strip is optional. When a road type has no `drive` strips, the solver checks overhead clearance over `walk` strips instead. Clearance is never checked over `edge` strips, making `edge` appropriate for hedges or planters.
 
-One strip can leave out its `width`, and it gets whatever is left. Our walk is 9 wide, so the track gets 3. `up = 1` raises the hedge one block above the path.
+One strip in the list may omit `width` to absorb the remaining width of the road. Because the `lake_walk` road below has `width = 9`, `track` receives the remaining 3 blocks. Setting `up = 1` raises the hedge one block above the path.
 
 ## Paint a line
 
-A line runs along one strip. `at` says how far across it, where 0 is the left side and 1 is the right. `1/2` is the middle.
+Each entry in `lines` runs along a single strip. `at` specifies the lateral position across that strip, from `0` at the left edge to `1` at the right edge (`1/2` is the center).
 
-`on = 1` and `off = 3` paint one block and skip the next three. For a solid line, use `off = 0`. The pattern is measured along the line, so where the path goes diagonally in a bend, the blocks aren’t exactly four apart.
+`on = 1` and `off = 3` paint one block and skip the next three; use `off = 0` for a solid line. Because the dash pattern is measured along the centerline, diagonal segments on a curve may space painted blocks slightly differently from straight runs.
 
 ## Choose the blocks
 
-`paint` names a role, and a [kit](/docs/latest/reference/language/kits/) gives each role a block:
+Each `paint` field names a role that a [kit](/docs/latest/reference/language/kits/) maps to a Minecraft block:
 
 <Files>
 <File name="data/kits/garden.aekit">
@@ -111,7 +111,7 @@ road lake_walk {
 </File>
 </Files>
 
-Every kit for a road needs `step` and `railing`, even if the road is level. `step` is the slab that softens a climb. If the kit is missing something, the solve tells you what:
+Every road kit must define `step` (the slab used on climbs) and `railing` (used on bridges), even if the road is completely level. If a required role is missing, the solver reports it:
 
 <Files>
 <File name="Summary">
@@ -123,9 +123,9 @@ The kit plain lacks the role gravelly.
 </File>
 </Files>
 
-Pick blocks that don’t occur in the ground around the road. Earthworks looks at the block to tell a road from the terrain, so a path of plain dirt or stone can confuse it.
+Avoid choosing blocks that occur naturally in the surrounding terrain, such as plain dirt or stone, because Earthworks inspects block types to distinguish roads from natural ground.
 
-Without a `kit`, a road uses the plain one. It has these roles:
+When a road omits `kit`, it uses the built-in `plain` kit, which defines these roles:
 
 <Table label="Roles in the plain kit" cols="26-74">
 
@@ -138,15 +138,15 @@ Without a `kit`, a road uses the plain one. It has these roles:
 | `sidewalk` | Smooth stone |
 | `planter` | Green concrete |
 | `line` | White concrete |
-| `step` | A polished andesite slab |
-| `railing` | A stone brick wall |
-| `red`, `amber`, and `face` | Red and yellow concrete, and an observer, for signals |
+| `step` | Polished andesite slab |
+| `railing` | Stone brick wall |
+| `red`, `amber`, and `face` | Red concrete, yellow concrete, and an observer (for signals) |
 
 </Table>
 
 ## Start from one that exists
 
-You can’t change the types that come with Roadways, but you can copy them. Here’s `std_street` under a new name, with a solid line:
+Built-in road types cannot be modified directly, but you can copy and rename them. For example, here is `std_street` copied as `market` with a solid center line:
 
 <Files>
 <File name="types.ae">
@@ -172,6 +172,6 @@ road_type market {
 </File>
 </Files>
 
-Write `type = market` in a road to use it. In Studio, select a road, choose **Type**, and press **Copy type**.
+Set `type = market` on a road to use the custom type. In Studio, select a road, open **Type**, and click **Copy type**.
 
-When you change a type or a kit, every road that uses it has to be solved again. `ae solve --assembly streets --stale` finds them. [Road elements](/docs/latest/guides/roads-reference/) lists everything a type can say.
+Whenever you edit a `road_type` or a kit, re-solve every road that references it with `ae solve --assembly streets --stale`. See [Road elements](/docs/latest/guides/roads-reference/) for all `road_type` settings.

@@ -1,7 +1,7 @@
 ---
 title: Test a Studio module
-description: Run your module in an ordinary JUnit test, play the person using it, and look at pictures of what it draws.
-summary: Check a module without opening Studio
+description: Test a Studio module in headless JUnit tests, simulate user interactions, and render preview images of overlays, profiles, and panes.
+summary: Test a module headlessly without opening Studio
 section: extensions
 group: Studio part
 order: 5
@@ -16,7 +16,7 @@ import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
 import Table from '../../../../components/Table.astro';
 
-The test kit has a stand-in for Studio. You give it design files, start your module, select things, and check what the module does. It runs without a screen, so it works on a build server too.
+The Studio test kit provides a headless stand-in for Studio. You supply design files, start your module, simulate selections and actions, and assert on the resulting state. Because it never opens a window, it runs in CI environments as well.
 
 <Files>
 <File name="PathsStudioTest.java">
@@ -149,13 +149,13 @@ tasks.test {
 </File>
 </Files>
 
-Add this to the build from [Set up a project](/docs/latest/extensions/set-up-a-project/), and `mavenCentral()` to its repositories.
+Add these dependencies and test configuration to the build from [Set up a project](/docs/latest/extensions/set-up-a-project/), and include `mavenCentral()` in its `repositories` block.
 
-This tests the module from the other Studio pages. [Download the whole project](/samples/paths.zip) to run it yourself with `gradle test`.
+This test suite exercises the module from the preceding Studio guides. [Download the complete project](/samples/paths.zip) and run `gradle test` to execute it locally.
 
 ## Keep to the threads
 
-`FakeStudioContext` is as strict about threads as Studio. Wrap calls in `SwingUtilities.invokeAndWait`, or you get:
+`FakeStudioContext` enforces the same EDT threading rules as Studio. Wrap UI calls in `SwingUtilities.invokeAndWait`, or the test throws:
 
 <Files>
 <File name="Output">
@@ -167,33 +167,33 @@ java.lang.IllegalStateException: Studio UI calls require the EDT
 </File>
 </Files>
 
-Background work waits until you call `runBackgroundTasks()`, from the test’s own thread. If a test sees an empty drawing after a selection, this call is probably missing.
+Background tasks submitted through `context.background()` are queued until you call `runBackgroundTasks()` from the test thread. If an overlay or pane remains empty after a selection, verify that `runBackgroundTasks()` was called.
 
 ## Play the person
 
 <Table label="What a test can do" cols="34-66">
 
-| Call | What it stands for |
+| Method | Simulates |
 | --- | --- |
 | `select` | Selecting elements |
-| `setDesignBuffer` | Typing in a design file |
-| `setFindings` | New findings from the engine |
-| `runAction`, `actionUnavailableReason` | Pressing a button, or asking why it’s off |
-| `pickOverlayItem` | Clicking something you drew |
-| `pickProfileMarker`, `pickProfileDistance` | Clicking the profile |
-| `finishTool` | Finishing a drawing with your tool |
-| `openQuestion`, `confirmQuestion`, `cancelQuestion` | Reading your question, and answering it |
-| `startedSurveys` | The surveys you started, to draw the box, propose files, and decide |
-| `proposedChanges` | The edits you suggested |
-| `useTheme` | Switching to `dark`, `light`, or `hc` |
+| `setDesignBuffer` | Editing a design file in the editor |
+| `setFindings` | Receiving updated findings from the engine |
+| `runAction`, `actionUnavailableReason` | Triggering an action or checking why it is disabled |
+| `pickOverlayItem` | Clicking a `Pickable` overlay item |
+| `pickProfileMarker`, `pickProfileDistance` | Clicking a marker or distance on the profile chart |
+| `finishTool` | Completing a drawing tool gesture |
+| `openQuestion`, `confirmQuestion`, `cancelQuestion` | Inspecting, confirming, or cancelling a question dialog |
+| `startedSurveys` | Inspecting surveys started by the module, providing boxes, proposing files, and resolving reviews |
+| `proposedChanges` | Inspecting proposed design edits |
+| `useTheme` | Switching between `dark`, `light`, and `hc` themes |
 
 </Table>
 
-`confirmQuestion` fails the test if the question has a refusal or a field shows an error, just as the button would be off. To type an answer, set the text of the field in the question’s content.
+`confirmQuestion` fails the test if the question has a refusal message or a control has a validation error, matching the disabled confirm button in Studio. To enter text into a dialog, locate the field in `question.content()` and update its text.
 
 ## Check that it cleans up
 
-`StudioModuleChecks.assertClosesCleanly` starts your module, closes it twice, and fails if anything is left:
+`StudioModuleChecks.assertClosesCleanly` starts your module, closes it twice, and fails if any registrations remain unclosed:
 
 <Files>
 <File name="Output">
@@ -207,7 +207,7 @@ Module close leaked: overlay crossings, selection listener
 
 ## Look at what you drew
 
-These write a picture for each theme, so you can check colors at a glance:
+These helpers render PNG images for each theme so you can inspect colors and layout:
 
 ```java
 DrawingScreenshots.paintTop(studio, "crossings", -60, Path.of("shots"));
@@ -215,9 +215,9 @@ DrawingScreenshots.paintProfile(studio, Path.of("shots"));
 PaneScreenshots.paint(new PathsStudio(), "paths", Path.of("shots"));
 ```
 
-There’s also `paintSide`, and `paintPicture` for an element’s picture. The first two use the context you prepared. `PaneScreenshots` starts your module with nothing selected and an empty design, so it shows the pane’s first state.
+`DrawingScreenshots` also provides `paintSide` and `paintPicture` (for element thumbnails). `paintTop` and `paintProfile` render from your prepared `FakeStudioContext`, whereas `PaneScreenshots` instantiates your module with an empty design and no selection to capture the pane’s initial state.
 
-`TokenLint.assertUsesTokens` reads your source and finds colors and sizes that you typed in by hand, and names that Studio doesn’t have:
+`TokenLint.assertUsesTokens` scans your source files for hard-coded colors or sizes and for unknown Studio token names:
 
 <Files>
 <File name="Output">
@@ -232,10 +232,10 @@ Panel.java:1: unknown color token: red
 
 ## What it can’t tell you
 
-- A solve only starts and gets cancelled. It never finishes or proposes a file, so you can’t test a solve’s preview. A survey’s preview works.
-- `siteFiles().list(".")` also lists the files in folders below, and Studio lists only one level. A folder that isn’t there is empty in the test kit, and fails in Studio.
-- It takes any icon name, and doesn’t know Studio’s own shortcuts. Studio refuses a wrong icon or a shortcut that’s taken.
-- An Inspector section’s content isn’t made. To test it, create your own class and look at its component.
-- The pictures aren’t Studio’s own drawing. Fonts and spacing differ.
+- Solver jobs only start and cancel; they never complete or propose files, so solver previews cannot be tested (survey previews are supported).
+- `siteFiles().list(".")` lists files recursively in the test kit, whereas Studio lists only one directory level. Listing a missing folder returns an empty list in the test kit but throws an error in Studio.
+- The test kit accepts any icon name and does not check for shortcut collisions against Studio’s built-in shortcuts; Studio rejects invalid icon names and conflicting shortcuts at load time.
+- Inspector section components are not instantiated automatically; construct your section class directly to test its Swing component.
+- Rendered screenshots are generated by the test kit rather than Studio’s own renderer, so fonts and spacing differ slightly.
 
-So open your module in Studio too before you share it.
+Always verify your module inside Studio before distributing it.

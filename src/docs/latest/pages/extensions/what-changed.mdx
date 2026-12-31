@@ -1,7 +1,7 @@
 ---
 title: What changed in the APIs
-description: What each release of the authoring, extension, and Studio APIs added, what to look out for, and which version to declare.
-summary: Each API release, what it added, and what it needs
+description: Release notes for the authoring, extension, and Studio APIs, including compatibility notes and which version to declare.
+summary: Release history and compatibility notes for all three extension APIs
 section: extensions
 group: Share it
 order: 2
@@ -46,244 +46,244 @@ There are three APIs for extensions. The extension API is for the engine part, t
 </File>
 </Files>
 
-Declare the version of the newest call you use. A lower one lets more people use your extension, and every newer engine on this page still loads it. Studio with API 2.3.0 loads modules for 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1, and 2.3.0.
+Declare the version corresponding to the newest API call your extension uses. Declaring a lower version broadens compatibility, and all newer engine releases on this page continue to load it. Studio with API 2.3.0 loads modules targeting 1.6.0, 1.7.0, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1, and 2.3.0.
 
-An engine or a Studio that’s too old for your extension fails in a different place for each API:
+When an engine or Studio installation is older than the API version your extension requires, failure behavior depends on the API:
 
 <Table label="What an older engine or Studio reports" cols="34-66">
 
-| What you declared | What happens on an older version |
+| Declared version | Behavior on an older installation |
 | --- | --- |
-| An extension API it doesn’t have | `ae component add` refuses the jar with [AE8006](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`. |
-| An authoring API it doesn’t have | The extension is added, but then no extension in the world can solve, not only yours. `ae solve --stale` stops with [AE8029](/docs/latest/reference/findings/ae8029/) and `no_solver`. If you name the solver, it’s [AE8026](/docs/latest/reference/findings/ae8026/) and `unknown_solver`. |
-| A Studio API it doesn’t have | The engine adds the extension and uses its other parts. Studio leaves the module out and says “This version of paths doesn’t work with Studio.” The notice’s details list the version your module wants and the ones Studio has. |
-| A lower authoring API than you use | The solver starts, then stops at the missing call with `AE8026` and `solver_failed`. The job’s result names the call in a `NoSuchMethodError`. |
+| Newer extension API | `ae component add` rejects the jar with [AE8006](/docs/latest/reference/findings/ae8006/) (`unsupported_api`). |
+| Newer authoring API | The extension installs, but no extension in the world can solve. `ae solve --stale` fails with [AE8029](/docs/latest/reference/findings/ae8029/) (`no_solver`), and naming the solver fails with [AE8026](/docs/latest/reference/findings/ae8026/) (`unknown_solver`). |
+| Newer Studio API | The engine installs the extension and runs its other parts. Studio skips the module and displays `"This version of paths doesn’t work with Studio."`, with details listing the required and supported versions. |
+| Lower authoring API than actually called | The solver starts, then fails on the missing method with `AE8026` (`solver_failed`) and a `NoSuchMethodError` in the job result. |
 
 </Table>
 
-The last one is easy to miss, because everything works on your own newer engine. Check your calls against this page before you share the jar.
+The last case is easy to miss during local development on a newer engine. Verify every API call against this page before publishing a jar.
 
-<Callout tone="careful" title="ae --version doesn’t show the API versions.">
-  `ae` 0.5.2 has extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 has Studio API 2.3.0. The public releases of `ae` 0.5.0 and 0.5.1 have extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 come with `ae` 0.5.0, and have Studio API 2.2.1. Earlier builds from source also call themselves 0.5.0, so if your extension doesn’t load for somebody, ask them to install the release.
+<Callout tone="careful" title="ae --version does not print API versions">
+  `ae` 0.5.2 includes extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 includes Studio API 2.3.0. Public releases of `ae` 0.5.0 and 0.5.1 include extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 bundle `ae` 0.5.0 and include Studio API 2.2.1. Earlier source builds also report `0.5.0`, so if an extension fails to load for a user, have them install an official release.
 </Callout>
 
 ## Extension API 0.5.30
 
-Comes with the next release of `ae`.
+Included in the next release of `ae`.
 
-- `Kit.hasSurface` says whether a role has [heights below a whole block](/docs/latest/extensions/kits-and-libraries/#ask-for-a-height).
+- `Kit.hasSurface` reports whether a role defines [sub-block heights](/docs/latest/extensions/kits-and-libraries/#ask-for-a-height).
 
 ## Extension API 0.5.29
 
-Comes with the next release of `ae`.
+Included in the next release of `ae`.
 
-- `Kit.surfaces`, `Kit.surface`, and `Kit.wholeSurface` give you a `Surface`, which finds [the blocks closest to a height](/docs/latest/extensions/kits-and-libraries/#ask-for-a-height).
-- Kits can be version 2, which adds [`surfaces`](/docs/latest/reference/language/kits/#surfaces).
+- `Kit.surfaces`, `Kit.surface`, and `Kit.wholeSurface` return a `Surface` for finding [the block stack closest to a target height](/docs/latest/extensions/kits-and-libraries/#ask-for-a-height).
+- Kits support version 2, which adds [`surfaces`](/docs/latest/reference/language/kits/#surfaces).
 
-Extensions that are already built keep working, and so do version 1 kits. Nothing solved with them needs a new solve.
+Existing extensions and version 1 kits remain compatible without requiring re-solves.
 
 ## Studio API 2.3.0
 
-December 29, 2026. Comes with Studio 0.5.2.
+December 29, 2026. Included in Studio 0.5.2.
 
-- `ToolRegistration.requestActivation` can [start a drawing tool with elements already picked](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool).
+- `ToolRegistration.requestActivation` can [start a drawing tool with preselected elements](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool).
 
-Extensions that are already built keep working.
+Existing extensions remain compatible.
 
 ## Extension API 0.5.28
 
-December 29, 2026. Comes with `ae` 0.5.2.
+December 29, 2026. Included in `ae` 0.5.2.
 
-- `Registry.finishedRule` checks [up to 64 blocks above your element](/docs/latest/extensions/rules-and-reports/#look-further-up). Its finding is [AE4361](/docs/latest/reference/findings/ae4361/).
-- `ElementKind.noCells` is for [elements that check something and build nothing](/docs/latest/extensions/members-and-settings/#elements-that-build-nothing).
-- `Registry.elementKind` takes a `PeerPlace`, and `elementKindWithReferencePlace` a `ReferencePlace`. They say [how far an element reaches](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby), so that solvers can ask about nearby elements only.
-- `Read.OfDigest` can [wait for another element’s solve](/docs/latest/extensions/rules-and-reports/#read-another-element).
+- `Registry.finishedRule` checks [up to 64 blocks above your element](/docs/latest/extensions/rules-and-reports/#look-further-up) and reports violations as [AE4361](/docs/latest/reference/findings/ae4361/).
+- `ElementKind.noCells` declares [validation-only elements that produce no blocks](/docs/latest/extensions/members-and-settings/#elements-that-build-nothing).
+- `Registry.elementKind` accepts a `PeerPlace`, and `elementKindWithReferencePlace` accepts a `ReferencePlace`, specifying [an element's spatial reach](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby) so solvers can query nearby peers only.
+- `Read.OfDigest` can [wait for another element's solve](/docs/latest/extensions/rules-and-reports/#read-another-element).
 
-Extensions that are already built keep working. The block pack that comes with `ae` 0.5.2 declares this version too, and is otherwise the same as before. A world can keep its old one.
+Existing extensions remain compatible. The block pack bundled with `ae` 0.5.2 declares 0.5.28 but is otherwise unchanged; existing worlds can keep their current locked block pack.
 
 ## Authoring API 0.2.19
 
-December 29, 2026. Works with extension API 0.5.28, and comes with `ae` 0.5.2.
+December 29, 2026. Requires extension API 0.5.28; included in `ae` 0.5.2.
 
-- `SequencePreviewTool` lets a drawing tool [show its result before the last click](/docs/latest/extensions/drawing-tools/#show-the-result-before-the-last-click), and tells it which heights the builder set.
+- `SequencePreviewTool` lets a drawing tool [preview its output before the final click](/docs/latest/extensions/drawing-tools/#show-the-result-before-the-last-click) and reports builder-specified heights.
 
-`ae` 0.5.2 is the first release with any of the versions from 0.2.13 on. If your solver uses one of the new questions, `ae` 0.5.1 and older call its results `AE3005 invalid`. Tell people to update Studio and `ae` before they install your extension.
+`ae` 0.5.2 is the first release containing authoring APIs 0.2.13 through 0.2.19. If a solver uses these methods, `ae` 0.5.1 and earlier reject its saved results with `AE3005 invalid`. Instruct users to update Studio and `ae` before installing the extension.
 
 ## Authoring API 0.2.18
 
-December 29, 2026. Works with extension API 0.5.28.
+December 29, 2026. Requires extension API 0.5.28.
 
-- `Tool.begin` and `Tool.scratch` can take a `ToolView`, which shows a drawing tool [the other elements and the settings](/docs/latest/extensions/drawing-tools/#look-at-the-neighbors).
+- `Tool.begin` and `Tool.scratch` accept a `ToolView` exposing [other elements and assembly settings](/docs/latest/extensions/drawing-tools/#look-at-the-neighbors) to drawing tools.
 
 ## Authoring API 0.2.17
 
-December 29, 2026. Works with extension API 0.5.28.
+December 29, 2026. Requires extension API 0.5.28.
 
-- `Problem.kitReference` gives the name of your element’s kit as you’d write it in a design file. Use it to give a new element the same kit.
+- `Problem.kitReference` returns the element's kit reference in design-file syntax so a solver can assign the same kit to a newly created element.
 
 ## Authoring API 0.2.16
 
-December 29, 2026. Works with extension API 0.5.28.
+December 29, 2026. Requires extension API 0.5.28.
 
-- `Problem.protectionsForNewElement` lists [every protection in the assembly](/docs/latest/extensions/solver-toolbox/#protections), for when you add an element.
+- `Problem.protectionsForNewElement` lists [all protections in the assembly](/docs/latest/extensions/solver-toolbox/#protections) when proposing a new element.
 
 ## Authoring API 0.2.15
 
-December 29, 2026. Works with extension API 0.5.28.
+December 29, 2026. Requires extension API 0.5.28.
 
-- `Problem.peersAtEnds` finds [elements that start or end where yours does](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby).
+- `Problem.peersAtEnds` finds [elements that start or end at your element's endpoints](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby).
 
 ## Authoring API 0.2.14
 
-December 29, 2026. Works with extension API 0.5.28.
+December 29, 2026. Requires extension API 0.5.28.
 
-- `Problem.originalBlocks` tells you [what stood in a place before any plan changed it](/docs/latest/extensions/write-a-solver/#find-out-what-was-there-before), also when a plan only cleared it.
+- `Problem.originalBlocks` returns [what stood at a location before any plan modified it](/docs/latest/extensions/write-a-solver/#find-out-what-was-there-before), including where a plan only cleared blocks.
 
 ## Authoring API 0.2.13
 
-December 29, 2026. Works with extension API 0.5.27.
+December 29, 2026. Requires extension API 0.5.27.
 
-- `Problem.peersNear`, `peerNames`, and `peer` ask about [some of the other elements](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby) instead of all of them.
-- `Problem.incoming` and `outgoing` read [what linked elements wrote](/docs/latest/extensions/write-a-solver/#read-what-they-wrote).
-- `Problem.firstUnused`, `requireUnlinked`, and `proposed` help a solver [add an element safely](/docs/latest/extensions/solver-toolbox/#add-an-element-with-a-free-name). `requireUnused`, `requireUnusedOrExact`, `requireOutgoing`, and `predictLinks` set further conditions, and `reportPrevious` adds a note about an earlier proposal to the review.
+- `Problem.peersNear`, `peerNames`, and `peer` query [a subset of peer elements](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby) instead of loading all of them.
+- `Problem.incoming` and `outgoing` read [blocks written by linked elements](/docs/latest/extensions/write-a-solver/#read-what-they-wrote).
+- `Problem.firstUnused`, `requireUnlinked`, and `proposed` help a solver [add an element with a free name](/docs/latest/extensions/solver-toolbox/#add-an-element-with-a-free-name). `requireUnused`, `requireUnusedOrExact`, `requireOutgoing`, and `predictLinks` add further preconditions, and `reportPrevious` attaches a note about an earlier proposal to the review.
 
-A test class that implements `Problem` still compiles. The new calls throw until you write them.
+Test classes implementing `Problem` continue to compile, with default implementations throwing until overridden.
 
 ## Extension API 0.5.27
 
 December 27, 2026.
 
-- `RoleDeclaration` takes a fourth argument that lets [water run through the air you set](/docs/latest/extensions/shapes/#let-water-run-through).
+- `RoleDeclaration` accepts a fourth boolean parameter that [allows flowing water in air cells](/docs/latest/extensions/shapes/#let-water-run-through).
 
-The public releases of `ae` have it from 0.5.0 on. In Studio, you need 0.5.1 or newer: Studio 0.5.0 can’t apply anything in a site where such an element is built. An older engine refuses an extension that declares 0.5.27, and a plan that was made with it.
+Public `ae` releases include this from 0.5.0 onward. In Studio, version 0.5.1 or later is required; Studio 0.5.0 cannot apply plans in a site containing an element with a water-permitting role. Older engines reject both extensions declaring 0.5.27 and plans produced with them.
 
-Extensions that are already built keep working.
+Existing extensions remain compatible.
 
 ## Authoring API 0.2.12
 
-December 27, 2026. Works with extension API 0.5.26.
+December 27, 2026. Requires extension API 0.5.26.
 
-- `Problem.firstBlocks` tells a solver [what stood in a place before the design built there](/docs/latest/extensions/write-a-solver/#find-out-what-was-there-before).
+- `Problem.firstBlocks` returns [what stood at a location before the design built there](/docs/latest/extensions/write-a-solver/#find-out-what-was-there-before).
 
-Extensions that are already built keep working. A test class that implements `Problem` still compiles, but its `firstBlocks` throws until you write one.
+Existing extensions remain compatible. Test classes implementing `Problem` continue to compile, with `firstBlocks` throwing until implemented.
 
 ## Extension API 0.5.26
 
 December 27, 2026.
 
-- `Registry.takeOut` says [how your elements are taken out](/docs/latest/extensions/members-and-settings/#take-an-element-out), so that nobody deletes one that’s still standing. A plan then reports [AE5009](/docs/latest/reference/findings/ae5009/), and can’t be applied.
+- `Registry.takeOut` registers [controlled element removal](/docs/latest/extensions/members-and-settings/#take-an-element-out) so deleting a built element reports [AE5009](/docs/latest/reference/findings/ae5009/) and blocks `ae apply`.
 
-The block pack for Minecraft 1.20.1 changed with this engine. It no longer compares whether grass, mycelium, and podzol are snowy, which used to stop some plans on snowy ground with `AE6007`. A world gets this when it locks the new pack:
+The Minecraft 1.20.1 block pack shipped with this engine no longer compares the `snowy` property on grass, mycelium, and podzol, which previously caused `AE6007` failures on snowy terrain. To adopt the updated pack in an existing world:
 
-- Delete the `vanilla_1_20_1` line from `world.lock`, add the new pack with `ae component add`, and plan again.
-- If a block pack of your own describes one of those three blocks, take that part out first. Otherwise the two can’t be locked together, and you get [AE8011](/docs/latest/reference/findings/ae8011/).
-- Plans that you applied with the old pack still compare it when you check them or roll them back.
+- Remove the `vanilla_1_20_1` entry from `world.lock`, install the new pack with `ae component add`, and run `ae plan`.
+- If a custom block pack defines any of those three blocks, remove those entries first; otherwise locking both packs fails with [AE8011](/docs/latest/reference/findings/ae8011/).
+- Plans already applied under the old pack continue comparing `snowy` during `ae check` and `ae rollback`.
 
 ## Authoring API 0.2.11
 
-December 26, 2026. Works with extension API 0.5.25.
+December 26, 2026. Requires extension API 0.5.25.
 
-- `SurveyProblem.kitTakes` tells a survey [whether a kit may hold a block](/docs/latest/extensions/surveys/#check-a-block-before-it-goes-in-a-kit).
+- `SurveyProblem.kitTakes` checks [whether a kit accepts a given block](/docs/latest/extensions/surveys/#check-a-block-before-it-goes-in-a-kit).
 
-Surveys only start from Studio, which comes with its own engine. If you declare 0.2.11, tell people to [update Studio](/docs/latest/guides/install-studio/#update-or-remove-studio) first.
+Surveys run only from Studio, which bundles its own engine. If you declare 0.2.11, instruct users to [update Studio](/docs/latest/guides/install-studio/#update-or-remove-studio) first.
 
-A test class that implements `SurveyProblem` needs the new method before it compiles again. Extensions that are already built keep working, and so do saved results from 0.2.10.
+Test classes implementing `SurveyProblem` must implement `kitTakes` to compile. Existing extensions and saved results from 0.2.10 remain compatible.
 
 ## Authoring API 0.2.10
 
-December 26, 2026. Works with extension API 0.5.25.
+December 26, 2026. Requires extension API 0.5.25.
 
-- `Problem.namedBy` tells a solver [which elements name its own](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours).
-- `DesignEdit.GuardBox` can [let more elements through a protection](/docs/latest/extensions/solver-toolbox/#protections) than the solved one.
+- `Problem.namedBy` returns [elements that reference the solved element](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours).
+- `DesignEdit.GuardBox` can [exempt additional elements from a protection](/docs/latest/extensions/solver-toolbox/#protections) beyond the solved element.
 
-A record pattern on `GuardBox` needs a fourth part before it compiles again. Extensions that are already built keep working.
+Record patterns matching `GuardBox` require a fourth component to compile. Existing extensions remain compatible.
 
-Saved results are smaller when a solver reads a lot of ground. This engine still reads the older ones, but an older engine calls the new ones [AE3005](/docs/latest/reference/findings/ae3005/) `invalid`, and solving there doesn’t replace them. To go back, delete the files in `data/solved/` that it names, then solve again.
+Saved solver outputs are more compact when a solver reads large terrain regions. This engine reads older outputs, but older engines reject the new format with [AE3005](/docs/latest/reference/findings/ae3005/) (`invalid`) and cannot overwrite them. To downgrade, delete the reported files in `data/solved/` and solve again.
 
 ## Authoring API 0.2.9
 
-December 26, 2026. Works with extension API 0.5.25.
+December 26, 2026. Requires extension API 0.5.25.
 
-- `Problem.ownBlocks` tells a solver [which blocks its own element built](/docs/latest/extensions/write-a-solver/#tell-whose-block-it-is).
-- `Problem.peers` lists [the other elements of a kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind), without a member that names them.
+- `Problem.ownBlocks` returns [which blocks the solved element previously built](/docs/latest/extensions/write-a-solver/#tell-whose-block-it-is).
+- `Problem.peers` lists [other elements of a given kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind) without requiring a reference member.
 
-An older engine can’t read results that were solved with this one, so going back means solving again.
+Older engines cannot read results solved with 0.2.9, so downgrading requires re-solving.
 
 ## Authoring API 0.2.8
 
-December 26, 2026. Works with extension API 0.5.25.
+December 26, 2026. Requires extension API 0.5.25.
 
-- `Problem.builders` tells a solver [which other element built a block](/docs/latest/extensions/write-a-solver/#tell-whose-block-it-is).
+- `Problem.builders` identifies [which other element built a given block](/docs/latest/extensions/write-a-solver/#tell-whose-block-it-is).
 
-Findings about blocks that would float or fall no longer keep a solve from starting. A plan still stops at them. [ae solve](/docs/latest/reference/commands/solve/) lists the codes.
+Floating-block and falling-block findings no longer prevent a solve from starting, though `ae plan` still fails on them. See [ae solve](/docs/latest/reference/commands/solve/) for the specific codes.
 
 ## Authoring API 0.2.7
 
-December 25, 2026. Works with extension API 0.5.25.
+December 25, 2026. Requires extension API 0.5.25.
 
-- [`Session.pickElements`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) gives a drawing tool the elements that somebody picked, with their values and data files. Before, it only got their names, through `pick`. The engine still calls `pick` when it can’t hand over an element, such as a `cells` element, so handle both.
-- [`ToolInputRefused`](/docs/latest/extensions/drawing-tools/#say-no) takes a text, so a tool can say why it refuses an input. The text is 1 to 200 characters on one line.
+- [`Session.pickElements`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) passes picked elements along with their member values and data files to a drawing tool (previously only names were passed via `pick`). The engine still calls `pick` for elements it cannot pass as structured objects, such as `cells`, so handle both.
+- [`ToolInputRefused`](/docs/latest/extensions/drawing-tools/#say-no) accepts a single-line message (1 to 200 characters) explaining why an input was rejected.
 
-If a picked element’s files change while the tool is open, the tool isn’t told.
+Drawing tools are not notified if a picked element's files change while the tool is active.
 
 ## Studio API 2.2.1
 
-December 26, 2026. Loads modules for 1.6.0 and later.
+December 26, 2026. Loads modules targeting 1.6.0 and later.
 
-- Listing a file with `SiteFiles.list` is safe now. Before, it could close a file that something else had open, so a save elsewhere in Studio could fail. If your module [lists a path to see whether it’s a folder](/docs/latest/extensions/studio-module/#dont-block-the-window), declare 2.2.1.
-- In the test kit, listing a file fails with `NotDirectoryException`, as it does in Studio. Before, you got an empty list, so a test that counted on that fails now.
-- `list(".")` gives the assembly’s top folder in the test kit too.
-- There are two new [icons](/docs/latest/extensions/studio-panels/#icons), `canal-lock` and `weir`.
+- Calling `SiteFiles.list` on a regular file is now safe; previously it could close an open file handle elsewhere in Studio and cause saves to fail. If your module [calls `list` to test whether a path is a directory](/docs/latest/extensions/studio-module/#dont-block-the-window), declare 2.2.1.
+- In the test kit, calling `list` on a file now throws `NotDirectoryException` to match Studio (previously it returned an empty list, so tests expecting an empty list must be updated).
+- `list(".")` now returns the assembly's root directory in the test kit as well as in Studio.
+- Added two [icons](/docs/latest/extensions/studio-panels/#icons): `canal-lock` and `weir`.
 
-There are no new calls. Modules that are already built keep working.
+No new API methods were added. Existing modules remain compatible.
 
 ## Studio API 2.2.0
 
-December 26, 2026. Loads modules for 1.6.0 and later.
+December 26, 2026. Loads modules targeting 1.6.0 and later.
 
-- `StudioContext.ask` [asks the person a question](/docs/latest/extensions/studio-panels/#ask-a-question) in Studio’s own dialog.
-- `Controls.text` makes a field for one line of text.
-- The [test kit](/docs/latest/extensions/test-a-studio-module/#play-the-person) has `openQuestion`, `confirmQuestion`, and `cancelQuestion`.
+- `StudioContext.ask` [prompts the user with a modal dialog](/docs/latest/extensions/studio-panels/#ask-a-question).
+- `Controls.text` creates a single-line text input field.
+- The [test kit](/docs/latest/extensions/test-a-studio-module/#play-the-person) adds `openQuestion`, `confirmQuestion`, and `cancelQuestion`.
 
-Studio now shows where a survey stopped, with no change to your module. Modules that are already built keep working.
+Studio now displays where a survey stopped without requiring changes to your module. Existing modules remain compatible.
 
 ## Studio API 2.1.0
 
-December 25, 2026. Loads modules for 1.6.0 and later.
+December 25, 2026. Loads modules targeting 1.6.0 and later.
 
-- `Selection.dataFile` gives the data file that a member of the selected element names, [such as its kit](/docs/latest/extensions/studio-panels/#open-a-kit).
-- `runHostAction` can open a kit that you name, or add a section to it. `hostActionUnavailableReason` tells you why it can’t.
-- The test kit has `setDataFile`, `kitActionRuns`, and `kitActionReason` to test both.
+- `Selection.dataFile` returns the data file referenced by a member of the selected element, [such as its kit](/docs/latest/extensions/studio-panels/#open-a-kit).
+- `runHostAction` can open a named kit or add a section to it, and `hostActionUnavailableReason` explains when the action is unavailable.
+- The test kit adds `setDataFile`, `kitActionRuns`, and `kitActionReason`.
 
-`runHostAction("kit.open")` without a kit now asks which one to open.
+Calling `runHostAction("kit.open")` without a kit argument now prompts the user to choose a kit.
 
 ## Studio API 2.0.0
 
-December 25, 2026. Loads modules for 1.6.0 and later, except those that add a kit format.
+December 25, 2026. Loads modules targeting 1.6.0 and later, except modules that register a custom kit format.
 
-- `Jobs.startSurvey` [starts a survey](/docs/latest/extensions/studio-jobs/#start-a-survey), and `Jobs.solveOutOfDate` solves everything that’s out of date.
-- [Overlays](/docs/latest/extensions/studio-viewport/#the-shapes) can have labels, outlines, dashed lines, and parts that people can click.
-- [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) can have bands and markers, and hear about clicks.
-- `Camera.seeThrough` shows an element through the ground around it.
-- `runHostAction` runs Studio’s own kit commands.
-- The [test kit](/docs/latest/extensions/test-a-studio-module/) reads back what a module drew, plays surveys, and makes pictures.
+- `Jobs.startSurvey` [starts a survey](/docs/latest/extensions/studio-jobs/#start-a-survey), and `Jobs.solveOutOfDate` solves all stale elements.
+- [Overlays](/docs/latest/extensions/studio-viewport/#the-shapes) support labels, outlines, dashed lines, and clickable primitives.
+- [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) support bands, markers, and click events.
+- `Camera.seeThrough` reveals an element through surrounding terrain.
+- `runHostAction` invokes Studio's built-in kit commands.
+- The [test kit](/docs/latest/extensions/test-a-studio-module/) can inspect drawn primitives, replay surveys, and render images.
 
-These affect modules for earlier versions too:
+Changes that also affect modules targeting earlier API versions:
 
-- `StudioContext.kitFormat` is gone. Ship your kits as `.aekit` files, which Studio opens by itself.
-- `Jobs.start` shows what will run and waits for the person to start it.
-- Lines and shapes also show in the Top and Side views.
-- Studio has about 45 new shortcuts. A module that uses one of them doesn’t load.
+- `StudioContext.kitFormat` was removed; distribute kits as standard `.aekit` files, which Studio opens natively.
+- `Jobs.start` displays what will run and waits for user confirmation.
+- Lines and shapes now render in Top and Side views as well.
+- Studio added roughly 45 keyboard shortcuts; modules registering a conflicting shortcut fail to load.
 
-Three changes can stop your code from compiling. A `switch` over `Viewport.Primitive` needs cases for `Outline`, `Label`, and `Pickable`. A record pattern on `Viewport.Line` needs a fifth part. A `ProfileSource` with its own `element`, `bands`, `markers`, `selectedAt`, or `picked` has to match the new methods.
+Source-breaking changes: a `switch` over `Viewport.Primitive` must handle `Outline`, `Label`, and `Pickable`; record patterns on `Viewport.Line` require a fifth component; and `ProfileSource` implementations declaring their own `element`, `bands`, `markers`, `selectedAt`, or `picked` methods must match the new signatures.
 
 ## Authoring API 0.2.6
 
-December 24, 2026. Works with extension API 0.5.25.
+December 24, 2026. Requires extension API 0.5.25.
 
-- One solve can fill [several solved members](/docs/latest/extensions/solver-toolbox/#several-solved-members) of its element. Put the extra ones in `Solution.others`, each as a `SolvedMember`. The builder accepts or refuses them together, and a member you leave out keeps its file.
+- A single solve can populate [multiple solved members](/docs/latest/extensions/solver-toolbox/#several-solved-members) by returning additional `SolvedMember` entries in `Solution.others`. The builder accepts or rejects them together, and omitted members keep their existing files.
 
-`ae solve --stale` now finds the solver by the element’s kind, so give each kind one solver. Two for the same kind are refused with [AE8029](/docs/latest/reference/findings/ae8029/) and the cause `ambiguous_solver`.
+`ae solve --stale` resolves solvers by element kind, so register at most one solver per kind. Registering two solvers for the same kind fails with [AE8029](/docs/latest/reference/findings/ae8029/) (`ambiguous_solver`).
 
 ## Authoring API 0.2.5 and extension API 0.5.25
 
@@ -291,14 +291,14 @@ December 23, 2026.
 
 New in the authoring API:
 
-- A solver can [propose changes to the design](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) along with its result. A `DesignEdit` changes its element’s values, adds an element, or adds, moves, or removes a protection.
-- [`Problem.digestWith`](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) gives the digest that the element will have once those changes are accepted. If you save the digest in your result and also change the element, save this one.
-- `AuthoringRegistry.survey` registers [a survey](/docs/latest/extensions/surveys/). It starts from boxes on the ground instead of an element, and proposes new data files and elements.
-- [`RangeLine`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) tells an editor where each station of a range is on the ground. A tool returns it in its `State`.
+- Solvers can [propose design edits](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) alongside a solution. `DesignEdit` can update element members, add elements, or add, move, and remove protections.
+- [`Problem.digestWith`](/docs/latest/extensions/solver-toolbox/#changes-to-the-design) computes the digest the element will have after proposed edits are accepted; save this digest when your solver modifies the element.
+- `AuthoringRegistry.survey` registers [a survey](/docs/latest/extensions/surveys/), which starts from bounding boxes on the server rather than an existing element and proposes new data files and elements.
+- [`RangeLine`](/docs/latest/extensions/drawing-tools/#pick-an-element-and-a-stretch-of-it) maps range stations to ground positions and is returned from a tool's `State`.
 
 New in the extension API:
 
-- [`Brace`](/docs/latest/extensions/paths-and-sections/#braces) can fill the steps in a slanted line. Without that, two of its blocks may only touch at an edge or a corner, and the plan counts them as floating.
+- [`Brace`](/docs/latest/extensions/paths-and-sections/#braces) supports optional joint blocks to fill diagonal steps so slanted struts do not fail floating-block checks.
 
 ## Authoring API 0.2.4 and extension API 0.5.24
 
@@ -306,15 +306,15 @@ December 22, 2026.
 
 New in the authoring API:
 
-- [`Problem.lower`](/docs/latest/extensions/solver-toolbox/#check-your-result) gives a solver the blocks that a plan would make from its forms, so it can check a result before proposing it.
+- [`Problem.lower`](/docs/latest/extensions/solver-toolbox/#check-your-result) lowers forms into planned blocks inside a solver so you can validate output before proposing it.
 
 New in the extension API:
 
-- [Kits](/docs/latest/extensions/kits-and-libraries/#read-a-kit). Declare a member with `Member.kitFile`, and read it with `Element.kit`.
-- [Defaults](/docs/latest/extensions/members-and-settings/#defaults) for members that name an element or a data file. Set `defaultElement` or `defaultDataFile`, and read them with `elementOrDefault`, `dataFileOrDefault`, or `kitOrDefault`.
-- [Names that only count inside one element](/docs/latest/extensions/members-and-settings/#names-inside-an-element), with `Member.definesName`, `Member.refersToName`, and `Member.openName`.
-- `Element.dataFileDigest` changes when a data file does. Save it in your result, and your lowerer can tell when the file is no longer the one you solved with.
-- `Form.Span` marks a stretch that can’t stand by itself, and `Form.Carrier` [names the element that carries it](/docs/latest/extensions/rules-and-reports/#say-who-carries-it). If nothing does, the plan stops with [AE4173](/docs/latest/reference/findings/ae4173/).
-- A report contributor can see which blocks a plan replaces, and `BlockState.property` reads one property of a block.
+- [Kits](/docs/latest/extensions/kits-and-libraries/#read-a-kit): declare kit members with `Member.kitFile` and read them with `Element.kit`.
+- [Defaults](/docs/latest/extensions/members-and-settings/#defaults) for element and data-file members via `defaultElement`, `defaultDataFile`, `elementOrDefault`, `dataFileOrDefault`, and `kitOrDefault`.
+- [Element-scoped names](/docs/latest/extensions/members-and-settings/#names-inside-an-element) via `Member.definesName`, `Member.refersToName`, and `Member.openName`.
+- `Element.dataFileDigest` computes a digest for a referenced data file so lowerers can detect when a solved file is out of date.
+- `Form.Span` marks unsupported regions and `Form.Carrier` [declares supporting elements](/docs/latest/extensions/rules-and-reports/#say-who-carries-it); unsupported spans fail planning with [AE4173](/docs/latest/reference/findings/ae4173/).
+- `ReportContributor` can inspect blocks replaced by the plan, and `BlockState.property` reads individual block properties.
 
-Two of these can stop your code from compiling. A test class that implements `Element` needs the new methods, and a `switch` over `MemberPresentation.Scalar` without a default needs cases for `ElementValue` and `DataFileValue`.
+Source-breaking changes: test classes implementing `Element` must implement the new methods, and an exhaustive `switch` over `MemberPresentation.Scalar` must handle `ElementValue` and `DataFileValue`.

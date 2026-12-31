@@ -9,7 +9,7 @@ finding: { code: AE6008, family: AE6xxx, familyName: Applying }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: 'ae plan, ae apply, ae rollback', mono: true }
-  - { label: Your blocks, value: Stay as they are }
+  - { label: Server state, value: Unchanged }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -23,36 +23,36 @@ import Output from '../../../../../components/reference/Output.astro';
 
 <Output text={"error[AE6008]: The receipt store is invalid: .ae-world/history/entries/r-000000000001 is missing (wrong files).\n --> .ae-world/history/entries/r-000000000001\n  = help: See ae explain AE6008 for the next step."} />
 
-The folder `.ae-world/history` records what `ae` has built. If a receipt in it doesn’t add up, `ae` can’t tell what’s yours, so it stops.
+The `.ae-world/history` directory records what `ae` has applied to the server. If a receipt fails validation, `ae` cannot determine block ownership reliably and aborts.
 
 ## How to fix it
 
-First run `ae --version`. If someone else works in this world with a newer `ae`, [update yours](/docs/latest/guides/update/) to the same version. An older one can’t always read what a newer one wrote.
+First run `ae --version`. If another contributor updated this world with a newer version of `ae`, [update your installation](/docs/latest/guides/update/) to match, because older versions cannot always read receipts written by newer versions.
 
-If your `ae` is up to date, a file was changed or lost:
+If your `ae` version is already up to date, a receipt file was modified or deleted:
 
 <Table label="How to choose a fix" cols="34-66">
 
-| What happened | What to do |
+| Situation | How to fix it |
 | --- | --- |
-| Someone edited or deleted a file in `.ae-world/history` | Get that file back, for example from Git. Leave the other receipts as they are. |
-| Two copies of the world were merged | Keep the `.ae-world` folder of the copy that made the last apply. |
-| You don’t know | The message names the receipt to look at. Compare it with the one in your newest backup, and copy back only that receipt. |
+| A file in `.ae-world/history` was edited or deleted | Restore that file (for example, from Git) and leave the other receipts unchanged. |
+| Two copies of the world were merged | Keep the `.ae-world` directory from the copy that performed the most recent apply. |
+| Cause is unknown | Check the receipt path named in the error message, compare it against your most recent backup, and restore only that receipt. |
 
 </Table>
 
 <Callout tone="careful" title="Don’t delete the receipt.">
-  Don’t put back an older history folder either. The engine would forget what it has built since then.
+  Do not restore an older `.ae-world/history` directory either, or `ae` will lose track of everything applied since that backup.
 </Callout>
 
 ## What each cause means
 
 <Causes>
-<Cause name="inconsistent">Two files disagree, for example a receipt and its request, or a rollback and the apply it undoes.</Cause>
-<Cause name="invalid_members">A file doesn’t have the entries that a receipt needs.</Cause>
-<Cause name="misnamed">A receipt’s number is missing from the sequence, or a receipt isn’t in the folder with its own name.</Cause>
-<Cause name="not_canonical">A file isn’t written the way `ae` writes it. An editor may have reformatted it.</Cause>
-<Cause name="wrong_files">There’s something in the folder that doesn’t belong there, or a receipt’s file is missing.</Cause>
+<Cause name="inconsistent">Two history files contradict each other, such as a receipt and its request, or a rollback and the apply it reverses.</Cause>
+<Cause name="invalid_members">A receipt file is missing required fields or contains invalid values.</Cause>
+<Cause name="misnamed">A receipt sequence number is missing, or a receipt is stored in a directory whose name does not match its ID.</Cause>
+<Cause name="not_canonical">A receipt file is not in `ae`’s canonical format, often because an editor reformatted it.</Cause>
+<Cause name="wrong_files">The directory contains unexpected files, or an expected receipt file is missing.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE6008`.
+You can also view the engine’s built-in explanation offline with `ae explain AE6008`.

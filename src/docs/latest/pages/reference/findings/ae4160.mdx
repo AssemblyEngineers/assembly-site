@@ -9,7 +9,7 @@ finding: { code: AE4160, family: AE4xxx, familyName: Physics }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: 'Is made, but can’t be applied' }
+  - { label: Plan output, value: 'Written, cannot be applied' }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -26,17 +26,17 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 <Output text={"error[AE4160]: The cells of garden.path leave a falling block with nothing under it.\n --> garden/bridge.ae:11:7\n   |\n11 | cells path {\n   |       ^\n  = help: Set a block that does not fall under the falling block, in the same element or another, or set a block that does not fall in its place. Sand or gravel set over a pit, over water, lava or fire, over a replaceable block such as short grass, or left over a cell the plan clears, raises the finding.\nplanned: .ae-world/plans/p-922c290bfcc9c7d7"} />
 
-The message names the element, which here is `path`. You get a plan to look at, but you can’t apply it.
+The error message names the affected element (`path` in the example above). `ae plan` still writes a plan so you can inspect or render it, but `ae apply` refuses to apply it.
 
-If an element is also waiting for a solve, you can [solve](/docs/latest/reference/commands/solve/) it before you fix this.
+If another element is waiting for a solve, you can [solve](/docs/latest/reference/commands/solve/) it before resolving this finding.
 
 <Callout title="Not seeing this?">
-  Only worlds with the vanilla block pack get this check, because the pack tells the engine which blocks fall. Without it, you get no warning. See [how to add it](#add-the-vanilla-block-pack).
+  This check only runs when the vanilla block pack is installed in the world, because the pack defines which blocks are affected by gravity. Without it, gravity-affected blocks are not checked. See [how to add it](#add-the-vanilla-block-pack).
 </Callout>
 
 ## An example
 
-Two stone piers hold up a gravel path. The middle of the path has nothing below it.
+Two stone piers support the ends of a gravel path, leaving the middle span unsupported:
 
 <PlanViewer name="finding-ae4160-broken" alt="A gravel path crosses between two stone piers with open air under its middle." open="bridge.ae" />
 
@@ -45,26 +45,24 @@ Two stone piers hold up a gravel path. The middle of the path has nothing below 
   rows={[' oooxxxxxxooo ', ' ooo      ooo ', ' ooo      ooo ', ' ooo      ooo ', '##############']}
   names={{ x: 'Would fall', o: 'Held up', '#': 'Ground' }}
 >
-Side view. In Minecraft, gravel needs a block below it. Gravel on either side doesn’t hold it.
+Side view. In Minecraft, gravel requires a supporting block directly underneath; adjacent gravel does not support it.
 </BlockPicture>
 
 ## How to fix it
 
-Do you want to keep the block that falls?
+To keep the gravity-affected block, place a solid non-falling block (such as planks or stone) directly underneath it.
 
-To keep it, put something solid under it that doesn’t fall itself, such as planks or stone.
+If you only need a similar appearance, replace it with a non-falling block (for example, sandstone instead of sand).
 
-If you only want the look, use a block that stays put. Sandstone can stand in for sand, for example.
+Water, lava, fire, and short grass do not support sand or gravel. If your element only clears blocks, check whether any gravity-affected blocks sit above the cleared region.
 
-Water, lava, fire, and short grass don’t hold sand or gravel up. If your design only clears blocks, look above and beside the space it clears.
-
-A wooden beam under the gravel keeps this path in place.
+Adding a wooden beam beneath the gravel supports the span:
 
 <PlanViewer name="finding-ae4160-fixed" alt="A gravel path crosses between two stone piers on a beam of spruce planks." open="bridge.ae" />
 
 ## Add the vanilla block pack
 
-A block pack describes how Minecraft’s blocks behave. The one for Minecraft 1.20.1 comes with `ae`. Add it from your world’s folder:
+A block pack defines Minecraft block properties and behavior. `ae` ships with the Minecraft 1.20.1 pack; add it from your world directory:
 
 <Files>
 <File name="Terminal">
@@ -77,14 +75,14 @@ ae component add --file \
 </File>
 </Files>
 
-If you installed `ae` with Homebrew, the pack is in another folder. Use `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` as its path.
+If you installed `ae` with Homebrew, use `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
 
-The first path is where the installer puts the pack unless you chose another folder. When it worked, you see a line that starts with `added: vanilla_1_20_1`. Plan again to run the check.
+The default installer places the pack at the first path unless you chose a custom location. On success, `ae` prints a line starting with `added: vanilla_1_20_1`; re-run `ae plan` to enable the check.
 
 ## What the cause means
 
 <Causes>
-<Cause name="falling">A block that falls, such as sand, gravel, or an anvil, has nothing solid below it. This is the only cause.</Cause>
+<Cause name="falling">A gravity-affected block (such as sand, gravel, or an anvil) has no solid supporting block directly beneath it. This is the only cause.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE4160`.
+You can also view the engine’s built-in explanation offline with `ae explain AE4160`.

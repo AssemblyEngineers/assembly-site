@@ -9,7 +9,7 @@ finding: { code: AE4090, family: AE4xxx, familyName: Physics }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: 'Is made, but can’t be applied' }
+  - { label: Plan output, value: 'Written, cannot be applied' }
   - { label: Can be downgraded, value: 'Yes' }
 ---
 
@@ -27,13 +27,13 @@ import Term from '../../../../../components/Term.astro';
 
 <Output text={"error[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n  |\n1 | cells clearing {\n  |       ^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2"} />
 
-A “component” is a group of blocks that touch each other. This one was already there and doesn’t belong to your design. After `clearing`, no chain of touching blocks would lead from it to the ground. You still get a plan, so you can look at it, but you can’t apply it.
+A “component” is a connected group of blocks that share faces. In this error, the component already existed on the server and does not belong to your design; after `clearing` is applied, no face-connected path of blocks would link it to the ground. `ae plan` still writes a plan so you can inspect or render it, but `ae apply` refuses to apply it.
 
-If an element is also waiting for a solve, you can [solve](/docs/latest/reference/commands/solve/) it before you fix this.
+If another element is waiting for a solve, you can [solve](/docs/latest/reference/commands/solve/) it before resolving this finding.
 
 ## An example
 
-This clearing makes room for a cabin. Its box ends three blocks above the grass, partway up an oak.
+This clearing makes room for a cabin, but its box ends three blocks above the grass, cutting through the trunk of an oak tree and leaving the canopy unsupported:
 
 <PlanViewer name="finding-ae4090-broken" alt="A square clearing in a meadow. The top of an oak hangs in the air above it, with its trunk gone." open="clearing.ae" />
 
@@ -42,33 +42,33 @@ This clearing makes room for a cabin. Its box ends three blocks above the grass,
   rows={['     xxx     ', '    xxxxx    ', '    xxxxx    ', ' ooooooooooo ', ' ooooooooooo ', ' ooooooooooo ', '#############']}
   names={{ x: 'Would float', o: 'Cleared', '#': 'Ground' }}
 >
-Side view. The clearing takes the trunk and leaves the top of the tree.
+Side view. The clearing removes the trunk and leaves the tree canopy unsupported.
 </BlockPicture>
 
 ## How to fix it
 
 <Table label="How to choose a fix" cols="34-66">
 
-| What would float | What to do |
+| Unsupported blocks | How to fix it |
 | --- | --- |
-| The rest of a tree or an old building | Make the box bigger until it takes all of it, or smaller until it misses it. |
-| Something you want to keep | Leave part of what holds it up, or build a new support under it. Blocks have to touch by a full side. |
-| Something at the edge of your <Term>snapshot</Term> | The engine can’t see what’s holding it up out there. Fetch a larger snapshot and plan again. |
-| Something you built from this world | The engine can’t tell that it’s yours. If you deleted plans from `.ae-world`, put back the plan that built it. |
+| The rest of a tree or an old building | Expand the box to remove the entire structure, or shrink the box so it does not cut into it. |
+| Something you want to keep | Keep part of its existing support, or add a new support beneath it. Supporting blocks must share a full face. |
+| Something at the edge of your <Term>snapshot</Term> | The engine cannot see supporting blocks outside the snapshot. Fetch a larger snapshot and re-run `ae plan`. |
+| Something built by this world | The engine cannot verify ownership of those blocks. If plans were deleted from `.ae-world`, restore the plan that placed them. |
 
 </Table>
 
-To see which blocks would float, plan with `--json`. The finding lists up to 16 of them under `cells`.
+To inspect the exact coordinates of the unsupported blocks, run `ae plan` with `--json`; the finding lists up to 16 coordinates under `cells`.
 
-Here, the box goes up past the top of the tree.
+Extending the box above the top of the tree clears the entire oak:
 
 <PlanViewer name="finding-ae4090-fixed" alt="The same clearing with the whole oak gone." open="clearing.ae" />
 
-Plan again. When it worked, the finding is gone and only the `planned:` line is left.
+Re-run `ae plan` to confirm the finding is cleared and only the `planned:` line is printed.
 
 ## If you want it to float
 
-Say so with a [`downgrade`](/docs/latest/reference/language/downgrade/) for the element, and give your reason. The finding turns into a warning, and you can apply the plan.
+Add a [`downgrade`](/docs/latest/reference/language/downgrade/) block for the element with a reason. This turns the error into a warning so the plan can be applied:
 
 <Files>
 <File name="clearing.ae">
@@ -83,12 +83,12 @@ downgrade clearing {
 </File>
 </Files>
 
-You don’t need this for blocks of your own design. Those only give the warning [AE4091](/docs/latest/reference/findings/ae4091/).
+You do not need a downgrade for floating blocks that belong to your own design; those only produce warning [AE4091](/docs/latest/reference/findings/ae4091/).
 
 ## What the cause means
 
 <Causes>
-<Cause name="newly_floating">The group floats once the plan is built, and it holds at least one block that was standing before and isn’t part of your design. Islands that were already floating don’t cause it. This is the only cause.</Cause>
+<Cause name="newly_floating">The connected component would float after the plan is applied, and it includes at least one existing block outside your design. Pre-existing floating islands do not trigger this finding. This is the only cause.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE4090`.
+You can also view the engine’s built-in explanation offline with `ae explain AE4090`.

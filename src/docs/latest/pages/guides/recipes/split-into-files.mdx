@@ -1,6 +1,6 @@
 ---
 title: Split an assembly into files
-description: 'Give each part of a big assembly its own file, and keep parts that overlap together.'
+description: 'Organize a large assembly across multiple .ae files while keeping overlapping elements in the same file.'
 summary: One file for each part
 section: guides
 group: Write designs
@@ -16,24 +16,24 @@ import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Output from '../../../../../components/reference/Output.astro';
 
-Any `.ae` file in the assembly’s folder is part of the design. You don’t have to list the files anywhere. Folders inside it work too, such as `village/mill.ae`.
+The engine loads every `.ae` file in an assembly’s folder automatically, including files in subdirectories such as `village/mill.ae`, without requiring an index or manifest.
 
 <PlanViewer name="recipe-files" alt="A small mud brick house with a wide spruce roof and a gravel path to its door" open="walls.ae" />
 
 ## What goes together
 
-Put two elements in the same file if one should cut into or cover the other. The order in a file decides who wins. Between files there is no order, so two files can’t set the same block.
+Place two elements in the same file whenever one needs to cut into or overwrite the other. Within a single file, later elements take precedence over earlier ones; across separate files, there is no defined order, so two files cannot write to the same cell.
 
-Here the doorway is in `walls.ae` because it cuts the wall. The roof starts one block above the walls and the path starts one block in front of them, so each can have its own file.
+In this example, the doorway is in `walls.ae` because it cuts into the wall. Because the roof starts one block above the walls and the path starts one block in front of them, each can live in its own file.
 
-Suppose you add a chimney that goes up through the roof, in a file called `chimney.ae`. It shares blocks with the roof and the walls, so you get an error for every element involved. This is one of them:
+If you add a chimney in `chimney.ae` that passes through the roof and walls, planning fails with an `AE3004` error for each conflicting element:
 
 <Output text={"error[AE3004]: `files.chimney` and another element conflict because they both put a structure part in the same cell.\n --> files/chimney.ae:1:7\n  |\n1 | cells chimney {\n  |       ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file."} />
 
-Move the chimney into the file it cuts through. If it cuts through two, those two have to share a file as well.
+Move the chimney into the file containing the elements it overlaps. If it overlaps elements in two different files, combine those elements into one file as well.
 
 ## Names
 
-Names are shared by the whole assembly. A second element called `walls` in another file is an [AE2005](/docs/latest/reference/findings/ae2005/) error, and there’s no plan until you rename it. Start names with the part they belong to, such as `mill_walls`.
+Element names are scoped to the entire assembly. Defining a second element named `walls` in another file produces an [AE2005](/docs/latest/reference/findings/ae2005/) error and blocks planning until you rename it. Prefix names with the component they belong to, such as `mill_walls`.
 
-You can move an element to another file at any time. The engine knows it by its name, not by its file, so keep the name.
+You can move an element between files at any time without losing ownership of its blocks, because the engine tracks elements by name rather than by filename.

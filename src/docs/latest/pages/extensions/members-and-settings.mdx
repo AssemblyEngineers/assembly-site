@@ -1,7 +1,7 @@
 ---
 title: Members and settings
-description: Decide what a builder can write in your element, what happens when they leave it out, and how Studio shows it.
-summary: What builders can write in your elements
+description: Declare element members, default values, assembly-wide settings, and Studio presentation metadata.
+summary: Declaring element members, defaults, settings, and Studio presentation
 section: extensions
 group: Engine part
 order: 1
@@ -19,11 +19,11 @@ import Output from '../../../../components/reference/Output.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-Members are the values inside an element’s braces. You declare each one with a type, and the engine checks what the builder wrote before your code sees it.
+Members are the key-value fields inside an element block. You declare each member with a type, and the engine validates user input before invoking your lowerer.
 
 ## An example
 
-This `planter` takes a box, a kind of wood, and a list of flower rows. The wood can also be set once for the whole assembly.
+This `planter` element accepts a bounding box, a wood choice, and a list of flower rows. Builders can also set the wood choice once for the entire assembly.
 
 <Files>
 <File name="garden.ae">
@@ -194,10 +194,10 @@ public final class Entry implements Component {
   rows={['ooooooooo', 'o+#+#+#+o', 'o+##+##+o', 'ooooooooo']}
   names={{ o: 'Spruce planks', '#': 'Soil', '+': 'A flower above the soil' }}
 >
-Seen from above. The first row uses the default spacing of 2, and the second sets `every = 3`.
+Top-down view: the first row uses the default spacing of 2, and the second sets `every = 3`.
 </BlockPicture>
 
-If a builder picks a wood you didn’t list, they get a finding with the exact place, and your lowerer never runs:
+If a builder specifies an unrecognized wood value, the engine reports a finding at the exact source location without running your lowerer:
 
 <Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
 
@@ -205,83 +205,83 @@ If a builder picks a wood you didn’t list, they get a finding with the exact p
 
 <Table label="Member types" cols="24-44-32">
 
-| Type | What the builder writes | Read it with |
+| Type | Syntax in `.ae` | Reader method |
 | --- | --- | --- |
 | `BOX` | `{ min = [2, -60, 2] max = [10, -60, 5] }` | `box` |
 | `POSITIONS` | `[[2, -60, 3], [11, -60, 3]]` | `positions` |
 | `INTEGER` | `4` | `integer` |
 | `INTEGERS` | `[4, 8, 12]` | `integers` |
 | `NUMBER` | `6.25` or `1/6` | `number`, as an exact `Rational` |
-| `CHOICE` | One of your words, such as `spruce` | `choice`, as its place in your list, from 0 |
+| `CHOICE` | One of your declared keywords, such as `spruce` | `choice`, as its 0-based index in your list |
 | `RESOURCE_ID` | `"minecraft:poppy"` | `resourceId` |
 | `RECORDS` | A list of small records, as in `rows` | `count` and `record` |
 | `ELEMENT` | The name of another element | `element` |
-| `ELEMENTS` | A list of names | `count` and `element` |
-| `DATA_FILE` | A file in the assembly’s `data` folder | `dataFile`, or `kit` for a kit |
-| `NAME` | A name used only inside this element | `name` |
+| `ELEMENTS` | A list of element names | `count` and `element` |
+| `DATA_FILE` | A file in the assembly's `data` folder | `dataFile`, or `kit` for a kit |
+| `NAME` | A name scoped to this element | `name` |
 
 </Table>
 
-A member is required unless you wrap it in `Member.optional`. A record can’t hold another list or a data file.
+Members are required unless wrapped in `Member.optional`. Record fields cannot be nested lists or data files.
 
-The engine checks the type, not whether the value makes sense. It doesn’t look up a `RESOURCE_ID`, for example, until the plan uses the block. Check the rest yourself, and [refuse](/docs/latest/extensions/shapes/#refuse-what-you-cant-build) what you can’t build.
+The engine validates syntax and types, not domain constraints. For example, a `RESOURCE_ID` is not checked against the block pack until the plan uses that block. Validate domain constraints in your lowerer and [refuse invalid inputs](/docs/latest/extensions/shapes/#refuse-what-you-cant-build).
 
 ## Defaults
 
-Reading a missing member with a plain call such as `integer` throws an exception. Either ask `has` first, or give the member a default and read it with the matching call:
+Reading an omitted optional member with a direct getter such as `integer` throws an exception. Either check `has` first, or configure a default in the member's presentation and use the corresponding fallback getter:
 
 <Table label="Ways to fill in a missing member" cols="24-44-32">
 
-| Set in the presentation | What a missing member gets | Read it with |
+| Presentation method | Fallback value | Reader method |
 | --- | --- | --- |
 | `defaultValue` | Your integer, number, or choice | `integerOrDefault`, `numberOrDefault`, `choiceOrDefault` |
-| `inherits` | The assembly’s setting, or that setting’s default | `integerOrSetting`, `numberOrSetting`, `choiceOrSetting` |
+| `inherits` | The assembly's setting, or that setting's default | `integerOrSetting`, `numberOrSetting`, `choiceOrSetting` |
 | `defaultElement` | The element with this name. <Since api="extension" version="0.5.24" /> | `elementOrDefault` |
 | `defaultDataFile` | A file from a library. <Since api="extension" version="0.5.24" /> | `dataFileOrDefault`, `kitOrDefault` |
 
 </Table>
 
-A member can inherit or have a default of its own, not both.
+A member can either inherit from a setting or define its own default, not both.
 
 ## Settings for the whole assembly
 
-An extension can have one group of settings. Builders write them once, in a [`settings` block](/docs/latest/reference/language/settings/), and every element can read them.
+An extension can declare one group of assembly-wide settings. Builders define them once in a [`settings` block](/docs/latest/reference/language/settings/), and any element in the assembly can read them.
 
-In the example, `wood` is both a setting and a member. `choiceOrSetting` looks in three places, in this order:
+In the example above, `wood` is declared as both a setting and a member. `choiceOrSetting` resolves the value in this order:
 
-1. The planter’s own `wood`.
-2. `wood` in `settings planters`.
-3. The setting’s default, `oak`.
+1. The planter's own `wood` member.
+2. The `wood` field in `settings planters`.
+3. The setting's default (`oak`).
 
-Settings can’t name elements or data files.
+Settings cannot reference elements or data files.
 
 ## How Studio shows them
 
-The presentation gives Studio’s form its labels, help, and units. None of it changes what a design means, apart from the defaults.
+Presentation metadata controls how Studio renders labels, help text, and units in the Inspector. Aside from default values, presentation metadata does not affect planning.
 
 <Table label="Presentation" cols="22-78">
 
-| Call | What it does |
+| Method | Effect |
 | --- | --- |
-| `label`, `description`, `unit` | Name the field, explain it, and say what it counts. |
-| `singular` | Names one entry of a list, such as “Row”. |
-| `minimum`, `maximum` | Suggest a range. |
-| `choice` | Gives one of your words a label and help. |
-| `group` | Puts the member under a heading you declare for the element. |
-| `appliesWhen` | Says for which choices the member matters. |
-| `footprint` | Lets people edit a box or outline as a flat shape, without changing its heights. |
+| `label`, `description`, `unit` | Sets the field label, help text, and measurement unit. |
+| `singular` | Sets the singular label for a list item, such as "Row". |
+| `minimum`, `maximum` | Suggests a numeric range in the UI. |
+| `choice` | Assigns a label and help text to a choice keyword. |
+| `group` | Places the member under a declared section heading. |
+| `appliesWhen` | Specifies which choice values make the member relevant. |
+| `footprint` | Allows editing a box or outline in 2D without changing its vertical bounds. |
 
 </Table>
 
-<Callout tone="careful" title="A range is only a suggestion.">
-  The engine doesn’t enforce `minimum` and `maximum`. A planter with `every = 20` still plans, even though the maximum is 8. The example checks for `every < 1` itself, because its loop would never end.
+<Callout tone="careful" title="Minimum and maximum values are advisory">
+  The engine does not enforce `minimum` or `maximum` during planning. A planter with `every = 20` still plans even though `maximum` is 8. Always validate bounds in your lowerer (for example, the planter checks `every < 1` to prevent an infinite loop).
 </Callout>
 
 ## Elements that build nothing
 
-Some elements only hold values for others to read, or check something. Declare those as such. Otherwise each of them gets the warning [AE5007](/docs/latest/reference/findings/ae5007/), because it sets no blocks.
+Some elements only hold shared data or run validation checks without producing blocks. Declare them explicitly; otherwise the engine emits warning [AE5007](/docs/latest/reference/findings/ae5007/) because they place no blocks.
 
-`ElementKind.dataOnly` is for values alone, and has no code. `ElementKind.noCells` has a lowerer that can look at other elements and refuse (<Since api="extension" version="0.5.28" />). This one checks how wide a bridge is:
+Use `ElementKind.dataOnly` for pure data elements with no lowerer, and `ElementKind.noCells` for elements whose lowerer inspects other elements and can refuse the plan (<Since api="extension" version="0.5.28" />). The following example validates a bridge's deck width:
 
 <Files>
 <File name="Entry.java">
@@ -314,15 +314,15 @@ final class Walkable implements Lowerer {
 </File>
 </Files>
 
-If the deck is two blocks wide, the plan stops there:
+If the deck is two blocks wide, planning fails with the refusal message:
 
 <Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
 
-The list has to be empty. If the lowerer returns a form, the engine refuses it.
+A `noCells` lowerer must return an empty list; returning any form causes the engine to reject the element.
 
 ## Take an element out
 
-When somebody deletes an element, its blocks stay on the server and `ae` forgets about them. If your elements can clean up after themselves, give them a member for it, and tell the engine: <Since api="extension" version="0.5.26" />
+Deleting an element from a design file leaves its existing blocks on the server and stops tracking them. If your element supports controlled demolition, add a removal member and register it with `takeOut`: <Since api="extension" version="0.5.26" />
 
 <Files>
 <File name="Entry.java">
@@ -338,16 +338,16 @@ registry.takeOut(new TakeOutDeclaration(remove, "yes", List.of(body)));
 </File>
 </Files>
 
-`body` is the role of the blocks that count as built. The engine only watches for the deleted element. Taking the blocks away when `remove = yes` is your lowerer’s work.
+Here, `body` identifies the role whose blocks count as built. The engine detects when a built element is deleted or renamed; your lowerer is responsible for removing the blocks when `remove = yes`.
 
-A plan now has an error when an element is deleted or renamed while its blocks still stand, and `ae apply` refuses it. [AE5009](/docs/latest/reference/findings/ae5009/) names the element and tells the builder to put it back, take it out, and delete it after that. To keep the blocks and only forget the element, they can [downgrade](/docs/latest/reference/language/downgrade/) the finding.
+With `takeOut` registered, deleting or renaming an element while its blocks remain on the server produces error [AE5009](/docs/latest/reference/findings/ae5009/), blocking `ae apply`. The builder must restore the element, set `remove = yes` to clear its blocks, and only then delete it from the design. To leave the blocks in place and stop tracking the element, the builder can [downgrade](/docs/latest/reference/language/downgrade/) the finding.
 
-- List a role only if every kind that writes it has the member.
-- If your element leaves some blocks behind on purpose, such as ground that it put back, write them with another role. Otherwise the finding never goes away.
+- Include a role only if every element kind that writes to that role declares the removal member.
+- If the removal process intentionally leaves blocks behind (such as restored terrain), assign those blocks to a different role so [AE5009](/docs/latest/reference/findings/ae5009/) clears.
 
 ## Names inside an element
 
-Sometimes one part of an element points at another, such as a rail that runs between two posts. Declare those as names, and the engine checks that they match: <Since api="extension" version="0.5.24" />
+When one record inside an element references another (such as a rail connecting two posts), declare them as scoped names so the engine validates every reference: <Since api="extension" version="0.5.24" />
 
 <Files>
 <File name="fence.ae">
@@ -378,8 +378,8 @@ Member.records(
 </File>
 </Files>
 
-If the rail ends at a post that isn’t there, the builder gets [AE2520](/docs/latest/reference/findings/ae2520/):
+If a rail references an undefined post name, the engine reports [AE2520](/docs/latest/reference/findings/ae2520/):
 
 <Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: See ae explain AE2520 for the next step."} />
 
-These names belong to one element. Two fences can both have a post called `a`.
+Scoped names are local to a single element, so two separate `fence` elements can both define a post named `a`.

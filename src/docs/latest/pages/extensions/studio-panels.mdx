@@ -1,7 +1,7 @@
 ---
 title: Add panes and actions
-description: Give your extension a pane, buttons with shortcuts, and its own fields in the Inspector, all in Studio’s look.
-summary: Panes, buttons, shortcuts, and fields
+description: Add custom panes, toolbar actions with keyboard shortcuts, dialogs, and Inspector fields styled with Studio’s design tokens.
+summary: Panes, actions, shortcuts, dialogs, and Inspector fields
 section: extensions
 group: Studio part
 order: 2
@@ -17,26 +17,26 @@ import Files from '../../../../components/Files.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-The samples are from one module for the `path` element. It lists the paths in the selected path’s file:
+The examples on this page come from a Studio module for the `path` element. The pane lists all paths in the selected path’s design file:
 
 <img src="/art/studio-pane.png" width="840" height="176" alt="A dark pane with three lines: east_west, 14 by 3 at Y −60, in bold, then north_south, 3 by 14, and footbridge, 2 by 12 at Y −55." />
 
 ## Add a pane
 
-A pane is a Swing component with an ID, a title, and a side of the window:
+Register a Swing component as a pane with an ID, a title, and a default dock position:
 
 ```java
 registrations.add(
     context.pane(new Contributions.Pane("paths", "Paths", "right", this::pane)));
 ```
 
-The side is `left`, `center`, `bottom`, or `right`. It’s only where the pane starts. People can move it.
+The dock side can be `left`, `center`, `bottom`, or `right`; users can relocate the pane afterward.
 
-Studio adds a command that opens the pane. It calls your factory when it shows the pane, so give it a method and not a finished component.
+Studio automatically registers a command palette entry to open the pane. Because Studio invokes the supplier lazily when the pane is shown, pass a factory method rather than constructing the component eagerly.
 
 ## Add an action
 
-An action is something a person can run. It shows up in the command palette, and you can put it on the toolbar too:
+An action is an executable command exposed in the command palette and optionally on the toolbar:
 
 ```java
 registrations.add(
@@ -51,11 +51,11 @@ registrations.add(
             this::showPath)));
 ```
 
-The fifth value is an optional shortcut. `primary` means ⌘ on a Mac and Ctrl elsewhere. If Studio or another of your actions already uses the shortcut, your module doesn’t load, so only give shortcuts to things people do all day.
+The fifth argument is an optional keyboard shortcut, where `primary` maps to ⌘ on macOS and Ctrl on other platforms. If the shortcut conflicts with a built-in Studio shortcut or another action in your module, the module fails to load; reserve shortcuts for frequent actions.
 
 ### Say when it can’t run
 
-Before an action runs, Studio asks why it can’t. Return a sentence, or nothing if it can:
+Before running an action, Studio calls your availability supplier. Return a short reason string when the action is disabled, or `Optional.empty()` when it can run:
 
 ```java
 private Optional<String> whyNot() {
@@ -63,7 +63,7 @@ private Optional<String> whyNot() {
 }
 ```
 
-Write the sentence as the next step to take. Studio shows it with the button. When the answer changes for a reason that Studio can’t see, such as a file you finished reading, call `context.refreshActionAvailability()`.
+Phrase the message as the prerequisite the user needs to satisfy; Studio displays it alongside the disabled button. Whenever availability changes due to external state that Studio does not track (such as finishing a background file read), call `context.refreshActionAvailability()`.
 
 ### Put it on the toolbar
 
@@ -73,15 +73,15 @@ registrations.add(
         new Contributions.ToolbarGroup("paths-tools", "Paths", List.of("show-path", "solve"))));
 ```
 
-You get one group, after Studio’s own buttons. Name actions by their IDs, in order.
+Each module can register one toolbar group, placed after Studio’s built-in buttons. List action IDs in the order they should appear.
 
 ### Icons
 
-Use the name of one of Studio’s icons, such as `solve`, `area`, `fit`, `pencil`, `dimension`, `elevation`, `water`, `canal-lock`, or `weir`. The last two are new in 2.2.1. A name that Studio doesn’t have stops your module from loading.
+Specify one of Studio’s built-in icon names, such as `solve`, `area`, `fit`, `pencil`, `dimension`, `elevation`, `water`, `canal-lock`, or `weir` (`canal-lock` and `weir` require Studio API 2.2.1). Using an unknown icon name prevents your module from loading.
 
 ## Add a field to the Inspector
 
-An Inspector section appears below Studio’s own fields for the selected element. `context.controls()` has fields that look and work like Studio’s:
+An Inspector section appears below Studio’s built-in fields for the selected element. `context.controls()` provides form controls that match Studio’s styling and behavior:
 
 ```java
 height = context.controls().number("Height", 0, "Y");
@@ -93,27 +93,27 @@ registrations.add(
     context.inspector(new Contributions.InspectorSection("height", "Path", this::height)));
 ```
 
-A field never saves by itself. When somebody presses Enter, `onCommit` gets the new value. Send it to the design, and call `setValue` once the design has it. To refuse a value, call `setInvalidMessage` with the reason.
+Inspector fields do not write to design files automatically. When the user presses Enter, `onCommit` receives the new value; propose the design edit and call `setValue` once the design reflects the change. To reject an invalid value, call `setInvalidMessage` with the reason.
 
 <Table label="Fields you can use" cols="22-78">
 
-| Call | What it makes |
+| Method | Control |
 | --- | --- |
-| `number` | A whole number, with a unit and a range. It takes sums such as `64+3`. |
-| `ratio` | A slope, such as `1/4`. |
-| `coordinate`, `box` | One position, or two corners. |
-| `text` | One line of text. <Since api="studio" version="2.2.0" /> |
-| `segmented` | A few choices side by side. |
-| `menu` | More choices, each with a line that says what it does. |
-| `referenceList` | A list of elements, with search and picking in the preview. |
-| `valueSource` | A mark that says whether a value is set here or comes from the assembly. |
-| `row` | A label beside a field. |
+| `number` | Integer field with unit and min/max bounds; supports arithmetic expressions such as `64+3` |
+| `ratio` | Slope field, such as `1/4` |
+| `coordinate`, `box` | Single coordinate or two-corner box editor |
+| `text` | Single-line text field (<Since api="studio" version="2.2.0" />) |
+| `segmented` | Horizontal segmented toggle for a small set of options |
+| `menu` | Dropdown menu where each option includes a description line |
+| `referenceList` | Element reference list with search and viewport picking |
+| `valueSource` | Indicator showing whether a value is set on the element or inherited from the assembly |
+| `row` | Labeled row wrapper for a control |
 
 </Table>
 
 ## Ask a question
 
-Sometimes an action needs an answer before it can start. This one asks what to call a new path:
+When an action requires user input before starting, open a prompt dialog with `context.ask`. This example asks for a name before starting a survey:
 
 ```java
 /** Asks what to call the path, then starts the survey. */
@@ -137,27 +137,27 @@ private Optional<String> refusal(String name) {
 }
 ```
 
-Studio shows your content in its own small dialog, with your button and **Cancel**. Enter confirms and Escape cancels. People can keep working in the rest of Studio while it’s open.
+Studio displays your component in a compact dialog with your confirm button and a **Cancel** button. Enter confirms and Escape cancels, and the rest of Studio remains interactive while the dialog is open.
 
-- `refusal` works like the reason of an action. While it returns a sentence, the button is off and the sentence stands under it. An error on one of your fields does the same.
-- Studio asks for the refusal again whenever a field or the selection changes. If it depends on something else, such as the design, call `context.refreshActionAvailability()`.
-- The last method runs once, after the dialog closes. If the person cancels, nothing runs.
+- `refusal` works like an action’s availability supplier: while it returns a message, the confirm button is disabled and the message appears beneath it. Validation errors on any control inside the dialog disable the button the same way.
+- Studio re-evaluates `refusal` whenever a field value or the selection changes. If the condition depends on other state (such as a reloaded design file), call `context.refreshActionAvailability()`.
+- The confirm callback runs once after the dialog closes. If the user cancels, it is not called.
 
-You can have one question open at a time, and asking another cancels the first. The selection can change while the dialog is open, so keep what you’re asking about in a variable. <Since api="studio" version="2.2.0" />
+Only one question dialog can be open at a time; calling `context.ask` again cancels the previous dialog. Because the selection can change while the dialog is open, capture the target element in a local variable before opening it. <Since api="studio" version="2.2.0" />
 
 ## Use Studio’s colors
 
-Studio has a dark, a light, and a high contrast theme. Ask `context.tokens()` for colors, fonts, and spacing by name, and ask again when the theme changes:
+Studio supports dark, light, and high-contrast themes. Look up colors, fonts, and spacing through `context.tokens()` and re-apply them whenever the theme changes:
 
 ```java
 registrations.add(context.tokens().listen(this::refresh));
 ```
 
-These are the names you’ll need most:
+Commonly used token names:
 
 <Table label="Common color, font, and size names" cols="22-78">
 
-| For | Names |
+| Category | Token names |
 | --- | --- |
 | Text | `text-primary`, `text-secondary`, `warning-text`, `danger-text` |
 | Backgrounds | `surface-panel`, `surface-raised` |
@@ -169,13 +169,13 @@ These are the names you’ll need most:
 
 ## Open a kit
 
-If your elements [use a kit](/docs/latest/extensions/kits-and-libraries/), a button can open it in Studio’s own kit editor:
+If your elements [use a kit](/docs/latest/extensions/kits-and-libraries/), your module can open that kit in Studio’s built-in kit editor:
 
 ```java
 String kit = context.selection().dataFile("north_gate", "kit").orElseThrow();
 context.runHostAction("kit.open", kit);
 ```
 
-`dataFile` can be empty at first, because Studio asks the engine for it. Your selection listener is called when it arrives. `hostActionUnavailableReason` tells you why a kit command can’t run right now, in words you can return from your own action.
+`dataFile` may initially return `Optional.empty()` while Studio fetches the path from the engine; your selection listener fires once it becomes available. Call `hostActionUnavailableReason` to check why a kit command is currently unavailable in text suitable for returning from your own action’s availability supplier.
 
-Other commands you can run this way are `kit.new`, `kit.new-section`, `kit.duplicate-section`, `kit.rename-section`, `kit.delete-section`, and `kit.add-role`. Naming the kit works for `kit.open` and `kit.new-section`. <Since api="studio" version="2.1.0" />
+Supported host kit actions are `kit.open`, `kit.new`, `kit.new-section`, `kit.duplicate-section`, `kit.rename-section`, `kit.delete-section`, and `kit.add-role`. Passing a kit path argument is supported by `kit.open` and `kit.new-section`. <Since api="studio" version="2.1.0" />

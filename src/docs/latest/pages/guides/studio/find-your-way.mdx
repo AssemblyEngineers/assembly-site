@@ -1,6 +1,6 @@
 ---
 title: Find your way around Studio
-description: What each part of the Studio window is for, how to move the 3D view, and the shortcuts worth learning first.
+description: Overview of the Studio panes, 3D viewport navigation, and essential keyboard shortcuts.
 summary: The panes, the 3D view, and shortcuts
 section: guides
 group: Use Studio
@@ -12,70 +12,70 @@ facts:
 
 import Table from '../../../../../components/Table.astro';
 
-Studio shows your design files on one side and the build on the other. Change either one and the other follows.
+Studio displays your design files alongside a live 3D preview of the build; edits in either view update the other.
 
-If you don’t have it yet, start with [Install Studio](/docs/latest/guides/install-studio/). The shortcuts here are for a Mac, which is what Studio runs on today.
+If you have not installed Studio yet, start with [Install Studio](/docs/latest/guides/install-studio/). The shortcuts below are for macOS, which is currently the only supported platform for Studio.
 
 ## Trust the world
 
-When you open a world for the first time, press **Trust this world…**. Until you do, you can read and edit the files, but Studio doesn’t start the engine, so there’s no checking and no live preview. A world can bring its own extensions, and they run code on your computer. Only trust worlds you know.
+When you open a world for the first time, click **Trust this world…**. Until a world is trusted, you can read and edit its files, but Studio does not start the engine, so validation and live preview remain disabled. Because worlds can bundle extensions that execute code on your machine, only trust worlds from sources you know.
 
-If a world uses an extension that has its own Studio tools, Studio asks about that too. Choose **Load module** to get the tools.
+If a world uses an extension that provides Studio tools, Studio prompts you separately; choose **Load module** to enable those tools.
 
-The sample in Studio’s welcome window is different. It’s a recording, so its preview doesn’t follow your edits, and you can’t plan or apply it.
+The sample project in Studio’s welcome window is a recorded preview, so it does not update when you edit files and cannot be planned or applied.
 
 ## The panes
 
-The icons down the left side open the panes. Press an icon again to close its pane.
+Click the icons along the left edge to open or close panes.
 
 <Table label="The panes in Studio" cols="24-44-32">
 
-| Pane | What it’s for | Shortcut |
+| Pane | Purpose | Shortcut |
 | --- | --- | --- |
-| World | Your files, and the elements in them. | ⌘1 |
-| Inspector | The settings of the element you’ve selected. | ⌘2 |
-| Review | Proposed changes, from a solve or an agent, for you to accept or reject. | ⌘3 |
-| Plan | What the current plan would change, and what you’ve applied before. | ⌘4 |
-| Agent | A coding agent that works in this world. | ⌘5 |
-| Notes | Comments pinned to a place in the build. | ⌘6 |
-| Preview | The build. | ⌘7 |
-| Editor | The design files. | ⌘8 |
-| Explore | Tools and extensions, with a search box. | ⌘9 |
+| World | Project files and the elements defined in them. | ⌘1 |
+| Inspector | Settings for the currently selected element. | ⌘2 |
+| Review | Proposed changes from a solver or an agent, ready to accept or reject. | ⌘3 |
+| Plan | Changes in the current plan and history of previously applied plans. | ⌘4 |
+| Agent | Coding agent scoped to this world. | ⌘5 |
+| Notes | Comments pinned to locations in the build. | ⌘6 |
+| Preview | 3D and 2D views of the build. | ⌘7 |
+| Editor | Design file text editor. | ⌘8 |
+| Explore | Searchable browser for tools and extensions. | ⌘9 |
 
 </Table>
 
-At the bottom left, **Run** shows commands and their output, and **All findings** lists every problem in the assembly.
+At the bottom left, **Run** displays commands and their output, and **All findings** lists every validation issue in the assembly.
 
 ### Keep an element in the Inspector
 
-The Inspector follows your selection, and that includes the element your cursor is on in the editor. To keep one element’s settings open while you edit another, choose **View > Pin Inspector on the right**.
+By default, the Inspector follows your current selection, including the element under the cursor in the editor. To keep one element’s settings visible while editing another, choose **View > Pin Inspector on the right**.
 
-The line at the top then says which element is held and which is selected. Moving the cursor in the editor doesn’t change the held one, but clicking an element in the World pane or the preview does. Press **Follow selection** (⇧⌘2) to go back to following, or choose the menu item again to unpin.
+The header at the top then shows both the pinned element and the selected element. Moving the cursor in the editor does not change the pinned element, though clicking an element in the World pane or the preview updates it. Press **Follow selection** (⇧⌘2) to resume tracking, or select the menu item again to unpin.
 
-**Solve** always works on the selected element, even while the Inspector holds another one.
+**Solve** always targets the selected element, even when a different element is pinned in the Inspector.
 
 ## Move the view
 
 <Table label="Moving the 3D view" cols="34-66">
 
-| Do this | To |
+| Action | Result |
 | --- | --- |
-| Drag | Slide the view. |
-| Right-drag, or hold Option and drag | Turn around the build. |
-| Scroll, or pinch | Zoom in and out where you’re pointing. |
+| Drag | Pan the view. |
+| Right-drag, or Option-drag | Orbit around the build. |
+| Scroll or pinch | Zoom in and out toward the pointer. |
 | Click a block | Select the element it belongs to. |
 | ⇧⌘F | Zoom to the selected element. |
-| ⌘0 | Fit the whole assembly. |
-| ⌥Z | Walk around at eye level. Press Escape to stop. |
+| ⌘0 | Fit the entire assembly in view. |
+| ⌥Z | Walk through the build at eye level (press Escape to exit). |
 
 </Table>
 
-The tabs above the preview change how you look at it. **3D** is the one you’ll use most. **Top** looks straight down on one layer, and **Side** looks north through one slice. Right-click in either one to choose what it shows, such as **Blocks to clear** or **Blocks taken over from the world**. **Render** shows the finished pictures of a plan.
+The tabs above the preview switch view modes. **3D** is the default perspective view. **Top** shows a single horizontal layer from above, and **Side** shows a vertical slice looking north. Right-click in **Top** or **Side** to choose overlays such as **Blocks to clear** or **Blocks taken over from the world**. **Render** displays rendered images of a plan.
 
-If you get lost, press ⌘0. **Help** has the full list under **Mouse and trackpad controls**.
+Press ⌘0 to reset the camera if you lose your place. Open **Help > Mouse and trackpad controls** for the complete control reference.
 
 ## Find anything
 
-Press ⇧⌘A for **Find action…** and type what you want to do. Every command is in there, including the ones without a button. It shows their shortcuts too.
+Press ⇧⌘A to open **Find action…** and search for any command by name, including actions without toolbar buttons, along with their keyboard shortcuts.
 
-⌘P jumps to a file and ⌘T jumps to an element by name. F8 takes you to the next finding.
+Press ⌘P to jump to a file, ⌘T to jump to an element by name, and F8 to move to the next finding.

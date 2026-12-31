@@ -24,12 +24,12 @@ import Stills from '../../../../components/Stills.astro';
 import Term from '../../../../components/Term.astro';
 import { installEngine } from '../../downloads';
 
-<Callout tone="careful" title="Use a disposable world.">
-  Assembly Engine is under active development. Test this on a disposable server first.
+<Callout tone="careful" title="Use a disposable world">
+  Assembly Engine is under active development. Test this guide on a disposable server first.
 </Callout>
 
 <Callout title="On a Mac with Apple silicon?">
-  You can [look around a finished sample in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first. It needs no server. Come back here when you want to build something yourself.
+  You can [explore a sample project in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first without setting up a server, then return here when you are ready to build on your own server.
 </Callout>
 
 <Steps>
@@ -37,7 +37,7 @@ import { installEngine } from '../../downloads';
 
 ## Install the CLI
 
-The engine is a command called `ae`. This installs it for your user account. It doesn't need Java or an administrator password.
+The engine CLI is a command named `ae`. Run the installer below to install it for your user account (no Java installation or administrator password required):
 
 <Files>
 <File name="Terminal">
@@ -45,7 +45,7 @@ The engine is a command called `ae`. This installs it for your user account. It 
 </File>
 </Files>
 
-If you use [Homebrew](https://brew.sh), you can install it with that instead:
+If you use [Homebrew](https://brew.sh), you can install it from the tap instead:
 
 <Files>
 <File name="Terminal">
@@ -57,7 +57,7 @@ brew install AssemblyEngineers/tap/ae
 </File>
 </Files>
 
-If the first installer asks you to add a folder to your `PATH`, run this on a Mac and open a new terminal. If your shell isn’t zsh, put the line in its own startup file, such as `~/.bashrc`:
+If the installer asks you to add `~/.local/bin` to your `PATH`, add it to your shell startup file (`~/.zshrc` on macOS, or `~/.bashrc` for bash) and open a new terminal:
 
 <Files>
 <File name="Terminal">
@@ -69,25 +69,25 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 </File>
 </Files>
 
-Now run `ae --version`. If it prints a version, you’re set.
+Verify the installation by running `ae --version`.
 
-`ae` runs on macOS and on most Linux systems, with Intel, AMD, or ARM processors. There is no Windows version yet.
+`ae` supports macOS and most Linux distributions on Intel, AMD, and ARM processors. Windows is not supported yet.
 
 </Step>
 <Step>
 
 ## Connect a test server
 
-Follow [Connect a server](/docs/latest/guides/connect-a-server/) to set up a server with a flat world and the sync mod. When you finish, you have a `servers.json` file beside an empty folder called `first_plan`.
+Follow [Connect a server](/docs/latest/guides/connect-a-server/) to configure a flat test world with the sync mod. When finished, you will have a `servers.json` file alongside an empty `first_plan` folder.
 
 </Step>
 <Step>
 
 ## Write a design
 
-The `first_plan` folder is your <Term>world</Term>, the place for everything you build on this server. Your design goes in a folder inside it, called an <Term>assembly</Term>. This one is `platform`.
+The `first_plan` folder is your <Term>world</Term>, which holds all designs built on this server. Each design lives in a subfolder called an <Term>assembly</Term>; here, that assembly is named `platform`.
 
-Start the world in the empty folder. `--min` and `--max` are opposite corners of the <Term>bounds</Term>, a box that your changes have to stay inside:
+Initialize the world inside the empty folder. `--min` and `--max` define opposite corners of the <Term>bounds</Term> that all block changes must stay within:
 
 <Files>
 <File name="Terminal">
@@ -109,19 +109,19 @@ Created world first_plan. Put designs in platform/, then run ae plan --assembly 
 </File>
 </Files>
 
-`ae` writes two files. `world.ae` names the world, and `platform/assembly.ae` has the bounds. Now create `platform/platform.ae`, which says what to build:
+This creates `world.ae` (the world definition) and `platform/assembly.ae` (the assembly bounds). Next, create `platform/platform.ae` to define the platform:
 
 <PlanViewer name="platform" alt="A low platform of polished andesite, ten blocks long and eight wide, on flat grass" open="platform.ae" />
 
-In a box, `min` is one corner and `max` is the opposite one. The numbers are the x, y, and z you see when you press F3 in Minecraft. The grass of a flat world is at y = -61, so a platform at y = -60 sits right on top of it.
+In a box, `min` and `max` are opposite corners using the `x`, `y`, and `z` coordinates shown in Minecraft’s F3 screen. Because grass in a flat world sits at `y = -61`, a platform at `y = -60` rests directly on top of it.
 
-You’ll take this design through three stages:
+This guide takes the design through three stages:
 
 <Stills
   items={[
-    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Written in a file.' },
-    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks, not placed yet.' },
-    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Placed on the server.' },
+    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Defined in .ae files.' },
+    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks computed, not applied yet.' },
+    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Written to the server.' },
   ]}
 />
 
@@ -130,7 +130,7 @@ You’ll take this design through three stages:
 
 ## Fetch the list of blocks
 
-Open a terminal in the `first_plan` folder and stay there for the rest of this guide. First, ask the server which blocks it knows. That list is the <Term>registry</Term>.
+Open a terminal inside `first_plan` and run the remaining commands from there. First, fetch the server’s block <Term>registry</Term> so the engine knows which blocks and block states the server supports:
 
 <Files>
 <File name="Terminal">
@@ -142,7 +142,7 @@ ae fetch registry --servers ../servers.json --server sandbox
 </File>
 </Files>
 
-It answers with one line:
+The command prints the saved file path:
 
 <Files>
 <File name="Answer">
@@ -154,14 +154,14 @@ stored: .ae-world/registry/00bcae6dbd6c7b2ebfe949552eef60a9ac514c915b249d4ca8382
 </File>
 </Files>
 
-The long name between `registry/` and `.json` is the registry’s hash. Yours can be different. Copy its first eight characters, like `00bcae6d` here. That’s your `<registry-hash>`.
+The string between `registry/` and `.json` is the registry’s SHA-256 hash (yours may differ). Copy its first 8 characters (such as `00bcae6d`) to use as `<registry-hash>`.
 
 </Step>
 <Step>
 
 ## Fetch the ground
 
-The engine doesn’t plan against the running server. It works from a saved copy of the blocks, called a <Term>snapshot</Term>. Your design fits in one chunk, so fetch that chunk:
+Planning runs against a local <Term>snapshot</Term> rather than querying the live server. Because this design fits inside a single chunk, fetch that chunk:
 
 <Files>
 <File name="Terminal">
@@ -185,14 +185,14 @@ stored: .ae-world/snapshots/f4ea2ceabd63a0c65f843dcc65abb285ea8975e43bfe9b4b162b
 </File>
 </Files>
 
-Copy the first eight characters of this name too. That’s your `<snapshot-hash>`.
+Copy the first 8 characters of this hash as well to use as `<snapshot-hash>`.
 
 </Step>
 <Step>
 
 ## Make the plan
 
-A <Term>plan</Term> is the exact list of blocks that would change. Put your two hashes into this command:
+A <Term>plan</Term> records the exact block changes required by your design. Run `ae plan` with your two hash prefixes:
 
 <Files>
 <File name="Terminal">
@@ -214,12 +214,12 @@ planned: .ae-world/plans/p-0119754bd6bcf718
 </File>
 </Files>
 
-Copy everything from `p-` to the end. That’s your `<plan>`, and you need all of it. If you look around in the game now, you’ll still see plain grass, because planning doesn’t touch the server.
+Copy the full plan ID starting with `p-` as `<plan>`. Planning does not modify the server, so the game remains unchanged.
 
-If a line starting with `AE` comes before the answer, that’s a <Term>finding</Term>. It names the file and the line to look at. The one you’re most likely to meet here is [`AE4091`](/docs/latest/reference/findings/ae4091/), which means the platform would float. It’s only a warning, so the plan would still go ahead. Before you do, check that the world is flat, or move the platform and the bounds to the height of your ground.
+Any line starting with `AE` before the `planned:` line is a <Term>finding</Term>, which reports the file and line number to inspect. In this walkthrough, the most common finding is [`AE4091`](/docs/latest/reference/findings/ae4091/), a warning that the platform would float in mid-air. Although warnings do not block `ae apply`, verify that your test world is flat or adjust the platform and assembly bounds to match your ground height before continuing.
 
-<Callout title="Want to see what’s inside a plan?">
-  [How plans work](/docs/latest/concepts/how-plans-work/) opens one up, file by file.
+<Callout title="Inside a plan directory">
+  See [How plans work](/docs/latest/concepts/how-plans-work/) for a file-by-file breakdown of what `ae plan` generates.
 </Callout>
 
 </Step>
@@ -227,7 +227,7 @@ If a line starting with `AE` comes before the answer, that’s a <Term>finding</
 
 ## Rehearse it
 
-A dry run makes the checks that come before the first block is written, and places nothing. It doesn’t compare every block with your snapshot. If something has changed since, the real apply finds out. It then stops with `AE6007 expectation_failed`, and nothing stays changed. Fetch a new snapshot and plan again.
+A dry run executes pre-apply checks without writing blocks to the server. It does not compare every target block against your snapshot; if blocks on the server changed since you fetched the snapshot, the real `ae apply` detects the mismatch, aborts with `AE6007 expectation_failed`, and leaves the server untouched. In that case, fetch a fresh snapshot and re-run `ae plan`.
 
 <Files>
 <File name="Terminal">
@@ -249,14 +249,12 @@ dry run passed: p-0119754bd6bcf718
 </File>
 </Files>
 
-There’s nothing to copy this time.
-
 </Step>
 <Step>
 
 ## Apply it
 
-If you can, join the server and stand near x = 0, z = 0 to watch. Then run the same command without `--dry-run`:
+If you want to watch the blocks appear in-game, join the server and stand near `x = 0, z = 0`. Run the same command without `--dry-run`:
 
 <Files>
 <File name="Terminal">
@@ -278,12 +276,14 @@ applied: .ae-world/history/entries/r-000000000001
 </File>
 </Files>
 
-The platform is there, and you can walk on it. The answer names your <Term>receipt</Term>, the record of what changed. Copy everything from `r-` to the end. That’s your `<receipt>`.
+The platform is now placed on the server, and the output prints the <Term>receipt</Term> recording the apply. Copy the full receipt ID starting with `r-` as `<receipt>`.
 
 </Step>
 <Step>
 
 ## Roll it back
+
+Revert the build using the receipt ID:
 
 <Files>
 <File name="Terminal">
@@ -305,11 +305,11 @@ rolled back: .ae-world/history/entries/r-000000000002
 </File>
 </Files>
 
-The platform is gone and you’re back to plain grass. The rollback gets a receipt of its own, so the number is one higher.
+The platform is removed and the original grass is restored. Because each rollback writes its own receipt, the returned receipt ID increments by one.
 
 </Step>
 </Steps>
 
 ## Next: build a teahouse
 
-You now know every command you need for a real building. In [Walls and a roof](/docs/latest/guides/teahouse/walls-and-roof/), you’ll use the same flat world to build a teahouse with cherry posts, round windows, and a copper roof, a layer at a time.
+You now have the full plan-and-apply workflow. In [Walls and a roof](/docs/latest/guides/teahouse/walls-and-roof/), you will use the same flat world to build a multi-layer teahouse with cherry posts, round windows, and a copper roof.

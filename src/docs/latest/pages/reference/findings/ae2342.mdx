@@ -9,7 +9,7 @@ finding: { code: AE2342, family: AE2xxx, familyName: Names and values }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: 'ae plan, ae solve', mono: true }
-  - { label: The plan, value: Isn’t made }
+  - { label: Plan output, value: Not written }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -23,15 +23,15 @@ import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-Here a bridge named `lake_bridge` was deleted from the design, and its two files are still in `data/solved`:
+In this example, a bridge named `lake_bridge` was removed from the design while its two solved files remain in `data/solved`:
 
 <Output text={"error[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.formation. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae\n  = help: Put the declaration and its files back. If built, take the element out or let go of it as its kind describes. To take it out, mark it for removal (often remove = yes), then solve, plan and apply. Delete the files after the documented steps, or if the element was never built.\nerror[AE2342]: Nothing declares the solved file crossing/data/solved/lake_bridge.solved. If its element may already be built, put the declaration back before you delete anything.\n --> world.ae"} />
 
-There’s no plan until every file in `data/solved` belongs to an element again.
+`ae plan` will not write a plan until every file in `data/solved` corresponds to a declared element.
 
 <Callout tone="careful" title="Don’t delete the files of something that’s built.">
 
-A bridge, for example, needs them to give back the ground and water that were there before it. Without them it can’t be taken out with `remove = yes` anymore.
+Solved files store the data needed to restore the original terrain and water (for example, under a bridge). If you delete them while the element is still built on the server, you can no longer remove it cleanly with `remove = yes`.
 
 </Callout>
 
@@ -39,29 +39,29 @@ A bridge, for example, needs them to give back the ground and water that were th
 
 <Table label="How to choose a fix" cols="34-66">
 
-| What happened | What to do |
+| Situation | How to fix it |
 | --- | --- |
-| You renamed the element | Give it its old name back. To rename something that’s built, take it out first, and then add it under the new name. |
-| You deleted it, and it’s built | Put it back as it was and take it out, as described below. |
-| You deleted it, and it was never built | Delete the files that the finding names. |
-| You deleted an earthwork, and want to keep its ground | Follow [Let go of the earthwork](/docs/latest/guides/earthworks/#let-go-of-the-earthwork). |
+| You renamed the element | Restore the element’s previous name. To rename an element that is already built, remove it first and then add it under the new name. |
+| You deleted an element that is built | Restore its declaration as it was and remove it cleanly using the steps below. |
+| You deleted an element that was never built | Delete the files named in the finding. |
+| You deleted an earthwork and want to keep its terrain | Follow [Let go of the earthwork](/docs/latest/guides/earthworks/#let-go-of-the-earthwork). |
 
 </Table>
 
 ### Take out something that’s built
 
-1. Write the element into your design again as it was, with the same name. Leave its files where they are.
-2. Add `remove = yes` to it. Solve, accept the result, plan, and apply.
-3. Follow the rest of the steps in [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again). They say when it’s gone, and which files you can delete then.
+1. Restore the element declaration in your design with its original name, leaving its files in `data/solved` intact.
+2. Add `remove = yes` to the declaration, then solve, accept the result, plan, and apply.
+3. Follow the remaining steps in [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) to verify removal and see which files can then be deleted.
 
 ### If you’ve already deleted the files
 
-If the element is built, `ae plan` now reports [AE5009](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Get the files back, for example from Git, together with the element’s folder in `data/stores`, and go through the steps above. Without the files, the solve stops with `The Saved solution is missing`. [If you’ve already deleted it](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it) says what to do then.
+If the element is already built, `ae plan` reports [AE5009](/docs/latest/reference/findings/ae5009/) and `ae apply` refuses the plan. Restore the deleted files (for example, from Git) along with the element’s folder in `data/stores`, then follow the removal steps above. Without those files, `ae solve` fails with `The Saved solution is missing`; see [If you’ve already deleted it](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it) for recovery steps.
 
 ## What each cause means
 
 <Causes>
-<Cause name="not_accepted">A file in `data/solved` doesn’t belong to any element in the design.</Cause>
+<Cause name="not_accepted">A file in `data/solved` does not match any element declared in the design.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE2342`.
+You can also view the engine’s built-in explanation offline with `ae explain AE2342`.

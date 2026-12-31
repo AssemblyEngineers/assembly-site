@@ -1,7 +1,7 @@
 ---
 title: Work with other elements
-description: Let one element read another, say who holds what up, and stop a plan that breaks your own rules.
-summary: Reading, carrying, checking, and reporting
+description: Read features and facets from other elements, declare structural carriers, enforce custom validation rules, and emit plan reports.
+summary: Reading other elements, structural carriers, rules, and plan reports
 section: extensions
 group: Engine part
 order: 5
@@ -18,11 +18,11 @@ import Output from '../../../../components/reference/Output.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-Big builds are made of parts that depend on each other. A pier has to meet the bridge, and the bridge needs a pier. This page shows how elements find that out from each other instead of from the ground.
+Complex structures often consist of interdependent elements, such as a bridge deck and the piers supporting it. This page covers how elements share geometry, declare structural support, enforce validation rules, and emit reports.
 
 ## An example
 
-A `bridge` is only a deck. Each `pier` names the bridge it carries, reads how high the deck is, and fills the space down to the ground.
+In this example, `bridge` defines only the deck, while each `pier` references the bridge it supports, reads the deck height, and extends columns down to the ground.
 
 <Files>
 <File name="river.ae">
@@ -241,55 +241,55 @@ public final class Entry implements Component {
   rows={['++++++++++++++', '   o      o   ', '   o      o   ', '   o      o   ', '   o      o   ', '##############']}
   names={{ '+': 'Bridge', o: 'Pier', '#': 'Ground' }}
 >
-Side view. If you raise the bridge, the piers grow with it.
+Side view: raising the bridge automatically extends the piers to match.
 </BlockPicture>
 
 ## Read another element
 
-The pier can read the deck because three things line up:
+Three declarations allow `pier` to read `bridge`:
 
-1. `bridge` declares a feature called `deck`, and its lowerer returns `Form.Feature` with the value.
-2. `pier` has an `ELEMENT` member, `carries`.
-3. `pier` declares the read: `new Read.OfFeature(CARRIES, DECK)`.
+1. `bridge` declares a `deck` feature and emits `Form.Feature` from its lowerer.
+2. `pier` declares an `ELEMENT` member named `carries`.
+3. `pier` declares the read dependency: `new Read.OfFeature(CARRIES, DECK)`.
 
-The engine then lowers the bridge first. A read you didn’t declare isn’t available.
+The engine orders lowering so `bridge` runs before `pier`. Undeclared reads are not accessible at lowering time.
 
 <Table label="Things you can read" cols="24-44-32">
 
-| Declare | What you get | Call |
+| Read declaration | Data returned | Reader method |
 | --- | --- | --- |
-| `OfFeature` | A box, an integer, or a block name that the element publishes | `feature` |
-| `OfFacet` | The blocks the element sets for one role | `facet` |
-| `OfComposedFacet` | The same, but only the blocks it keeps where elements overlap | `composedFacet` |
-| `OfDigest` | A short code that changes when the element does | `digestOf` |
+| `OfFeature` | A box, integer, or block name published by the target element | `feature` |
+| `OfFacet` | The blocks the target element places for a given role | `facet` |
+| `OfComposedFacet` | The blocks the target element retains for a role after overlap resolution | `composedFacet` |
+| `OfDigest` | A digest that changes whenever the target element changes | `digestOf` |
 
 </Table>
 
-If your solver needs the other element to be solved first, name its solved member as well: `new Read.OfDigest(CARRIES, new Name("solved"))`. Your solver then doesn’t start until that result is up to date. <Since api="extension" version="0.5.28" />
+If a solver depends on another element's solved output, pass that element's solved member name as well: `new Read.OfDigest(CARRIES, new Name("solved"))`. The engine will not start your solver until the referenced element's solution is current. <Since api="extension" version="0.5.28" />
 
 ## Say who carries it
 
-The bridge returns a `Span`: these blocks don’t stand by themselves. The pier returns a `Carrier`: I hold up this part of that element. If part of a span has no carrier, the plan stops, with your label at the end. <Since api="extension" version="0.5.24" />
+A `bridge` emits `Form.Span` to mark blocks that require external support, and a `pier` emits `Form.Carrier` to declare which region of the bridge it supports. If any part of a span lacks a carrier, planning fails with your span label: <Since api="extension" version="0.5.24" />
 
-Without the east pier, you get this:
+Omitting the east pier produces:
 
 <Output name="Output" text={"error[AE4173]: No element carries this span of yard.crossing: the deck needs a pier every 8 blocks\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: See ae explain AE4173 for the next step."} />
 
-This is about the design, not about what stands on the server. An old pier that’s no longer in the design doesn’t count, even while its blocks are still standing.
+Span and carrier checks evaluate the current design, not existing server blocks. A removed pier no longer satisfies a span even if its blocks still stand in-game.
 
 ## Check your own rules
 
-A rule looks at the finished build, just before the plan is written. It sees your element and the blocks around it, and returns a list of problems. `Headroom` wants two blocks of air above the deck. If someone builds a beam there, the plan stops:
+A rule inspects the composed blocks right before the plan is written, with read access to your element and its surroundings, and returns any violations. In the example, `Headroom` requires two blocks of air above the deck; placing a beam there fails the plan:
 
 <Output name="Output" text={"error[AE4360]: bridges/headroom: nobody can walk here, leave 2 blocks of air\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: Change the design as the rule's text says, or change the element so the rule passes. The text is the component's own, and the message begins with the component's id and the rule's name, so the component's documentation says what the rule checks."} />
 
-- Use `PositionedRule` to name the blocks as well. Plain `Rule` only returns text.
-- The number in `RuleDeclaration` is how far from its own blocks a rule may look, from 1 to 16. A rule that looks further ends the plan with an error.
-- Builders can’t turn your rule into a warning, so only stop what’s really wrong.
+- Implement `PositionedRule` to attach block coordinates to each problem; plain `Rule` returns text only.
+- The numeric radius in `RuleDeclaration` sets how far beyond the element's own blocks the rule may inspect (1 to 16 blocks). Reading outside that radius fails the plan.
+- Builders cannot downgrade custom rule errors to warnings, so only report genuine structural or design errors.
 
 ### Look further up
 
-`Headroom` can look two blocks up. For a deck that needs open sky, register a finished rule instead (<Since api="extension" version="0.5.28" />). It sees the blocks your element sets and up to 64 blocks straight above each of them, but nothing beside them:
+Standard rules are limited to a 16-block radius. To check clearance higher above an element (such as open sky above a deck), register a finished rule (<Since api="extension" version="0.5.28" />), which can inspect your element's blocks and up to 64 blocks directly above each cell, with no lateral margin:
 
 <Files>
 <File name="Entry.java">
@@ -302,17 +302,17 @@ registry.finishedRule(
 </File>
 </Files>
 
-The code is a `Rule` or a `PositionedRule`, as before. If someone builds a roof six blocks above the deck, `ae plan` prints this:
+Finished rules implement the same `Rule` or `PositionedRule` interface. If a roof is placed six blocks above the deck, `ae plan` reports:
 
 <Output name="Output" text={"error[AE4361]: bridges/open_sky: the deck needs open sky, 20 blocks up\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: See ae explain AE4361 for the next step."} />
 
-The plan can’t be applied then. But the rule doesn’t stop a solve, because a solve may be what clears the space, such as an earthwork that digs a hill away.
+A finished rule failure blocks `ae apply`, but it does not block `ae solve`, because a solver (such as an earthwork excavating terrain) may be what clears the obstruction.
 
-If the rule looks at a block that the snapshot doesn’t have, the cause is `unknown_content`, and the plan is blocked too.
+If a finished rule inspects coordinates missing from the world snapshot, the plan is also blocked with cause `unknown_content`.
 
 ### Conditions without code
 
-Two common checks need no rule. You declare them, and the engine does the work:
+Two common structural checks can be declared directly on the registry without writing rule code:
 
 <Files>
 <File name="Entry.java">
@@ -337,18 +337,18 @@ registry.seamCondition(
 
 | Condition | What it checks |
 | --- | --- |
-| `SupportCondition` | Each block of a role leans on the right block, or on the element’s own. Otherwise it’s [AE4171](/docs/latest/reference/findings/ae4171/). |
-| `SeamCondition` | The element meets the right thing at its ends. Otherwise it’s [AE4170](/docs/latest/reference/findings/ae4170/). |
+| `SupportCondition` | Verifies that every block of a role rests against an allowed block or another block of the same element; violations report [AE4171](/docs/latest/reference/findings/ae4171/). |
+| `SeamCondition` | Verifies that the element's endpoints connect to an allowed element kind or block; violations report [AE4170](/docs/latest/reference/findings/ae4170/). |
 
 </Table>
 
-The ends are the two ends of a `Sweep`. For any other shape, return a `Form.Terminal` for each end. With no ends at all, the plan stops with [AE4172](/docs/latest/reference/findings/ae4172/).
+For a `Sweep`, endpoints are taken from the two ends of the route; for other forms, emit a `Form.Terminal` for each endpoint. If an element declares a seam condition but emits no endpoints, planning fails with [AE4172](/docs/latest/reference/findings/ae4172/).
 
-Builders can turn AE4170, AE4171, and AE4173 into warnings with a [`downgrade`](/docs/latest/reference/language/downgrade/) block and a reason.
+Builders can downgrade AE4170, AE4171, and AE4173 to warnings using a [`downgrade`](/docs/latest/reference/language/downgrade/) block with a stated reason.
 
 ## Add a report
 
-A `ReportContributor` writes your own numbers into the plan, for people and tools to read. The one in the example measures the deck:
+A `ReportContributor` writes structured JSON metrics into the plan's `reports/` directory for users and external tools. The example contributor records the deck length:
 
 <Files>
 <File name="reports/bridges.bridges.json">
@@ -360,6 +360,6 @@ A `ReportContributor` writes your own numbers into the plan, for people and tool
 </File>
 </Files>
 
-The file’s name is your extension’s name and the report’s name. The report only covers blocks that this plan changes. If the bridge is already built, it isn’t in there.
+The output file is named `<extension>.<report>.json`. Reports only include elements with block changes in the current plan; an already-built bridge with no changes is omitted.
 
-To count what goes away, use the `contribute` with three arguments. Its last one holds the blocks that the plan replaces. <Since api="extension" version="0.5.24" />
+To inspect replaced blocks, override the three-argument `contribute` method, whose third parameter provides the blocks being overwritten by the plan. <Since api="extension" version="0.5.24" />

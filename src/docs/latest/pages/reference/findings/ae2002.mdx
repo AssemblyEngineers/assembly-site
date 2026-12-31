@@ -9,7 +9,7 @@ finding: { code: AE2002, family: AE2xxx, familyName: Names and values }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: Isn’t made }
+  - { label: Plan output, value: Not written }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -25,11 +25,11 @@ import Table from '../../../../../components/Table.astro';
 
 <Output text={"error[AE2002]: `cell` is not a block type here. Did you mean `cells`?\n --> cabin/floor.ae:1:1\n  |\n1 | cell floor {\n  | ^\n  = note: Block type cell\n  = note: File cabin/floor.ae\n  = note: Visible block types cells, downgrade, owns, protection, settings, view\n  = help: Change `cell` to `cells`."} />
 
-Here, “block” means a piece of your design file, such as `cells floor { … }`, and not a Minecraft block. The message names the word it doesn’t know, which here is `cell`.
+In this error, “block” refers to a declaration in a `.ae` file (such as `cells floor { ... }`), not a Minecraft block. The message names the unrecognized keyword (`cell` in the example above).
 
 ## An example
 
-This file says `cell` where the language has `cells`.
+This file uses `cell` instead of the valid keyword `cells`:
 
 <Files>
 <File name="floor.ae">
@@ -44,32 +44,32 @@ cell floor {
 </File>
 </Files>
 
-The engine could skip a block it doesn’t know, but then your floor would silently go missing. It stops and asks instead.
+Rather than silently ignoring an unrecognized block declaration, `ae plan` aborts and reports the error.
 
 ## How to fix it
 
-Look at the word in the message and find the row that fits.
+Check the unrecognized keyword in the error message and apply the matching fix:
 
 <Table label="How to choose a fix" cols="34-66">
 
-| The word is | What to do |
+| Reported keyword | How to fix it |
 | --- | --- |
-| A misspelling | Correct it. The types you can always use in a design file are `cells`, `protection`, `view`, `owns`, `downgrade`, and `settings`. |
-| `world` or `assembly` | Move the block to `world.ae` or `assembly.ae`. Each of them holds that one block and nothing else. |
-| `site` | This is from `ae` 0.5. Its members are now in [`world.ae`](/docs/latest/reference/language/world/) and [`assembly.ae`](/docs/latest/reference/language/assembly/). |
-| From an extension | List the extension in `uses` in `world.ae`, such as `uses = ["earthworks"]`. It also has to be [added to the world](/docs/latest/reference/commands/component-add/). |
+| A misspelling | Correct the keyword. Built-in block types available in design files are `cells`, `protection`, `view`, `owns`, `downgrade`, and `settings`. |
+| `world` or `assembly` | Move the declaration to `world.ae` or `assembly.ae`, respectively. Each of those files contains only its single corresponding block. |
+| `site` | This keyword was removed after `ae` 0.5. Move its members to [`world.ae`](/docs/latest/reference/language/world/) and [`assembly.ae`](/docs/latest/reference/language/assembly/). |
+| From an extension | Add the extension to `uses` in `world.ae` (for example, `uses = ["earthworks"]`) and make sure the extension is [added to the world](/docs/latest/reference/commands/component-add/). |
 
 </Table>
 
-In the example, one letter fixes it.
+Changing `cell` to `cells` resolves the error:
 
 <PlanViewer name="finding-ae2002-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
 
 ## What each cause means
 
 <Causes>
-<Cause name="not_accepted">This file doesn’t accept that type. It’s misspelled, in the wrong file, or from an extension the world doesn’t use.</Cause>
-<Cause name="ambiguous">Two extensions in `uses` both have a type with this name, so the engine can’t tell which one you mean. Keep only one of them in `uses`.</Cause>
+<Cause name="not_accepted">This file does not accept the block type because it is misspelled, placed in the wrong file, or provided by an extension not listed in `uses`.</Cause>
+<Cause name="ambiguous">Two extensions listed in `uses` define a block type with the same name. Keep only one of those extensions in `uses`.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE2002`.
+You can also view the engine’s built-in explanation offline with `ae explain AE2002`.

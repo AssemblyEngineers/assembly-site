@@ -1,6 +1,6 @@
 ---
 title: Lay out a street grid
-description: Draw a box in Studio, and Street grid proposes the streets for it. Review them, accept them, and change each one like any other road.
+description: Draw a bounding box in Studio so Street grid generates a layout of intersecting streets that you can review, accept, and edit individually.
 summary: Draw a box and get a town’s streets
 section: guides
 group: Use Studio
@@ -22,53 +22,53 @@ import Unreleased from '../../../../../components/Unreleased.astro';
 
 <Unreleased extension="Roadways" at="509051c2" />
 
-Street grid fills a box with streets that cross each other. You draw the box, look at what it proposes, and accept it:
+Street grid populates a bounding box with intersecting streets. Draw the box, review the proposed layout, and accept it:
 
 <PlanViewer name="road-grid" alt="Three streets cross three others on a meadow and leave four square lots of grass between them. The middle street each way is wider, with raised sidewalks and a dashed white line." open="streets.ae" />
 
-What you get is six [roads](/docs/latest/guides/roads/) in a design file. Nothing ties them together afterwards, so you can bend, restyle, or delete each one.
+The tool generates six standard [roads](/docs/latest/guides/roads/) in a design file. Because they are independent elements after creation, you can bend, restyle, or delete any street individually.
 
-If the tool isn’t in the toolbar, check that [Roadways is in your world and your Studio is new enough](/docs/latest/guides/roads/#add-it-to-your-world).
+If the tool does not appear in the toolbar, verify that [Roadways is installed in your world and your Studio version is up to date](/docs/latest/guides/roads/#add-it-to-your-world).
 
 <Steps>
 <Step>
 
 ## Choose the streets
 
-Choose **Street grid** in the Roadways part of the toolbar, or in **Find action…** (⇧⌘A). These settings make the grid above:
+Choose **Street grid** in the Roadways section of the toolbar, or open **Find action…** (⇧⌘A). The grid above uses these settings:
 
 <Table label="The settings of a street grid" cols="28-20-52">
 
-| Setting | Here | What it does |
+| Setting | Example | Description |
 | --- | --- | --- |
-| Spacing along X, Spacing along Z | 18 | Blocks from the middle of one street to the middle of the next |
-| Road type, Road width | `std_lane`, 7 | The [type](/docs/latest/guides/roads/#types-that-come-with-it) of most streets, and an odd width |
-| Main street every | 2 | Makes every second street a main street, each way |
-| Main street type, Main street width | `std_street`, 13 | The type and width of those |
-| Name prefix | `town` | Names the streets `town_x_1`, `town_z_1`, and so on |
-| Design file | `streets.ae` | Where they go. It can’t be `assembly.ae`. |
+| Spacing along X, Spacing along Z | 18 | Distance in blocks from the center of one street to the center of the next |
+| Road type, Road width | `std_lane`, 7 | [Road type](/docs/latest/guides/roads/#types-that-come-with-it) for secondary streets, using an odd width |
+| Main street every | 2 | Promotes every second street in each direction to a main street |
+| Main street type, Main street width | `std_street`, 13 | Road type and width for main streets |
+| Name prefix | `town` | Generates element names such as `town_x_1` and `town_z_1` |
+| Design file | `streets.ae` | Target design file (cannot be `assembly.ae`) |
 
 </Table>
 
-For no main streets, set **Main street every** to more streets than fit in the box. Studio keeps your settings until you close the world, so it’s quick to try another spacing.
+To omit main streets, set **Main street every** higher than the number of streets that fit in the box. Studio remembers these settings until you close the world, making it easy to test different spacings.
 
 </Step>
 <Step>
 
 ## Draw the box
 
-Press **Draw box**. Click two opposite corners on the ground, then set the height. You can also type the first corner as X, Y, and Z, and then the width, length, and height. For the grid above, that’s `44, 50, 124`, and then 43, 43, and 41.
+Click **Draw box**, click two opposite corners on the ground, and set the height. Alternatively, type the first corner (X, Y, Z) followed by the width, length, and height (for the grid above, `44, 50, 124` with dimensions 43, 43, and 41).
 
-The box has to reach below the ground everywhere. It needs room for at least two streets each way. The first street lies along the edge with the lowest X or Z, and what’s left over stays empty on the other side.
+The box must extend below the terrain surface everywhere and be large enough to fit at least two streets in each direction. The first street aligns with the minimum X or Z edge, leaving any remainder space on the opposite side.
 
-Press **Run survey**.
+Click **Run survey**.
 
 </Step>
 <Step>
 
 ## Look it over
 
-The streets show in the **Top** view, with main streets in another color. **Review** has the design file and says how high the streets lie:
+The proposed streets appear in the **Top** view, with main streets highlighted in a distinct color. The **Review** pane displays the generated design file and reports the street elevation:
 
 ```text
 Proposed 6 roads at y 67. Use an empty box. A survey
@@ -76,23 +76,23 @@ cannot change or remove existing elements. Review the
 streets and any earthworks needed before building.
 ```
 
-All the streets lie at one height, a level that suits most of the ground. That’s why it works best where the land is nearly flat.
+All streets share a single elevation chosen to fit most of the terrain, which is why the tool works best on nearly flat ground.
 
-Press **Accept** to save the design file, or **Reject** to leave your assembly as it was.
+Click **Accept** to save the design file, or **Reject** to discard the proposal.
 
 </Step>
 <Step>
 
 ## Solve and build
 
-Choose **Solve stale** to solve all the streets together, and accept the result. Then [plan and apply](/docs/latest/guides/studio/plan-and-apply/) as usual.
+Click **Solve stale** to solve all streets together, accept the result, and then [plan and apply](/docs/latest/guides/studio/plan-and-apply/) as usual.
 
 </Step>
 </Steps>
 
 ## Make it yours
 
-Change the streets before you solve them, and it’s only an edit in the design file. Here a street is gone, and another one became a short path:
+Editing the streets before solving requires only changing the design file. In this example, one street has been removed and another shortened into a path:
 
 <Files>
 <File name="streets.ae">
@@ -108,36 +108,36 @@ road town_x_3 {
 </File>
 </Files>
 
-- The streets lie on top of the grass, one block up. To sink them into it, lower the middle number of every point by 1. Do it for all the streets, so they still meet.
-- For a hill at the edge or a bank below, add an [earthwork](/docs/latest/guides/roads/#climb-a-hill) that lists the streets in its `fits`.
-- Once a street is built, [move it or take it out](/docs/latest/guides/join-roads/#change-roads-that-are-built) like any road, with `remove = yes`.
+- The generated streets sit one block above the grass. To sink them flush with the ground, lower the Y coordinate of every point by 1 across all streets so intersections stay aligned.
+- For a slope along the edge or a bank below, add an [earthwork](/docs/latest/guides/roads/#climb-a-hill) that lists the streets in its `fits` field.
+- After a street is built on the server, [move or remove it](/docs/latest/guides/join-roads/#change-roads-that-are-built) like any other road using `remove = yes`.
 
-<Callout title="It only adds.">Street grid doesn’t look out for what’s already in the box, and it can’t remove it. A house in the way, or a tree beside a street, shows up when you solve. Move that street, or clear the spot first.</Callout>
+<Callout title="It only adds.">Street grid does not inspect existing structures inside the box and cannot remove them. Any building or tree obstructing a street is reported when you solve; move the street or clear the obstruction first.</Callout>
 
 ## When it stops
 
-If the grid can’t work, it proposes nothing and says why. **Show** takes you to the place.
+If the grid cannot be generated, the survey proposes nothing and reports the reason. Click **Show** to highlight the problem location.
 
-<Table label="Reasons Street grid stops, and what to change" cols="56-44">
+<Table label="Reasons Street grid fails and how to fix them" cols="56-44">
 
-| What it says | What to change |
+| Solver message | How to fix it |
 | --- | --- |
-| The box is too small for two streets at Spacing along Z (spacing_z). | Draw a bigger box, or make the spacing along Z smaller. |
-| Increase Spacing along X (spacing_x) so parallel streets do not overlap. | The streets are wider than the space between their middles. |
-| The ground is too steep for a common level within Maximum cut (max_cut) and Maximum fill (max_fill). The low ground at (44, 69, 39) conflicts with the high ground at (49, 84, 20). | Draw a smaller box on flatter land, or [raise the limits](/docs/latest/guides/roads/#climb-a-hill) and add an earthwork. |
-| Lower the bottom of the box to y 72 or below to stay within Maximum fill (max_fill) over the ground at (44, 66, 124). | The box doesn’t reach down to the ground. Use the number it gives. |
-| Raise the top of the box to y 58 or higher to stay within Maximum cut (max_cut) for the ground at (44, 66, 124). | The box ends below the ground. Use the number it gives. |
-| Keep the street grid box inside the site. | Draw it again, or make `bounds` in `assembly.ae` bigger. |
-| The name town_x_1 is taken. Choose another prefix. | Each grid needs its own prefix. |
-| Shorten the prefix so each solved filename fits in 255 bytes. | Your prefix is more than about 240 letters long. |
+| The box is too small for two streets at Spacing along Z (spacing_z). | Draw a larger box, or reduce **Spacing along Z**. |
+| Increase Spacing along X (spacing_x) so parallel streets do not overlap. | The streets are wider than the spacing between their centerlines. Increase **Spacing along X** or narrow the streets. |
+| The ground is too steep for a common level within Maximum cut (max_cut) and Maximum fill (max_fill). The low ground at (44, 69, 39) conflicts with the high ground at (49, 84, 20). | Draw a smaller box on flatter terrain, or [raise the cut and fill limits](/docs/latest/guides/roads/#climb-a-hill) and add an earthwork. |
+| Lower the bottom of the box to y 72 or below to stay within Maximum fill (max_fill) over the ground at (44, 66, 124). | The bottom of the box does not reach the terrain. Lower it to the Y value reported in the message. |
+| Raise the top of the box to y 58 or higher to stay within Maximum cut (max_cut) for the ground at (44, 66, 124). | The top of the box ends below the terrain. Raise it to the Y value reported in the message. |
+| Keep the street grid box inside the site. | Redraw the box inside the assembly bounds, or expand `bounds` in `assembly.ae`. |
+| The name town_x_1 is taken. Choose another prefix. | Choose a unique prefix for each street grid. |
+| Shorten the prefix so each solved filename fits in 255 bytes. | Shorten the prefix to fewer than about 240 characters. |
 
 </Table>
 
-Water doesn’t stop it. You still get the proposal, with a note for each street in the water:
+Water does not abort the survey; Street grid still generates the proposal and attaches a note for each street that crosses water:
 
 ```text
 Street town_x_1 crosses water or has no bearing ground at x 62, z 108.
 It needs a bridge.
 ```
 
-[Add a bridge that carries it](/docs/latest/guides/roads/#cross-water), or delete the street.
+[Add a bridge to carry the street](/docs/latest/guides/roads/#cross-water), or delete the street.

@@ -1,6 +1,6 @@
 ---
 title: 'Kits'
-description: 'A file of materials and small drawings that tells an extension what its structures should look like.'
+description: 'Material palettes, cross-sections, and stampable parts that define the visual style of extension structures.'
 summary: 'The look of an extension’s structures'
 section: reference
 group: Language
@@ -8,18 +8,18 @@ order: 11
 facts:
   - { label: File name, value: '*.aekit', mono: true }
   - { label: Goes in, value: 'data/kits/', mono: true }
-  - { label: Used by, value: 'Extensions that take a kit' }
+  - { label: Used by, value: 'Extensions that accept a kit' }
   - { label: Extension API, value: 0.5.24 or later }
-  - { label: Checked against, value: 'Your registry' }
+  - { label: Validated against, value: 'Server registry' }
 ---
 
 import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import Table from '../../../../../components/Table.astro';
 
-A kit describes a look: which blocks a structure is made of, what it looks like cut across, and small details to stamp along it. An extension supplies the shape, and you can swap the kit to change the style.
+A kit defines the visual style of an extension structure: its block materials, cross-sections, and repeating details. Extensions generate the geometry, and swapping the kit changes the materials and trim without rewriting the layout.
 
-Kits aren’t design files. A kit builds nothing until an extension’s element names it, and `cells` can’t use one. [Urban Infrastructure](/docs/latest/guides/infrastructure/) is the first extension of ours to use them.
+Kits are data files rather than design files. A kit places no blocks until an extension element references it, and `cells` blocks do not use kits. [Urban Infrastructure](/docs/latest/guides/infrastructure/) is the first extension to support kits.
 
 <Files>
 <File name="data/kits/village_lane.aekit">
@@ -66,26 +66,26 @@ brace ramp {
 </File>
 </Files>
 
-An element names a kit by its path inside `data/`, such as `"kits/village_lane.aekit"`. If a library ships the kit, put the library’s name and a colon first.
+Elements reference a local kit by its path relative to `data/`, such as `"kits/village_lane.aekit"`. For a kit provided by a locked library, prefix the path with the library name and a colon.
 
 ## Entries
 
-A kit file has exactly one `kit` entry, and any number of the others.
+A kit file must contain exactly one `kit` entry and any number of `section`, `part`, or `brace` entries.
 
 <Table label="Members of kit" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `version` | Required | `1`, or `2` with `surfaces` | The version of the format. |
-| `roles` | Required | Record of names and blocks | Names for the blocks you use. |
-| `legend` | Required | Record of letters, `a` to `z` | A letter for each role or brace you draw with. |
-| `surfaces` | None | Record of roles and lists | Lower pieces for a role, such as slabs. See below. |
+| `version` | Required | `1`, or `2` with `surfaces` | Kit format version. |
+| `roles` | Required | Record of names and blocks | Named block definitions used across the kit. |
+| `legend` | Required | Record of letters, `a` to `z` | Single-letter aliases for roles or braces used in `section` rows. |
+| `surfaces` | None | Record of roles and lists | Fractional-height surface blocks for a role, such as slabs. |
 
 </Table>
 
 #### surfaces
 
-Some extensions build to [heights below a whole block](/docs/latest/guides/heights/). `surfaces` names a role from `roles` and lists the lower pieces it can use on top of its whole block. It needs `version = 2` and the next release of `ae`.
+For extensions that build to [fractional block heights](/docs/latest/guides/heights/), `surfaces` maps a role from `roles` to the lower-height blocks that can sit on top of its full block. This member requires `version = 2` and the next release of `ae`.
 
 ```ae
 kit stone_floor {
@@ -102,77 +102,77 @@ kit stone_floor {
 
 <Table label="Members of an entry in surfaces" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `block` | Required | Block | The block, with the state that has this height. |
-| `height` | Required | Number between 0 and 1 | How high its top is. `ae` takes your word for it. |
+| `block` | Required | Block | Block ID and state that provides this height. |
+| `height` | Required | Number between 0 and 1 | Declared top height of the block; `ae` trusts this value without inspecting geometry. |
 
 </Table>
 
-Each list needs at least one entry, and no two can have the same height or the same block and state. The whole block doesn’t go in the list.
+Each `surfaces` list must contain at least one entry, and no two entries in the same list may share a height or a block state. Do not include the full-height block in the list.
 
 ### section
 
-A drawing of the structure cut across, seen looking along its path.
+A cross-section of the structure viewed along its path.
 
 <Table label="Members of section" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `rows` | Required | List of text | The drawing, top row first. Each letter is a block from the legend, and a dot is left alone. All rows are the same length. |
-| `at` | Required | Two whole numbers | The spot in the drawing that sits on the path: column, then row, counted from 0 at the top left. |
-| `bay` | Required | Whole number, 1 or more | How many blocks a preview repeats the drawing for. It doesn’t change what gets built. |
+| `rows` | Required | List of strings | Grid drawn from top row to bottom row. Letters reference `legend` entries, `.` leaves the cell unchanged, and all rows must have equal length. |
+| `at` | Required | Two integers | Anchor cell `[column, row]` placed on the path, zero-indexed from the top left. |
+| `bay` | Required | Integer, 1 or more | Preview repetition length in blocks; does not affect the built structure. |
 
 </Table>
 
 ### part
 
-A small stamp, such as a lamp.
+A reusable detail stamp, such as a lamp post.
 
 <Table label="Members of part" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `cells` | Required | List of records | The blocks of the stamp. Each has an `at` (forward, up, right) and a `role`. |
-| `else` | None | Name of a part | The part to use where this one doesn’t fit. |
+| `cells` | Required | List of records | Blocks in the stamp, each with an `at` offset `[forward, up, right]` and a `role`. |
+| `else` | None | Part name | Fallback part to use when this part does not fit. |
 
 </Table>
 
 ### brace
 
-Four blocks for something that climbs. The extension picks one by how steep the path is.
+Four block options for sloped structures; the extension selects the block based on the local grade.
 
 <Table label="Members of brace" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `flat` | Required | Block | The block where it’s level. |
-| `gentle` | Required | Block | The block on a gentle slope. |
-| `diagonal` | Required | Block | The block on a diagonal. |
-| `steep` | Required | Block | The block on a steep climb. |
+| `flat` | Required | Block | Block used on level segments. |
+| `gentle` | Required | Block | Block used on gentle slopes. |
+| `diagonal` | Required | Block | Block used on diagonal segments. |
+| `steep` | Required | Block | Block used on steep climbs. |
 
 </Table>
 
 ## Block states in a kit
 
-In a kit, a block’s state goes in brackets after its name, with no spaces, as in `spruce_stairs[facing=east]` above. Draw everything as if the path runs east. The extension turns it from there.
+Specify block states in brackets immediately after the block ID with no spaces, such as `spruce_stairs[facing=east]`. Author all directional blocks as if the path runs east; the extension rotates them to match the actual heading.
 
 ## Rules to know
 
-`ae fmt` formats kits along with your designs. A plan checks each kit that an element names, and a kit with a mistake stops the plan.
+`ae fmt` formats kit files alongside design files. Planning validates every kit referenced by an element, and any error in a kit blocks the plan.
 
 <Table label="Findings about kits" cols="22-78" first="cause">
 
-| Finding | When you see it |
+| Finding | Cause |
 | --- | --- |
-| [AE2340](/docs/latest/reference/findings/ae2340/) | The file is missing, isn’t a kit, or has findings of its own. |
-| [AE2600](/docs/latest/reference/findings/ae2600/) | There’s no `kit` entry or more than one, or two entries share a name. |
-| [AE2601](/docs/latest/reference/findings/ae2601/) | A block doesn’t exist, or its state is written wrong. |
-| [AE2602](/docs/latest/reference/findings/ae2602/) | A letter, role, or part is used but never declared. |
-| [AE2603](/docs/latest/reference/findings/ae2603/) | The rows have different lengths, or `at` is outside the drawing. |
-| [AE2604](/docs/latest/reference/findings/ae2604/) | Two blocks of a part are in one place, or parts name each other in a circle. |
-| [AE2605](/docs/latest/reference/findings/ae2605/) | A list in `surfaces` is empty, has something twice, or has a height that isn’t between 0 and 1. |
+| [AE2340](/docs/latest/reference/findings/ae2340/) | The referenced file is missing, is not a valid kit, or contains its own findings. |
+| [AE2600](/docs/latest/reference/findings/ae2600/) | The file has no `kit` entry, multiple `kit` entries, or duplicate entry names. |
+| [AE2601](/docs/latest/reference/findings/ae2601/) | A block ID does not exist or its state syntax is invalid. |
+| [AE2602](/docs/latest/reference/findings/ae2602/) | A legend letter, role, or part is referenced without being declared. |
+| [AE2603](/docs/latest/reference/findings/ae2603/) | `rows` have inconsistent lengths, or `at` falls outside the grid. |
+| [AE2604](/docs/latest/reference/findings/ae2604/) | Two cells in a part occupy the same offset, or `else` fallbacks form a cycle. |
+| [AE2605](/docs/latest/reference/findings/ae2605/) | A `surfaces` list is empty, contains duplicates, or specifies a height outside `(0, 1)`. |
 
 </Table>
 
-To use a kit in an extension of your own, see [Use kits and ship a library](/docs/latest/extensions/kits-and-libraries/).
+To support kits in a custom extension, see [Use kits and ship a library](/docs/latest/extensions/kits-and-libraries/).

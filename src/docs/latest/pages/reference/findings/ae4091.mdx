@@ -9,7 +9,7 @@ finding: { code: AE4091, family: AE4xxx, familyName: Physics }
 facts:
   - { label: Severity, value: Warning }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: Can still be applied }
+  - { label: Plan output, value: Can be applied }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -25,13 +25,13 @@ import Term from '../../../../../components/Term.astro';
 
 <Output text={"warning[AE4091]: The cells of cabin.roof leave a component of blocks in the air.\n --> cabin/shelter.ae:6:7\n  |\n6 | cells roof {\n  |       ^\n  = help: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.\nplanned: .ae-world/plans/p-591b9020a58a4998"} />
 
-A “component” is a group of blocks that touch each other. This one belongs to `roof`, and no chain of touching blocks leads from it to the ground.
+A “component” is a connected group of blocks that share faces. In this warning, the component belongs to `roof` and has no face-connected path of blocks linking it to the ground.
 
-It’s a warning, so `ae apply` will build it as it is. Minecraft lets most blocks hang in the air.
+Because this finding is a warning rather than an error, `ae apply` still allows the plan; Minecraft permits most blocks to float.
 
 ## An example
 
-This shelter has a floor and a roof. The posts were forgotten.
+This shelter defines a floor and a roof without supporting posts between them:
 
 <PlanViewer name="finding-ae4091-broken" alt="A flat roof of spruce planks hangs in the air, four blocks above a floor of oak planks." open="shelter.ae" />
 
@@ -40,38 +40,38 @@ This shelter has a floor and a roof. The posts were forgotten.
   rows={[' xxxxxxxxxx ', '            ', '            ', '            ', '            ', ' oooooooooo ', '############']}
   names={{ x: 'Floats', o: 'Stands on the ground', '#': 'Ground' }}
 >
-Side view. Nothing joins the roof to the floor.
+Side view. Nothing connects the roof to the floor.
 </BlockPicture>
 
 ## Decide if you meant it
 
-If you’re building a sky island or a hanging lantern, there’s nothing to fix. Apply the plan. The warning comes back each time you plan, and you can ignore it.
+If the structure is meant to float (such as a sky island or a hanging lantern), no changes are required; you can apply the plan and ignore the warning on subsequent plans.
 
-If you didn’t mean it, look at how much of the build is floating.
+If the floating blocks are unintended, apply the fix matching what is unsupported:
 
 <Table label="How to choose a fix" cols="34-66">
 
-| What floats | What to do |
+| Floating blocks | How to fix it |
 | --- | --- |
-| One part, such as a roof | Add something under it, or move it until it touches a part that stands. Blocks have to touch by a full side. Touching at a corner or an edge doesn’t count. |
-| The whole build | Your ground is probably at another height. In a flat world, the grass is at Y -61, so build from Y -60. |
-| A part at the edge of your <Term>snapshot</Term> | The engine can’t see what’s holding it up out there. Fetch a larger snapshot and plan again. |
-| Something you built earlier | Your design no longer holds it up. Put the support back, or clear the rest too. |
+| One part, such as a roof | Add a support beneath it, or move it so it shares a full face with a supported block. Corner-only or edge-only contact does not count as support. |
+| The whole build | Check the ground elevation in the snapshot. In a flat Minecraft world, grass is at Y -61, so structures start at Y -60. |
+| A part at the edge of your <Term>snapshot</Term> | The engine cannot see supporting blocks outside the snapshot. Fetch a larger snapshot and re-run `ae plan`. |
+| Something you built earlier | Your updated design removed its support. Restore the support, or remove the remaining unsupported blocks. |
 
 </Table>
 
-Here, four posts carry the roof.
+Adding four corner posts connects the roof to the floor:
 
 <PlanViewer name="finding-ae4091-fixed" alt="The same shelter with an oak log post under each corner of its roof." open="shelter.ae" />
 
-Plan again. When it worked, the warning is gone and only the `planned:` line is left.
+Re-run `ae plan` to confirm the warning is cleared and only the `planned:` line is printed.
 
-If the blocks left hanging aren’t part of your design, such as the top of a tree, you get the error [AE4090](/docs/latest/reference/findings/ae4090/) instead.
+If the unsupported blocks do not belong to your design (such as the top of an existing tree), `ae plan` reports error [AE4090](/docs/latest/reference/findings/ae4090/) instead.
 
 ## What the cause means
 
 <Causes>
-<Cause name="built_in_air">The group floats once the plan is built, and didn’t before. Every block in it that loses its support is one of yours. This is the only cause.</Cause>
+<Cause name="built_in_air">The connected component would float after the plan is applied and did not float before. Every block in the component that loses support belongs to your design. This is the only cause.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE4091`.
+You can also view the engine’s built-in explanation offline with `ae explain AE4091`.

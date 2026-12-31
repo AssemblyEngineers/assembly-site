@@ -20,18 +20,18 @@ import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
 import Output from '../../../../../components/reference/Output.astro';
 
-This is what you’re going to build. Turn it around, then open `teahouse.ae` to see that it’s made of the same kind of box as your platform. There are just more of them.
+Inspect the finished teahouse below, then open `teahouse.ae` to see that it uses the same `cells` boxes as the platform from the previous guide.
 
 <PlanViewer name="path-4-teahouse" alt="A teahouse with white walls, pink cherry posts, round windows, a two-tier green copper roof, and lanterns by the door" open="teahouse.ae" />
 
-If you haven’t done [Your first plan](/docs/latest/guides/first-plan/) yet, start there. This guide uses the same server and the same commands.
+If you have not completed [Your first plan](/docs/latest/guides/first-plan/) yet, start there; this guide reuses the same test server and workflow.
 
 <Steps>
 <Step>
 
 ## Start a new world
 
-Make a <Term>world</Term> called `riverside` beside `first_plan`, with an <Term>assembly</Term> called `teahouse` in it. The teahouse needs more room than the platform did, so these bounds are 32 blocks wide and 32 deep, which is two chunks each way:
+Create a <Term>world</Term> named `riverside` alongside `first_plan`, with an <Term>assembly</Term> named `teahouse`. Because the teahouse has a larger footprint than the platform, set the bounds to 32 by 32 blocks (two chunks in each direction):
 
 <Files>
 <File name="Terminal">
@@ -47,7 +47,7 @@ ae world create riverside --assembly teahouse \
 </File>
 </Files>
 
-Then add the world’s full path to `sites` in `servers.json`, after the first one:
+Add the new world's absolute path to `sites` in `servers.json`:
 
 <Files>
 <File name="servers.json">
@@ -59,7 +59,7 @@ Then add the world’s full path to `sites` in `servers.json`, after the first o
 </File>
 </Files>
 
-Stay in the `riverside` folder and fetch the registry and the ground. Copy the two hashes, as you did before.
+From inside `riverside`, fetch the registry and snapshot, and copy the first 8 characters of each hash:
 
 <Files>
 <File name="Terminal">
@@ -74,18 +74,18 @@ ae fetch snapshot --servers ../servers.json --server sandbox \
 </File>
 </Files>
 
-You won’t need to fetch again on this page. You can plan as often as you like against the same <Term>snapshot</Term>.
+You can reuse this <Term>snapshot</Term> for all planning steps on this page without fetching again.
 
 </Step>
 <Step>
 
 ## Lay the terrace and the deck
 
-A good building starts with something to stand on. Copy `teahouse.ae` from here into the `teahouse` folder:
+Start with the base. Copy `teahouse.ae` from the viewer below into your `teahouse` folder:
 
 <PlanViewer name="path-1-ground" alt="A gray stone terrace with a raised wooden deck on it and a yellow bamboo floor in the middle" open="teahouse.ae" />
 
-Look at the first two elements. The paving sits inside the border, at the same height, so the two boxes overlap:
+The first two elements sit at the same height (`y = -60`), with `terrace` nested inside `terrace_edge`:
 
 <Files>
 <File name="teahouse.ae">
@@ -105,11 +105,9 @@ cells terrace {
 </File>
 </Files>
 
-Within one file, the element further down wins. So you lay a full sheet of stone bricks, then put paving on top of all but the outer row. What’s left of the bricks is the border. The deck and its bamboo mats work the same way.
+Within a single file, later elements override earlier ones. Placing a full sheet of stone bricks first and then overlaying polished andesite on the interior leaves a one-block stone brick border around the perimeter. The wooden deck and bamboo floor use the same pattern.
 
-This is the trick behind most of the teahouse: put down the big shape first, then the smaller one that covers part of it.
-
-Make a plan to check your work:
+Run `ae plan` to validate the base:
 
 <Files>
 <File name="Terminal">
@@ -130,20 +128,20 @@ planned: .ae-world/plans/p-f36e339cab3648f4
 </File>
 </Files>
 
-One line and no findings means the design is good so far. You don’t have to apply it yet.
+A `planned:` line with no findings confirms that the design is valid so far. You do not need to apply it yet.
 
 </Step>
 <Step>
 
 ## Raise the walls
 
-Replace `teahouse.ae` with this one. The new elements come after the old ones.
+Replace `teahouse.ae` with the version below, which appends the wall elements after the base:
 
 <PlanViewer name="path-2-walls" alt="Four white walls on the deck with dark timber corners, a wide doorway, a round window, and pink posts around the outside" open="teahouse.ae" />
 
-For the doorway, you leave a gap. The south side has two short walls, five blocks apart, with a beam called `lintel` across the top. You could also build one long wall and [cut the doorway out](/docs/latest/guides/recipes/doorways-and-windows/) with a box of `minecraft:air` further down the file.
+The south doorway is formed by placing two short wall segments five blocks apart with a `lintel` beam across the top. (Alternatively, you can build one continuous wall and [cut the doorway out](/docs/latest/guides/recipes/doorways-and-windows/) with a `minecraft:air` box further down the file.)
 
-The windows are cut by covering the wall instead. Each round one is three boxes: a wide one, a tall one, and glass over the middle.
+The round windows use overlapping boxes as well: a wide frame box, a tall frame box, and glass covering the center.
 
 <Files>
 <File name="teahouse.ae">
@@ -168,20 +166,20 @@ cells west_moon {
 </File>
 </Files>
 
-The wide box and the tall box make a cross, and a cross without its corners is as round as Minecraft gets at this size.
+Overlapping the wide and tall boxes forms a cross shape, which approximates a circular window at this scale.
 
 </Step>
 <Step>
 
 ## Put on a roof, and get it wrong
 
-The roof is made of slabs, so it can rise half a block at a time. Each level is a sheet of slabs with a smaller sheet of full blocks inside it. The next level starts on top of those.
+The roof uses slabs so its profile can rise in half-block steps. Each tier pairs an outer slab layer with an inner full-block layer at the same height, supporting the next tier above it.
 
-Here’s a version with a mistake in it. Use it anyway, to see what happens.
+Copy the version below, which intentionally includes a placement error so you can see how `ae` reports it:
 
 <PlanViewer name="path-3-floating" alt="The teahouse with a green lower roof, and a second roof hanging in the air above it with nothing in between" open="teahouse.ae" />
 
-Now make a plan:
+Run `ae plan`:
 
 <Files>
 <File name="Terminal">
@@ -194,20 +192,20 @@ ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash
 </Files>
 <Output name="Answer" text={"warning[AE4091]: The cells of teahouse.upper_eaves leave a component of blocks in the air.\n --> teahouse/teahouse.ae:176:7\n    |\n176 | cells upper_eaves {\n    |       ^\n  = help: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.\nplanned: .ae-world/plans/p-456f52aa36ee4956"} />
 
-This is a <Term>finding</Term>. The first line has its code and what’s wrong. Below that come the place to look, the line from your file, and some help. Line 176 of `teahouse.ae` is where `upper_eaves` starts. The upper roof doesn’t touch anything.
+The output shows a <Term>finding</Term>: the first line gives the code (`AE4091`) and a summary, followed by the file location, the relevant line from `teahouse.ae` (line 176, where `upper_eaves` begins), and a remediation hint. Here, the upper roof is disconnected from the lower structure.
 
-This one is a warning. Some builds are meant to float, so `ae` would let you apply the plan, and you’d get a roof that hangs in the air. Don’t apply it yet.
+Because `AE4091` is a warning (some builds are intentionally floating), `ae` still generates a plan and allows applying it. Do not apply this plan yet.
 
-Other findings are errors. You still get a plan to look at, but `ae apply` refuses it with [`AE5002`](/docs/latest/reference/findings/ae5002/) until you fix them.
+Error-level findings also produce a plan for inspection, but `ae apply` rejects them with [`AE5002`](/docs/latest/reference/findings/ae5002/) until the underlying issue is fixed.
 
-The page for [`AE4091`](/docs/latest/reference/findings/ae4091/) explains the finding and how to fix it. Every code has a page like that, and `ae explain AE4091` gives you a short version in the terminal.
+See [`AE4091`](/docs/latest/reference/findings/ae4091/) for full details and fix options, or run `ae explain AE4091` for a summary in the terminal.
 
 </Step>
 <Step>
 
 ## Fix the roof
 
-There’s a gap two blocks high between the roofs. Fill it with a band of wall and a row of windows. Add this at the end of your file:
+Close the two-block gap between the roofs by adding an upper wall band and windows at the end of `teahouse.ae`:
 
 <Files>
 <File name="teahouse.ae">
@@ -228,7 +226,7 @@ cells upper_windows {
 </File>
 </Files>
 
-Plan it again:
+Run `ae plan` again:
 
 <Files>
 <File name="Answer">
@@ -240,7 +238,7 @@ planned: .ae-world/plans/p-e5698df4854aa4f5
 </File>
 </Files>
 
-The finding is gone, and the upper roof rests on something.
+The `AE4091` warning disappears now that the upper roof is supported.
 
 <PlanViewer name="path-3-roof" alt="The teahouse with both roofs joined by a low white wall with a strip of windows" open="teahouse.ae" />
 
@@ -249,11 +247,11 @@ The finding is gone, and the upper roof rests on something.
 
 ## Add the details
 
-The shape is done. What’s missing is the small stuff that makes it look cared for: raised corners on the roofs, copper rods, lanterns, and two shrubs.
+Copy the final version of `teahouse.ae` to add the finishing details: upturned roof corners, copper rods, hanging lanterns, and flowering shrubs.
 
 <PlanViewer name="path-4-teahouse" alt="The finished teahouse, with upturned roof corners, rods on the ridge, hanging lanterns, and flowering shrubs" open="teahouse.ae" />
 
-Some of these need more than a block’s name. A slab can sit in the lower or the upper half of its space, and a lantern can stand or hang. Minecraft calls that a <Term>block state</Term>, and you set it with `properties`:
+Some of these blocks require more than a block ID. A slab can occupy the bottom or top half of its block space, and a lantern can stand or hang. Minecraft represents these options as <Term>block states</Term>, which you configure with `properties`:
 
 <Files>
 <File name="teahouse.ae">
@@ -275,16 +273,16 @@ cells lantern_west {
 </File>
 </Files>
 
-The tip replaces the corner slab of the eaves with one that sits half a block higher, so the corner turns up. The shrubs are leaves with `persistent = true`, which stops them from decaying.
+Setting `type = top` on the corner slab raises it by half a block to create an upturned eave. The shrubs use leaf blocks with `persistent = true` so they do not decay.
 
-F3 shows the properties of the block you’re looking at, on the right side of the screen. For stairs, fences, and other blocks that join up with their neighbors, read [Block states](/docs/latest/reference/language/block-states/) first. They need the vanilla block pack, which this teahouse doesn’t.
+In Minecraft, pressing F3 displays the block states of the block you are aiming at on the right side of the screen. For stairs, fences, and other blocks that connect to adjacent blocks, read [Block states](/docs/latest/reference/language/block-states/) first, as they require the vanilla block pack (not needed for this teahouse).
 
 </Step>
 <Step>
 
 ## Build it
 
-Plan the finished file, then do the dry run and the real one with the new plan’s id.
+Generate the final plan, run a dry run, and apply it to the server using the new plan ID:
 
 <Files>
 <File name="Terminal">
@@ -309,17 +307,17 @@ applied: .ae-world/history/entries/r-000000000001
 </File>
 </Files>
 
-Join the server and go to x = 15, z = 26. You’re standing in front of the door. Go in, and have a look through the round windows.
+Join the server and go to `x = 15, z = 26` to stand in front of the doorway.
 
-If the plan can’t be applied because the ground isn’t what it expected, your platform may still be there. Roll it back from the `first_plan` folder, fetch the snapshot again, and make a new plan.
+If `ae apply` fails because the ground does not match the snapshot, your platform from the previous guide may still be present. Roll it back from `first_plan`, fetch a fresh snapshot in `riverside`, and re-run `ae plan`.
 
 </Step>
 </Steps>
 
 ## Make it yours
 
-Change `oxidized_cut_copper` to `deepslate_tiles` and `oxidized_cut_copper_slab` to `deepslate_tile_slab` for a dark roof. Or trade the calcite for another wall. If you misspell a block, the plan tells you which line it’s on.
+Try swapping `oxidized_cut_copper` and `oxidized_cut_copper_slab` for `deepslate_tiles` and `deepslate_tile_slab` to give the roof a dark finish, or replace `calcite` with another wall block. If you mistype a block ID, `ae plan` reports the exact line number.
 
-Roll the first build back before you apply a new version, or read how to [change a building that’s already there](/docs/latest/guides/teahouse/on-the-shore/#change-it-later).
+Roll back the first build before applying a revised version, or see [how to update an existing build](/docs/latest/guides/teahouse/on-the-shore/#change-it-later).
 
-A flat world is a fine place to learn, but a teahouse should have a view. Next, you’ll [move it to the shore of a lake](/docs/latest/guides/teahouse/on-the-shore/) and give it a jetty and a gate in the water.
+Next, [move the teahouse to a lakeshore](/docs/latest/guides/teahouse/on-the-shore/) and add a jetty and water gate.

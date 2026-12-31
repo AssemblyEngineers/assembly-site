@@ -1,7 +1,7 @@
 ---
 title: Start solves and propose changes
-description: Read the design, start your solver from a button, show what it found, and suggest edits that people can review.
-summary: Files, solves, surveys, and suggested edits
+description: Read design files, launch solvers and surveys from Studio, preview results before acceptance, and propose design edits.
+summary: Files, solves, surveys, and proposed edits
 section: extensions
 group: Studio part
 order: 4
@@ -17,11 +17,11 @@ import Files from '../../../../components/Files.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-A module can start your extension’s solver and suggest changes to the design. The person at the keyboard decides on every result.
+A Studio module can launch your extension’s solvers and surveys and propose edits to design files. Every proposed change is reviewed and approved by the user.
 
 ## Read the design
 
-The selection tells you an element’s name, its file, and whether it’s solved. For its values, read the design file:
+The selection API provides each selected element’s name, file path, and solve state. To read an element’s member values, read its design file:
 
 <Files>
 <File name="Garden.java">
@@ -120,36 +120,36 @@ final class Garden {
 </File>
 </Files>
 
-`readDesignText` gives you the text as it is in the editor, with unsaved changes. The pattern here is enough for a sample. A real module has to cope with comments, other spacing, and members in a different order.
+`readDesignText` returns the live editor buffer, including unsaved changes. The regex in this example is simplified; a production module should handle comments, varying whitespace, and arbitrary member ordering.
 
-The context has more to listen to:
+Additional state available on `StudioContext`:
 
 <Table label="What a module can read" cols="22-78">
 
-| Call | What you get |
+| Call | Returns |
 | --- | --- |
-| `selection()` | The selected elements, their files, and their solve state: absent, current, stale, or invalid. |
-| `findings()` | The findings on one element, as the engine reports them. |
-| `siteFiles()` | Design files, your solver’s own files, and other files of the assembly. |
-| `siteFiles().appliedReceipt(name)` | Whether an element was applied, and the command to roll it back. |
+| `selection()` | Selected elements, their file paths, and their solve state (`absent`, `current`, `stale`, or `invalid`) |
+| `findings()` | Engine findings reported for a specific element |
+| `siteFiles()` | Design files, your solver’s store files, and other assembly files |
+| `siteFiles().appliedReceipt(name)` | Whether an element has been applied and the rollback command for it |
 
 </Table>
 
-You can’t read another extension’s solver files, or anything outside the assembly.
+Modules cannot read another extension’s solver files or access files outside the assembly.
 
-Paths start at the assembly’s folder, and elements have their short names. `yard/garden.ae` in the world is `garden.ae` for your module, and `yard.east_west` is `east_west`. These paths are different from the ones on disk:
+File paths are relative to the assembly directory, and element names use their unqualified short names (`yard/garden.ae` appears as `garden.ae`, and `yard.east_west` appears as `east_west`). Several virtual paths differ from their layout on disk:
 
 <Table label="What your module sees" cols="34-66" first="option">
 
-| Path in your module | What it holds |
+| Module path | Contents |
 | --- | --- |
-| `site.ae` | What `world.ae` and `assembly.ae` say, in one `site` block. There’s no such file on disk. |
+| `site.ae` | Merged `site` block combining `world.ae` and `assembly.ae` (virtual file, not stored on disk) |
 | `ae.lock` | `world.lock` |
 | `.ae/libraries/` | `.ae-world/libraries/` |
 
 </Table>
 
-You can read these, but not change them.
+These paths are read-only.
 
 ## Start your solver
 
@@ -160,9 +160,9 @@ private void solve() {
 }
 ```
 
-`pave` is the solver’s name in the authoring part. Studio first shows what will run and waits for the person to start it, unless they turned that off. Until then the job is `pending`, and no other job can start.
+`pave` is the solver’s registered name in the authoring part. By default, Studio displays a confirmation prompt before running the job; until the user starts it, the job remains `pending` and no other job can start.
 
-Follow the job to show how it’s going:
+Attach a listener to track progress and handle completion:
 
 ```java
 private void follow(Jobs.OwnedJob started) {
@@ -177,15 +177,15 @@ private void follow(Jobs.OwnedJob started) {
 }
 ```
 
-The state is `pending`, `running`, or `cancelling`, and it ends as `done`, `stopped`, `failed`, or `cancelled`. One more, `legacy-store`, means that your extension’s old solver files have to be moved first. `update.message()` is always a sentence that you can show.
+A job progresses through `pending`, `running`, or `cancelling` and terminates as `done`, `stopped`, `failed`, or `cancelled`. An additional state, `legacy-store`, indicates that the extension’s old solver files must be migrated first. `update.message()` always provides a display-ready status sentence.
 
-`start` throws an `IllegalStateException` if a job is already running or the engine isn’t available. Catch it and show its message in your pane. Otherwise Studio only says that your extension couldn’t finish the action.
+`start` throws an `IllegalStateException` if another job is already active or the engine is unavailable. Catch this exception and display its message in your pane; otherwise Studio reports only a generic action failure.
 
-To solve everything that’s out of date, call `context.jobs().solveOutOfDate()`. Studio picks the order and shows the results, so there’s no job to follow. <Since api="studio" version="2.0.0" />
+To solve all stale elements in dependency order, call `context.jobs().solveOutOfDate()`. Studio manages the execution order and presents the results directly, so no job handle is returned. <Since api="studio" version="2.0.0" />
 
 ## Show the result before they decide
 
-Studio opens a finished job for review. You can add a drawing of it. Supply it as soon as the job is `done`:
+Studio opens completed jobs in its review UI. To attach a custom viewport preview, register it when the job enters the `done` state:
 
 ```java
 private void preview(Jobs.OwnedJob started, Jobs.ProposedData data) {
@@ -206,13 +206,13 @@ private void preview(Jobs.OwnedJob started, Jobs.ProposedData data) {
 }
 ```
 
-`preparePreview` runs in the background, so it can read the proposed files. It must not touch the window. This sample outlines the box that a survey read. For a solve, read the solved file with `data.read(maxBytes)` and draw what it holds.
+`preparePreview` runs on a background thread so it can read proposed files safely; it must not access Swing components. This example outlines the surveyed box; for a solver job, read the proposed file with `data.read(maxBytes)` and render its geometry.
 
-If you change something else while a result is open, use `data.onDecision` to put it back. It tells you `accepted`, `rejected`, or `discarded`.
+If your module temporarily alters UI state while a proposal is under review, register a callback with `data.onDecision` to restore it. The callback receives `accepted`, `rejected`, or `discarded`.
 
 ## Start a survey
 
-A [survey](/docs/latest/extensions/surveys/) starts from a box in the game. Studio lets the person draw it, or takes the box around the selection:
+A [survey](/docs/latest/extensions/surveys/) inspects a bounding box in the snapshot. Studio can either let the user draw the box interactively or derive it from the current selection:
 
 ```java
 private void survey(String name) {
@@ -225,15 +225,15 @@ private void survey(String name) {
 }
 ```
 
-`find_path` is in [the sample project](/samples/paths.zip). You give the survey’s name, where the box comes from, its settings, and the design file for new elements. That file can’t be `site.ae`, `assembly.ae`, or anything in `data/`. <Since api="studio" version="2.0.0" />
+`find_path` is defined in [the sample project](/samples/paths.zip). Provide the survey name, box source, setting values, and target design file for proposed elements. The target file cannot be `site.ae`, `assembly.ae`, or any path under `data/`. <Since api="studio" version="2.0.0" />
 
-The sample gets the name by [asking a question](/docs/latest/extensions/studio-panels/#ask-a-question) first.
+The sample prompts for the element name first by [asking a question](/docs/latest/extensions/studio-panels/#ask-a-question).
 
-If the survey stops, Studio lists each place where it stopped with a **Show** button. It moves the camera there and outlines the box, so you don’t have to.
+When a survey returns `Stopped`, Studio lists each stop with a **Show** button that frames and outlines the stop’s box automatically.
 
 ## Suggest an edit
 
-An Inspector field that moves a path doesn’t write the file. It proposes the change, and Studio shows it for review:
+An Inspector field should not write directly to design files. Instead, submit a `ProposedEdits.Proposal` so Studio can present the diff for review:
 
 ```java
 private void proposeHeight(long y) {
@@ -253,16 +253,16 @@ private void proposeHeight(long y) {
 }
 ```
 
-`Replace` holds the whole old text and the whole new text. If somebody typed in the file in the meantime, the old text no longer matches and Studio refuses the edit, so nobody’s work is lost. `Create`, `Rename`, and `Delete` work the same way, and one proposal can hold several.
+`Replace` carries both the expected original file text and the new text. If the user edited the file in the meantime, the original text no longer matches and Studio rejects the edit so no unsaved work is overwritten. `Create`, `Rename`, and `Delete` follow the same pattern, and a single proposal can bundle multiple file operations.
 
-`oneUndoStep` skips the review and makes the change one step of undo. Only your drawing tool can use it, while it’s active.
+`oneUndoStep` bypasses the review dialog and applies the edit as a single undoable step. Only an active drawing tool may use `oneUndoStep`.
 
 ## Keep your solver’s files in checkpoints
 
-Studio can take the design back to an earlier state. If your solver keeps files of its own, include them:
+Studio checkpoints let users roll the design back to an earlier state. If your solver persists store files, register their directory so checkpoints include them:
 
 ```java
 registrations.add(context.checkpointStore("data/stores/paths"));
 ```
 
-Otherwise the design goes back and your files don’t.
+Without this registration, restoring a checkpoint reverts the design files while leaving your store files out of sync.

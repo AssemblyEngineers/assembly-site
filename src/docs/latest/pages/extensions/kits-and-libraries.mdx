@@ -1,7 +1,7 @@
 ---
 title: Use kits and ship a library
-description: Let builders change the look of your elements without touching Java, and ship good defaults inside your jar.
-summary: Looks that builders can swap
+description: Let builders customize element materials and profiles with .aekit files, and bundle default kits inside your extension jar.
+summary: Reading swappable kits and bundling a library in your jar
 section: extensions
 group: Engine part
 order: 4
@@ -18,11 +18,11 @@ import Files from '../../../../components/Files.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-Your extension knows what a road is. It shouldn’t have to decide that every road is cobblestone. A [kit](/docs/latest/reference/language/kits/) is a text file with the blocks and the cross-section, and builders can write their own.
+Extensions can separate structural geometry from block palettes by reading [kits](/docs/latest/reference/language/kits/). A kit is a text file defining block roles and cross-sections that builders can customize without modifying Java code.
 
 ## An example
 
-A `lane` takes its look from a kit. The extension ships one called `cobbled` and uses it when the builder doesn’t name another.
+This `lane` element reads its cross-section and blocks from a kit. The extension bundles a default kit named `cobbled` and uses it whenever the builder omits the `kit` member.
 
 <Files>
 <File name="garden.ae">
@@ -189,37 +189,37 @@ section lane {
   rows={['o   o   +   +', 'ooooo   +++++', '#############']}
   names={{ o: 'plain, with the cobbled kit', '+': 'planked, with the builder’s own kit', '#': 'Ground' }}
 >
-Both lanes cut across. The Java is the same, and only the kit is different.
+Cross-section of both lanes: both use the same Java lowerer, with different kit files.
 </BlockPicture>
 
-`planked.aekit` is the builder’s own file, in the assembly’s `data/kits` folder. It’s a copy of `cobbled.aekit` with other blocks in it.
+`planked.aekit` is a user-supplied file in the assembly's `data/kits` folder, structured like `cobbled.aekit` with different block IDs.
 
 ## Read a kit
 
-Declare the member with `Member.kitFile` and read it with `kit`, or with `kitOrDefault` if you gave it a default. A kit can hold four things:
+Declare a kit member with `Member.kitFile` and read it with `kit` (or `kitOrDefault` if a default library file is configured). A `Kit` exposes four lookup methods:
 
 <Table label="What a kit gives you" cols="22-78">
 
-| Call | What you get |
+| Method | Returns |
 | --- | --- |
-| `section` | The strips of a cross-section, ready for a [`Sweep`](/docs/latest/extensions/paths-and-sections/). You pass the direction, so the blocks get turned. |
-| `part` | The blocks of a small stamp, ready for a `Stamp`. `Kit.turns` gives the turns for a direction. |
-| `brace` | The four parts of a `Brace`. |
-| `role` | One block. |
+| `section` | Cross-section strips ready for a [`Sweep`](/docs/latest/extensions/paths-and-sections/). Pass the travel direction so directional blocks are rotated. |
+| `part` | Blocks for a small `Stamp`. Use `Kit.turns` to compute the rotation for a given direction. |
+| `brace` | The four slope-specific parts for a `Brace`. |
+| `role` | A single block state. |
 
 </Table>
 
-The kit knows blocks, but not what they’re for in your element. That’s the job of the `KitPainter`: it gets the name and the block, and returns a part. Return nothing to leave a block out.
+A kit defines block states, while your `KitPainter` maps each kit role name and block state to an engine `Part` (or returns `Optional.empty()` to omit a block).
 
-Write the painter as a class. The engine part can’t use lambdas, and `ae component add` refuses a jar that has one.
+Implement `KitPainter` as a named class rather than a lambda, because `ae component add` rejects lambdas in the engine part.
 
-Builders write kits, so expect surprises. Ask `hasSection` or `hasPart` first, and refuse with a message that names what’s missing. A kit with mistakes of its own never reaches your code: the engine reports those in the kit file.
+Because builders author their own kits, always check `hasSection` or `hasPart` before reading and throw a `LoweringRefusal` naming any missing entry. Syntax or schema errors inside a kit file are reported directly by the engine before your lowerer runs.
 
 ## Ask for a height
 
-Builders can write a height such as 1.4, and the kit decides [how close you get](/docs/latest/guides/heights/). You don’t have to know about slabs, or about the mods on their server. <Since api="extension" version="0.5.30" />
+Builders can specify fractional heights such as `1.4`, and the kit determines [the closest stack of blocks](/docs/latest/guides/heights/) without your lowerer needing to hardcode slabs or server-specific mod blocks. <Since api="extension" version="0.5.30" />
 
-This `floor` asks its kit for the closest height and lays the blocks it gets back:
+This `floor` element queries its kit for the nearest achievable height and places each returned layer:
 
 <Files>
 <File name="garden.ae">
@@ -377,22 +377,22 @@ kit halves {
 </File>
 </Files>
 
-`nearest` rounds for you. Its answer has the blocks from the bottom up in `stack`, the height they reach in `actual`, and in `difference` how far that is from the request. The builder doesn’t see any of it unless you show it. Here, a [report](/docs/latest/extensions/rules-and-reports/) in the plan says it:
+`Surface.nearest` returns a `Surface.Answer` containing the bottom-to-top block list (`stack`), the achieved height (`actual`), and the delta from the requested height (`difference`). Because these values are not shown automatically, the example exposes them through a [plan report](/docs/latest/extensions/rules-and-reports/):
 
 ```json
 { "terrace": { "asked": "7/5", "built": "3/2", "difference": "1/10" } }
 ```
 
-Two things to handle yourself:
+Handle two edge cases in your lowerer:
 
-- `surface` stops with an error for a role that lists no lower pieces, as in most kits. Ask `hasSurface` first, and use `wholeSurface` for those. It takes the role’s block to be a whole one, so only call it for a role that should be.
-- `nearest` refuses a height of 0 or less, and one that needs too many blocks. Check the number first, so that the builder gets a message from you.
+- `surface` throws an error if a role defines no sub-block heights (which is the case in most kits). Check `hasSurface` first and fall back to `wholeSurface`, which treats the role's block as a full 1-block height.
+- `nearest` rejects heights of `0` or less and heights requiring too many blocks. Validate the requested height first so you can return a clear `LoweringRefusal`.
 
-Solvers get the same answers. If the kit or one of the listed blocks changes later, the solve goes stale by itself.
+Solvers can call the same `Surface` API. If the kit or any referenced block changes later, the engine automatically marks the saved solve as stale.
 
 ## Ship a library
 
-Files under `META-INF/assembly/library/` in your jar become a library with your extension’s name:
+Files placed under `META-INF/assembly/library/` inside your jar are published as a library matching your extension's ID:
 
 <Files>
 <File name="lanes.jar">
@@ -409,9 +409,9 @@ META-INF/assembly/library/data/kits/cobbled.aekit
 </File>
 </Files>
 
-`library.json` lists the extensions that the library’s own design files use. `ae component add` adds the library along with the extension, and locks both in `world.lock`.
+`library.json` lists the extensions required by the library's own files. `ae component add` installs the bundled library alongside the extension and records both checksums in `world.lock`.
 
-Builders can use its files too, with the library’s name and a colon in front:
+Builders can reference bundled files using the `<library>:<path>` prefix:
 
 <Files>
 <File name="garden.ae">
@@ -426,8 +426,8 @@ lane plain {
 </File>
 </Files>
 
-`defaultDataFile` takes the same text. It only works for files in a library, so your default always has to come from one.
+`defaultDataFile` accepts the same `<library>:<path>` format and only resolves files from a library, so default kits must be shipped in a library.
 
-<Callout title="Changing a kit changes the build.">
-  A plan covers the files its elements read. When a builder edits a kit, the next plan shows every block that’s different.
+<Callout title="Kit edits trigger replanning">
+  Plans track the data files read by each element. When a builder modifies a kit, the next `ae plan` computes the resulting block changes.
 </Callout>

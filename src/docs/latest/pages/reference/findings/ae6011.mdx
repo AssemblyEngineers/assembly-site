@@ -1,6 +1,6 @@
 ---
 title: The live apply needs a review
-description: Before a plan goes to a server that isn’t for testing, someone has to look at pictures of it.
+description: Before a plan can be applied to a non-sandbox server, a reviewer must inspect rendered images of the change and record an approval.
 summary: The live apply needs a review
 section: reference
 group: Findings
@@ -9,7 +9,7 @@ finding: { code: AE6011, family: AE6xxx, familyName: Applying }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae apply, mono: true }
-  - { label: Your blocks, value: Stay as they are }
+  - { label: Server state, value: Unchanged }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -23,11 +23,11 @@ import Output from '../../../../../components/reference/Output.astro';
 
 <Output text={"AE6011 no_record at .ae-world/reviews/p-bd998353b5126db3.json: The live apply of p-bd998353b5126db3 is refused: no_record."} />
 
-Nothing is wrong with your plan. The engine treats every server as live, meaning people play on it, unless `servers.json` says it’s a sandbox. For a live server, it wants a note that someone looked first. It hasn’t contacted the server yet.
+Your plan is valid, and `ae` has not contacted the server. By default, `ae` treats every server as live unless `servers.json` marks it as a sandbox, and requires a recorded visual review before applying changes to a live server.
 
 ## An example
 
-`main` isn’t marked as a sandbox, so applying to it needs a review.
+In this example, `main` has `sandbox` set to `false`, so applying a plan requires a review record:
 
 <div class="pair">
 <Files>
@@ -61,11 +61,9 @@ ae apply p-bd998353b5126db3 \
 
 ## How to fix it
 
-Is this really a server people play on?
+If this server is only for testing, set `sandbox` to `true` in `servers.json` and re-run `ae apply`. Do not mark a production server as a sandbox to bypass review.
 
-If it’s only for testing, set `sandbox` to `true` in `servers.json` and apply again. Don’t do this to skip the review of a real server.
-
-If it’s a real server, review the plan. First draw it. The textures come from Minecraft’s own client jar, such as `versions/1.20.1/1.20.1.jar` in your Minecraft folder.
+For a live server, render the plan first. Block textures come from a Minecraft client JAR (such as `versions/1.20.1/1.20.1.jar` in your Minecraft directory):
 
 <Files>
 <File name="Terminal">
@@ -80,7 +78,7 @@ ae render p-bd998353b5126db3 --assets <client-jar> \
 
 <Output text={"rendered: .ae-world/plans/p-bd998353b5126db3/renders/iso.change.png"} />
 
-Open the picture and check that it shows what you want, where you want it. Then record who looked, and which picture they saw. Write the name in lowercase, because `ae` doesn’t accept capitals here.
+Open the rendered image and verify that the planned changes match what you intend. Then record the reviewer’s name (lowercase only) and the rendered image path:
 
 <Files>
 <File name="Terminal">
@@ -95,14 +93,14 @@ ae receipt note p-bd998353b5126db3 --by alex \
 
 <Output text={"noted: .ae-world/reviews/p-bd998353b5126db3.json"} />
 
-Now run the same `ae apply` command again. The note only counts for this plan. If you change the design, the new plan needs its own.
+Re-run the same `ae apply` command. Each review note applies only to a single plan ID; if you modify the design and create a new plan, record a new review for it.
 
 ## What each cause means
 
 <Causes>
-<Cause name="no_record">Nobody has recorded a review of this plan yet.</Cause>
-<Cause name="render_changed">A picture was changed, replaced, or deleted after the review. Draw it again if it’s gone, look at it, and record a new note.</Cause>
-<Cause name="invalid_record">The review file is damaged or belongs to another plan. Record the review again with `ae receipt note`.</Cause>
+<Cause name="no_record">No review has been recorded for this plan yet.</Cause>
+<Cause name="render_changed">A rendered image was modified, replaced, or deleted after the review was recorded. Re-render it if missing, inspect it, and record a new review note.</Cause>
+<Cause name="invalid_record">The review file is corrupted or belongs to a different plan. Record the review again with `ae receipt note`.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE6011`.
+You can also view the engine’s built-in explanation offline with `ae explain AE6011`.

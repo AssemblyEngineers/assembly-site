@@ -1,6 +1,6 @@
 ---
 title: Cut a doorway or a window
-description: 'Make an opening in a wall with a box of air or glass, written after the wall in the same file.'
+description: 'Create openings in a wall by placing a box of air or glass after the wall in the same file.'
 summary: Openings in a wall
 section: guides
 group: Write designs
@@ -15,17 +15,17 @@ import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Output from '../../../../../components/reference/Output.astro';
 
-Draw the whole wall first. Then draw the opening over it, further down in the same file. Where two boxes overlap, the later one wins.
+Define the solid wall first, then define the opening after it in the same file. Where two boxes overlap within a file, the later element takes precedence.
 
 <PlanViewer name="recipe-openings" alt="A small brick room with no roof, a doorway in the south wall, and glass windows in the east and west walls" open="shed.ae" />
 
 ## How it works
 
-`walls` is a solid block of bricks. `side_windows` is a bar of glass that runs through it from west to east. `inside` then hollows everything out with air. What’s left is four walls, with a window at each end of the bar. `doorway` is more air, one block wide and two high.
+`walls` creates a solid block of bricks, `side_windows` cuts a bar of glass through it from west to east, and `inside` hollows out the interior with air. This leaves four walls with a window on each side. `doorway` then removes a 1-by-2 opening of air.
 
-For a single window, make the glass one block thick, in the wall where you want it.
+For a single window, define a one-block-thick glass box directly inside the target wall.
 
-For a real door, use the door as the block. It takes its place from the wall, and you don’t need the air.
+To place an actual door instead of an open doorway, use the door block directly. Because it replaces the wall blocks in its box, you do not need a separate air element:
 
 <Files>
 <File name="shed.ae">
@@ -41,16 +41,16 @@ cells door {
 </File>
 </Files>
 
-`facing = north` is the way you walk in, which fits a door in the south wall.
+`facing = north` specifies the direction a player walks through the door, which matches a door placed in the south wall.
 
 ## If it doesn’t work
 
-If the wall is still solid, the opening comes before it in the file. Move it down.
+If the wall remains solid, the opening element appears before the wall in the file; move the opening below the wall.
 
-If the plan says [AE3004](/docs/latest/reference/findings/ae3004/), the opening is in another file. Openings have to be in the file that has the wall.
+If planning fails with [AE3004](/docs/latest/reference/findings/ae3004/), the opening is in a different file from the wall. Overlapping elements must be defined in the same file.
 
-You’ll probably see warnings like this one:
+You may see an `AE5007` warning on air openings:
 
 <Output text={"warning[AE5007]: openings.doorway wrote nothing: all the cells are already in place.\n --> openings/shed.ae:16:7\n   |\n16 | cells doorway {\n   |       ^"} />
 
-There’s already air where the doorway goes, so it changes nothing on the server. It still keeps the bricks out, and you can apply the plan. To get rid of the warning, add `adopt = in_place` to the opening. Your assembly then [owns that air](/docs/latest/reference/language/cells/#take-over-whats-already-there), and `ae apply` checks that it’s still empty.
+This occurs when the doorway cells are already air on the server, so the element writes no block changes. It still prevents the wall from filling those cells, and the plan can be applied. To suppress the warning and have your assembly [own those air cells](/docs/latest/reference/language/cells/#take-over-whats-already-there), add `adopt = in_place` to the opening so `ae apply` verifies that the space remains empty.

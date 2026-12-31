@@ -1,6 +1,6 @@
 ---
 title: 'assembly'
-description: 'Names an assembly, its dimension, and the only box its plans may write in.'
+description: 'Declares an assembly name, target dimension, and writable bounding box.'
 summary: 'The dimension and the bounds'
 section: reference
 group: Language
@@ -15,47 +15,47 @@ facts:
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
 
-An assembly is one design in a [world](/docs/latest/reference/language/world/), such as a teahouse with its garden. It has its own folder, and `assembly.ae` in that folder says which dimension you’re building in and how far your plans can reach.
+An assembly represents one design inside a [world](/docs/latest/reference/language/world/), such as a teahouse and its garden. Each assembly lives in its own folder containing an `assembly.ae` file that declares the target dimension and the bounding box plans may modify.
 
-For now, a world holds one assembly.
+Currently, each world holds a single assembly.
 
 <PlanViewer name="lang-site" alt="A cobblestone well full of water under a small plank roof on two log posts" open="assembly.ae" />
 
-This well can’t change anything outside a square of 9 by 9 blocks, whatever its design files say.
+In this example, the bounds restrict all plans for the well to a 9 by 9 block area regardless of what other design files contain.
 
-The name has to match the folder. `shared` is reserved. Choose the name well, because you can’t change it after you’ve built from it.
+The assembly name must match its folder name, and `shared` is reserved. Choose the name carefully because it cannot be changed after you have applied builds from it.
 
 ## Members
 
 <Table label="Members of assembly" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `dimension` | Required | Text | The dimension to build in. The snapshot you plan with has to come from the same one. For example, `"minecraft:overworld"`. |
-| `bounds` | Required | Box | The only blocks a plan may write. |
+| `dimension` | Required | String | Target dimension ID, which must match the snapshot used for planning (for example, `"minecraft:overworld"`). |
+| `bounds` | Required | Box | Inclusive bounding box restricting where a plan may place or modify blocks. |
 
 </Table>
 
 ## Choosing the bounds
 
-Leave some room around the build, and go a few blocks below the ground so you can swap or dig it. The top of a flat world’s grass is at `y = -61`, which is why the examples here start at `-64`.
+Leave extra margin around the structure and extend a few blocks below ground level if you plan to excavate or replace terrain. On a flat Minecraft world, the top grass layer is at `y = -61`, so the examples start at `y = -64`.
 
-The bounds don’t have to follow chunk borders, but your snapshot has to cover every chunk you build in. Nothing is written just because it’s inside the bounds. They’re a limit, not a selection.
+The bounds do not need to align with chunk boundaries, although your snapshot must cover every chunk the assembly writes to. `bounds` only sets a write limit and does not modify any blocks on its own.
 
 ## Names of elements
 
-Your design files go in the assembly’s folder, or in folders inside it. Paths in a design, such as a kit’s, start from the assembly’s `data` folder.
+Design files live in the assembly folder or its subdirectories. Relative paths in a design (such as kit paths) are resolved from the assembly's `data` folder.
 
-Commands and findings use an element’s full name: the assembly, a dot, and the element, such as `teahouse.roof`. Inside the assembly’s own files, `roof` is enough, and `teahouse.roof` means the same.
+CLI commands and findings refer to elements by their qualified name, `assembly.element` (for example, `teahouse.roof`). Inside the assembly's own files, you can write either `roof` or `teahouse.roof`.
 
 ## Rules to know
 
 <Table label="Findings about assemblies" cols="22-78" first="cause">
 
-| Finding | When you see it |
+| Finding | Cause |
 | --- | --- |
-| [AE2007](/docs/latest/reference/findings/ae2007/) | The name after `assembly` isn’t the name of its folder. |
-| [AE3001](/docs/latest/reference/findings/ae3001/) | An element’s box reaches past the bounds. |
-| [AE3480](/docs/latest/reference/findings/ae3480/) | A view’s box reaches past the bounds. |
+| [AE2007](/docs/latest/reference/findings/ae2007/) | The name in `assembly` does not match its folder name. |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | An element's box extends outside the assembly bounds. |
+| [AE3480](/docs/latest/reference/findings/ae3480/) | A view's box extends outside the assembly bounds. |
 
 </Table>

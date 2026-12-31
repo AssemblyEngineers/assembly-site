@@ -18,24 +18,24 @@ import Files from '../../../../components/Files.astro';
 import Term from '../../../../components/Term.astro';
 import { installEngine } from '../../downloads';
 
-This page is about going from 0.5.2 to 0.6.0. The big change is that a site becomes a <Term>world</Term>. You convert each site once. Your blocks stay as they are, and you don’t have to solve anything again.
+This guide covers upgrading from 0.5.2 to 0.6.0. The main change in 0.6.0 is replacing sites with <Term>worlds</Term>. You convert each site once; your server blocks remain untouched and you do not need to re-solve existing elements.
 
 <Callout tone="careful" title="0.6.0 doesn’t open a site until you convert it.">
-  Finish what you’re in the middle of first. If an <Term>apply</Term> or a rollback stopped halfway, complete it with 0.5.2.
+  Finish any in-progress operation first. If an <Term>apply</Term> or rollback was interrupted, complete it with 0.5.2 before upgrading.
 </Callout>
 
-If you use Homebrew, `brew upgrade` brings 0.6.0 along with everything else. If that has already happened, go on with [converting your sites](#convert-your-sites).
+If you use Homebrew, `brew upgrade` updates `ae` and Studio to 0.6.0 automatically. If you have already upgraded via Homebrew, proceed directly to [converting your sites](#convert-your-sites).
 
 ## Make a copy first
 
-Copy your site’s folder and your Minecraft world. Don’t keep working in the copy of the site. It would still build on the same server, and neither folder would know what the other one did.
+Back up both your site folder and your Minecraft world. Do not continue working in the backup copy of the site, because both folders would target the same server without tracking each other's changes.
 
 ## Update the programs
 
-Update Studio, `ae`, and the sync mod together. Studio brings its own `ae`, so with a new Studio and an old `ae` in the terminal, one of them can’t open your world.
+Update Studio, `ae`, and the sync mod together. Because Studio bundles its own `ae` binary, running a newer Studio alongside an older CLI `ae` leaves one of them unable to open your world.
 
-1. Update Studio. [Download the new version](/docs/latest/guides/install-studio/), and replace the app in Applications.
-2. Update `ae` with the command that installed it:
+1. Update Studio by [downloading the new version](/docs/latest/guides/install-studio/) and replacing the app in Applications.
+2. Update `ae` using the installer command:
 
 <Files>
 <File name="Terminal">
@@ -43,7 +43,7 @@ Update Studio, `ae`, and the sync mod together. Studio brings its own `ae`, so w
 </File>
 </Files>
 
-If you installed them with Homebrew, this updates both. Leave out the one you don’t have:
+If you installed both with Homebrew, upgrade them together (omit whichever package you do not use):
 
 <Files>
 <File name="Terminal">
@@ -56,13 +56,13 @@ brew upgrade ae assembly-studio
 </File>
 </Files>
 
-3. Stop your server, put the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod) in its `mods` folder in place of the old one, and start it again.
+3. Stop your server, replace the jar in its `mods` folder with the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod), and restart the server.
 
-Run `ae --version` in a new terminal. It should say `ae 0.6.0`.
+Run `ae --version` in a new terminal and verify that it prints `ae 0.6.0`.
 
 ### Switch to Homebrew
 
-You can also move from the installer to Homebrew. Install `ae` [with Homebrew](/docs/latest/guides/first-plan/#install-the-cli), then delete the link that the installer made. Otherwise your terminal may keep finding the old version:
+To migrate from the standalone installer to Homebrew, install `ae` [with Homebrew](/docs/latest/guides/first-plan/#install-the-cli) and remove the installer's symlink so your shell does not keep resolving the old binary:
 
 <Files>
 <File name="Terminal">
@@ -74,24 +74,24 @@ rm ~/.local/bin/ae
 </File>
 </Files>
 
-If you have the Studio app from the disk image, move it to the Trash before you install Studio with Homebrew.
+If you previously installed Studio from the disk image, move it to the Trash before installing Studio with Homebrew.
 
 ## Convert your sites
 
-Do this once for each site. [Turn a site into a world](/docs/latest/guides/convert-a-site/) goes through it step by step. In short, you look at a preview, run the command at the end of it, and your files move to their new places.
+Run the conversion once per site. [Turn a site into a world](/docs/latest/guides/convert-a-site/) walks through the full process: preview the changes, run the printed confirmation command, and let `ae` move your files to the new layout.
 
-After that, a few things are different:
+Key differences after conversion:
 
-- `ae plan` and `ae solve --stale` need to know the <Term>assembly</Term>, as in `ae plan --assembly teahouse`.
-- Your design files are in the assembly’s folder, and `site.ae` is now `world.ae` and `assembly.ae`.
-- Plans, snapshots, and receipts are in `.ae-world`. Keep that folder, because it says what `ae` has built.
-- `servers.json` stays as it is, and so does the `sites` list in it.
+- `ae plan` and `ae solve --stale` require the <Term>assembly</Term> name (for example, `ae plan --assembly teahouse`).
+- Design files live inside the assembly subfolder, and `site.ae` is replaced by `world.ae` and `assembly.ae`.
+- Plans, snapshots, and receipts are stored in `.ae-world`. Keep this directory because it holds the build history for the world.
+- `servers.json` and its `sites` entries do not need to change.
 
-If you have scripts of your own, add `--assembly` there too, and look for paths that start with `.ae/` or `receipts/`.
+If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocations and update any hardcoded paths referencing `.ae/` or `receipts/`.
 
 ## If you come from 0.5.1 or older
 
-Most earthworks are out of date then, and some bridges and other solved elements are too. `ae plan` reports them with [`AE3005`](/docs/latest/reference/findings/ae3005/). Convert the site first. Then solve them again, with the snapshot and registry that you plan with:
+When upgrading from 0.5.1 or earlier, most earthworks and some bridges or other solved elements become stale, causing `ae plan` to report [`AE3005`](/docs/latest/reference/findings/ae3005/). Convert the site first, then re-solve stale elements with the snapshot and registry hashes you use for planning:
 
 <Files>
 <File name="Terminal">
@@ -103,10 +103,10 @@ ae solve --assembly teahouse --stale --snapshot <snapshot-hash> --registry <regi
 </File>
 </Files>
 
-Accept the results as usual, and plan again.
+Accept the updated proposals as usual, then run `ae plan` again.
 
 ## Go back to 0.5.2
 
-An older `ae` can’t use a world. Until you change something in it, you can [undo the conversion](/docs/latest/guides/convert-a-site/#change-your-mind) with 0.6.0 and then put the old programs back.
+Older versions of `ae` cannot open a world. As long as you have not modified anything after converting, you can [undo the conversion](/docs/latest/guides/convert-a-site/#change-your-mind) with 0.6.0 and reinstall the 0.5.2 binaries.
 
-After that, only your copy of the site can take you back. Use it only if you haven’t applied or rolled back anything since. Otherwise the copy doesn’t know about those blocks.
+Once you have edited, solved, or applied in 0.6.0, rolling back requires restoring your pre-upgrade backup of the site. Only restore that backup if you have not applied or rolled back any plans since upgrading; otherwise the backup's records will be out of sync with the server.

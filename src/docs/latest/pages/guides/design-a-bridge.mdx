@@ -16,63 +16,63 @@ import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 
-`std_arch` isn’t special. It’s a `bridge_type` element in a design file, and the engine reads yours the same way. If you can describe a bridge as lines with things between them, you can write it down.
+Built-in types such as `std_arch` are ordinary `bridge_type` elements defined in design files, and the engine evaluates custom types the same way. Any bridge you can express as lines connected by structural parts can be written as a `bridge_type`.
 
-We’ll make a bridge that hangs from two arches and never touches the lake.
+This guide builds a tied-arch bridge that hangs from two arches and spans the lake without piers.
 
 ## Think in lines
 
-A type is made of a few kinds of parts:
+A `bridge_type` is composed of six kinds of parts:
 
 <Table label="The parts of a bridge type" cols="24-76">
 
-| Part | What it is |
+| Part | Description |
 | --- | --- |
-| `guides` | Lines that run along the bridge, such as an arch, a cable, or a railing |
-| `supports` | Columns that go down to rock, such as piers and towers |
-| `braces` | Straight pieces from one line to another, such as hangers and cross beams |
-| `sections` | A drawing from the kit, repeated along a line, such as a roof |
-| `heads` | Steps that widen the top of a support |
-| `slots` | Rows of places where lamps and other things can stand |
+| `guides` | Lines running along the bridge, such as an arch, cable, or railing |
+| `supports` | Columns extending down to rock, such as piers and towers |
+| `braces` | Straight members connecting one line to another, such as hangers and cross beams |
+| `sections` | Kit drawings repeated along a line, such as a roof |
+| `heads` | Stepped flares that widen the top of a support |
+| `slots` | Rows of attachment positions for lamps and other fixtures |
 
 </Table>
 
-You only write the ones you need. The deck isn’t in the list, because the bridge draws that from its `width` and kit.
+Include only the parts your bridge uses. The deck is generated automatically from the bridge’s `width` and `kit`.
 
 ## Start with two arches
 
 <PlanViewer name="infra-own-1" alt="A lake with a concrete deck across it. A white arch rises on each side of the deck, with nothing connecting them." open="types.ae" />
 
-`floating = yes` and `abutments = none` say that this bridge needs no legs and no walls at its ends. Most bridges leave both out.
+Setting `floating = yes` and `abutments = none` tells the solver that this bridge requires no supports and no end walls; most bridges omit both fields.
 
-Then there are two guides:
+The type defines two guides:
 
-- `girder` is a beam beside the deck. `side = both` makes a mirrored pair, and `across = 1` puts each one block outside the deck’s edge.
-- `arch` runs in the same place, but it curves. It starts 1 block above the deck, and `share_middle = 1/5` lifts its middle by a fifth of the bridge’s length.
+- `girder` is a beam running alongside the deck. `side = both` mirrors it on both sides, and `across = 1` places each beam 1 block outside the deck edge.
+- `arch` follows the same horizontal line but curves upward, starting 1 block above the deck with `share_middle = 1/5` to raise its midpoint by one-fifth of the bridge length.
 
-`part` says what a line is made of. `beam` and `rib` are names in the kit, so the type never mentions a block.
+`part` references a role name in the kit (`beam` and `rib` here), so the bridge type remains independent of specific Minecraft blocks.
 
 ## Connect them
 
-A brace needs a line to start from and a line to end on:
+Each brace connects a starting line to an ending line:
 
 <PlanViewer name="infra-own-2" alt="The same bridge, now with thin chains from the arches down to the deck and white beams across the top." open="types.ae" />
 
-The first one hangs a chain from the arch to the girder every 4 blocks. The second one goes from the arch on one side to the arch on the other, because of `to_side = opposite`.
+The first brace hangs a chain from `arch` to `girder` every 4 blocks. The second connects `arch` on one side to `arch` on the opposite side via `to_side = opposite`.
 
-Near the ends the arches are low, and a beam there would hit you in the face. `clear_over_deck = 4` skips every beam with less room than that.
+Because the arches drop low near the ends of the bridge, `clear_over_deck = 4` omits any cross beam with less than 4 blocks of clearance above the deck.
 
-`joint` fills the corners when a brace runs at an angle. Blocks that only touch at an edge count as loose, so give one to any brace that might slope or cross a turning road. An upright hanger doesn’t need it.
+`joint` fills diagonal corners when a brace runs at an angle. Blocks that touch only along an edge are treated as disconnected, so set `joint` on any brace that slopes or crosses a curving road. Vertical hangers do not need a `joint`.
 
 ## Use it somewhere else
 
-The arch’s height is a share of the length, so the type isn’t tied to our lake. This gorge is wider, and the type hasn’t changed. Only the bridge has, with its path and its kit:
+Because the arch height is proportional to the span length, the same `bridge_type` adapts to different crossings. Over this wider gorge, only the bridge’s `path` and `kit` change:
 
 <PlanViewer name="infra-own-3" alt="The two-arch design again in gray stone, longer and higher, over a deep gorge." open="types.ae" />
 
 ## Add a place for lamps
 
-A slot follows a line. The deck’s edge has none yet, so add a guide without a `part`. It builds nothing, and other things can use it:
+A slot follows a guide. Because the deck edge does not have a guide yet, add a guide without a `part`: it places no blocks of its own, but slots and braces can reference it:
 
 <Files>
 <File name="types.ae">
@@ -91,25 +91,25 @@ slots = [
 </File>
 </Files>
 
-Now the [lamps from the first guide](/docs/latest/guides/infrastructure/#light-it) work on this bridge too.
+The [lamps from Build a bridge](/docs/latest/guides/infrastructure/#light-it) now work on this bridge type as well.
 
 ## Go further
 
-These two aren’t built in either. Open `types.ae` in each to see how it’s made.
+The next two examples are also custom types. Open `types.ae` in each viewer to inspect their definitions.
 
-A cable-stayed bridge has one tower a third of the way along. Every cable is a brace from the tower, and `reach` says how far away it lands:
+A cable-stayed bridge places a single tower a third of the way across the span. Each cable is a brace starting at the tower, with `reach` controlling how far along the deck it lands:
 
 <PlanViewer name="infra-stayed" alt="A bridge over a gorge with one tall white tower off center, and a fan of thin cables running down to the deck." open="types.ae" />
 
-A covered bridge has boarded sides, rafters, and a roof. It brings [its own kit](/docs/latest/reference/language/kits/), because neither of the others has wooden walls or a roof to draw:
+A covered bridge combines boarded sides, rafters, and a roof. It uses [a custom kit](/docs/latest/reference/language/kits/) because the built-in kits do not include wooden walls or roof sections:
 
 <PlanViewer name="infra-covered" alt="A wooden covered bridge with a gray shingle roof over a stream between grassy banks." open="types.ae" />
 
-The roof is a drawing in that kit, made for a deck 7 wide. The rest of the bridge fits any width.
+The roof drawing in that kit is sized for a deck width of 7; the rest of the bridge adapts to any width.
 
 ## Close the steps of a climb
 
-Where a deck steps up, a curb made of slabs leaves half a block of air under its edge. The two kits that come with the extension fill that with a full block. In [a kit of your own](/docs/latest/reference/language/kits/), give the role a second one with `_step` after its name:
+Where a sloping deck steps up, a slab curb leaves a half-block gap beneath its edge. The built-in kits close that gap with a full block. In [a custom kit](/docs/latest/reference/language/kits/), pair the role with a second role ending in `_step`:
 
 <Files>
 <File name="data/kits/timber.aekit">
@@ -124,33 +124,33 @@ roles = {
 </File>
 </Files>
 
-Every role in the drawing of a deck can have one, so you can close a railing the same way. The block isn’t turned to follow the bridge, so choose one that looks the same from every side.
+Any role in a deck section can define a `_step` companion, so railings can be closed the same way. Because the `_step` block is not rotated to follow the bridge direction, choose a block that looks uniform from all sides.
 
-- Over a pier, a cap, or an abutment, you don’t need it. There the solve makes a top slab in the deck a double slab, if the block has one.
-- Keep `_step` for this. If a role ends in it and there’s nothing to go with, the solve stops.
-- It only works for a bridge with a `path`. On a bridge that carries a road, the edge belongs to the road.
+- You do not need `_step` over a pier, cap, or abutment, where the solver converts a top slab in the deck to a double slab if the block supports it.
+- Reserve the `_step` suffix for this purpose; if a role ends in `_step` without a matching base role, the solve fails.
+- `_step` applies only to bridges defined with `path`. On a bridge that carries a road, the road owns the edge blocks.
 
 ## Widen the top of a pier
 
-A pier ends flat under the deck unless you give it a top. `heads` builds one in steps, and the first step is right under the deck. `support` says which support a step belongs to, so give that support a `name`. `out` is how far the step sticks out past the pier:
+By default, a pier terminates flat beneath the deck. `heads` adds stepped courses widening the top of a pier, starting directly beneath the deck. Set `support` to the `name` of the target support and `out` to the overhang past the pier on each side:
 
 <PlanViewer name="infra-own-4" alt="A gray stone viaduct over a gorge. Its three thick piers get wider in two steps right under the deck." open="types.ae" />
 
-`along`, `outward`, and `inward` set the sides apart. With `along = 0`, the top only widens across the bridge. The steps end at the edge of the deck. For a beam over the whole width, give the support a `cap` instead.
+Use `along`, `outward`, and `inward` to control each direction independently; for example, `along = 0` widens the head only across the bridge. Head steps stop at the deck edge. To span the full width with a beam, use `cap` on the support instead.
 
 ## Cover the underside
 
-A deck is often one block thick, so you see the road’s blocks and markings from below. `underside = beam` in the type above covers it with the kit’s `beam`. `underside_deep` makes the cover thicker.
+Because a deck is often 1 block thick, road blocks and lane markings can be visible from below. Setting `underside = beam` covers the bottom of the deck with the kit’s `beam` role, and `underside_deep` increases the thickness of that cover.
 
-The piers move down with it, and so does everything whose `base` is `soffit`, and there’s less room under the bridge. If a road or water passes below, you may have to raise the path.
+Adding an underside cover shifts piers and any guides with `base = soffit` downward, reducing clearance beneath the bridge. If a road or water passes underneath, you may need to raise the bridge path.
 
-In `std_truss` and `std_suspension`, the cover also joins the crossbeams to the rest. Where solid rock at a bank takes its place, a copy of one of these can stop with `braces_reach_both_ends` or `nothing_floats`. Raise the end of the brace, or its guide, by the depth of the cover.
+In `std_truss` and `std_suspension`, the underside cover also connects the crossbeams to the main structure. Where solid rock at a bank replaces the underside cover, a custom copy of either type can fail with `braces_reach_both_ends` or `nothing_floats`. Raise the brace endpoint or its guide by the thickness of the cover to fix it.
 
 ## Copy a built-in type
 
-This is about the types that come with the extension. Studio can also [copy the style of a bridge, wall, or tunnel on your server](/docs/latest/guides/studio/copy-a-style/).
+The steps below apply to the built-in types shipped with the extension. Studio can also [copy the style of an existing bridge, wall, or tunnel on your server](/docs/latest/guides/studio/copy-a-style/).
 
-You don’t have to start from nothing. The built-in types are design files inside your world, in the folder of the extension’s library:
+You do not need to write a type from scratch. The built-in types are stored as `.ae` files inside your world’s library directory:
 
 <Files>
 <File name="Terminal">
@@ -175,7 +175,7 @@ ls .ae-world/libraries/*/*.ae
 </File>
 </Files>
 
-Don’t edit them there. Copy the one you want into a file of your own and give it a new name. This is `std_piers` with thicker piers, further apart:
+Do not edit files in `.ae-world/libraries/` directly. Copy the type you want into your own `.ae` file and give it a new name. This example modifies `std_piers` to use thicker, more widely spaced piers:
 
 <Files>
 <File name="types.ae">
@@ -197,18 +197,18 @@ bridge_type wide_piers {
 </File>
 </Files>
 
-Then write `type = wide_piers` on the bridge. A type can’t share a name with anything else in the assembly, which is why the built-in ones start with `std_`.
+Reference it on a bridge with `type = wide_piers`. Because a type cannot share a name with any other element in the assembly, built-in types use the `std_` prefix.
 
-Kits work the same way. Copy one from `data/kits/` in that folder into your assembly’s `data/kits/`, change its blocks and the name after `kit`, and write `kit = "kits/my_stone.aekit"`. [Kits](/docs/latest/reference/language/kits/) explains the file.
+Kits follow the same pattern: copy a `.aekit` file from `data/kits/` in the library directory into your assembly’s `data/kits/`, update its blocks and kit name, and reference it with `kit = "kits/my_stone.aekit"`. See [Kits](/docs/latest/reference/language/kits/) for the file format.
 
 ## When your type doesn’t work
 
-The solve checks your type the same way it checks a built-in one:
+The solver validates custom types using the same checks as built-in types:
 
-- A name that the kit doesn’t have stops the solve: `record 2 of guides: the kit plain_stone (urban_infrastructure:kits/plain_stone.aekit) has no role unicorn.`
-- A brace that hangs by an edge or a corner is loose, and that stops it too. Add a `joint`. With `floating = yes` you only get the warning [`AE4091`](/docs/latest/reference/findings/ae4091/) when you plan.
-- A line beside the deck that leans in lower than 4 blocks over the road stops it. Move it out with a bigger `across`, or lower `clear_over_deck` on the type if you mean it.
+- Referencing a role that does not exist in the kit causes the solve to fail: `record 2 of guides: the kit plain_stone (urban_infrastructure:kits/plain_stone.aekit) has no role unicorn.`
+- A brace connected only along an edge or corner is treated as loose and fails the solve. Add a `joint` (when `floating = yes`, this produces warning [`AE4091`](/docs/latest/reference/findings/ae4091/) during planning instead).
+- A guide beside the deck that leans inward below 4 blocks above the roadway fails the solve. Increase `across` to move it outward, or lower `clear_over_deck` on the type if the low clearance is intentional.
 
-Two mistakes don’t stop anything, so look at the picture. A beam from one side to the other is built however low it is, unless you give it `clear_over_deck`. And a brace is left out where one of its two lines doesn’t run.
+Two issues do not fail validation, so inspect the rendered plan: cross beams are placed at any height unless you set `clear_over_deck`, and a brace is silently omitted wherever either of its endpoint guides is absent.
 
-Every field is in the [list of settings](/docs/latest/guides/infrastructure-reference/#bridge_type). Walls and tunnels have [types of their own](/docs/latest/guides/walls-and-tunnels/).
+See the [infrastructure reference](/docs/latest/guides/infrastructure-reference/#bridge_type) for every `bridge_type` field, and [Build walls and tunnels](/docs/latest/guides/walls-and-tunnels/) for `wall_type` and `tunnel_type`.

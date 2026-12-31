@@ -9,7 +9,7 @@ finding: { code: AE5007, family: AE5xxx, familyName: Planning }
 facts:
   - { label: Severity, value: Warning }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: Can still be applied }
+  - { label: Plan output, value: Can be applied }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -24,11 +24,11 @@ import Table from '../../../../../components/Table.astro';
 
 <Output text={"warning[AE5007]: garden.lawn wrote nothing: all the cells are already in place.\n --> garden/garden.ae:1:7\n  |\n1 | cells lawn {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built.\nplanned: .ae-world/plans/p-e168daed69638a62"} />
 
-This is a warning, so it doesn’t stop you. The rest of the plan works as usual. The engine tells you about it in case you expected `lawn` to do something.
+Because this finding is a warning rather than an error, the rest of the plan proceeds normally. `ae plan` reports it in case you expected `lawn` to modify blocks.
 
 ## An example
 
-The lawn is meant to be a raised bed of grass, but it’s at Y -61. In a flat world, that’s the ground itself, and it’s already grass.
+This lawn is intended to be a raised bed of grass, but its box sits at Y -61, which is the existing grass layer in a flat Minecraft world:
 
 <PlanViewer name="finding-ae5007-broken" alt="A bench of spruce slabs on flat grass. The lawn can’t be seen, because it matches the ground." open="garden.ae" />
 
@@ -37,35 +37,33 @@ The lawn is meant to be a raised bed of grass, but it’s at Y -61. In a flat wo
   rows={['   oooooooo   ', '##xxxxxxxxxx##']}
   names={{ x: 'Lawn, already grass', o: 'Bench', '#': 'Ground' }}
 >
-Side view. The lawn takes the place of grass with grass.
+Side view. The lawn replaces existing grass with grass.
 </BlockPicture>
 
 ## How to fix it
 
-Did you expect this element to change something?
-
 <Table label="How to choose a fix" cols="34-66">
 
-| What happened | What to do |
+| Situation | How to fix it |
 | --- | --- |
-| You already applied it | Nothing. It’s built, and it matches your design. Keep the element in your files, so that its blocks keep belonging to it. |
-| You expected new blocks | Check the height first, then the block name. The element is probably one block too low, as it is here. |
-| You renamed the element | Think about whether you need the new name. The engine sees a renamed element as a new one, so the blocks stop belonging to the old name and don’t belong to the new one. |
-| You don’t need it anymore | Remove the element from your design. Blocks it has already built stay on the server. |
+| You already applied it | No action needed; the server already matches your design. Keep the element in your design files so it retains ownership of its blocks. |
+| You expected new blocks | Check the Y coordinates first, then the block ID. The box is often one block too low, as in this example. |
+| You renamed the element | Consider keeping the original name. The engine treats a renamed element as a new element, so ownership does not transfer from the old name to the new one. |
+| You no longer need the element | Remove the element from your design. Blocks it already placed remain on the server. |
 
 </Table>
 
-One block higher, the lawn becomes the raised bed it was meant to be. The bench moves up with it.
+Raising the lawn and bench by one block creates the raised bed:
 
 <PlanViewer name="finding-ae5007-fixed" alt="A bed of grass one block above the ground around it, with a bench of spruce slabs on top." open="garden.ae" />
 
-If no element changes anything, you still get a plan, but `ae apply` refuses it with [AE5002](/docs/latest/reference/findings/ae5002/) and the cause `empty`.
+If no element in the assembly changes any blocks, `ae plan` still writes a plan, but `ae apply` refuses it with [AE5002](/docs/latest/reference/findings/ae5002/) (`empty`).
 
 ## What each cause means
 
 <Causes>
-<Cause name="nothing_written">Every block the element sets is already there.</Cause>
-<Cause name="sets_no_cells">The element doesn’t set any blocks at all. This comes from an extension’s element. Check its settings, or leave it if it’s only there to hold information.</Cause>
+<Cause name="nothing_written">Every block the element declares is already present in the snapshot.</Cause>
+<Cause name="sets_no_cells">The element produces no block placements. This comes from an extension element; check its parameters, or ignore the warning if the element only supplies metadata.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE5007`.
+You can also view the engine’s built-in explanation offline with `ae explain AE5007`.

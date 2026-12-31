@@ -1,7 +1,7 @@
 ---
 title: Build stairs and railings
-description: 'Stack rows of stairs on a solid fill, and fence off a platform with two boxes.'
-summary: Steps up, and something to hold on to
+description: 'Build stairs by stacking rows on a solid fill, and create railings by hollowing out a fence box with air.'
+summary: Staircases and perimeter railings
 section: guides
 group: Write designs
 order: 13
@@ -15,27 +15,27 @@ import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Output from '../../../../../components/reference/Output.astro';
 
-A flight of stairs is one row per step. Each row needs something under it, because the engine doesn’t count blocks that only touch at an edge as holding each other up.
+A staircase consists of one row of stairs per step. Each row requires solid blocks underneath, because the engine does not treat blocks that only touch along an edge as supporting one another.
 
 <PlanViewer name="recipe-stairs" alt="A stone porch with three wide steps up its south side and an oak railing around the other three" open="porch.ae" />
 
 ## Add the block pack first
 
-Stairs and fences change shape to fit their neighbors. The rules for that are in the vanilla block pack, which you [add to your world once](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack). Without it, this design reports `AE5271` for every stair and fence:
+Stairs and fences change their block states to connect with neighboring blocks. Those connection rules live in the vanilla block pack, which you [lock in your world once](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack). Without it, planning fails with `AE5271` for every stair and fence:
 
 <Output text={"error[AE5271]: The state of minecraft:stone_brick_stairs cannot be predicted: the block state is not described.\n --> stairs/porch.ae:17:7\n   |\n17 | cells step_1 {\n   |       ^\n  = help: Lock a block pack that describes this block's connections, or give every property that depends on neighboring blocks explicitly."} />
 
 ## The steps
 
-`facing` is the way you walk to climb. These steps go up toward the north, so they all have `facing = north`. Each step is one block higher and one block closer to the porch than the last.
+`facing` specifies the direction a player walks while climbing. These steps ascend toward the north, so every row sets `facing = north`, advancing one block higher and one block closer to the porch per step.
 
-`fill_low` and `fill_high` are the stone underneath. Leave them out and the plan warns you that the steps float, with [AE4091](/docs/latest/reference/findings/ae4091/).
+`fill_low` and `fill_high` provide the solid stone fill beneath the steps. Omitting them triggers an [AE4091](/docs/latest/reference/findings/ae4091/) warning for unsupported floating steps.
 
-If all the stairs in a run are straight, you can skip the pack and write `shape = straight` next to `facing`. Fences would need all four sides written out, so the pack is less work.
+For straight staircases, you can skip the block pack by adding `shape = straight` alongside `facing`. Fences require specifying all four directional properties manually without the pack, so using the vanilla block pack is simpler.
 
 ## The railing
 
-`railing` covers the whole porch with fence. `open_middle` then clears everything but the edge, and leaves the south side open for the steps. The plan joins the fences to each other and to the posts.
+`railing` fills the entire porch perimeter and interior with fence, and `open_middle` clears the interior with air while leaving the south side open for the steps. The engine automatically computes the connections between adjacent fences and the front posts:
 
 <Files>
 <File name="porch.ae">
@@ -51,4 +51,4 @@ cells open_middle {
 </File>
 </Files>
 
-The two posts come from the same trick. `posts` is a row of logs along the front, and the air takes all of it but the ends.
+The two front posts use the same subtraction pattern: `posts` spans the full front edge with logs, and an air box clears everything except the two end blocks.

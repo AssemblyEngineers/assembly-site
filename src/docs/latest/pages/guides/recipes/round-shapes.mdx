@@ -1,6 +1,6 @@
 ---
 title: Make something round
-description: 'Cross a few boxes with the same middle to make circles, towers, and domes.'
+description: 'Overlap concentric boxes with the same center to build circles, towers, and domes.'
 summary: Circles, towers, and domes
 section: guides
 group: Write designs
@@ -15,13 +15,13 @@ import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
 
-There’s no circle in the language. You make one by laying boxes over each other that share the same middle, from long and thin to short and wide.
+The language does not have a built-in circle primitive. You can approximate a circle by overlapping concentric boxes that share the same center, ranging from wide and thin to narrow and deep.
 
 <PlanViewer name="recipe-round" alt="A round sandstone pavilion with a stepped dome and an opening on either side" open="pavilion.ae" />
 
 ## How it works
 
-The wall is nine blocks across. It takes three boxes: 9 by 5, 7 by 7, and 5 by 9. Together they cover a circle.
+This nine-block-wide wall uses three overlapping boxes: 9 by 5, 7 by 7, and 5 by 9.
 
 <Files>
 <File name="pavilion.ae">
@@ -46,13 +46,13 @@ cells wall_3 {
 </File>
 </Files>
 
-A smaller circle of air, seven across, hollows it out. The air has `adopt = in_place`, because most of it was air before, and the plan would [warn you](/docs/latest/reference/findings/ae5007/) that it changes nothing. The dome is three circles on top of each other, nine, seven, and then five across.
+A smaller seven-block-wide circle of air hollows out the interior. The air elements set `adopt = in_place` to avoid [AE5007](/docs/latest/reference/findings/ae5007/) warnings on cells that are already air. The dome stacks three decreasing circles of widths nine, seven, and five.
 
 ## Sizes that look round
 
 <Table label="Boxes for circles" cols="22-78">
 
-| Across | Boxes, west to east by north to south |
+| Diameter | Boxes (west-east by north-south) |
 | --- | --- |
 | 5 | 5 by 3, 3 by 5 |
 | 7 | 7 by 3, 5 by 5, 3 by 7 |
@@ -64,8 +64,8 @@ A smaller circle of air, seven across, hollows it out. The air has `adopt = in_p
 
 </Table>
 
-These are odd so that there’s a block in the exact middle. To find a box, take half its size, round down, and count that far from the middle in both directions. For 9 by 5 around `x = 10, z = 10`, that’s 4 and 2: from `[6, 8]` to `[14, 12]`.
+Odd diameters provide a single center block. To compute a box’s bounds, halve each dimension, round down, and extend that distance from the center in both directions. For a 9-by-5 box centered at `x = 10, z = 10`, the offsets are 4 and 2, giving `[6, 8]` to `[14, 12]`.
 
-For a thin ring, cut out the same boxes again, each two blocks smaller in both directions. For 11 across, that’s 9 by 3, 7 by 5, 5 by 7, and 3 by 9. The ring’s blocks touch side to side all the way around, so you can make it of fences or stone walls, which don’t join across a corner.
+To build a one-block-thick ring, cut out the same set of boxes shrunk by two blocks in both dimensions (for a diameter of 11, cut out 9 by 3, 7 by 5, 5 by 7, and 3 by 9). Every block in the ring shares a face with its neighbors rather than touching only at corners, which allows fences and stone walls to connect continuously around the perimeter.
 
-For a tower that gets narrower, use a smaller circle higher up, as the [lighthouse](/docs/latest/guides/gallery/#lighthouse-on-a-rock) does.
+To taper a tower, stack progressively smaller circles as you go up, as shown in the [lighthouse](/docs/latest/guides/gallery/#lighthouse-on-a-rock).

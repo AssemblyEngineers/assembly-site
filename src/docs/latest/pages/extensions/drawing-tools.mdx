@@ -1,13 +1,13 @@
 ---
 title: Write a drawing tool
-description: A drawing tool lets a builder draw your element in Studio and drag its corners, while you write the design file for them.
-summary: Let people draw your element in Studio
+description: Write a drawing tool so users can sketch your element and drag its handles in Studio while your code generates the design file edits.
+summary: Let users draw your element in Studio
 section: extensions
 group: Authoring part
 order: 3
 facts:
   - { label: Authoring API, value: 0.2.12 }
-  - { label: Runs in, value: 'Studio, while somebody draws' }
+  - { label: Runs in, value: 'Studio, during interactive drawing' }
   - { label: Result, value: 'An edit to the design file' }
 ---
 
@@ -18,11 +18,11 @@ import Files from '../../../../components/Files.astro';
 import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 
-With a drawing tool, people can click out a line, drag a corner, or pick another element, and see the result at once. Your code turns each step into values for the design file.
+A drawing tool lets users click out a polyline, drag handles, or pick related elements in Studio with immediate visual feedback. Your tool converts each interaction into member values for the design file.
 
 ## Without any code
 
-If your element has a box or a list of positions, you can offer grips for it with a declaration alone:
+If an element has a box or position-list member, you can expose interactive grips with a declaration alone:
 
 <Files>
 <File name="Library.java">
@@ -38,20 +38,20 @@ registry.tool(
 </File>
 </Files>
 
-The handle has the name of the member it edits. This one moves east, west, north, and south, but not up or down. It snaps to 1000 thousandths, which is one whole block.
+The handle name must match the member it edits. This handle moves along the X and Z axes (not Y) and snaps to 1000 thousandths of a block (one whole block).
 
-That’s enough to reshape an element that’s already there. To draw a new one, write a tool.
+A handle declaration is sufficient to reshape an existing element. To let users draw a new element from scratch, implement a `Tool`.
 
 ## An example
 
-This tool draws a `hedge`. The builder clicks at least two corners, and can then drag, add, or remove them.
+This tool draws a `hedge`. The user clicks at least two corners and can then drag, insert, or remove points.
 
 <BlockPicture
   alt="Seen from above. A hedge runs eight blocks east, then turns and runs two blocks south."
   rows={['##########', '#oooooooo#', '########o#', '########o#', '##########']}
   names={{ o: 'hedge', '#': 'grass' }}
 >
-Seen from above. Three clicks: the start, the corner, and the end.
+Top-down view of three clicks: start, corner, and end.
 </BlockPicture>
 
 <Files>
@@ -274,9 +274,9 @@ public final class Entry implements Component {
 </File>
 </Files>
 
-`Library` declares what the tool accepts. `DrawHedge` starts a session each time somebody uses it: `begin` for an element that exists, `scratch` for a new one.
+`Library` declares the tool’s accepted inputs. `DrawHedge` creates a new `Session` for each interaction: `begin` edits an existing element, and `scratch` draws a new one.
 
-When the builder is done, the design file has a new element:
+When the user finishes drawing, Studio writes the new element to the design file:
 
 <Files>
 <File name="garden.ae">
@@ -290,58 +290,58 @@ hedge south {
 </File>
 </Files>
 
-Pack it like [a solver](/docs/latest/extensions/write-a-solver/#pack-it).
+Package the tool the same way as [a solver](/docs/latest/extensions/write-a-solver/#pack-it).
 
 ## In Studio
 
-Add the extension to a world, and the tool shows up in Studio under a name made from yours: `draw_hedge` becomes "Draw hedge". You don’t need a Studio module for that. With [a module of your own](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool), you can choose the title and icon yourself and put the tool in the toolbar.
+Once you add the extension to a world, the tool appears in Studio with a display name derived from its ID (`draw_hedge` becomes "Draw hedge"). No Studio module is required for basic registration. With [a Studio module](/docs/latest/extensions/studio-viewport/#offer-a-drawing-tool), you can customize the title and icon and place the tool on the toolbar.
 
-To start on a new element, the tool must list exactly one kind. A tool for several kinds only works on an element that’s selected.
+To support drawing a new element from scratch, the tool must target exactly one element kind. A tool declared for multiple kinds is available only when an existing element is selected.
 
 ## What a tool can accept
 
 <Table label="Input" cols="24-44-32">
 
-| Declare | The builder | Your session gets |
+| Declaration | User action | Session callback |
 | --- | --- | --- |
-| `Handle` | Drags, adds, or removes a point | `move`, `insert`, `remove` |
-| `SequenceGesture` | Clicks out a line or an outline | `gesture`, with all the points |
-| `BoxGesture` | Draws a box | `gesture`, with two corners |
-| `Pick` | Picks elements of the kinds you list | `pickElements` or `pick` |
-| `ToolRange` | Gives a start and an end | `range` |
+| `Handle` | Drags, inserts, or removes a control point | `move`, `insert`, `remove` |
+| `SequenceGesture` | Clicks out a polyline or polygon outline | `gesture` with all points |
+| `BoxGesture` | Drags out a box | `gesture` with two corners |
+| `Pick` | Selects elements of the declared kinds | `pickElements` or `pick` |
+| `ToolRange` | Selects a start and end along a path | `range` |
 
 </Table>
 
-The engine checks each input against your declaration first. A line with too few points never reaches your code.
+The engine validates each input against your declaration before calling your session. For example, a polyline with fewer than the minimum number of points never reaches your code.
 
-Handles count in thousandths of a block, so convert both ways, as `cell` and `state` do in the example. Gestures are in whole blocks.
+Handle coordinates use thousandths of a block, so convert between block coordinates and handle points as `cell` and `state` do in the example. Gesture coordinates use whole blocks.
 
 ## Return the whole state
 
-Every call returns a `State` with everything in it, not only what changed: all the handles, the proposal, and the marks to show. Number the points of a handle from 0 without gaps.
+Every session callback returns a complete `State` containing all current handles, the full `Proposal`, and all overlay marks, not just incremental deltas. Index handle points sequentially starting from 0 with no gaps.
 
-The proposal is a list of edits, one for each member you set. An `Edit` holds the value as you’d write it in the design file. `Edit.word`, `Edit.words`, and `Edit.string` write names and text for you.
+The `Proposal` contains one `Edit` per member you want to write, formatted as `.ae` syntax. Helper methods `Edit.word`, `Edit.words`, and `Edit.string` format identifiers and string literals for you.
 
-A drawing isn’t always finished. Take away points in the example, and the proposal is a hedge with one corner or none. `Hedge.java` refuses that with a message instead of failing on it.
+Intermediate states can be incomplete: if a user deletes points until fewer than two corners remain, the proposal is temporarily invalid. `Hedge.java` handles this by throwing `LoweringRefusal` with a descriptive message rather than failing unexpectedly.
 
 ## Show marks
 
-Marks help the builder see what they’re doing. They’re never built.
+Overlay marks provide visual feedback while drawing and are never built as blocks:
 
-- `OverlayLine` and `OverlayOutline` follow a list of points, and `OverlayColumn` goes straight up.
-- Each has a style: `GUIDE`, `PROPOSED`, or `WARNING`.
+- `OverlayLine` and `OverlayOutline` trace a list of points, and `OverlayColumn` draws a vertical column.
+- Each mark takes a style: `GUIDE`, `PROPOSED`, or `WARNING`.
 
 ## Say no
 
-Throw `ToolInputRefused` from a gesture, a pick, or a range that you can’t use. Studio shows your text, and the session goes on as it was. The text is up to 200 characters on one line (<Since version="0.2.7" />).
+Throw `ToolInputRefused` from `gesture`, `pick`, `pickElements`, or `range` when an input is invalid. Studio displays your message and keeps the session active. The message must be a single line of up to 200 characters (<Since version="0.2.7" />).
 
-<Callout tone="careful" title="Check first, then change.">
-  The engine doesn’t undo what your session did before it refused. Any other exception ends the session, and so does refusing a `move`, `insert`, or `remove`. `cancel` isn’t called then.
+<Callout tone="careful" title="Validate before mutating state">
+  The engine does not roll back changes made to your session before `ToolInputRefused` is thrown. Throwing any other exception terminates the session, as does refusing a `move`, `insert`, or `remove` call; in those cases, `cancel` is not called.
 </Callout>
 
 ## Pick an element and a stretch of it
 
-A gate goes in a hedge, from one block along it to another. That takes a pick and a range. The [path](/docs/latest/extensions/paths-and-sections/) turns the hedge’s corners into blocks:
+A gate sits along a stretch of a hedge, from one block to another, so its tool requires both a `Pick` and a `ToolRange`. A [path](/docs/latest/extensions/paths-and-sections/) expands the hedge’s corners into block positions:
 
 <Files>
 <File name="Library.java">
@@ -396,15 +396,15 @@ public State state() {
 </File>
 </Files>
 
-`pickElements` (<Since version="0.2.7" />) gives you the elements with their values. For some it can’t, such as `cells`, and the engine calls `pick` with only their names. If you list a kind like that, write both.
+`pickElements` (<Since version="0.2.7" />) passes the selected elements with their member values. For element kinds whose values cannot be exposed (such as `cells`), the engine falls back to `pick` with element names only; implement both if your tool accepts such kinds.
 
-The elements are as they were when the session began. Changes made since then don’t show.
+Picked elements reflect their state when the session started and do not update if the design changes during the session.
 
-`RangeLine` (<Since version="0.2.5" />) says which block each number stands for, so the builder can click the hedge instead of typing. Follow the middle of the path, because a line to one side can jump at a corner, and the engine refuses that. One state can hold 65,536 blocks of lines. Leave the line out if yours is longer.
+`RangeLine` (<Since version="0.2.5" />) maps integer indices along the range to block positions so users can click directly on the hedge instead of typing numbers. Trace the centerline of the path, because an offset line can jump at corners and the engine rejects discontinuous lines. A single `State` can hold up to 65,536 blocks across its range lines; omit the range line if the path is longer.
 
 ## Look at the neighbors
 
-A hedge may have to join the one next to it. Take a `ToolView` when the drawing starts, and you can read the other elements of your extension and the assembly’s settings (<Since version="0.2.18" />):
+When a new element needs to align with adjacent elements, override the `ToolView` overload to read peer elements of your extension and assembly settings (<Since version="0.2.18" />):
 
 <Files>
 <File name="DrawHedge.java">
@@ -419,13 +419,13 @@ public Session scratch(Name kind, Name name, ToolView view) {
 </File>
 </Files>
 
-`peers()` is empty when the engine can’t tell, for example because the design has an error. Otherwise ask it for `peers` or `peersNear`, [as in a solver](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby). The answers stay the same until the drawing ends.
+`view.peers()` is empty when the engine cannot evaluate the design (for example, when the design contains an error). Otherwise, query `peers` or `peersNear` [the same way as in a solver](/docs/latest/extensions/write-a-solver/#ask-only-about-the-ones-nearby). The snapshot of peers remains fixed for the duration of the session.
 
-`begin` has the same extra form for an element that’s already there. The engine calls the longer forms if you write them, and the short ones otherwise.
+`begin` has a matching `ToolView` overload for editing existing elements. The engine calls the `ToolView` overloads when present and falls back to the shorter overloads otherwise.
 
 ## Show the result before the last click
 
-By default, your tool only hears about a line when the builder has finished it. With `SequencePreviewTool`, Studio also asks after each point and while the pointer moves (<Since version="0.2.19" />):
+By default, a tool receives a polyline only after the user completes the gesture. Implementing `SequencePreviewTool` lets Studio request live previews after each placed point and as the pointer moves (<Since version="0.2.19" />):
 
 <Files>
 <File name="DrawHedge.java">
@@ -443,13 +443,13 @@ public SequencePreview preview(SequenceInput input, List<Integer> explicitHeight
 </File>
 </Files>
 
-To switch it on:
+To enable live previews:
 
-1. Let the tool implement `SequencePreviewTool` instead of `Tool`, and declare a `SequenceGesture` for it.
-2. Let its session implement `SequencePreviewSession`. That adds `preview` and a `gesture` that takes the heights too.
+1. Implement `SequencePreviewTool` instead of `Tool` and declare a `SequenceGesture`.
+2. Implement `SequencePreviewSession` on your session class, adding `preview` and the `gesture` overload that receives `explicitHeights`.
 
-A preview must not change anything in the session. It can also come with a single point, before there’s a line to draw.
+A `preview` call must not mutate session state, and it can be called with a single point before a line exists.
 
-`explicitHeights` lists the points whose height the builder set on purpose, counted from 0. Leave those where they are. You can fit the others to the ground or to a neighbor.
+`explicitHeights` contains the 0-based indices of points whose Y coordinate the user set explicitly. Keep those heights fixed; you can adjust the remaining points to match terrain or neighboring elements.
 
-In Studio, the builder sets a height by typing it. While a line is being drawn, `1 Y 7` puts point 1 at y = 7, and `move 1 4 7 0`, `insert 1 4 7 0`, and `remove 1` change the points without the mouse.
+In Studio, users can adjust points from the command bar while drawing: `1 Y 7` sets point 1 to `y = 7`, and `move 1 4 7 0`, `insert 1 4 7 0`, and `remove 1` edit points without the mouse.

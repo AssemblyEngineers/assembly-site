@@ -1,6 +1,6 @@
 ---
 title: 'view'
-description: 'Names a picture of your build, so you can render the same angle after every change.'
+description: 'Defines a named camera frame so ae render can capture a consistent region across design changes.'
 summary: 'Name a picture to render'
 section: reference
 group: Language
@@ -9,7 +9,7 @@ mono: true
 facts:
   - { label: Goes in, value: 'Design files' }
   - { label: Required members, value: '2' }
-  - { label: Drawn by, value: 'ae render', mono: true }
+  - { label: Rendered by, value: 'ae render', mono: true }
 ---
 
 import File from '../../../../../components/File.astro';
@@ -17,11 +17,11 @@ import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
 
-A `view` frames part of your build for [`ae render`](/docs/latest/reference/commands/render/). It builds nothing.
+A `view` block defines a named camera frame for [`ae render`](/docs/latest/reference/commands/render/) without placing any blocks.
 
 <PlanViewer name="lang-view" alt="A white garden wall with a square opening and a dark tiled coping, and a stone path passing under it" open="views.ae" />
 
-Pass the view’s name to draw it:
+Pass the view name to `--view` when rendering:
 
 <Files>
 <File name="Terminal">
@@ -38,28 +38,28 @@ rendered: .ae-world/plans/p-ba07773b38571933/renders/arch.after.png
 
 <Table label="Members of view" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `look` | Required | `top` or `iso` | Where to look from: straight down, or from above at an angle. |
-| `box` | Required | Box | The part of the assembly to fit in the picture. |
+| `look` | Required | `top` or `iso` | Camera angle: top-down (`top`) or isometric (`iso`). |
+| `box` | Required | Box | Region of the assembly to frame in the render. |
 
 </Table>
 
 ## Without a view
 
-`ae render` always has two views of its own, `top` and `iso`, which frame everything the plan changes. Declare one when you want to look at a detail, or when you want the frame to stay put while the build grows.
+`ae render` always provides two built-in views, `top` and `iso`, which automatically frame every block changed by the plan. Define a custom `view` block when you want to inspect a specific detail or keep the framing fixed as the build expands.
 
-You can turn a view when you render it with `--orbit` and `--tilt`, so you don’t need one for each side.
+You can adjust the camera angle at render time with `--orbit` and `--tilt`, so you do not need separate `view` blocks for each side of a structure.
 
 ## Rules to know
 
 <Table label="Findings about view" cols="22-78" first="cause">
 
-| Finding | When you see it |
+| Finding | Cause |
 | --- | --- |
-| [AE2004](/docs/latest/reference/findings/ae2004/) | `look` is in quotes, or isn’t `top` or `iso`. |
-| [AE2005](/docs/latest/reference/findings/ae2005/) | An element or a protection has the same name as the view. |
-| [AE2480](/docs/latest/reference/findings/ae2480/) | The view is called `top` or `iso`, and those names are taken. |
-| [AE3480](/docs/latest/reference/findings/ae3480/) | The box reaches past the assembly’s bounds. |
+| [AE2004](/docs/latest/reference/findings/ae2004/) | `look` is quoted or set to a value other than `top` or `iso`. |
+| [AE2005](/docs/latest/reference/findings/ae2005/) | An element or protection already uses the same name. |
+| [AE2480](/docs/latest/reference/findings/ae2480/) | The view is named `top` or `iso`, which are reserved for built-in views. |
+| [AE3480](/docs/latest/reference/findings/ae3480/) | The view's box extends outside the assembly's bounds. |
 
 </Table>

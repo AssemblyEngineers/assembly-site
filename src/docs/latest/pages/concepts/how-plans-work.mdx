@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 
 ## From design to server
 
-You declare what you want to build. The engine computes every block change, saves it as a plan, and stops. Applying the plan is a separate step that produces a receipt.
+You declare what you want to build, and the engine computes every block change and saves it as a plan. Applying the plan is a separate step that produces a receipt.
 
 <Diagram
   name="pipeline"
@@ -55,12 +55,12 @@ Plans are built entirely from local files. The engine never connects to a server
 | Snapshot | `ae fetch snapshot` | The current state of the target chunks for diffing. |
 | Registry | `ae fetch registry` | The blocks and block states available on the server. |
 | Extensions | The jars listed in `world.lock` | Custom element kinds and block metadata, verified by checksum. |
-| Records | State saved by previous applies | Which blocks belong to which element. Taking an element out of a design gives up its blocks but leaves them on the server. [How to remove them](/docs/latest/reference/language/#deleting-an-element). |
+| Records | State saved by previous applies | Tracks which blocks belong to which element. Removing an element from a design releases ownership of its blocks without deleting them from the server. [How to remove them](/docs/latest/reference/language/#deleting-an-element). |
 
 </Table>
 
 <Callout title="What you review is what gets applied.">
-  `ae apply` writes the plan you looked at and never computes a new one. If those blocks have changed on the server since, it stops before writing anything.
+  `ae apply` writes the exact plan you reviewed rather than computing a new one. If any target blocks have changed on the server since the snapshot was taken, `ae apply` aborts before writing anything.
 </Callout>
 
 ## What's in a plan
@@ -99,18 +99,18 @@ A plan is a directory of plain JSON files. This example is a stone floor coverin
 </File>
 </Files>
 
-Some plans have more files. When the plan leaves blocks in the air, `floating.json` lists them. When your design has a [`downgrade`](/docs/latest/reference/language/downgrade/), `downgrades.json` holds its reason.
+Plans can include additional files: `floating.json` lists any blocks left unsupported in mid-air, and `downgrades.json` records the reason for any [`downgrade`](/docs/latest/reference/language/downgrade/) in your design.
 
 ## Three ways to generate one
 
-Studio, the CLI, and agents all call the same engine, so you can switch between them whenever you like.
+Studio, the CLI, and agents all invoke the same engine, so you can switch between them freely.
 
 <Files label="Choose a tool">
 <File name="Studio">
 <div class="showing">
 <img src="/art/world-plan.svg" alt="A planned pavilion drawn over the terrain" loading="lazy" />
 
-Preview the plan in 3D before applying it. Orbit the terrain and compare the proposed changes against what’s there now.
+Preview the plan in 3D before applying it. Orbit the terrain and compare the proposed changes against the existing server state.
 
 </div>
 </File>
@@ -160,7 +160,7 @@ sequenceDiagram
 </Diagram>
 
 <Callout tone="careful" title="Live servers require review sign-off.">
-  Unless a server is marked as a sandbox in `servers.json`, the engine requires a review record confirming someone inspected the rendered plan before it will apply.
+  Unless a server is marked as a sandbox in `servers.json`, the engine requires a review record confirming that a reviewer inspected the rendered plan before applying it.
 </Callout>
 
 ## How receipts work
@@ -171,7 +171,7 @@ The receipt is written before the first block is sent. If your machine loses pow
   name="receipt"
   phone
   width={813}
-  alt="State diagram. A receipt starts as prepared. It becomes done when the blocks are written, or failed when they are put back. A done receipt becomes rolled back after ae rollback."
+  alt="State diagram. A receipt starts as prepared. It becomes done when the blocks are written, or failed when they are reverted. A done receipt becomes rolled back after ae rollback."
 >
 
 ```mermaid

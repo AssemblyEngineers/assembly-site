@@ -15,45 +15,45 @@ import Unreleased from '../../../../components/Unreleased.astro';
 
 <Unreleased extension="Roadways" at="509051c2" />
 
-These are the elements that Roadways adds. To see them at work, start with [Build a road](/docs/latest/guides/roads/).
+This reference lists all elements and settings provided by Roadways. For walkthroughs and examples, start with [Build a road](/docs/latest/guides/roads/).
 
-A station is one step along the road, counted from 0. On a straight run it’s one block.
+A station is one step along a road centerline, indexed from `0`. On a straight segment, one station equals one block.
 
 ## road
 
 <Table label="Settings of road" cols="24-44-32" first="option">
 
-| Setting | What it does | Default |
+| Setting | Description | Default |
 | --- | --- | --- |
-| `line` | The corners in order, from 2 to 1,024 of them. Each Y is the road’s own block. | Required |
-| `width` | The whole width in blocks, an odd number. | Required |
-| `type` | The `road_type` to use. | Required |
-| `radius` | How round each corner is, in blocks. One number for each corner between the ends, and 0 is sharp. | Sharp |
-| `kit` | The blocks. | `"roadways:kits/plain.aekit"` |
-| `min_radius` | The smallest radius allowed on this road. | The type’s |
-| `max_grade` | The steepest climb allowed on this road, in blocks per station. | The type’s |
-| `walk_ends` | Places where a walk [ends on purpose](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk), as pairs of positions. | None |
-| `remove` | `yes` [takes the road out](/docs/latest/guides/roads/#move-it-or-take-it-out) on the server. | `no` |
+| `line` | Ordered control points, from 2 to 1,024 points. Each Y coordinate is the road surface block. | Required |
+| `width` | Total width in blocks; must be an odd integer. | Required |
+| `type` | Name of the `road_type` to use. | Required |
+| `radius` | Corner rounding radius in blocks for each interior control point (`0` for sharp corners). | Sharp |
+| `kit` | Kit file mapping roles to blocks. | `"roadways:kits/plain.aekit"` |
+| `min_radius` | Minimum allowed corner radius for this road, overriding the road type. | Road type setting |
+| `max_grade` | Maximum allowed grade for this road, in vertical blocks per station. | Road type setting |
+| `walk_ends` | Coordinate pairs marking places where a walk [intentionally terminates](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk). | None |
+| `remove` | When set to `yes`, [removes the road](/docs/latest/guides/roads/#move-it-or-take-it-out) from the server. | `no` |
 
 </Table>
 
-After a solve, a road also has `solved`, `formation`, and `detail` values. The extension looks after them. Don’t write them yourself.
+After a solve, Roadways populates `solved`, `formation`, and `detail` automatically. Do not write these fields manually.
 
 ## road_type
 
 <Table label="Settings of road_type" cols="24-44-32" first="option">
 
-| Setting | What it does | Default |
+| Setting | Description | Default |
 | --- | --- | --- |
-| `strips` | What’s across the road, from left to right. | Required |
-| `lines` | Lines painted along the strips. | None |
-| `min_radius` | The smallest radius a corner can have, in blocks. | `0` |
-| `max_grade` | The steepest climb, in blocks per station. | `1/6` |
-| `rank` | Which road wins [where two of them meet](/docs/latest/guides/join-roads/#who-builds-what) with the same kind of strip. The higher one does. | `0` |
-| `taper` | How many blocks the road takes to [narrow at an end](/docs/latest/guides/join-roads/#change-the-width). | `8` |
-| `step` | The kit’s role for the low side of each step. | `step` |
-| `railing` | The kit’s role for the railings of a stretch [on a bridge](/docs/latest/guides/roads/#cross-water). The kit must always have it. | `railing` |
-| `tunnel_railings` | `yes` puts the railings in tunnels too. | `no` |
+| `strips` | Cross-section strips ordered from left to right. | Required |
+| `lines` | Painted markings along strips. | None |
+| `min_radius` | Minimum allowed corner radius in blocks. | `0` |
+| `max_grade` | Maximum allowed grade in vertical blocks per station. | `1/6` |
+| `rank` | Tie-breaker priority when [two roads overlap](/docs/latest/guides/join-roads/#who-builds-what) with the same strip type; higher values win. | `0` |
+| `taper` | Length in blocks over which the road [narrows at a width transition](/docs/latest/guides/join-roads/#change-the-width). | `8` |
+| `step` | Kit role for the lower half-block slab on climbs. | `step` |
+| `railing` | Kit role for bridge railings [when crossing water or valleys](/docs/latest/guides/roads/#cross-water). Always required in the kit. | `railing` |
+| `tunnel_railings` | When set to `yes`, places railings inside tunnels as well as on bridges. | `no` |
 
 </Table>
 
@@ -61,87 +61,87 @@ After a solve, a road also has `solved`, `formation`, and `detail` values. The e
 
 <Table label="Fields of a strip" cols="24-44-32" first="option">
 
-| Field | What it does | Default |
+| Field | Description | Default |
 | --- | --- | --- |
-| `name` | A name that no other strip of the type has. | Required |
-| `use` | `drive`, `walk`, or `edge`. | Required |
-| `paint` | The kit’s role for this strip. | Required |
-| `width` | How wide it is in blocks. One strip can leave it out. | What the others leave |
-| `up` | How many blocks it’s raised. On a walk, leave it out if [a step may be added](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where it meets a sidewalk. | `0` |
-| `opens_walk` | On an edge, `yes` lets it [cut through another road’s sidewalk](/docs/latest/guides/join-roads/#who-builds-what). | `no` |
+| `name` | Unique strip name within this `road_type`. | Required |
+| `use` | Strip category: `drive`, `walk`, or `edge`. | Required |
+| `paint` | Kit role for this strip's surface block. | Required |
+| `width` | Width in blocks. At most one strip may omit `width` to absorb the remaining road width. | Remaining width |
+| `up` | Vertical offset in blocks above the road surface. Omit on a `walk` strip if [automatic steps](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) should be generated where it meets a sidewalk. | `0` |
+| `opens_walk` | On an `edge` strip, `yes` allows it to [cut through another road's sidewalk](/docs/latest/guides/join-roads/#who-builds-what). | `no` |
 
 </Table>
 
-If every strip has a `width`, they must add up to the road’s.
+If every strip specifies a `width`, their sum must equal the road's `width`.
 
 ### Fields of a painted line
 
 <Table label="Fields of a painted line" cols="24-44-32" first="option">
 
-| Field | What it does | Default |
+| Field | Description | Default |
 | --- | --- | --- |
-| `on_strip` | The strip to paint. | Required |
-| `at` | How far across the strip, from 0 on the left to 1 on the right. | Required |
-| `paint` | The kit’s role for the paint. | Required |
-| `on` | How many blocks to paint, measured along the line. | `1` |
-| `off` | How many to skip after that. 0 makes a solid line. | `0` |
+| `on_strip` | Name of the strip to paint on. | Required |
+| `at` | Lateral position across the strip, from `0` (left edge) to `1` (right edge). | Required |
+| `paint` | Kit role for the painted block. | Required |
+| `on` | Painted dash length in blocks, measured along the line. | `1` |
+| `off` | Unpainted gap length in blocks. `0` produces a solid line. | `0` |
 
 </Table>
 
-On a slanted stretch the paint goes from corner to corner, and each of those steps is longer than a block. A dash of 3 is two or three blocks there, and looks as long as it does on a straight.
+On diagonal segments, each diagonal step is longer than one block, so a dash of 3 spans two or three blocks to maintain a consistent visual length.
 
-Where two lines share a block, the later one in the list wins.
+When two painted lines overlap on the same block, the later entry in `lines` wins.
 
 ## route
 
-A route [compares ways between points](/docs/latest/guides/roads/#compare-two-ways). It builds nothing. The summary of the solve has the `line` and `radius` of each way, ready to copy into a road.
+A `route` [compares candidate alignments between points](/docs/latest/guides/roads/#compare-two-ways) without placing any blocks. The solver summary outputs the `line` and `radius` of each candidate so you can copy them into a `road`.
 
 <Table label="Settings of route" cols="24-44-32" first="option">
 
-| Setting | What it does | Default |
+| Setting | Description | Default |
 | --- | --- | --- |
-| `through` | The points to pass, in order, from 2 to 64 of them. Each Y is the road’s own block. | Required |
-| `type` | The `road_type` to plan for. Its limits for bends and climbs count. | Required |
-| `width` | The whole width in blocks, an odd number. | Required |
-| `avoid` | Boxes to stay out of, up to 64. Each is a record with a `box`. | None |
-| `start_road`, `end_road` | A road to join, or to pass over or under, at the first or the last point. | None |
-| `choice` | `follow_ground` or `favor_shorter`, when it finds two ways. | None |
+| `through` | Ordered waypoints to pass through, from 2 to 64 points. Each Y coordinate is the road surface block. | Required |
+| `type` | `road_type` whose radius and grade limits constrain the route. | Required |
+| `width` | Total width in blocks; must be an odd integer. | Required |
+| `avoid` | Up to 64 boxes to avoid. Each entry is a record containing a `box`. | None |
+| `start_road`, `end_road` | Existing road to join, or pass over or under, at the first or last waypoint. | None |
+| `choice` | Preference when two alignments are found: `follow_ground` or `favor_shorter`. | None |
 
 </Table>
 
-All the points together can be up to 4,096 blocks apart, measured along X and Z. The solve looks for a line in steps of about eight blocks, so it can miss a narrow gap. If it says that a point can’t be reached, add a point in between, or split the route.
+Total horizontal distance across all waypoints can be up to 4,096 blocks. Because the route solver samples terrain at roughly 8-block intervals, it can miss narrow gaps; if it reports that a waypoint is unreachable, insert an intermediate waypoint or split the route.
 
-After a solve it also has a `solved` value. Don’t write it yourself.
+After a solve, Roadways populates `solved` automatically. Do not write `solved` manually.
 
 ## junction
 
-A [junction](/docs/latest/guides/junctions/) gives the place where roads meet a design of its own.
+A [junction](/docs/latest/guides/junctions/) applies a custom intersection layout where roads meet.
 
 <Table label="Settings of junction" cols="24-44-32" first="option">
 
-| Setting | What it does | Default |
+| Setting | Description | Default |
 | --- | --- | --- |
-| `roads` | Every road that meets there. One road makes a crossing in the middle of a block. | Required |
-| `at` | Where they meet, as X, Y, and Z. The Y is the roads’ own block. | Required |
-| `type` | The `junction_type` to use. | Required |
-| `kit` | The blocks and parts. It needs the roles of all the roads. | `"roadways:kits/plain.aekit"` |
-| `remove` | `yes` takes it out, and leaves the plain meeting. | `no` |
+| `roads` | List of every road meeting at the junction. A single road creates a mid-block crossing. | Required |
+| `at` | Center point `[x, y, z]` where the roads meet, with Y at the road surface block. | Required |
+| `type` | Name of the `junction_type` to use. | Required |
+| `kit` | Kit file defining blocks and parts; must include all roles used by the connecting roads. | `"roadways:kits/plain.aekit"` |
+| `remove` | When set to `yes`, removes the junction and restores the plain intersection. | `no` |
 
 </Table>
 
-After a solve it also has `solved` and `formation` values. Don’t write them yourself.
+After a solve, Roadways populates `solved` and `formation` automatically. Do not write these fields manually.
 
 ## junction_type
 
 <Table label="Settings of junction_type" cols="24-44-32" first="option">
 
-| Setting | What it does | Default |
+| Setting | Description | Default |
 | --- | --- | --- |
-| `corner` | How round the curb is between two arms, in blocks. 0 is sharp. | `0` |
-| `marks` | Bands painted across each arm. | None |
-| `parts` | Things from the kit that stand beside each arm. | None |
-| `ring` | One ring of lanes, for a roundabout. | None |
-| `island` | The strips inside the ring, from the outside in. A ring needs at least one. | None |
+| `corner` | Curb rounding radius in blocks between adjacent arms (`0` for sharp corners). | `0` |
+| `marks` | Transverse bands painted across each arm. | None |
+| `parts` | Kit parts placed beside each arm. | None |
+| `ring` | Circular or square ring of lanes for a roundabout. | None |
+| `island` | Concentric strips inside the ring, ordered from outside to center. Required when `ring` is set. | None |
 
 </Table>
 
@@ -149,16 +149,16 @@ After a solve it also has `solved` and `formation` values. Don’t write them yo
 
 <Table label="Fields of a mark" cols="24-44-32" first="option">
 
-| Field | What it does | Default |
+| Field | Description | Default |
 | --- | --- | --- |
-| `name` | A name that no other mark of the type has. | Required |
-| `back` | How far from the edge of the junction it starts, at least 1. | Required |
-| `deep` | How far it goes along the road. | Required |
-| `lanes` | `all`, or `entering` for only the lanes that lead in. | `all` |
-| `on` | How many blocks to paint across the road. | `1` |
-| `off` | How many to skip after that. 0 makes a solid line. | `0` |
-| `paint` | The kit’s role for the paint. | Required |
-| `up` | `1` raises the whole band by a block. Only with `lanes = all`. | `0` |
+| `name` | Unique mark name within this `junction_type`. | Required |
+| `back` | Distance in blocks outward from the junction boundary, at least `1`. | Required |
+| `deep` | Band thickness along the road direction, in blocks. | Required |
+| `lanes` | `all` to span the full road, or `entering` for approaching lanes only. | `all` |
+| `on` | Painted stripe width across the road, in blocks. | `1` |
+| `off` | Unpainted gap width across the road, in blocks (`0` for a solid band). | `0` |
+| `paint` | Kit role for the painted blocks. | Required |
+| `up` | Set to `1` to raise the entire band by one block. Valid only with `lanes = all`. | `0` |
 
 </Table>
 
@@ -166,11 +166,11 @@ After a solve it also has `solved` and `formation` values. Don’t write them yo
 
 <Table label="Fields of a part" cols="24-44-32" first="option">
 
-| Field | What it does | Default |
+| Field | Description | Default |
 | --- | --- | --- |
-| `part` | The name of the part in the kit. | Required |
-| `back` | How far from the edge of the junction it stands, at least 1. | Required |
-| `side` | `near` is where traffic arrives, `far` is across from it, and `both` is both. | `near` |
+| `part` | Name of the `part` defined in the kit. | Required |
+| `back` | Distance in blocks outward from the junction boundary, at least `1`. | Required |
+| `side` | Placement side on each approach: `near` (arriving traffic side), `far` (opposite side), or `both`. | `near` |
 
 </Table>
 
@@ -178,17 +178,17 @@ After a solve it also has `solved` and `formation` values. Don’t write them yo
 
 <Table label="Fields of a ring" cols="24-44-32" first="option">
 
-| Field | What it does | Default |
+| Field | Description | Default |
 | --- | --- | --- |
 | `shape` | `round` or `square`. | `round` |
-| `radius` | From the middle to the last block of the island. | Required |
-| `lanes` | How many lanes go around. | `1` |
-| `width` | How wide each lane is. | Required |
-| `walk` | How wide the sidewalk around the outside is. | `0` |
-| `splitter` | How wide the raised divider at each arm is. | `0` |
-| `paint` | The kit’s role for the lanes. | Required |
-| `curb` | The role for both curbs and the dividers. | Required |
-| `sidewalk` | The role for the sidewalk. Write it when `walk` is more than 0, and only then. | None |
+| `radius` | Distance in blocks from the center to the outer edge of the island. | Required |
+| `lanes` | Number of circulating lanes. | `1` |
+| `width` | Width of each lane in blocks. | Required |
+| `walk` | Width of the outer sidewalk in blocks. | `0` |
+| `splitter` | Width of the raised splitter island on each arm in blocks. | `0` |
+| `paint` | Kit role for the ring lanes. | Required |
+| `curb` | Kit role for both curbs and splitter islands. | Required |
+| `sidewalk` | Kit role for the outer sidewalk. Set only when `walk` is greater than `0`. | None |
 
 </Table>
 
@@ -196,44 +196,44 @@ After a solve it also has `solved` and `formation` values. Don’t write them yo
 
 <Table label="Fields of an island strip" cols="24-44-32" first="option">
 
-| Field | What it does | Default |
+| Field | Description | Default |
 | --- | --- | --- |
-| `width` | How wide it is. Every strip needs one except the last. | What the others leave |
-| `paint` | The kit’s role for it. | Required |
-| `up` | How many blocks it’s raised. | `0` |
-| `part` | A part of the kit for the middle. Only on the last strip. | None |
+| `width` | Width in blocks. Required on every strip except the last. | Remaining width |
+| `paint` | Kit role for this strip's blocks. | Required |
+| `up` | Vertical offset in blocks above the road surface. | `0` |
+| `part` | Kit part placed at the center of the island. Valid only on the last strip. | None |
 
 </Table>
 
 ## Settings for the whole assembly
 
-These go in `settings roadways`, in any design file except `assembly.ae`.
+Place `settings roadways` in any design file other than `assembly.ae`.
 
 <Table label="Settings for the whole assembly" cols="24-44-32" first="option">
 
-| Setting | What it does | Default |
+| Setting | Description | Default |
 | --- | --- | --- |
-| `max_fill` | How far above the ground a road can be before it needs a bridge, in blocks. | `6` |
-| `max_cut` | How far below it before it needs a tunnel. | `8` |
-| `drive_on` | The side people drive on, `right` or `left`. It moves the stop lines and signals of [junctions](/docs/latest/guides/junctions/#drive-on-the-left). | `right` |
+| `max_fill` | Maximum height above terrain in blocks before a road requires a bridge. | `6` |
+| `max_cut` | Maximum depth below terrain in blocks before a road requires a tunnel. | `8` |
+| `drive_on` | Traffic side (`right` or `left`), which controls stop line and signal placement in [junctions](/docs/latest/guides/junctions/#drive-on-the-left). | `right` |
 
 </Table>
 
-Roads also read `clear_over_road` from `settings urban_infrastructure`. It’s the headroom over the lanes, or over the walks of a road without lanes. It’s 4 blocks unless you change it.
+Roads also read `clear_over_road` from `settings urban_infrastructure`, which sets overhead clearance above `drive` strips (or above `walk` strips on roads without lanes) and defaults to 4 blocks.
 
 ## Not in use yet
 
-The engine accepts these, but they don’t change what gets built. They’re for work that’s still to come.
+The following settings are parsed by the engine for planned features but currently have no effect on generated blocks:
 
 <Table label="Settings that do nothing yet" cols="40-60">
 
-| Setting | What it’s for |
+| Setting | Planned purpose |
 | --- | --- |
-| `structures`, `bridge_type`, and `tunnel_type` of a road | Bridges and tunnels that a road proposes |
+| `structures`, `bridge_type`, and `tunnel_type` on `road` | Bridges and tunnels proposed automatically by a road. |
 
 </Table>
 
-Leave these out, because they stop the solve:
+Do not use the following elements or fields yet, as they cause the solver to fail:
 
-- `interchange` elements, for ramps between big roads. One of them stops `ae solve --assembly streets --stale` for the whole assembly with `AE8029`.
-- `follows` and `move` in a road, for following a planned route.
+- `interchange` elements (for highway ramps), which cause `ae solve --assembly streets --stale` to fail for the entire assembly with `AE8029`.
+- `follows` and `move` fields on `road` (for following a planned route).

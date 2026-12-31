@@ -1,7 +1,7 @@
 ---
 title: Write a Studio module
-description: A Studio module gives your extension its own panes, buttons, drawings, and charts inside Assembly Studio.
-summary: Add your own tools to Assembly Studio
+description: Build a Studio module to add custom panes, actions, viewport overlays, and profile charts to Assembly Studio.
+summary: Add custom tools and UI to Assembly Studio
 section: extensions
 group: Studio part
 order: 1
@@ -19,24 +19,24 @@ import Table from '../../../../components/Table.astro';
 
 ## What you can add
 
-Your elements already work in Studio without a module. Write one when people need to see or do something that the standard tools don’t cover.
+Your extension’s elements work in Studio without a Studio module. Add a module when users need custom views, workflows, or interactive controls beyond Studio’s built-in tools.
 
 <Table label="What a Studio module can add" cols="34-66">
 
-| You want to | Read |
+| Goal | Guide |
 | --- | --- |
-| Add a pane, a button, or a field | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
-| Draw lines, boxes, and labels over the build | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
-| Show a side view of a slope or a road | [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) |
-| Start your solver, or change the design | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
+| Add a pane, toolbar button, or Inspector field | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
+| Draw lines, boxes, and labels over the 3D preview | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
+| Display a cross-section or elevation profile | [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) |
+| Start a solver, launch a survey, or propose design edits | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
 
 </Table>
 
-A module can’t change blocks on the server or read server keys through the API. Plans, applies, and rollbacks stay with Studio.
+Studio modules cannot modify blocks on the Minecraft server or read server credentials through the API. Planning, applying, and rollbacks remain controlled by Studio.
 
 ## A complete module
 
-This module adds a pane that names whatever is selected. The other Studio pages build on it, for the `path` element from [Write a solver](/docs/latest/extensions/write-a-solver/). [Download the whole project](/samples/paths.zip) to see how it all fits together.
+This module adds a pane that displays the names of currently selected elements. The remaining Studio guides extend this example for the `path` element from [Write a solver](/docs/latest/extensions/write-a-solver/). [Download the complete project](/samples/paths.zip) to inspect the full source.
 
 <Files>
 <File name="PathsStudio.java">
@@ -119,25 +119,25 @@ public final class PathsStudio implements StudioModule {
 </File>
 </Files>
 
-The entry class is public and has a public constructor without arguments. Studio makes one instance for each open world.
+The entry class must be `public` and declare a public no-argument constructor. Studio instantiates one module instance per open world.
 
 ### Start
 
-`start` gets the `StudioContext`. Everything you add to Studio goes through it, and each addition gives you a `Registration`.
+Studio passes a `StudioContext` to `start`. Every UI element, listener, or tool you register goes through this context and returns a `Registration` handle.
 
-A listener only hears about later changes. That’s why the module calls `show` and `useTheme` once by itself before it listens.
+Listeners only fire on subsequent changes, so `start` calls `show` and `useTheme` once immediately to populate the initial UI state.
 
 ### Close
 
-Closing a `Registration` takes that addition away again. Keep them all in a list, and close them in reverse order.
+Closing a `Registration` removes that contribution from Studio. Store all registrations in a list and close them in reverse order inside `close`.
 
-Studio can call `close` after a `start` that failed halfway, so don’t assume everything is there. It also closes whatever you forgot. Only files, threads, and other things you opened yourself need extra care.
+Studio may call `close` even if `start` failed partway through, so do not assume initialization completed. Studio also cleans up any registrations you forgot to close, though you are still responsible for closing files, threads, or other resources you opened directly.
 
 ## Build and pack it
 
-[Set up a project](/docs/latest/extensions/set-up-a-project/) has a build that compiles the module and packs it. Studio provides the API, so leave it out of your jar.
+[Set up a project](/docs/latest/extensions/set-up-a-project/) provides a Gradle build that compiles and packages the Studio module. Studio supplies the Studio API at runtime, so declare it as `compileOnly` and exclude it from your jar.
 
-The Studio part is a jar of its own inside the extension’s jar, always at the same place:
+Package the Studio module as a nested jar at `META-INF/assembly/studio.jar` inside your extension jar:
 
 <Files>
 <File name="paths.jar">
@@ -153,28 +153,28 @@ META-INF/assembly/studio.jar
 </File>
 </Files>
 
-The module sees Java’s own classes, the Studio API, and what’s in `studio.jar`. It can’t see the classes of your other two parts, or any library that you didn’t put in that jar.
+The Studio module has access to standard Java classes, the Studio API, and classes packaged inside `studio.jar`. It cannot access classes from your engine or authoring parts, nor any external library omitted from `studio.jar`.
 
-If the jar and `component.json` disagree, `ae component add` refuses the extension with [AE8021](/docs/latest/reference/findings/ae8021/): `undeclared_part` when `studio` is missing from `component.json`, and `missing_part` when `studio.jar` is missing from the jar.
+If the jar layout and `component.json` do not match, `ae component add` rejects the extension with [AE8021](/docs/latest/reference/findings/ae8021/): `undeclared_part` when `studio` is missing from `component.json`, or `missing_part` when `studio.jar` is absent from the jar.
 
 ## People decide whether to load it
 
-The first time a world with your module opens, Studio asks before it loads any of your code. The question shows the extension’s name and fingerprint, and says that the code can read your files. Studio remembers the answer for that exact file, so a new version asks again.
+The first time a user opens a world containing your Studio module, Studio prompts for approval before loading the module code. The prompt displays the extension’s name and fingerprint and warns that the module can access local files. Studio remembers the decision for that exact jar digest, so updating the jar prompts again.
 
-<Callout tone="careful" title="Your module isn’t in a sandbox.">
-  It runs inside Studio with the permissions of the person using it. Keep it small, and do your heavy work in the solver.
+<Callout tone="careful" title="Studio modules are not sandboxed">
+  A Studio module runs inside the Studio process with the current user’s OS permissions. Keep the module lightweight and perform heavy computation in your solver.
 </Callout>
 
 ## Don’t block the window
 
-Studio calls your module on the event thread, which also draws the whole window. If your code takes a second there, Studio freezes for a second.
+Studio invokes your module on the Swing Event Dispatch Thread (EDT), which also paints the UI. Any blocking work on the EDT freezes the entire Studio window.
 
-Two rules follow from that:
+Follow two threading rules:
 
-- Call the context on the event thread. From any other thread it throws an `IllegalStateException`.
-- Read files on a background thread. On the event thread, reading throws too.
+- Call `StudioContext` methods only on the EDT; calling them from another thread throws an `IllegalStateException`.
+- Perform file I/O on a background thread; calling file-reading methods on the EDT also throws an `IllegalStateException`.
 
-`context.background()` runs work elsewhere and brings the result back to the event thread:
+Use `context.background()` to run I/O off the EDT and deliver results back on the EDT:
 
 ```java
 SiteFiles files = context.siteFiles();
@@ -185,10 +185,10 @@ registrations.add(
         failure -> showProblem(failure)));
 ```
 
-Get `files` before the background work starts, as here. Close the registration when you no longer want the answer. Always handle the failure: nobody else will tell the user.
+Capture `context.siteFiles()` on the EDT before submitting the background task, as shown above. Close the returned registration if the result is no longer needed. Always handle the failure callback, because Studio does not display background errors automatically.
 
-`files.list("data")` gives the paths in one folder, files and folders alike. To find out which one a path is, list it: a file fails with `NotDirectoryException`. Declare Studio API 2.2.1 if you do that. In an older Studio, listing a file could make a save somewhere else fail.
+`files.list("data")` returns both files and subdirectories in that folder. To distinguish a file from a directory, call `list` on the path: a file throws `NotDirectoryException`. Declare Studio API `2.2.1` or newer if you rely on this behavior, as listing a file in earlier Studio versions could interfere with unrelated save operations.
 
 ## Next
 
-Check the module without opening Studio: [test a Studio module](/docs/latest/extensions/test-a-studio-module/).
+Verify your module without launching Studio in [Test a Studio module](/docs/latest/extensions/test-a-studio-module/).

@@ -9,7 +9,7 @@ finding: { code: AE2004, family: AE2xxx, familyName: Names and values }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: Isn’t made }
+  - { label: Plan output, value: Not written }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -25,11 +25,11 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 <Output text={"error[AE2004]: The box of `cells wall` is inverted on y (min -58, max -60). A box's `min` must be at or below its `max` on every axis.\n --> garden/wall.ae:2:3\n  |\n2 |   box = { min = [2, -58, 8] max = [13, -60, 8] }\n  |   ^\n  = note: Member box\n  = note: Expected type BOX\n  = note: Inverted axes y (min -58, max -60)\n  = help: Swap `min` and `max` on that axis if the corners are right but in the wrong order, or correct the number that is wrong."} />
 
-The message names the member and says what’s wrong with its value. Here, it’s the `box` on line 2.
+The error message identifies the member with the invalid value and explains why it was rejected (here, `box` on line 2).
 
 ## An example
 
-This wall should be three blocks tall. Its `min` starts at Y -58, which is above its `max` at Y -60.
+This wall is intended to be three blocks tall, but its `min` Y coordinate (`-58`) is greater than its `max` Y coordinate (`-60`):
 
 <Files>
 <File name="wall.ae">
@@ -49,31 +49,31 @@ cells wall {
   rows={['x           ', '            ', '           o', '############']}
   names={{ x: 'min, at Y -58', o: 'max, at Y -60', '#': 'Ground' }}
 >
-Side view. The corners are upside down.
+Side view showing `min` above `max` on the Y axis.
 </BlockPicture>
 
 ## How to fix it
 
-For a box, compare `min` and `max` one number at a time: X, then Y, then Z. Each number in `min` has to be the same as the one in `max`, or lower. Be careful below zero, because -60 is lower than -58.
+For a box, compare the X, Y, and Z coordinates of `min` and `max` independently. Each coordinate in `min` must be less than or equal to the corresponding coordinate in `max` (for negative coordinates, note that `-60` is less than `-58`).
 
-Swap only the numbers that are the wrong way around. In the example, that’s Y.
+Swap only the inverted axis values (Y in this example):
 
 <PlanViewer name="finding-ae2004-fixed" alt="A wall of stone bricks, twelve blocks long and three blocks tall, on grass." open="wall.ae" />
 
-For any other cause, find it in the list below. If it’s `quoted_word`, or `wrong_type` because a name has no quotes, [`ae fix`](/docs/latest/reference/commands/fix/) can correct it for you.
+For other causes, see the list below. If the cause is `quoted_word`, or `wrong_type` due to an unquoted string, [`ae fix`](/docs/latest/reference/commands/fix/) can repair the syntax automatically.
 
 ## What each cause means
 
 <Causes>
-<Cause name="inverted_box">A number in `min` is higher than the matching number in `max`.</Cause>
-<Cause name="malformed_resource_id">A Minecraft name isn’t written in full. Include the part before the colon and use lowercase letters: `"minecraft:oak_planks"` and not `"oak_planks"`.</Cause>
-<Cause name="wrong_type">The value is the wrong kind of thing. A block name might have no quotes, or a corner might have two numbers when it needs three.</Cause>
-<Cause name="quoted_word">The value has quotes and shouldn’t. In `properties`, for example, write `facing = east` and not `facing = "east"`.</Cause>
-<Cause name="unsupported_language">The `language` in `world.ae` isn’t a version this engine reads. Use `language = 1`.</Cause>
-<Cause name="unsupported_look">The `look` of a view has to be `top` or `iso`.</Cause>
-<Cause name="unsupported_adoption">The only value `adopt` takes is `in_place`.</Cause>
-<Cause name="malformed_element_name">A member that names another element has something that can’t be a name. Names use lowercase letters, digits, and underscores.</Cause>
-<Cause name="malformed_slot_name">The name of a slot, which some extensions use, has a character it can’t have. The same rules apply as for element names.</Cause>
+<Cause name="inverted_box">A coordinate in `min` is greater than the corresponding coordinate in `max`.</Cause>
+<Cause name="malformed_resource_id">A Minecraft resource ID is incomplete or improperly formatted. Include the namespace and use lowercase letters (for example, `"minecraft:oak_planks"` rather than `"oak_planks"`).</Cause>
+<Cause name="wrong_type">The value does not match the member’s expected type, such as an unquoted block name or a coordinate vector with two numbers instead of three.</Cause>
+<Cause name="quoted_word">An identifier value is wrapped in quotes when it must be unquoted. Inside `properties`, write `facing = east` rather than `facing = "east"`.</Cause>
+<Cause name="unsupported_language">The `language` version in `world.ae` is not supported by this version of `ae`. Use `language = 1`.</Cause>
+<Cause name="unsupported_look">A `view` block’s `look` member must be `top` or `iso`.</Cause>
+<Cause name="unsupported_adoption">The only supported value for `adopt` is `in_place`.</Cause>
+<Cause name="malformed_element_name">A reference to another element contains invalid characters. Element names may only use lowercase letters, digits, and underscores.</Cause>
+<Cause name="malformed_slot_name">An extension slot name contains invalid characters. Slot names follow the same rules as element names.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE2004`.
+You can also view the engine’s built-in explanation offline with `ae explain AE2004`.
