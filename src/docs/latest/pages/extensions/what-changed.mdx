@@ -68,6 +68,16 @@ The last case is easy to miss during local development on a newer engine. Verify
   `ae` 0.6.0 includes extension API 0.5.30 and authoring API 0.2.19, and Studio 0.6.0 includes Studio API 2.3.0. `ae` 0.5.2 includes extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 includes Studio API 2.3.0. Public releases of `ae` 0.5.0 and 0.5.1 include extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 bundle `ae` 0.5.0 and include Studio API 2.2.1. Earlier source builds also report `0.5.0`, so if an extension fails to load for a user, have them install an official release.
 </Callout>
 
+## Extension API 0.5.32
+
+Not released yet.
+
+- `Registry.aspect` and `Aspect` name a set of settings with their types, such as a `width` that is an integer. `ElementKind.withAspects` declares that an element kind has them. `ae plan` reports [AE8008](/docs/latest/reference/findings/ae8008/) if a setting is missing or has another type.
+
+An aspect belongs to the extension that defines it. Another extension can use it on its own element kinds if it lists the defining extension in `requires`. The engine only checks these declarations so far: no reference, completion, or Studio tool uses them yet.
+
+Existing extensions remain compatible.
+
 ## Extension API 0.5.31
 
 Not released yet.

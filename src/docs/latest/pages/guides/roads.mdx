@@ -480,7 +480,7 @@ To rename a road, remove it using the steps above before adding it under the new
 
 ## After an update
 
-To upgrade Roadways, delete its line under `libraries` in `world.lock` and add the new jar with `ae component add --file <jar> --replace`. [Update an extension](/docs/latest/guides/update/#update-an-extension) explains both steps. If the release requires a newer engine, upgrade `ae` and the `vanilla_1_20_1` block pack first. Then run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the updated proposals. Until you re-solve, `ae plan` can fail with [`AE3005`](/docs/latest/reference/findings/ae3005/) because the new version may generate different blocks (for example, this version adds [a half-step transition](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk). After you re-solve, the next plan changes any built blocks that differ.
+To upgrade Roadways, add the new jar with `ae component add --file <jar> --replace`. See [Update an extension](/docs/latest/guides/update/#update-an-extension). If the release requires a newer engine, upgrade `ae` and the `vanilla_1_20_1` block pack first. Then run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the updated proposals. Until you re-solve, `ae plan` can fail with [`AE3005`](/docs/latest/reference/findings/ae3005/) because the new version may generate different blocks (for example, this version adds [a half-step transition](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) where a path meets a sidewalk). After you re-solve, the next plan changes any built blocks that differ.
 
 Key compatibility notes for this version:
 

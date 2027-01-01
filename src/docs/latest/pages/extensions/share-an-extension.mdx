@@ -210,7 +210,7 @@ parks requires paths 2.0.0 or later, but the world locks paths 1.4.0. Update pat
 
 </Table>
 
-Users [update the extension](/docs/latest/guides/update/#update-an-extension) with `ae component add --file <jar> --replace`. The next `ae plan` shows any resulting block differences. If your extension includes a library whose files changed, tell users to delete its line under `libraries` in `world.lock` first.
+Users [update the extension](/docs/latest/guides/update/#update-an-extension) with `ae component add --file <jar> --replace`. The next `ae plan` shows any resulting block differences. The command also replaces a library that your extension includes.
 
 ### Make a breaking change
 
