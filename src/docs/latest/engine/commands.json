@@ -1350,7 +1350,7 @@
   },
   {
     "arguments": [],
-    "description": "Restore original files before the first change.",
+    "description": "Restore original files before the first change to the world.",
     "name": "ae world undo-conversion",
     "options": [
       {
