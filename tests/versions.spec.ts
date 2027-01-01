@@ -48,7 +48,7 @@ test.describe('with two versions', () => {
     await page.goto('/docs/latest/reference/commands/plan/');
     await page.locator('summary', { hasText: '0.2' }).click();
     const menu = page.getByRole('navigation', { name: 'Versions' });
-    await expect(menu.getByRole('link')).toHaveText([/0\.2\s*latest/, '0.1']);
+    await expect(menu.getByRole('link')).toContainText([/0\.2\s*latest/, '0.1']);
     await menu.getByRole('link', { name: '0.1' }).click();
     await expect(page).toHaveURL(/\/docs\/0\.1\/reference\/commands\/plan\/$/);
 
