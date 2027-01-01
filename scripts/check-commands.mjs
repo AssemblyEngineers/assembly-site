@@ -29,6 +29,7 @@ const wrongOnPurpose = [
   ['/reference/findings/ae1003/', 'ae plan --asembly garden'],
   ['/reference/findings/ae1003/', 'ae plan --assembly garden --json'],
   ['/reference/findings/ae1003/', 'ae plan --assembly=garden'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly --snapshot <hash>'],
 ];
 
 /** Splits a command line into words as a shell does, up to a pipe or redirection. `<two words>` stays one word. */
