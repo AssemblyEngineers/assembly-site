@@ -76,8 +76,8 @@ Renaming `blocks` to `block` resolves both findings:
 
 <Causes>
 <Cause name="missing">The block is missing a required member. Add it, or fix a misspelled member name.</Cause>
-<Cause name="unknown">The block does not accept a member with this name. Fix the spelling or remove the line.</Cause>
-<Cause name="duplicate">The same member appears more than once in the block. Each occurrence is reported; keep one assignment and remove the duplicates.</Cause>
+<Cause name="unknown">The block does not accept a member with this name, or an [inner block](/docs/latest/reference/language/#blocks-inside-blocks) of this type at this position. Fix the spelling, or move or remove the line.</Cause>
+<Cause name="duplicate">The same member appears more than once in the block. Each occurrence is reported; keep one assignment and remove the duplicates. This cause also covers a list written both with `=` and as inner blocks, and a field that an inner block already supplies through its name or position.</Cause>
 </Causes>
 
 You can also view the engine’s built-in explanation offline with `ae explain AE2003`.

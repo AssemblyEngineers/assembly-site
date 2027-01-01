@@ -243,6 +243,91 @@ Reading an omitted optional member with a direct getter such as `integer` throws
 
 A member can either inherit from a setting or define its own default, not both.
 
+## Accept blocks inside an element
+
+A list of records can also be written as [blocks inside the element](/docs/latest/reference/language/#blocks-inside-blocks). This suits records that belong to one another, because the nesting replaces the field that names the parent. Declare the list as usual, then register a block word for it: <Since api="extension" version="0.5.31" />
+
+<Files>
+<File name="signs.ae">
+
+```ae
+signpost crossing {
+  at = [[8, -60, 8]]
+  height = 5
+  arm north {
+    side = north
+    length = 3
+    lamp tip { out = 3 }
+  }
+  arm east {
+    side = east
+    length = 2
+    lamp tip { out = 2 }
+  }
+}
+```
+
+</File>
+<File name="Signpost.java">
+
+```java
+/** The names of arms, which lamps refer to. */
+static final Name ARM_NAMES = new Name("arm_names");
+
+static final Name LAMP_NAMES = new Name("lamp_names");
+
+static final List<Member> MEMBERS =
+    List.of(
+        new Member(AT, Member.Type.POSITIONS),
+        new Member(HEIGHT, Member.Type.INTEGER),
+        Member.optional(
+            Member.records(
+                ARMS,
+                Member.definesName(NAME, ARM_NAMES),
+                SIDE,
+                new Member(LENGTH, Member.Type.INTEGER))),
+        Member.optional(
+            Member.records(
+                LAMPS,
+                Member.definesName(NAME, LAMP_NAMES),
+                Member.refersToName(ARM, ARM_NAMES),
+                new Member(OUT, Member.Type.INTEGER))));
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+registry.nestedBlock(
+    new NestedBlock(SIGNPOST, Signpost.ARMS, ARM, Signpost.NAME, true, Map.of()));
+registry.nestedBlock(
+    new NestedBlock(SIGNPOST, Signpost.LAMPS, LAMP, Signpost.NAME, false, Map.of(ARM, Signpost.ARM)));
+```
+
+</File>
+</Files>
+
+`NestedBlock` takes these values:
+
+<Table label="Values of a NestedBlock" cols="22-78">
+
+| Value | Purpose |
+| --- | --- |
+| `kind` | The element type that accepts the block. |
+| `member` | The list of records that the block adds an entry to. |
+| `word` | The block type that builders write, such as `arm`. It must be unique within the element type, and cannot be `each`, which is reserved. |
+| `nameField` | The field that receives the block's name, declared with `Member.definesName`. See [Names inside an element](#names-inside-an-element). |
+| `root` | Whether the block can stand directly inside the element. |
+| `parents` | The block types it can stand inside, each with the field that receives the parent's name. Declare that field with `Member.refersToName`, in the scope of the parent's names. To let a block contain its own type, list its own word here. |
+
+</Table>
+
+If a block can appear both directly in the element and inside another block, make its parent field optional.
+
+Your lowerer and solvers read the records with `count` and `record` in both forms. Blocks arrive in the order they are written, each parent before its children. Names arrive joined, starting with the element's name, such as `crossing_north` and `crossing_north_tip`.
+
+The engine checks the registration when a design uses the extension. A word without a matching list, name field, or parent field is reported as [AE8008](/docs/latest/reference/findings/ae8008/) (`invalid_nested_block`).
+
 ## Settings for the whole assembly
 
 An extension can declare one group of assembly-wide settings. Builders define them once in a [`settings` block](/docs/latest/reference/language/settings/), and any element in the assembly can read them.

@@ -100,6 +100,69 @@ Block IDs are strings and must include their namespace, such as `"minecraft:ston
 
 Boxes are measured in whole blocks and include both endpoints, so a range from 4 to 10 spans 7 blocks (`10 - 4 + 1`). A box with equal `min` and `max` coordinates selects a single block. Each coordinate in `min` must be less than or equal to the corresponding coordinate in `max`.
 
+## Blocks inside blocks
+
+Some extension elements accept blocks inside their own braces. An inner block describes one part of the element, and can hold further blocks. In this signpost, each arm holds its own lamp:
+
+<Files>
+<File name="signs.ae">
+
+```ae
+signpost crossing {
+  at = [[8, -60, 8]]
+  height = 5
+  arm north {
+    side = north
+    length = 3
+    lamp tip { out = 3 }
+  }
+  arm east {
+    side = east
+    length = 2
+    lamp tip { out = 2 }
+  }
+}
+```
+
+</File>
+</Files>
+
+The `signpost` type comes from the [example extension for nested blocks](/docs/latest/extensions/members-and-settings/#accept-blocks-inside-an-element). Each extension decides which inner block types an element accepts and where they can appear. The built-in types, such as `cells` and `world`, accept none.
+
+An inner block is another way to write one entry of a list. The signpost above plans the same blocks as this version:
+
+<Files>
+<File name="signs.ae">
+
+```ae
+signpost crossing {
+  at = [[8, -60, 8]]
+  height = 5
+  arms = [
+    { name = crossing_north side = north length = 3 },
+    { name = crossing_east side = east length = 2 }
+  ]
+  lamps = [
+    { name = crossing_north_tip arm = crossing_north out = 3 },
+    { name = crossing_east_tip arm = crossing_east out = 2 }
+  ]
+}
+```
+
+</File>
+</Files>
+
+Inner blocks follow these rules:
+
+- An inner name must be unique among the blocks next to it. Both arms can therefore have a lamp named `tip`. The engine joins the names with underscores, so messages and lists refer to the lamp as `crossing_north_tip`.
+- The inner block's name and position fill in the fields that hold its name and its parent (`name` and `arm` in the example). Writing either field inside the block is an error.
+- Within an element, write a list either as blocks or with `=`, not both. Different lists of the same element can use different forms.
+- Only the element itself can be referenced from other elements. To refer to an inner block from a list in the same element, use its joined name, such as `arm = crossing_north`.
+
+If you convert an existing list to blocks, its entries get joined names. Elements with a solver need a new solve after that change.
+
+A misplaced or misspelled inner block type is reported as [AE2003](/docs/latest/reference/findings/ae2003/), and a name used twice as [AE2520](/docs/latest/reference/findings/ae2520/).
+
 ## When elements overlap
 
 Elements frequently overlap, such as a window or door placed inside a wall.
@@ -128,7 +191,7 @@ The `.ae` language has no loops, variables, functions, or imports. Every coordin
 
 ## Formatting
 
-`ae fmt` formats every `.ae` file into the standard style: two-space indentation, one member per line, and one blank line between blocks. It preserves comments as well as block and member order. Run `ae fmt --check` to verify formatting without modifying files.
+`ae fmt` formats every `.ae` file into the standard style: two-space indentation, one member per line, and one blank line between blocks. An inner block that contains no other block stays on one line if it fits within 120 characters. It preserves comments as well as block and member order. Run `ae fmt --check` to verify formatting without modifying files.
 
 ## Deleting an element
 
