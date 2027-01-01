@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="509051c2" />
+<Unreleased extension="Roadways" at="45ec8e1f" />
 
 [Roads that touch](/docs/latest/guides/join-roads/) join automatically with a plain opening. Add a `junction` element when you want rounded corners, crosswalks, stop lines, signals, or a roundabout:
 
@@ -28,7 +28,16 @@ import Unreleased from '../../../../components/Unreleased.astro';
 
 Solve, accept, and apply the junction together with its roads. `ae solve --assembly streets --stale` solves the roads first and the junction afterward. You can also add a junction to roads that are already built on the server.
 
-<Callout title="On level ground, for now.">All roads entering a junction must be level across the junction footprint, and junctions cannot yet be placed on bridges or in tunnels. Studio does not yet have a dedicated junction tool, so declare junctions in your design files.</Callout>
+<Callout title="On level ground, for now.">All roads entering a junction must be level across the junction footprint, and junctions cannot yet be placed on bridges or in tunnels.</Callout>
+
+## In Studio
+
+1. Choose **Junction** in the **Roadways** toolbar group or in **Find action…** (⇧⌘A).
+2. Add the roads, by name or by picking them in the view. Pick one road for a crossing in the middle of a block. Studio suggests the point where the roads meet; enter X, Y, and Z if you want another one.
+3. Name the junction, choose a type from the pictures, and click **Review junction**. Accept the new design file.
+4. Click **Solve stale**, and accept the junction together with its roads.
+
+To change the type later, select the junction and choose **Type** in the Roadways tools, which lists only junction types. If a solve fails, **Show stop** in the Inspector goes to the place.
 
 ## Types that come with it
 
@@ -73,10 +82,10 @@ A junction referencing a single road creates a mid-block crossing. This example 
 
 - `back` sets the offset in blocks from the junction boundary moving outward along the arm. For a single-road crossing, the band stays centered on `at`.
 - `on` and `off` define the stripe pattern across the road width (for example, `on = 2` and `off = 1` paints two blocks and skips one; `off = 0` paints a solid band).
-- `up = 1` raises the entire band by one block, including unpainted gaps.
+- `up = 1` raises the entire band by one block, including unpainted gaps. `up = 1/2` raises it by half a block if the kit has [a half-height block](/docs/latest/guides/design-a-road/#half-blocks) for the painted role.
 - `side` controls which side of the approach receives a part: `near` (arriving traffic side), `far` (opposite side), or `both`.
 
-To paint a stop line across approaching traffic only, add `lanes = entering` to a mark. Mid-block crossings can also be placed on a bend.
+To paint a stop line across approaching traffic only, add `lanes = entering` to a mark. Mid-block crossings can also be placed on a bend. If the stripes would break apart there, the solver stops and names the nearest place on the road that works. Set `at` to that place.
 
 ## Make a roundabout
 
@@ -130,7 +139,7 @@ part lantern {
 
 Define each part facing east: the first coordinate of `at` extends forward, the second upward, and the third to the right. The solver rotates parts on each arm to face arriving traffic, while parts placed at the center of an island keep their authored orientation.
 
-Every part must include a block at `[0, 0, 0]` with all other blocks connected to it. Parts may overhang a lane provided they preserve `clear_over_road` headroom (4 blocks by default).
+Every part must include a block at `[0, 0, 0]` with all other blocks connected to it. If a part has no full block to stand on beside the lanes, the junction leaves it out and the summary says why. Parts may overhang a lane provided they preserve `clear_over_road` headroom (4 blocks by default).
 
 Reference the kit on the `junction` element via `kit`. Because the junction builds the lanes and curbs inside its footprint, its kit must define every role used by the connecting roads. See [Kits](/docs/latest/reference/language/kits/) for full kit syntax.
 

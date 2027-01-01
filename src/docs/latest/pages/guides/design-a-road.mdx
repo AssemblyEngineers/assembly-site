@@ -4,7 +4,7 @@ description: Write a road type from scratch, choose its blocks with a kit, and c
 summary: Choose the strips, lines, and blocks
 section: guides
 group: Roads
-order: 4
+order: 5
 facts:
   - { label: Written for, value: Roadways }
   - { label: Requires, value: The world from Build a road }
@@ -17,7 +17,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="509051c2" />
+<Unreleased extension="Roadways" at="45ec8e1f" />
 
 A `road_type` defines a cross-section as an ordered list of strips from left to right. Built-in types such as `std_street` use the exact same format, and custom types can represent footpaths, garden walks, or tracks just as well as vehicle streets.
 
@@ -66,6 +66,28 @@ The `use` field sets how the solver treats each strip:
 A `drive` strip is optional. When a road type has no `drive` strips, the solver checks overhead clearance over `walk` strips instead. Clearance is never checked over `edge` strips, making `edge` appropriate for hedges or planters.
 
 One strip in the list may omit `width` to absorb the remaining width of the road. Because the `lake_walk` road below has `width = 9`, `track` receives the remaining 3 blocks. Setting `up = 1` raises the hedge one block above the path.
+
+### Half blocks
+
+`up` can be a fraction, such as `1/2` for the sidewalks of the built-in streets. The strip then needs a block of that height in the kit, listed under [`surfaces`](/docs/latest/reference/language/kits/#surfaces):
+
+```ae
+surfaces = {
+  sidewalk = [{ height = 1/2 block = "minecraft:smooth_stone_slab[type=bottom]" }]
+}
+```
+
+The solver uses the nearest height that the kit has, and rounds up in a tie. Without the slab, `up = 1/2` becomes a full block. The summary gives both heights when they differ.
+
+### A row for lamps
+
+An `edge` strip with `fixtures = yes` is a level row that [lamps can stand on](/docs/latest/guides/roads/#light-it). It needs a `width` and a full block as its paint:
+
+```ae
+{ name = lamps_left use = edge fixtures = yes width = 1 paint = edge }
+```
+
+Lamps name the strip in `slot`. Where you put it in the list decides whether the row is beside the curb or outside the sidewalk. Set `width = 0` to remove the row without deleting the line.
 
 ## Paint a line
 
@@ -135,7 +157,7 @@ When a road omits `kit`, it uses the built-in `plain` kit, which defines these r
 | `asphalt` | Gray concrete |
 | `edge` | Light gray concrete |
 | `curb` | Polished andesite |
-| `sidewalk` | Smooth stone |
+| `sidewalk` | Smooth stone, or its slab for a half block |
 | `planter` | Green concrete |
 | `line` | White concrete |
 | `step` | Polished andesite slab |
@@ -157,11 +179,11 @@ road_type market {
   min_radius = 6
   max_grade = 1/8
   strips = [
-    { name = walk_left use = walk width = 2 up = 1 paint = sidewalk },
+    { name = walk_left use = walk width = 2 up = 1/2 paint = sidewalk },
     { name = curb_left use = edge width = 1 paint = curb },
     { name = lanes use = drive paint = asphalt },
     { name = curb_right use = edge width = 1 paint = curb },
-    { name = walk_right use = walk width = 2 up = 1 paint = sidewalk }
+    { name = walk_right use = walk width = 2 up = 1/2 paint = sidewalk }
   ]
   lines = [
     { on_strip = lanes at = 1/2 paint = line on = 3 off = 0 }

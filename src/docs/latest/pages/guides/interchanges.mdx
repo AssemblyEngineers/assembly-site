@@ -1,0 +1,153 @@
+---
+title: Connect roads with ramps
+description: Add an interchange to two roads, review the ramps it proposes, and change or remove them.
+summary: Add an interchange and its ramps
+section: guides
+group: Roads
+order: 4
+facts:
+  - { label: Written for, value: Roadways }
+  - { label: You write, value: 'Two roads, where they cross, and a pattern' }
+  - { label: You get, value: 'Ordinary roads, one for each turn' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Roadways" at="45ec8e1f" />
+
+An `interchange` connects two roads with ramps, so that traffic can change from one to the other without a crossing on the main road. You choose a pattern, and the solver proposes one [road](/docs/latest/guides/roads/) for each turn. The interchange places no blocks itself.
+
+For roads in a town, use [a junction](/docs/latest/guides/junctions/) instead. It needs far less room.
+
+## Add one
+
+This half diamond connects a freeway to an avenue on level ground. Eastbound traffic can leave the freeway, and traffic from the avenue can join it:
+
+<Files>
+<File name="roads.ae">
+
+```ae
+road freeway {
+  line = [[20, -61, 320], [620, -61, 320]]
+  width = 13
+  type = std_freeway
+}
+
+road avenue {
+  line = [[320, -61, 20], [320, -61, 620]]
+  width = 21
+  type = std_avenue
+}
+
+interchange valley {
+  roads = [freeway, avenue]
+  at = [320, -61, 320]
+  type = std_half_diamond
+  ramp = std_ramp
+}
+```
+
+</File>
+</Files>
+
+`at` is the point where the roads cross, with the height of the lower road. `ramp` is the road type for the ramps.
+
+1. Solve the main roads and accept them. `ae solve --assembly streets --stale` solves the interchange after them, and the summary names each ramp:
+
+   ```text
+   Interchange valley.
+   first_left proposes valley_first_left. Tightest curve 16 blocks, steepest climb 0/1.
+   first_right proposes valley_first_right. Tightest curve 16 blocks, steepest climb 0/1.
+   ```
+
+2. Accept the proposal. It adds the ramps to your design file as roads:
+
+   ```ae
+   road valley_first_right {
+     follows = valley
+     line = [[156, -61, 325], [188, -61, 325], [220, -61, 342], [248, -61, 484], [280, -61, 484], [312, -61, 484]]
+     move = first_right
+     radius = [16, 16, 16, 0]
+     type = std_ramp
+     width = 7
+   }
+   ```
+
+3. Solve again until nothing is out of date, because new ramps change the main roads where they meet. Then plan and apply as usual.
+
+In Studio, choose **Interchange** in the Roadways tools, pick the two main roads, a pattern, and the type for the ramps, and click **Review interchange**.
+
+If a ramp passes over low ground, it needs a bridge like any other road. Set [`bridge_type`](/docs/latest/guides/roads/#let-the-road-propose-the-bridge) on the ramp to have one proposed.
+
+## Patterns that come with it
+
+Interchanges are large. The room below is for all ramps together, from west to east and from north to south, with `std_ramp` on level ground. The main roads need more beyond it.
+
+<Table label="Interchange types that come with the extension" cols="26-40-10-24">
+
+| Type | Connections | Turns | Room in blocks |
+| --- | --- | --- | --- |
+| `std_half_diamond` | Off and on again for one direction of the first road | 2 | 401 by 238 |
+| `std_diamond` | All four directions. Each ramp ends at the second road | 4 | 473 by 479 |
+| `std_partial_clover` | A diamond with two loops | 6 | 473 by 479 |
+| `std_trumpet` | For a road that ends at another one | 4 | 597 by 509 |
+| `std_clover` | Every turn, with four loops | 8 | 681 by 681 |
+| `std_stack` | Every turn, with flyovers on two levels | 8 | 849 by 849 |
+| `std_turbine` | Every turn, with flyovers that sweep around the center | 8 | 2007 by 1801 |
+
+</Table>
+
+The diamonds and the partial clover were measured with both main roads at one height. The other four need one road above the other, 8 blocks apart in these measurements.
+
+- To set the size of the loops, write `loop_radius` on the interchange. If that radius does not fit, the solver says what is in the way.
+- On a diamond, each ramp ends at the second road with an arm of its own. Add a [junction](/docs/latest/guides/junctions/) there for signals, with the avenue and the ramp in `roads`.
+- Directions follow the order in which you write each road’s `line`, except in `std_diamond`, which works the same for either order. If the half diamond serves the wrong side, reverse the line of a main road.
+- The ramps are on the side of the traffic set by [`drive_on`](/docs/latest/guides/junctions/#drive-on-the-left).
+
+## Write your own pattern
+
+An `interchange_type` lists the turns. This one lets drivers leave an eastbound freeway for a town to the south, and join the freeway from the town in either direction:
+
+<Files>
+<File name="types.ae">
+
+```ae
+interchange_type town_access {
+  moves = [
+    { name = into_town from = first depart = forward to = second arrive = forward form = direct meeting = junction level = 0 },
+    { name = toward_east from = second depart = backward to = first arrive = forward form = direct meeting = junction level = 0 },
+    { name = toward_west from = second depart = backward to = first arrive = backward form = direct meeting = junction level = 0 }
+  ]
+}
+```
+
+</File>
+</Files>
+
+The freeway is the first road, written from west to east, and the avenue the second, written from north to south. See [the fields of a turn](/docs/latest/guides/roads-reference/#interchange_type).
+
+### Roads with two carriageways
+
+If a freeway is two separate roads, one for each direction, list the carriageway in the other direction after the two main roads. With one divided road, write it first: `roads = [east, avenue, west]`. With two, write `roads = [east, south, west, north]`.
+
+## Change it
+
+When you move a main road or choose another pattern, solve again. Each ramp with `follows` takes its new line.
+
+To edit a ramp by hand, delete its `follows` line, or select it in Studio and choose **Detach ramp**. It keeps its corners and no longer moves with the interchange.
+
+If you do not want a ramp, delete its road right after you accept the proposal, before you solve the main roads again. After that solve, the main roads have an opening for the ramp, and deleting its road stops the next solve with `Restore the element and use removal first.` Then [remove it like any road](/docs/latest/guides/roads/#move-it-or-take-it-out). The interchange does not propose the same turn twice.
+
+To get a ramp back, add a request to the interchange, with a name that no road has: `requests = [{ move = first_right road = valley_exit }]`. Solve the interchange by name, because `--stale` can refuse here with `The solved data for streets.avenue is stale.`:
+
+```sh
+ae solve streets.valley --component roadways --solver interchange --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+The result adds the road and empties `requests`. Accept it, then solve what is out of date. To choose the name of a ramp from the start, write the request before the first solve.
+
+<Callout title="Keep the solved file.">The list of ramps that were already proposed is in `valley.solved` in `streets/data/solved`. Without it, the interchange can’t tell which ramps you deleted.</Callout>

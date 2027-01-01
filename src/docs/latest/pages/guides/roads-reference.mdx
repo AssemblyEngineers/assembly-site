@@ -4,16 +4,16 @@ description: Every setting of roads, routes, junctions, and their types, and the
 summary: Every setting and its default
 section: guides
 group: Roads
-order: 5
+order: 6
 facts:
   - { label: Written for, value: Roadways }
-  - { label: Elements, value: 'road, road_type, route, junction, and junction_type' }
+  - { label: Elements, value: 'road, road_type, route, junction, junction_type, interchange, and interchange_type' }
 ---
 
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="509051c2" />
+<Unreleased extension="Roadways" at="45ec8e1f" />
 
 This reference lists all elements and settings provided by Roadways. For walkthroughs and examples, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -33,6 +33,12 @@ A station is one step along a road centerline, indexed from `0`. On a straight s
 | `min_radius` | Minimum allowed corner radius for this road, overriding the road type. | Road type setting |
 | `max_grade` | Maximum allowed grade for this road, in vertical blocks per station. | Road type setting |
 | `walk_ends` | Coordinate pairs marking places where a walk [intentionally terminates](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk). | None |
+| `structures` | `auto` [proposes missing bridges and tunnels](/docs/latest/guides/roads/#let-the-road-propose-the-bridge). `none` leaves them to you. | `auto` |
+| `bridge_type`, `tunnel_type` | Type to propose where the road needs a bridge or a tunnel. Without one, nothing is proposed. | None |
+| `bridge_kit`, `tunnel_kit` | Kit file for the proposed bridge or tunnel. | `"urban_infrastructure:kits/plain_stone.aekit"` |
+| `bridges` | Neighboring bridges whose supports the road reads before it proposes its own. The solver offers this edit where it needs one. | None |
+| `follows` | [`route`](#route) or [`interchange`](#interchange) that supplies `line` and `radius`. Delete it to edit the corners yourself. | None |
+| `move` | Name of the turn to follow. Required when `follows` names an interchange. | None |
 | `remove` | When set to `yes`, [removes the road](/docs/latest/guides/roads/#move-it-or-take-it-out) from the server. | `no` |
 
 </Table>
@@ -53,6 +59,8 @@ After a solve, Roadways populates `solved`, `formation`, and `detail` automatica
 | `taper` | Length in blocks over which the road [narrows at a width transition](/docs/latest/guides/join-roads/#change-the-width). | `8` |
 | `step` | Kit role for the lower half-block slab on climbs. | `step` |
 | `railing` | Kit role for bridge railings [when crossing water or valleys](/docs/latest/guides/roads/#cross-water). Always required in the kit. | `railing` |
+| `standing_rail_limit` | Longest stretch on the ground, in stations, over which railings continue between two stretches with railings. | `0` |
+| `merge_only` | `yes` warns when a turn of an [interchange](/docs/latest/guides/interchanges/) uses a junction on this road. For freeways. | `no` |
 | `tunnel_railings` | When set to `yes`, places railings inside tunnels as well as on bridges. | `no` |
 
 </Table>
@@ -67,7 +75,8 @@ After a solve, Roadways populates `solved`, `formation`, and `detail` automatica
 | `use` | Strip category: `drive`, `walk`, or `edge`. | Required |
 | `paint` | Kit role for this strip's surface block. | Required |
 | `width` | Width in blocks. At most one strip may omit `width` to absorb the remaining road width. | Remaining width |
-| `up` | Vertical offset in blocks above the road surface. Omit on a `walk` strip if [automatic steps](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) should be generated where it meets a sidewalk. | `0` |
+| `up` | Height in blocks above the road surface. Accepts fractions such as `1/2`, [rounded to a height the kit has](/docs/latest/guides/design-a-road/#half-blocks). Omit on a `walk` strip if [automatic steps](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) should be generated where it meets a sidewalk. | `0` |
+| `fixtures` | On an `edge` strip, `yes` makes it [a row for lamps](/docs/latest/guides/design-a-road/#a-row-for-lamps). Requires `width`, which can be `0` to turn the row off. | `no` |
 | `opens_walk` | On an `edge` strip, `yes` allows it to [cut through another road's sidewalk](/docs/latest/guides/join-roads/#who-builds-what). | `no` |
 
 </Table>
@@ -94,7 +103,7 @@ When two painted lines overlap on the same block, the later entry in `lines` win
 
 ## route
 
-A `route` [compares candidate alignments between points](/docs/latest/guides/roads/#compare-two-ways) without placing any blocks. The solver summary outputs the `line` and `radius` of each candidate so you can copy them into a `road`.
+A `route` [compares candidate alignments between points](/docs/latest/guides/roads/#compare-two-ways) without placing any blocks, and proposes a road that follows the chosen one. The solver summary also gives the `line` and `radius` of each candidate.
 
 <Table label="Settings of route" cols="24-44-32" first="option">
 
@@ -106,6 +115,7 @@ A `route` [compares candidate alignments between points](/docs/latest/guides/roa
 | `avoid` | Up to 64 boxes to avoid. Each entry is a record containing a `box`. | None |
 | `start_road`, `end_road` | Existing road to join, or pass over or under, at the first or last waypoint. | None |
 | `choice` | Preference when two alignments are found: `follow_ground` or `favor_shorter`. | None |
+| `road` | Name of the road to propose. | The route’s name with `_road` added |
 
 </Table>
 
@@ -158,7 +168,7 @@ After a solve, Roadways populates `solved` and `formation` automatically. Do not
 | `on` | Painted stripe width across the road, in blocks. | `1` |
 | `off` | Unpainted gap width across the road, in blocks (`0` for a solid band). | `0` |
 | `paint` | Kit role for the painted blocks. | Required |
-| `up` | Set to `1` to raise the entire band by one block. Valid only with `lanes = all`. | `0` |
+| `up` | Height from `0` to `1` by which the entire band is raised. Valid only with `lanes = all`. | `0` |
 
 </Table>
 
@@ -186,6 +196,7 @@ After a solve, Roadways populates `solved` and `formation` automatically. Do not
 | `width` | Width of each lane in blocks. | Required |
 | `walk` | Width of the outer sidewalk in blocks. | `0` |
 | `splitter` | Width of the raised splitter island on each arm in blocks. | `0` |
+| `up` | Height of the outer sidewalk in blocks above the road surface. | `1` |
 | `paint` | Kit role for the ring lanes. | Required |
 | `curb` | Kit role for both curbs and splitter islands. | Required |
 | `sidewalk` | Kit role for the outer sidewalk. Required when `walk` is greater than `0`, and not allowed otherwise. | None |
@@ -200,8 +211,47 @@ After a solve, Roadways populates `solved` and `formation` automatically. Do not
 | --- | --- | --- |
 | `width` | Width in blocks. Required on every strip except the last. | Remaining width |
 | `paint` | Kit role for this strip's blocks. | Required |
-| `up` | Vertical offset in blocks above the road surface. | `0` |
+| `up` | Height in blocks above the road surface. Accepts fractions. | `0` |
 | `part` | Kit part placed at the center of the island. Valid only on the last strip. | None |
+
+</Table>
+
+## interchange
+
+An [interchange](/docs/latest/guides/interchanges/) proposes a ramp for each turn between two main roads. It places no blocks itself.
+
+<Table label="Settings of interchange" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `roads` | The two main roads. A road with separate carriageways adds [a third or fourth entry](/docs/latest/guides/interchanges/#roads-with-two-carriageways). | Required |
+| `at` | Point `[x, y, z]` where the roads cross, with Y at the surface of the lower road. | Required |
+| `type` | Name of the `interchange_type` to use. | Required |
+| `ramp` | `road_type` of the ramps. | Required |
+| `width` | Width of the ramps in blocks; must be an odd integer. | `7` |
+| `loop_radius` | Radius of every loop, in blocks. | Chosen by the solver |
+| `requests` | Ramps to propose under another name or again, each with a `move` and a `road`. | None |
+
+</Table>
+
+After a solve, Roadways populates `solved` automatically. Do not write `solved` manually.
+
+## interchange_type
+
+`moves` is the only setting. It lists 1 to 8 turns.
+
+<Table label="Fields of a turn" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `name` | Unique name within this type. The ramp is named after it. | Required |
+| `from`, `to` | `first` or `second`: the road that the ramp leaves and the road that it joins. | Required |
+| `depart` | `forward` along the line of the road that the ramp leaves, or `backward`. | Required |
+| `arrive` | `forward` or `backward` on the road that it joins. `near` takes the direction on the near side of the traffic, whichever way the line is written. | Required |
+| `form` | `direct`, `loop`, or `over` for a flyover. | Required |
+| `level` | Ramps with a higher level pass over ramps with a lower one. | Required |
+| `meeting` | On a `direct` turn, `junction` ends the ramp at the second road so that it can have a junction there. `auto` lets the ramp merge where it can. | `auto` |
+| `loop_radius` | Radius of this loop in blocks. Valid only with `form = loop`. | That of the interchange |
 
 </Table>
 
@@ -220,20 +270,3 @@ Place `settings roadways` in any design file other than `assembly.ae`.
 </Table>
 
 Roads also read `clear_over_road` from `settings urban_infrastructure`, which sets overhead clearance above `drive` strips (or above `walk` strips on roads without lanes) and defaults to 4 blocks.
-
-## Not in use yet
-
-The following settings are parsed by the engine for planned features but currently have no effect on generated blocks:
-
-<Table label="Settings that do nothing yet" cols="40-60">
-
-| Setting | Planned purpose |
-| --- | --- |
-| `structures`, `bridge_type`, and `tunnel_type` on `road` | Bridges and tunnels proposed automatically by a road. |
-
-</Table>
-
-Do not use the following elements or fields yet, as they cause the solver to fail:
-
-- `interchange` elements (for highway ramps), which cause `ae solve --assembly streets --stale` to fail for the entire assembly with `AE8029`.
-- `follows` and `move` fields on `road` (for following a planned route).

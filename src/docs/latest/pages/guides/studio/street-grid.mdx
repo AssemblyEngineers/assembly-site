@@ -20,7 +20,7 @@ import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 import Unreleased from '../../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="509051c2" />
+<Unreleased extension="Roadways" at="45ec8e1f" />
 
 Street grid populates a bounding box with intersecting streets. Draw the box, review the proposed layout, and accept it:
 
@@ -127,7 +127,7 @@ If the grid cannot be generated, the survey proposes nothing and reports the rea
 | The ground is too steep for a common level within Maximum cut (max_cut) and Maximum fill (max_fill). The low ground at (44, 69, 39) conflicts with the high ground at (49, 84, 20). | Draw a smaller box on flatter terrain, or [raise the cut and fill limits](/docs/latest/guides/roads/#climb-a-hill) and add an earthwork. |
 | Lower the bottom of the box to y 72 or below to stay within Maximum fill (max_fill) over the ground at (44, 66, 124). | The bottom of the box does not reach the terrain. Lower it to the Y value reported in the message. |
 | Raise the top of the box to y 58 or higher to stay within Maximum cut (max_cut) for the ground at (44, 66, 124). | The top of the box ends below the terrain. Raise it to the Y value reported in the message. |
-| Keep the street grid box inside the site. | Redraw the box inside the assembly bounds, or expand `bounds` in `assembly.ae`. |
+| Keep the street grid box inside the assembly. | Redraw the box inside the assembly bounds, or expand `bounds` in `assembly.ae`. |
 | The name town_x_1 is taken. Choose another prefix. | Choose a unique prefix for each street grid. |
 | Shorten the prefix so each solved filename fits in 255 bytes. | Shorten the prefix to fewer than about 240 characters. |
 
