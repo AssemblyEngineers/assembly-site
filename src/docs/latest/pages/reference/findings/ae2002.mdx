@@ -56,7 +56,7 @@ Check the unrecognized keyword in the error message and apply the matching fix:
 | --- | --- |
 | A misspelling | Correct the keyword. Built-in block types available in design files are `cells`, `protection`, `view`, `owns`, `downgrade`, and `settings`. |
 | `world` or `assembly` | Move the declaration to `world.ae` or `assembly.ae`, respectively. Each of those files contains only its single corresponding block. |
-| An element or other design block, in `world.ae` or `assembly.ae` | Move the block to a design file in the assembly’s folder, such as `floor.ae`. In Studio, click **Move block…** on the message in the Inspector, then confirm the file that Studio suggests or name a new one. You can undo the move. |
+| An element or other design block, in `world.ae` or `assembly.ae` | Move the block to a design file in the assembly’s folder, such as `floor.ae`. In Studio, click **Move block…** on the message in the Inspector, then confirm the file that Studio suggests or name a new one. You can undo the move. Studio cannot open a world that already has this mistake, so if the world is closed, move the block in a text editor first. |
 | `site` | This keyword was removed after `ae` 0.5. Move its members to [`world.ae`](/docs/latest/reference/language/world/) and [`assembly.ae`](/docs/latest/reference/language/assembly/). |
 | From an extension | Add the extension to `uses` in `world.ae` (for example, `uses = ["earthworks"]`) and make sure the extension is [added to the world](/docs/latest/reference/commands/component-add/). |
 
