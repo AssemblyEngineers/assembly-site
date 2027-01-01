@@ -6,7 +6,7 @@ section: guides
 group: Bridges, walls, and tunnels
 order: 1
 facts:
-  - { label: Written for, value: Urban Infrastructure 0.1.0 }
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
   - { label: You write, value: The path of the deck }
   - { label: Generates, value: 'Piers, footings, and steps' }
 ---
@@ -69,7 +69,7 @@ world valley {
 
 Place the design files on this page, such as `bridge.ae`, inside `crossing/` as well.
 
-Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both extensions require the Minecraft 1.20.1 vanilla block pack. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) into your world folder. Copy the block pack included with `ae` into the same folder, then add all three jars. This guide requires `ae` 0.5.0 or newer, and Studio 0.5.1 or newer if you use Studio. If you have a different version of `ae`, update the version number in the first command:
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both extensions require the Minecraft 1.20.1 vanilla block pack. Download [Urban Infrastructure 0.2.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.2.0/urban-infrastructure-0.2.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) into your world folder. Copy the block pack included with `ae` into the same folder, then add all three jars. This guide requires `ae` 0.5.2 or newer, and Studio 0.5.2 or newer if you use Studio. If your world already uses version 0.1.0, [update it](#update-from-010) instead. If you have a different version of `ae`, update the version number in the first command:
 
 <Files>
 <File name="Terminal">
@@ -77,7 +77,7 @@ Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), an
 ```console
 cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.8.jar --file urban-infrastructure-0.1.0.jar
+  --file earthworks-0.1.8.jar --file urban-infrastructure-0.2.0.jar
 ```
 
 </File>
@@ -538,6 +538,8 @@ Where a ramp branches off a viaduct, their decks touch for part of the span. Lis
 
 The bridge with `beside` is solved second and yields to the primary bridge, keeping its supports clear of it. If no valid support position is available, the solve fails and names the obstructing bridge. Where both bridges share an abutment wall in the ground, they merge into a single abutment.
 
+If one of the decks lies partly over the other bridge’s road, `beside` is sufficient only while that road stands clear of the ground. Where the road lies on the ground, as at the foot of a ramp, also list the road in `crosses`.
+
 Even if no supports need to move (as in the example above), still list the primary bridge in `beside`; otherwise the two bridges will conflict during `ae plan`.
 
 - Put `beside` on the newer bridge and reference the older one so the older bridge stays unchanged.
@@ -577,7 +579,7 @@ If the bridge has lamps, leave them in the design and run `ae solve --assembly c
 
 After applying the plan, the vacated ground is free to reuse: if you dig a channel or build there, later solves leave it alone. This applies to walls, tunnels, and lamps as well.
 
-After updating the extension, run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` once. A new release can change the solved file format in `crossing/data/solved`, requiring every structure to be re-solved while leaving built blocks unchanged. The next time you modify a bridge, the updated solver recomputes the entire structure, which may also adjust blocks elsewhere on the bridge.
+Updating the extension does not change existing structures. [Update from 0.1.0](#update-from-010) lists the steps and what can change at the next solve.
 
 In earlier versions, bridge lamps faced along the path by default unless `faces` was set. Existing built lamps keep that orientation until the bridge or lamps change, at which point they turn toward the deck. To turn them now, add `faces = road`; to keep them aligned along the bridge, add `faces = line`.
 
@@ -624,14 +626,62 @@ Restore the element’s files in `crossing/data/solved` and its folder in `cross
 
 If those files are not available, the solver has no stored terrain to restore. Leave the element deleted, break its blocks in-game, update your snapshot, and solve again.
 
-## Known problems in 0.1.0
+## Update from 0.1.0
 
-The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.1.0) list the following known issues and workarounds:
+Update [`ae`, the sync mod, and Studio](/docs/latest/guides/update/) first, for everyone who works on the world.
+
+`ae component add` does not replace a component version that is already locked in `world.lock`; it fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Remove the old version manually:
+
+1. Close Studio and copy `world.lock` to a safe place.
+2. Open `world.lock` in a text editor. Delete the `urban_infrastructure` line under `components` and the one under `libraries`, and leave the other lines unchanged. The last line in a block must not end with a comma. A block with no remaining lines stays as `{}`.
+3. Copy the new jar into your world folder and add it. Earthworks stays at 0.1.8:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file urban-infrastructure-0.2.0.jar
+```
+
+</File>
+<File name="Output">
+
+```text
+added: urban_infrastructure sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3
+```
+
+</File>
+</Files>
+
+If a step fails before you have solved anything, restore your copy of `world.lock`.
+
+Then run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` for each assembly, accept every result, and plan. This solves elements that are out of date for other reasons, such as structures you have not solved since you last built near them. The update itself does not require a new solve of existing bridges, walls, or tunnels, and the world does not change until you apply a plan.
+
+To apply the improvements to an existing structure, solve it by name. Review the plan before you apply it, because the following can change:
+
+- A slanted tunnel gets [a new portal](/docs/latest/guides/walls-and-tunnels/#dig-the-way-in). Its opening can be about one block narrower than `clear_width`. If the tunnel carries a road, a post of the frame can stand under the outermost column of the road. Two tunnels 11 blocks wide need 21 blocks between their center lines.
+- A bridge moves a footing that rests on a wall or culvert of a structure it crosses.
+- A support under falling water moves. If no valid position is available, the solve fails.
+- A dam moves its footing down if it was built after the pond of its spillway.
+- Supports that an earlier solve moved only because another bridge crosses there return to their regular positions.
+
+A bridge with exactly the minimum clearance over a road cannot change to `std_flared`, because the cover under its deck takes up one block. Raise the deck by one block first.
+
+## Known problems
+
+The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.2.0) list the following known issues and several rarer ones, with workarounds:
 
 - An earthwork places grass under a building planned together with it. Solve and apply once more immediately after the first plan.
+- When a weir or the pond under it is removed and the dam stays, a pit remains open in front of the dam. [Remove all three in one plan](/docs/latest/guides/culverts-and-weirs/#change-the-pond-under-a-dam), then build the dam again.
+- A tunnel can fail to solve without a hint after a bridge was built into its lining. List the tunnel in the bridge’s `crosses`.
 - A lamp above a lock can lose blocks to the lock when both are in the same file. Define the lamp below the lock in the file.
 - When a wall and its earthwork move together, some old fill can remain. Shape the remaining ground manually or move the earthwork boundary.
 - A `std_covered` tunnel and a road on a bank roughly 6 blocks high cannot be solved together. Build the road first.
+- Two crossing structures that were applied despite the warning [`AE3006`](/docs/latest/reference/findings/ae3006/) cannot be removed through the design. Do not apply a plan with that warning. If you have applied one, roll it back.
+- Where conduits meet and one of them is moved or removed, some rock at the junction is not restored. Rolling the plans back restores it.
+- A row of lamps along a road that continues over a bridge can place a lamp inside the bridge. End the row at the bridge and give the bridge its own row.
 - A dam with a spillway fails with `solver_failed` if its top lies below ground level. Raise the top of the dam.
+- On a climbing road, the bridge cannot be removed while the road stays. Remove both, or roll the plans back.
+- A very large plan over running water can stop partway with [`AE6007`](/docs/latest/reference/findings/ae6007/). `ae` removes the blocks it placed, but a few water cells can stay changed, and the next solve can then fail with `AE8026`. The release notes describe how to continue.
 
-Per-element limitations are listed under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.1.0/README.md#limits) in the README.
+Per-element limitations are listed under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.2.0/README.md#limits) in the README.
