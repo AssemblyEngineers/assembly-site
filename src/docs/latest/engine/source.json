@@ -1,6 +1,6 @@
 {
   "repository": "AssemblyEngineers/assembly-engine",
-  "commit": "3b4fce92f8306305c741dc11a4b25477e62bab08",
+  "commit": "e5dc7745521695105fc36ef54d9cf87da8a04a02",
   "api": {
     "authoring": "0.2.20",
     "extension": "0.5.32"

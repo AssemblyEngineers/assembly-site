@@ -60,7 +60,7 @@ ae plan --help
 
 <Output text={"Usage: ae plan --assembly <name> --snapshot <hash> --registry <hash>\n               [--time-limit <duration>] [--stage <cells>] [--help]\nCompiles an assembly against a stored snapshot and registry dump into a plan.\n\u2026"} />
 
-Compare the `Usage` line against the command you ran. Arguments in square brackets (`[...]`) are optional; all other arguments are required. Replace placeholder tokens in angle brackets (such as `<hash>`) with actual values, omitting the brackets.
+Compare the `Usage` line against the command you ran. Arguments in square brackets (`[...]`) are optional; all other arguments are required. Replace placeholder tokens in angle brackets (such as `<hash>`) with actual values, omitting the brackets. The help also gives an example command.
 
 <Files>
 <File name="Terminal">
@@ -96,8 +96,8 @@ The cause appears only with `--json` before the command, which prints a single l
 <Cause name="unknown_option">The command does not recognize the option. Check the spelling. `--json` and `--short` go directly after `ae`, before the command.</Cause>
 <Cause name="invalid_value">An option or argument value has an invalid format. For `ae plan`, pass the hash rather than a file path. Finding codes must be uppercase, as in `ae explain AE3004`.</Cause>
 <Cause name="unexpected_argument">An extra argument was passed, or two options do not go together. An option may be missing its value, or a path containing spaces may need quotes.</Cause>
-<Cause name="unknown_command">No subcommand matches the given name. Run `ae --help` to list all available commands.</Cause>
-<Cause name="missing_command">`ae` was invoked without a subcommand.</Cause>
+<Cause name="unknown_command">No subcommand matches the given name. Run `ae --help` to list all available commands, grouped by task.</Cause>
+<Cause name="missing_command">The command line stops before the command is complete, as in `ae world`. Without `--json`, `ae` on its own is not reported as a mistake: it names the world in the current folder and suggests a command to run next.</Cause>
 </Causes>
 
 You can also view the engine’s built-in explanation offline with `ae explain AE1003`.

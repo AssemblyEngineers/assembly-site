@@ -447,8 +447,10 @@ new Pick(new Name("along"), List.of(new Name("hedge")), 1, 1, WIDE)
 
 An element kind that has the same settings but does not declare the aspect is not accepted. The aspect only guarantees that the kind has the settings with the right types. An optional setting may be missing on a selected element, so check the values in `pickElements`.
 
+When the tool opens, Studio lists the element kinds it accepts in this world, including those from other extensions. If the design has no element of these kinds, Studio shows `Nothing in this design fits.`
+
 <Callout tone="careful" title="Needs a newer Studio">
-  Studio 0.6.0 does not support picks with an aspect. Wait for a Studio release that does before you publish a tool that uses them.
+  Studio 0.6.0 does not support picks with an aspect. Support comes with the next Studio release. Wait for it before you publish a tool that uses them.
 </Callout>
 
 ## Look at the neighbors
