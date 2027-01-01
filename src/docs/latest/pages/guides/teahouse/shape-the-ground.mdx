@@ -239,7 +239,7 @@ You can also run the entire workflow inside Studio: select `ground` in the **Wor
 
 The `teahouse` folder now contains a `data` directory holding the accepted terrain. Keep this directory with your design files. If you later edit `ground.ae`, the saved result no longer matches and `ae plan` prompts you to re-solve:
 
-<Output name="Answer" text={"pending[AE3005]: The solved data for teahouse.ground is stale.\n --> teahouse/ground.ae:2:11\n  |\n2 | earthwork ground {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+<Output name="Answer" text={"pending[AE3005]: The solved data for teahouse.ground is stale.\n --> teahouse/ground.ae:2:11\n  |\n2 | earthwork ground {\n  |           ^^^^^^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 </Step>
 <Step>

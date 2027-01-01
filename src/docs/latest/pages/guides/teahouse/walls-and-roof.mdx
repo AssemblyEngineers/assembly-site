@@ -190,7 +190,7 @@ ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash
 
 </File>
 </Files>
-<Output name="Answer" text={"warning[AE4091]: The cells of teahouse.upper_eaves leave a component of blocks in the air.\n --> teahouse/teahouse.ae:176:7\n    |\n176 | cells upper_eaves {\n    |       ^\n  = help: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.\nplanned: .ae-world/plans/p-456f52aa36ee4956"} />
+<Output name="Answer" text={"warning[AE4091]: The cells of teahouse.upper_eaves leave a component of blocks in the air.\n --> teahouse/teahouse.ae:176:7\n    |\n176 | cells upper_eaves {\n    |       ^^^^^^^^^^^\n  = help: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.\nplanned: .ae-world/plans/p-456f52aa36ee4956"} />
 
 The output shows a <Term>finding</Term>: the first line gives the code (`AE4091`) and a summary, followed by the file location, the relevant line from `teahouse.ae` (line 176, where `upper_eaves` begins), and a remediation hint. Here, the upper roof is disconnected from the lower structure.
 

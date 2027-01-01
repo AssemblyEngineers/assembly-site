@@ -243,11 +243,11 @@ The graded terrain and the cabin are now combined in a single plan. Before apply
 
 If you skip solving, planning fails because a new earthwork blocks the entire assembly until its solution is accepted:
 
-<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is absent.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is absent.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^^^^^^^^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 Editing an earthwork after accepting its solution produces a similar pending error until you re-solve:
 
-<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^^^^^^^^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 Run `ae solve --assembly grounds --stale` to solve every new or modified element in the assembly. The command prints either a summary or [the failure reason](/docs/latest/guides/infrastructure/#read-the-result) for each element. Pass the same `--snapshot` and `--registry` hashes so the command can detect what is stale; you still accept each result individually.
 
@@ -322,7 +322,7 @@ Earthworks clears vegetation where ground moves and replants species matching th
 
 Finalize the ground before applying whenever possible. You can re-solve an earthwork freely while nothing stands on it, even after applying it. Once a structure stands on the graded ground, however, `ae plan` may report the earthwork as stale even if you have not edited it:
 
-<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^^^^^^^^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 Run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`. How the solver handles existing structures depends on your Earthworks version.
 

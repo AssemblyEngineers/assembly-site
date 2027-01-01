@@ -23,7 +23,7 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"error[AE2002]: `cell` is not a block type here. Did you mean `cells`?\n --> cabin/floor.ae:1:1\n  |\n1 | cell floor {\n  | ^\n  = note: Block type cell\n  = note: File cabin/floor.ae\n  = note: Visible block types cells, downgrade, owns, protection, settings, view\n  = help: Change `cell` to `cells`."} />
+<Output text={"error[AE2002]: `cell` is not a block type here. Did you mean `cells`?\n --> cabin/floor.ae:1:1\n  |\n1 | cell floor {\n  | ^^^^\n  = note: Block type cell\n  = note: File cabin/floor.ae\n  = note: Visible block types cells, downgrade, owns, protection, settings, view\n  = help: Change `cell` to `cells`."} />
 
 In this error, “block” refers to a declaration in a `.ae` file (such as `cells floor { ... }`), not a Minecraft block. The message names the unrecognized keyword (`cell` in the example above).
 

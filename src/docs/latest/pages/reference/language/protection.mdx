@@ -25,7 +25,7 @@ A `protection` block marks a bounding box that elements cannot write into, guard
 
 In this render, the path is omitted because it intersects the protected garden, causing planning to reject the element and block the plan from being applied:
 
-<Output text={"error[AE5001]: The cells of kitchen_garden.path cannot be planned: protected.\n --> kitchen_garden/garden.ae:5:7\n  |\n5 | cells path {\n  |       ^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
+<Output text={"error[AE5001]: The cells of kitchen_garden.path cannot be planned: protected.\n --> kitchen_garden/garden.ae:5:7\n  |\n5 | cells path {\n  |       ^^^^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
 
 ## Members
 

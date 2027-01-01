@@ -55,7 +55,7 @@ If you installed `ae` with Homebrew, use `$(brew --prefix)/opt/ae/libexec/packs/
 
 Stairs, fences, panes, bars, and walls require the block pack, while slabs, logs, and doors do not. Planning a fence without the pack produces an error:
 
-<Output text={"error[AE5271]: The state of minecraft:oak_fence cannot be predicted: the block state is not described.\n --> garden_bed/fence.ae:1:7\n  |\n1 | cells fence_north {\n  |       ^\n  = help: Lock a block pack that describes this block's connections, or give every property that depends on neighboring blocks explicitly."} />
+<Output text={"error[AE5271]: The state of minecraft:oak_fence cannot be predicted: the block state is not described.\n --> garden_bed/fence.ae:1:7\n  |\n1 | cells fence_north {\n  |       ^^^^^^^^^^^\n  = help: Lock a block pack that describes this block's connections, or give every property that depends on neighboring blocks explicitly."} />
 
 You can also avoid [AE5271](/docs/latest/reference/findings/ae5271/) by specifying every connection property explicitly (`shape` for stairs, or `north`, `south`, `west`, and `east` for fences), though that is only practical for isolated blocks.
 

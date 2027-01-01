@@ -199,7 +199,7 @@ Top-down view: the first row uses the default spacing of 2, and the second sets 
 
 If a builder specifies an unrecognized wood value, the engine reports a finding at the exact source location without running your lowerer:
 
-<Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
+<Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^^^^^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
 
 ## Types
 
@@ -401,7 +401,7 @@ final class Walkable implements Lowerer {
 
 If the deck is two blocks wide, planning fails with the refusal message:
 
-<Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
+<Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^^^^^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
 
 A `noCells` lowerer must return an empty list; returning any form causes the engine to reject the element.
 

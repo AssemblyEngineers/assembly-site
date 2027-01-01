@@ -51,6 +51,6 @@ If planning fails with [AE3004](/docs/latest/reference/findings/ae3004/), the op
 
 You may see an `AE5007` warning on air openings:
 
-<Output text={"warning[AE5007]: openings.doorway wrote nothing: all the cells are already in place.\n --> openings/shed.ae:16:7\n   |\n16 | cells doorway {\n   |       ^"} />
+<Output text={"warning[AE5007]: openings.doorway wrote nothing: all the cells are already in place.\n --> openings/shed.ae:16:7\n   |\n16 | cells doorway {\n   |       ^^^^^^^"} />
 
 This occurs when the doorway cells are already air on the server, so the element writes no block changes. It still prevents the wall from filling those cells, and the plan can be applied. To suppress the warning and have your assembly [own those air cells](/docs/latest/reference/language/cells/#take-over-whats-already-there), add `adopt = in_place` to the opening so `ae apply` verifies that the space remains empty.

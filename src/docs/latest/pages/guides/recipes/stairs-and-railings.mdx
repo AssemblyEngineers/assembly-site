@@ -23,7 +23,7 @@ A staircase consists of one row of stairs per step. Each row requires solid bloc
 
 Stairs and fences change their block states to connect with neighboring blocks. Those connection rules live in the vanilla block pack, which you [lock in your world once](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack). Without it, planning fails with `AE5271` for every stair and fence:
 
-<Output text={"error[AE5271]: The state of minecraft:stone_brick_stairs cannot be predicted: the block state is not described.\n --> stairs/porch.ae:17:7\n   |\n17 | cells step_1 {\n   |       ^\n  = help: Lock a block pack that describes this block's connections, or give every property that depends on neighboring blocks explicitly."} />
+<Output text={"error[AE5271]: The state of minecraft:stone_brick_stairs cannot be predicted: the block state is not described.\n --> stairs/porch.ae:17:7\n   |\n17 | cells step_1 {\n   |       ^^^^^^\n  = help: Lock a block pack that describes this block's connections, or give every property that depends on neighboring blocks explicitly."} />
 
 ## The steps
 
