@@ -40,7 +40,7 @@ Do this when the films no longer look like the Studio people download.
 ## How it works
 
 - `world.py` makes up a landscape and writes it as a world snapshot with a block list. No server and no one's real world is involved. The same seed gives the same ground.
-- `sites/` holds the world that each film opens, with one assembly in it. Studio edits a copy. `Film.java` saves the texture archive for that copy, because Studio e7b68c14 doesn't pick up a remembered archive in a world (ASS-1030). If a sheet is gray, look there first.
+- `sites/` holds the world that each film opens, with one assembly in it. Studio edits a copy. `Film.java` saves the texture archive for that copy, because Studio before a6cadb9b doesn't pick up a remembered archive in a world (ASS-1030). If a sheet is gray, look there first.
 - `capture/studio.patch` adds a `film` walk to Studio's own walkthrough harness, and three small hooks. It also turns off `-Werror`. It is for the clone only.
 - `capture/Film.java` is the camera crew. For each frame it sends the input, waits until the 3D view is current, paints the window at twice its size, draws the pointer and hands the frame to ffmpeg. Film time doesn't depend on how fast the computer is.
 - `capture/Scenes.java` holds the scenes.
