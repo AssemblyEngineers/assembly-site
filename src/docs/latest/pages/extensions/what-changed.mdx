@@ -74,7 +74,7 @@ Not released yet.
 
 - `Registry.aspect` and `Aspect` name a set of settings with their types, such as a `width` that is an integer. `ElementKind.withAspects` declares that an element kind has them. `ae plan` reports [AE8008](/docs/latest/reference/findings/ae8008/) if a setting is missing or has another type.
 
-An aspect belongs to the extension that defines it. Another extension can use it on its own element kinds if it lists the defining extension in `requires`. The engine only checks these declarations so far: no reference, completion, or Studio tool uses them yet.
+An aspect belongs to the extension that defines it. Another extension can use it on its own element kinds if it lists the defining extension in `requires`. A drawing tool can [accept every element kind that has an aspect](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect).
 
 Existing extensions remain compatible.
 
@@ -119,6 +119,14 @@ December 29, 2026. Included in `ae` 0.5.2.
 - `Read.OfDigest` can [wait for another element's solve](/docs/latest/extensions/rules-and-reports/#read-another-element).
 
 Existing extensions remain compatible. The block pack bundled with `ae` 0.5.2 declares 0.5.28 but is otherwise unchanged; existing worlds can keep their current locked block pack.
+
+## Authoring API 0.2.20
+
+Not released yet. Aspects require extension API 0.5.32.
+
+- `Pick` accepts an aspect, so a drawing tool can [accept element kinds it does not know by name](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect).
+
+Existing tools remain compatible. Studio 0.6.0 does not support picks with an aspect.
 
 ## Authoring API 0.2.19
 

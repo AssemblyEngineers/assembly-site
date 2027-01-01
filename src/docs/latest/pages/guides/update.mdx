@@ -126,7 +126,7 @@ For extensions from a [signed index](/docs/latest/extensions/share-an-extension/
 Some extensions, such as Urban Infrastructure, include a library of `.ae` files. The command replaces the library together with the extension and prints a line that starts with `library replaced:`. It does not overwrite work of your own:
 
 - If someone edited the library’s files under `.ae-world/libraries/`, the command fails with [`AE8007`](/docs/latest/reference/findings/ae8007/) (`fingerprint_mismatch`). Copy the changes to [a library of your own](/docs/latest/extensions/kits-and-libraries/) under another ID, delete the folder that the message names, and run the command again.
-- If the library locked under the extension’s ID did not come with the extension, the command fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) (`library_locked`). The message explains how to keep it or replace it.
+- If the library locked under the extension’s ID did not come with the extension, the command fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) (`library_locked`). The message explains how to keep it or replace it. With a signed index, you can also select another version of the extension with `--version`.
 
 In both cases, `world.lock` stays unchanged.
 

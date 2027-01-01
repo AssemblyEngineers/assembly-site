@@ -402,6 +402,55 @@ Picked elements reflect their state when the session started and do not update i
 
 `RangeLine` (<Since version="0.2.5" />) maps integer indices along the range to block positions so users can click directly on the hedge instead of typing numbers. Trace the centerline of the path, because an offset line can jump at corners and the engine rejects discontinuous lines. A single `State` can hold up to 65,536 blocks across its range lines; omit the range line if the path is longer.
 
+## Accept elements by aspect
+
+A `Pick` that lists element kinds by name cannot accept kinds from extensions you do not know. Define an aspect instead (<Since api="extension" version="0.5.32" />). An aspect names the settings that your tool reads and their types. Any extension can declare that its element kinds have it.
+
+Define the aspect in your engine part, in a package listed in `exports`:
+
+<Files>
+<File name="Entry.java">
+
+```java
+public static final Aspect.Id WIDE = new Aspect.Id("paths", new Name("wide"));
+
+registry.aspect(
+    new Aspect(WIDE, List.of(new Aspect.Need(new Name("width"), Member.Type.INTEGER))));
+```
+
+</File>
+</Files>
+
+Another extension lists yours in `requires` and declares the aspect on its own element kind:
+
+<Files>
+<File name="Entry.java">
+
+```java
+registry.elementKind(lawn.withAspects(WIDE));
+```
+
+</File>
+</Files>
+
+In your tool, pass the aspect as the last argument of `Pick` (<Since version="0.2.20" />). The list of kinds can be empty, or it can name kinds to accept in addition:
+
+<Files>
+<File name="Tool.java">
+
+```java
+new Pick(new Name("along"), List.of(new Name("hedge")), 1, 1, WIDE)
+```
+
+</File>
+</Files>
+
+An element kind that has the same settings but does not declare the aspect is not accepted. The aspect only guarantees that the kind has the settings with the right types. An optional setting may be missing on a selected element, so check the values in `pickElements`.
+
+<Callout tone="careful" title="Needs a newer Studio">
+  Studio 0.6.0 does not support picks with an aspect. Wait for a Studio release that does before you publish a tool that uses them.
+</Callout>
+
 ## Look at the neighbors
 
 When a new element needs to align with adjacent elements, override the `ToolView` overload to read peer elements of your extension and assembly settings (<Since version="0.2.18" />):
