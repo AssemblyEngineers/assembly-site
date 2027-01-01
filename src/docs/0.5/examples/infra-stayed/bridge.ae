@@ -1,0 +1,7 @@
+bridge gorge_bridge {
+  path = [[32, 71, 128], [112, 71, 128]]
+  width = 7
+  type = stayed_fan
+  in_water = yes
+  kit = "urban_infrastructure:kits/modern_concrete.aekit"
+}

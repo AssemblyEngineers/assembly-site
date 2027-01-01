@@ -1,0 +1,130 @@
+---
+title: Install Studio
+description: Download Assembly Studio for Mac and open the sample project. The engine comes with it.
+summary: Download the Mac app and open the sample
+section: guides
+group: Start here
+order: 1
+facts:
+  - { label: Requires, value: 'Mac with Apple silicon, macOS 12 or later' }
+  - { label: Includes, value: 'The engine and everything it needs' }
+  - { label: Server, value: Not needed for the sample }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import { studioForMac } from '../../downloads';
+
+<Steps>
+<Step>
+
+## Download the app
+
+<p><a class="button button-primary" href={studioForMac}>Download for Mac</a></p>
+
+If you use [Homebrew](https://brew.sh), you can install Studio with this command instead, and skip the next step:
+
+<Files>
+<File name="Terminal">
+
+```console
+brew install --cask AssemblyEngineers/tap/assembly-studio
+```
+
+</File>
+</Files>
+
+Studio only runs on Macs with Apple silicon for now. There is no version for Windows, Linux, or Intel Macs yet. On Linux and Intel Macs, you can [use the CLI](/docs/latest/guides/first-plan/#install-the-cli) instead.
+
+</Step>
+<Step>
+
+## Move it to Applications
+
+Open the disk image and drag **Assembly Studio** onto the Applications folder. Then open it from Applications.
+
+The first time, macOS says the app was downloaded from the internet and that Apple found no malicious software in it. Click **Open**.
+
+</Step>
+<Step>
+
+## Open the sample
+
+Click **Open sample** on the welcome screen. A small pavilion opens, with its design files beside a 3D view of the building. It’s a recording, so it works offline and without a Minecraft server.
+
+</Step>
+</Steps>
+
+## Explore the sample
+
+Take a few minutes to see how a line in a file becomes a roof.
+
+<Steps>
+<Step>
+
+### Find the ridge
+
+Click `ridge` in the site tree. The editor scrolls to its lines, and the 3D view outlines the very top of the roof and labels its size: 6 × 1 × 2 blocks.
+
+<Files>
+<File name="pavilion.ae">
+
+```ae
+cells ridge {
+  box = { min = [5, 9, 7] max = [10, 9, 8] }
+  block = "minecraft:prismarine_bricks"
+}
+```
+
+</File>
+</Files>
+
+A box goes from one corner to the opposite one, and both corners count. From x = 5 to x = 10 is six blocks.
+
+</Step>
+<Step>
+
+### Go the other way
+
+Click the wide edge of the roof in the 3D view. The editor jumps to `eaves`. When you wonder what made a part of a building, click it.
+
+</Step>
+<Step>
+
+### Look from the side
+
+Click **Side**. The roof is four flat boxes: `eaves`, `roof_trim`, `roof`, and `ridge`. Each one is a block higher and a bit smaller than the one below. Click **3D** to go back.
+
+</Step>
+<Step>
+
+### Try the editor
+
+Type in `pavilion.ae` as much as you like. Your edits last until you quit. The picture won’t follow them, though, because the sample is a recording. You can’t make a plan from it for the same reason.
+
+</Step>
+</Steps>
+
+To see your own changes, you need a site of your own. [Your first plan](/docs/latest/guides/first-plan/) goes from an empty folder to a platform in a test world. You can turn that plan around right on the page, even before you have a server.
+
+## Open your own world
+
+Studio reads your world through a mod on the server. [Connect a server](/docs/latest/guides/connect-a-server/) first. If the sample is still open, choose **File > Close window** to get back to the welcome screen. There, click **New site from a server…**. Studio saves a copy of the region you choose and opens it.
+
+If you already have a site, click **Open site…** and choose the folder that contains `site.ae`.
+
+## Add Minecraft's textures
+
+Until you add textures, Studio shows water in blue and every other block in the same gray. It builds the textures from the client jar of your own copy of Minecraft, and the **Preview textures** step of a new site helps you find that file. You can skip the step and add them later.
+
+## Use a different engine
+
+The app uses the `ae` it comes with. To use another one, such as a build of your own, choose it in **Settings > Engine**. Studio doesn't add `ae` to your terminal. To use it there too, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
+
+## Update or remove Studio
+
+Studio doesn't update itself. To update, download the new version and replace the app in Applications. Your sites and settings stay where they are. If you also use `ae` in a terminal, [update both](/docs/latest/guides/update/), so that each can read what the other solved.
+
+To remove it, delete the app. Your settings are in `~/.config/assembly-studio`, and the logs are in `~/Library/Logs/Assembly Studio`.

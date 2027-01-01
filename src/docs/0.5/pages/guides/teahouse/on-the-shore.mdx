@@ -1,0 +1,344 @@
+---
+title: On the shore
+description: Move the teahouse to real terrain, add a jetty and a water gate, and change a building that already stands.
+summary: Move it to a lake and add a jetty
+section: guides
+group: Build a teahouse
+order: 2
+facts:
+  - { label: You need, value: The teahouse from the last page }
+  - { label: World, value: One with hills and water }
+  - { label: Next, value: Ground that isn’t level }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+
+The same teahouse looks different beside water. On this page, you’ll move it to a lakeshore, then add a jetty and a gate that stands in the lake.
+
+<PlanViewer name="path-5-shore" alt="The teahouse on a grassy shore among cherry trees, with a lantern-lit jetty that runs out to a tall red gate in the water" open="jetty.ae" />
+
+This is a valley we use for our examples. Your world won’t have the same lake, so your numbers will be different from the ones here. Each step shows how we got ours and how to get yours.
+
+<Steps>
+<Step>
+
+## Find a place
+
+You need a world with normal terrain. On your test server, stop the server, change these two lines in `server.properties`, and start it again. The flat world stays where it is, in its own folder.
+
+<Files>
+<File name="server.properties">
+
+```text
+level-name=valley
+level-type=minecraft\:normal
+```
+
+</File>
+</Files>
+
+Walk along the water until you find a level patch of grass at least 21 blocks wide and 20 deep, with the water to its north. The back of the teahouse faces north, and that’s where the jetty goes. If the ground goes up and down by more than a block, keep looking. The [next page](/docs/latest/guides/teahouse/shape-the-ground/) is about ground like that.
+
+Stand at the northwest corner of your patch, press F3, and write down the numbers after `Block`. Ours are x = 88, z = 107, and the grass is at y = 65.
+
+</Step>
+<Step>
+
+## Set the bounds
+
+Take in the building, the jetty, and some room around them. Go low enough for the bed of the lake and high enough for the roof.
+
+<Files>
+<File name="site.ae">
+
+```ae
+site lakeside {
+  language = 1
+  dimension = "minecraft:overworld"
+  bounds = { min = [84, 50, 78] max = [112, 90, 130] }
+}
+```
+
+</File>
+</Files>
+
+Put this in a new folder called `lakeside`, and add the folder to `sites` in `servers.json`.
+
+To fetch the world, you need chunk numbers instead of block numbers. Divide x and z by 16 and round down, also when they’re negative. Our bounds go from x = 84 to 112, which is chunk 5 to 7, and from z = 78 to 130, which is chunk 4 to 8. That makes three chunks by five, starting at 5, 4:
+
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/lakeside
+ae fetch registry --servers ../servers.json --server sandbox
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 5 --cz 4 --count-x 3 --count-z 5
+```
+
+</File>
+</Files>
+
+</Step>
+<Step>
+
+## Check the heights
+
+You don’t have to dig or dive to find out what’s down there. `ae query` reads blocks from your <Term>snapshot</Term>. This looks at one row across the patch, from just under the grass to just above it:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae query --snapshot <snapshot-hash> --min 88,64,115 --max 108,67,115
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+snapshot: sha256:a9f24ef59311475c5592112524f2f01cb8b9a93f0f138aa5ff580d449f32e40b
+dimension: minecraft:overworld
+tick: 1000
+cells: 84, unknown: 0
+x=88..108 y=64 z=115: minecraft:dirt
+x=88..108 y=65 z=115: minecraft:grass_block[snowy=false]
+x=88..96 y=66 z=115: minecraft:air
+x=97..97 y=66 z=115: minecraft:grass
+x=98..108 y=66 z=115: minecraft:air
+x=88..108 y=67 z=115: minecraft:air
+```
+
+</File>
+</Files>
+
+The grass is at y = 65 all the way from x = 88 to 108. That’s level ground, and the terrace goes on top of it, at y = 66.
+
+Do the same in the lake, where you want the jetty to stand. This is one column, from the bottom up, without the first four lines:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae query --snapshot <snapshot-hash> --min 96,54,86 --max 96,65,86
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+…
+x=96..96 y=54 z=86: minecraft:dirt
+x=96..96 y=55 z=86: minecraft:dirt
+x=96..96 y=56 z=86: minecraft:sand
+x=96..96 y=57 z=86: minecraft:sand
+x=96..96 y=58 z=86: minecraft:water[level=0]
+x=96..96 y=59 z=86: minecraft:water[level=0]
+x=96..96 y=60 z=86: minecraft:water[level=0]
+x=96..96 y=61 z=86: minecraft:water[level=0]
+x=96..96 y=62 z=86: minecraft:water[level=0]
+x=96..96 y=63 z=86: minecraft:water[level=0]
+x=96..96 y=64 z=86: minecraft:air
+x=96..96 y=65 z=86: minecraft:air
+```
+
+</File>
+</Files>
+
+The bed is at y = 57 and the water ends at y = 63. So the boards of the jetty can go at y = 65, and its piles have to start at y = 57 or below.
+
+</Step>
+<Step>
+
+## Move the teahouse
+
+Copy `teahouse.ae` from the last page into the new folder. Every box in it has to move by the same amount.
+
+In the flat world, the corner of the terrace was at [5, -60, 4]. Ours should be at [88, 66, 107]. Subtract the old numbers from the new ones, and you get 83, 126, and 103. This command adds them to every position in the file. Put your own three numbers after the plus signs. If one is negative, write it as `$1+-20`.
+
+<Files>
+<File name="Terminal">
+
+```console
+perl -pi -e 's/\[(-?\d+), (-?\d+), (-?\d+)\]/sprintf "[%d, %d, %d]", $1+83, $2+126, $3+103/ge' teahouse.ae
+```
+
+</File>
+</Files>
+
+Run it once. If you run it twice, the building moves twice. The first box in the file should now start at your corner.
+
+</Step>
+<Step>
+
+## Clear the plants
+
+Plan it, and you may meet a new finding:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+AE5004 unwritten_dependent at teahouse.ae:2:7: The cells of terrace_edge change the support of a block the plan does not write.
+planned: .ae/plans/p-0733ca323f2cd6f8
+```
+
+</File>
+</Files>
+
+There’s a plant by the terrace that would lose its footing, and the plan doesn’t say what should happen to it. Say so, with a box of air at the very top of `teahouse.ae`:
+
+<Files>
+<File name="teahouse.ae">
+
+```ae
+# Clears the plants on the ground. It comes first, so the building wins.
+cells clearing {
+  box = { min = [88, 67, 107] max = [108, 68, 126] }
+  block = "minecraft:air"
+}
+```
+
+</File>
+</Files>
+
+For yours, use the box of the terrace, one and two blocks above it. The air removes plants, and the building still wins wherever the two overlap.
+
+</Step>
+<Step>
+
+## Add a jetty
+
+Every `.ae` file in the folder is part of the design, so you can keep each part of a project in a file of its own. Copy `jetty.ae` from the top of this page and move it to fit your shore. It’s a path, a row of boards with dark edges, six piles, and a lantern on each pile.
+
+<Files>
+<File name="jetty.ae">
+
+```ae
+cells boards {
+  box = { min = [96, 65, 81] max = [100, 65, 101] }
+  block = "minecraft:spruce_planks"
+}
+
+cells pile_west_86 {
+  box = { min = [96, 55, 86] max = [96, 66, 86] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+```
+
+</File>
+</Files>
+
+There’s one thing to know about using several files. Inside a file, the later element wins. Between files, nobody does. If the jetty and the teahouse both want the same space, you get [`AE3004`](/docs/latest/reference/findings/ae3004/) for each of them, and you decide which one gives way. So put things that overlap in the same file.
+
+</Step>
+<Step>
+
+## Look before you build
+
+`ae render` draws a picture of a plan, with the landscape around it. It gets its textures from the client jar of your own copy of Minecraft. On a Mac, that’s usually here:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae render <plan> --view iso --image after \
+  --assets ~/Library/Application\ Support/minecraft/versions/1.20.1/1.20.1.jar
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+planned: .ae/plans/p-f83ce35f563eeb07
+rendered: .ae/plans/p-f83ce35f563eeb07/renders/iso.after.png
+```
+
+</File>
+</Files>
+
+On Linux, look for the jar in `~/.minecraft/versions/1.20.1`. If the file isn’t there, start Minecraft 1.20.1 once from the launcher.
+
+Open the picture. Is the terrace level with the grass around it? Does the jetty reach the water? To see it from another side, add `--orbit 200` and `--tilt -20`. Water can come out bright magenta. That’s only in the picture.
+
+When it looks right, apply the plan with a dry run and then for real, like before.
+
+</Step>
+</Steps>
+
+## Change it later
+
+You have a teahouse with a jetty. Now you want a gate in the water. Copy `gate.ae` from the top of the page and move it to fit your lake.
+
+Your snapshot is from before the teahouse was built, so it’s out of date. If you forget, nothing breaks. The server compares what’s there with what the plan expects, and `ae` stops before it changes anything:
+
+<Files>
+<File name="Answer">
+
+```text
+AE6007 expectation_failed at receipts/r-000000000002: The transaction failed: expectation_failed.
+```
+
+</File>
+</Files>
+
+So fetch the snapshot again first, then plan with the new hash:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 5 --cz 4 --count-x 3 --count-z 5
+ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+…
+AE5007 nothing_written at teahouse.ae:295:7: lantern_east wrote nothing: nothing_written.
+AE5007 nothing_written at teahouse.ae:302:7: shrub_west wrote nothing: nothing_written.
+AE5007 nothing_written at teahouse.ae:308:7: shrub_east wrote nothing: nothing_written.
+planned: .ae/plans/p-5a2dafda67a94f00
+```
+
+</File>
+</Files>
+
+This prints 73 lines like these, so we left most of them out. They’re warnings, and here they’re good news. Each one names an element that’s already standing the way you designed it. The first plan changed 1,770 blocks. This one changes 76, and all of them belong to the gate.
+
+It’s the same when you edit something. We swapped the gate’s mangrove for crimson, fetched, and planned again, and the plan had 38 blocks in it.
+
+<Callout tone="careful" title="Deleting an element doesn’t remove its blocks.">
+  If you take a lantern out of the file and plan again, the lantern stays in the world. The site just stops looking after it. The same goes for the old spot when you move something. To take blocks away, change the element’s block to `minecraft:air` and apply that before you delete it.
+</Callout>
+
+Our lakeshore was nearly level when we found it. Most good views aren’t that kind. Next, you’ll [shape a hillside](/docs/latest/guides/teahouse/shape-the-ground/) so the teahouse can stand on it.

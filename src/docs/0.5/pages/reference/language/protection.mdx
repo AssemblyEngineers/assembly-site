@@ -1,0 +1,72 @@
+---
+title: 'protection'
+description: 'Keeps every plan out of a box, except for the elements you name.'
+summary: 'Keep plans out of a box'
+section: reference
+group: Language
+order: 5
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Required members, value: '1' }
+  - { label: Builds something, value: 'No' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+A `protection` marks a box that no element may write in. Put one around anything you’d hate to lose.
+
+<PlanViewer name="lang-refused" alt="A garden between two hedges with a plank archway. The path that should run through it is missing" open="garden.ae" />
+
+The path is missing from the picture on purpose. It would cross the protected garden, so the engine leaves the whole path out and the plan can’t be applied:
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5001 protected at garden.ae:5:7: The cells of path cannot be planned: protected.
+```
+
+</File>
+</Files>
+
+## Members
+
+<Table label="Members of protection" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `box` | Required | Box | The blocks to protect, both corners included. |
+| `allows` | Nobody | List of names | The elements that may still write in the box. For example, `[north_pile]`. |
+
+</Table>
+
+## Let some elements in
+
+This deck stands over ground with roots in it. Two piles may go into the ground, and nothing else may.
+
+<PlanViewer name="lang-protection" alt="A wide spruce deck raised one block off the grass, with a fence along its north side" open="deck.ae" />
+
+`allows` covers the elements you name and nothing they bring along. If an extension’s element comes with parts of its own, name those too.
+
+<Callout tone="careful" title="Only a protection without allows reaches the server.">
+  When you apply a plan, the engine gives the server the boxes that have no `allows`. A box with `allows` only guards the plans of this site.
+</Callout>
+
+A protection stops plans. It doesn’t stop players from breaking blocks.
+
+## Rules to know
+
+<Table label="Findings about protection" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2490](/docs/latest/reference/findings/ae2490/) | `allows` is empty, repeats a name, or names an element that doesn’t exist. To let nobody in, leave `allows` out. |
+| [AE3002](/docs/latest/reference/findings/ae3002/) | Two protections share a block. That’s only allowed when both have `allows`. |
+| [AE5001](/docs/latest/reference/findings/ae5001/) | An element would write in the box. The cause is `protected`. |
+
+</Table>

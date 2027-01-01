@@ -1,0 +1,58 @@
+# The little shrine at the end of the path.
+cells terrace {
+  box = { min = [27, -60, 8] max = [37, -60, 15] }
+  block = "minecraft:polished_andesite"
+}
+
+cells front_step {
+  box = { min = [30, -60, 15] max = [34, -60, 15] }
+  block = "minecraft:polished_andesite_stairs"
+  properties = { facing = north shape = straight }
+}
+
+cells frame {
+  box = { min = [29, -59, 9] max = [35, -57, 13] }
+  block = "minecraft:stripped_mangrove_log"
+}
+
+cells side_walls {
+  box = { min = [29, -59, 10] max = [35, -57, 12] }
+  block = "minecraft:calcite"
+}
+
+cells front_and_back {
+  box = { min = [30, -59, 9] max = [34, -57, 13] }
+  block = "minecraft:calcite"
+}
+
+cells doors {
+  box = { min = [31, -59, 13] max = [33, -58, 13] }
+  block = "minecraft:dark_oak_planks"
+}
+
+# Every roof layer is one block smaller than the last. Half of them sit inside
+# the layer they follow, so the slope climbs half a block at a time.
+cells eaves {
+  box = { min = [27, -56, 7] max = [37, -56, 15] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells roof_low {
+  box = { min = [28, -56, 8] max = [36, -56, 14] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells roof_mid {
+  box = { min = [29, -55, 9] max = [35, -55, 13] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells roof_high {
+  box = { min = [30, -55, 10] max = [34, -55, 12] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells ridge {
+  box = { min = [30, -54, 11] max = [34, -54, 11] }
+  block = "minecraft:deepslate_tile_slab"
+}

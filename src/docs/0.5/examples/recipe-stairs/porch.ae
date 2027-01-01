@@ -1,0 +1,51 @@
+# Each step is one row. The rows under it fill the space below.
+cells porch {
+  box = { min = [4, -60, 4] max = [12, -58, 8] }
+  block = "minecraft:stone_bricks"
+}
+
+cells fill_low {
+  box = { min = [6, -60, 9] max = [10, -60, 10] }
+  block = "minecraft:stone_bricks"
+}
+
+cells fill_high {
+  box = { min = [6, -59, 9] max = [10, -59, 9] }
+  block = "minecraft:stone_bricks"
+}
+
+cells step_1 {
+  box = { min = [6, -60, 11] max = [10, -60, 11] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = north }
+}
+
+cells step_2 {
+  box = { min = [6, -59, 10] max = [10, -59, 10] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = north }
+}
+
+cells step_3 {
+  box = { min = [6, -58, 9] max = [10, -58, 9] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = north }
+}
+
+# The railing is drawn solid. The last element leaves only its edge, and opens
+# the side with the steps.
+cells railing {
+  box = { min = [4, -57, 4] max = [12, -57, 8] }
+  block = "minecraft:oak_fence"
+}
+
+cells posts {
+  box = { min = [4, -57, 8] max = [12, -57, 8] }
+  block = "minecraft:oak_log"
+}
+
+cells open_middle {
+  box = { min = [5, -57, 5] max = [11, -57, 8] }
+  block = "minecraft:air"
+  adopt = in_place
+}

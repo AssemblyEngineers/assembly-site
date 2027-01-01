@@ -1,0 +1,100 @@
+---
+title: 'downgrade'
+description: 'Turns one finding of one element into a warning, and records why.'
+summary: 'Accept a finding, with a reason'
+section: reference
+group: Language
+order: 8
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Required members, value: '2' }
+  - { label: Named after, value: 'An element' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+Sometimes the engine calls something a mistake and you meant it. Your road stops short of the junction for now, or you want the top of a tree to hang in the air. A `downgrade` turns that error into a warning so you can still apply the plan. Your reason is saved with the plan for whoever reviews it.
+
+## Members
+
+<Table label="Members of downgrade" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `code` | Required | `"AE4090"`, `"AE4170"`, `"AE4171"`, `"AE4173"`, or `"AE5009"` | The finding to turn into a warning. |
+| `reason` | Required | Text | Why the design is right as it is. It can’t be blank. |
+
+</Table>
+
+## What you can downgrade
+
+Only these five findings. `AE4090` is the one you can get from a `cells` block. The others come from extensions.
+
+<Table label="Findings that can be downgraded" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE4090](/docs/latest/reference/findings/ae4090/) | Something that isn’t part of your design would lose its support. |
+| [AE4170](/docs/latest/reference/findings/ae4170/) | The end of an element has nothing to meet. |
+| [AE4171](/docs/latest/reference/findings/ae4171/) | A block has nothing to lean on where its extension wants support. |
+| [AE4173](/docs/latest/reference/findings/ae4173/) | A stretch needs another element to carry it, and none does. |
+| [AE5009](/docs/latest/reference/findings/ae5009/) | You deleted an element whose blocks still stand. Here you name the element that’s gone, and the engine leaves its blocks alone and forgets them. |
+
+</Table>
+
+## Keep a floating treetop
+
+`clearing` takes the trunk of an oak and leaves its top in the air. Without the `downgrade`, the plan is blocked.
+
+<Files>
+<File name="clearing.ae">
+
+```ae
+cells clearing {
+  box = { min = [40, 66, 51] max = [48, 68, 59] }
+  block = "minecraft:air"
+}
+
+downgrade clearing {
+  code = "AE4090"
+  reason = "We keep the top of the oak as a floating tree."
+}
+```
+
+</File>
+</Files>
+
+The plan still reports `AE4090`, so nobody misses it, and now you can apply it.
+
+## When the reason is gone
+
+A downgrade that has nothing to do gives a warning of its own, so an old excuse doesn’t stay behind unseen. This footbridge is made of `cells`, which never raise `AE4170`:
+
+<PlanViewer name="lang-downgrade" alt="A flat spruce footbridge resting on two stone brick piers" open="bridge.ae" />
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5470 not_raised at bridge.ae:17:10: The downgrade for span names a code the plan does not raise for it.
+```
+
+</File>
+</Files>
+
+The plan still works. Delete the `downgrade` block to clear the warning.
+
+## Rules to know
+
+<Table label="Findings about downgrade" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2470](/docs/latest/reference/findings/ae2470/) | The element doesn’t exist, the code can’t be downgraded, the reason is blank, or the element has two downgrades for one code. |
+| [AE5470](/docs/latest/reference/findings/ae5470/) | The element doesn’t have that finding, so there’s nothing to downgrade. |
+
+</Table>

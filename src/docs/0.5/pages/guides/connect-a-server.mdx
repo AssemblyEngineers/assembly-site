@@ -1,0 +1,215 @@
+---
+title: Connect a server
+description: Add the sync mod to a Minecraft server so that the CLI and Studio can read its world and apply plans.
+summary: Add the mod that reads and changes the world
+section: guides
+group: Start here
+order: 2
+facts:
+  - { label: Server, value: Fabric for Minecraft 1.20.1 }
+  - { label: Java, value: 17 or newer on the server }
+  - { label: Players, value: Need no mod }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Table from '../../../../components/Table.astro';
+import { syncMod } from '../../downloads';
+
+<Callout tone="careful" title="Start with a test server.">
+  Assembly Engine is under active development. Try it on a server you can throw away before you connect one you care about, and keep backups.
+</Callout>
+
+<Callout title="On a Mac with Apple silicon?">
+  You don’t need a server to have a look. [Explore the sample in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first, and set up a server when you want to build in a world.
+</Callout>
+
+<Steps>
+<Step>
+
+## Set up a test server
+
+Make a Fabric server for Minecraft 1.20.1 with [Fabric's server download](https://fabricmc.net/use/server/). For the Fabric Loader, choose version 0.20.0, the one we followed this guide with.
+
+Start the server once with the command that Fabric's page shows. It stops by itself and leaves two files, `eula.txt` and `server.properties`. Errors in the log about missing files are normal this time. Read Minecraft's license agreement, and if you agree, set `eula=true` in the first. In the second, find the line that starts with `level-type=` and change it to the one below. Don’t add a second line, because the server only keeps the last one. This gives you a flat world, which the [first plan guide](/docs/latest/guides/first-plan/) builds on.
+
+<Files>
+<File name="server.properties">
+
+```text
+level-type=minecraft\:flat
+```
+
+</File>
+</Files>
+
+The setting only counts when a world is made. If this new server already made one, stop it and delete its `world` folder.
+
+You can also use a Fabric 1.20.1 server that you already have for testing. It needs Fabric Loader 0.16.10 or newer. With Java 25, take 0.17.3 or newer, because the mod doesn’t start on 0.16.10 there.
+
+</Step>
+<Step>
+
+## Add the mod
+
+Download the sync mod and put the jar in the server's `mods` folder, while the server is stopped. Make the folder if it isn't there. It needs no other mods. If you update `ae` later, [update the mod too](/docs/latest/guides/update/). An older one still works, but it can’t roll back everything while water is running.
+
+<p><a class="button button-primary" href={syncMod}>Download the sync mod</a></p>
+
+</Step>
+<Step>
+
+## Configure the mod
+
+The mod needs a key, which works like a password. Make one that is long and random:
+
+<Files>
+<File name="Terminal">
+
+```console
+openssl rand -hex 32
+```
+
+</File>
+</Files>
+
+Create `assembly-sync.properties` in the server's `config` folder and paste the key into it. Make the folder if it isn't there. The server won't start without this file.
+
+<Files>
+<File name="assembly-sync.properties">
+
+```text
+key=your-key
+port=28741
+backup_schedule=none, this is a test server
+```
+
+</File>
+</Files>
+
+<Table label="Settings of the sync mod" cols="34-66" first="option">
+
+| Setting | What it does |
+| --- | --- |
+| `key` | Lets `ae` and Studio in. Anyone with the key can change the world, so keep it private. |
+| `port` | The port the mod listens on. The default is 28741. |
+| `backup_schedule` | Says in your own words how the world is backed up. It's required, but the mod doesn't make backups for you. |
+| `transaction_item_drops` | Set it to `true` if blocks removed by a plan should drop as items. The default is `false`. |
+
+</Table>
+
+Start the server. The log says `Assembly sync listens on /127.0.0.1:28741`. While it makes the flat world, it can also show the error `No key layers in MapLike[{}]`, which is harmless.
+
+</Step>
+<Step>
+
+## List the server
+
+`ae` finds servers in a file called `servers.json`. Make a folder for your site, and put the file beside it. The file holds your key, so don't share it or commit it to a repository.
+
+<Files open={1}>
+<File name="Terminal">
+
+```console
+mkdir -p ~/assembly/first_plan
+```
+
+</File>
+<File name="servers.json">
+
+```json
+{
+  "sandbox": {
+    "port": 28741,
+    "key": "your-key",
+    "sites": ["/Users/you/assembly/first_plan"],
+    "sandbox": true
+  }
+}
+```
+
+</File>
+</Files>
+
+`sites` lists the full path of each site that may use the server. Set `sandbox` to `true` only for a test server. On any other server, someone has to [sign off on a plan](/docs/latest/reference/commands/receipt-note/) before `ae` applies it.
+
+</Step>
+<Step>
+
+## Test the connection
+
+If you don't have `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). Then ask the server for its details from the site's folder:
+
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+ae info --servers ../servers.json --server sandbox
+```
+
+</File>
+<File name="Answer">
+
+```text
+game: 1.20.1
+mod: 0.5.2
+protocol: 0.4.0
+dimensions:
+  minecraft:overworld min_y=-64 height=384
+  minecraft:the_end min_y=0 height=256
+  minecraft:the_nether min_y=0 height=256
+```
+
+</File>
+</Files>
+
+If you see your server’s dimensions, the connection works. This command only reads, so nothing in the world has changed. You’re ready to [make your first plan](/docs/latest/guides/first-plan/).
+
+</Step>
+</Steps>
+
+## Connect it in Studio
+
+Click **New site from a server…** on the welcome screen. If you made a `servers.json`, choose it and select your server. Otherwise, choose **Add a new server** and fill in the form:
+
+- **Server name** is up to you.
+- **Port** is 28741, unless you changed it in the mod’s configuration. It’s not 25565, which is Minecraft’s own port.
+- **Key** is the one from the mod’s configuration.
+- **This server is a sandbox** is off at first. Tick it for a test server. Without it, you have to [sign off on pictures](/docs/latest/guides/studio/plan-and-apply/#sign-off-if-its-a-real-server) before you can apply anything.
+
+Studio writes the file for you, after it shows you what will change. It’s `~/.config/assembly-studio/servers.json`. If you use `ae` in the terminal too, pass that path to `--servers`.
+
+The same window takes you through naming the site, choosing a region, and fetching the world. Press **Run ae info** when it asks for the dimension. The folder you put the site in has to exist already.
+
+## Connect to another computer
+
+The mod only accepts connections from the computer it runs on, and `ae` only connects to its own. If your server is somewhere else, forward the port over SSH and leave the command running:
+
+<Files>
+<File name="Terminal">
+
+```console
+ssh -N -L 28741:127.0.0.1:28741 you@your-server
+```
+
+</File>
+</Files>
+
+Everything else on this page stays the same. You don't need to open the port in the server's firewall.
+
+## Fix a connection problem
+
+<Table label="Connection problems and their fixes" cols="34-66">
+
+| What you see | What to do |
+| --- | --- |
+| The server stops with `Assembly sync refuses to start` | Read the rest of the message. It names the missing file or the setting to fix. |
+| `ConnectException` | Check that the server is running and that both files have the same port. If you forward the port, check that SSH is still connected. If the server’s log says that the mod listens on `[0:0:0:0:0:0:0:1]`, you have mod 0.5.0. Stop the server, replace the jar in `mods` with [the new one](#add-the-mod), and start it again. Your settings stay as they are. |
+| `AE6001 unauthorized` | Copy the key from `assembly-sync.properties` into `servers.json` again. |
+| `AE8002 site_not_listed` | Add the full path of your site's folder to `sites`. |
+
+</Table>

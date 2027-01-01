@@ -139,7 +139,7 @@ export const commandNotes: CommandNotes[] = [
     contacts: 'Yes',
     example: `ae rollback <receipt> ${servers}`,
     notes: [
-      'Blocks modified in-game since the apply are preserved and listed in the output.',
+      'On a live server, blocks modified in-game since the apply are preserved and listed in the output. On a server marked as a sandbox, one modified block stops the whole rollback with `AE6007`, and nothing changes.',
       'Servers not marked as a sandbox in `servers.json` require a rollback review first via `ae receipt note --rollback`.',
       'For staged plans, pass `--stage` before the receipt ID to roll back all completed stages in reverse order.',
       'Grass, mycelium, and dirt that naturally converted into one another since the apply are accepted without blocking rollback.',

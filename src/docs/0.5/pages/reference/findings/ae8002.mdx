@@ -1,0 +1,137 @@
+---
+title: The server isn’t listed
+description: The server name you typed isn’t in servers.json, or that server isn’t set up for this site.
+summary: The server isn’t listed
+section: reference
+group: Findings
+order: 8002
+finding: { code: AE8002, family: AE8xxx, familyName: Site and components }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae, mono: true }
+  - { label: The server, value: Isn’t contacted }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+## What you see
+
+<Output text={"AE8002 unknown at ../servers.json: The server mian cannot be used: unknown."} />
+
+Or, when the name is right but the site isn’t:
+
+<Output text={"AE8002 site_not_listed at ../servers.json: The server sandbox cannot be used: site_not_listed."} />
+
+`ae` stops before it sends anything, so your server doesn’t know you tried.
+
+## An example
+
+Two things in `servers.json` have to match. The name after `--server` has to be one of the names in the file, and the folder you’re in has to be in that server’s `sites`. Here, neither does.
+
+<div class="pair">
+<Files>
+<File name="servers.json">
+
+```json
+{
+  "sandbox": {
+    "port": 28741,
+    "key": "your-key",
+    "sites": [
+      "/Users/you/first_plan"
+    ],
+    "sandbox": true
+  }
+}
+```
+
+</File>
+</Files>
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+ae info --servers ../servers.json \
+  --server sandbx
+```
+
+</File>
+</Files>
+</div>
+
+The command says `sandbx`, but the file says `sandbox`. The site is also in `assembly/first_plan`, and the file leaves out `assembly`. You’d see `unknown` first, and `site_not_listed` once the name is right.
+
+## How to fix it
+
+If the cause is `unknown`, compare the name in the message with the names in `servers.json`, letter by letter. Also check the path after `--servers`, in case you have more than one of these files.
+
+If it’s `site_not_listed`, go to your site’s folder and ask for its full path:
+
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+pwd -P
+```
+
+</File>
+</Files>
+
+Copy what it prints into `sites`. Use `pwd -P` and not `pwd`, because the engine needs the folder’s real location and not a shortcut to it. You also see this cause when you run `ae` from the wrong folder, such as one inside your site.
+
+With both corrected, the file and the command match.
+
+<div class="pair">
+<Files>
+<File name="servers.json">
+
+```json
+{
+  "sandbox": {
+    "port": 28741,
+    "key": "your-key",
+    "sites": [
+      "/Users/you/assembly/first_plan"
+    ],
+    "sandbox": true
+  }
+}
+```
+
+</File>
+</Files>
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+ae info --servers ../servers.json \
+  --server sandbox
+```
+
+</File>
+</Files>
+</div>
+
+When it worked, `ae info` prints the server’s game version and dimensions. If you see `ConnectException` instead, the names match now, but the server isn’t answering. [Connect a server](/docs/latest/guides/connect-a-server/#fix-a-connection-problem) has the next steps.
+
+<Callout tone="careful" title="Did ae apply or ae rollback name a server you removed?">
+  An earlier change on that server never finished, and the engine has to ask it how things ended. Put the server’s old entry back in `servers.json` and run the command again. Don’t give the name to another server.
+</Callout>
+
+## What each cause means
+
+<Causes>
+<Cause name="unknown">No server in `servers.json` has this name.</Cause>
+<Cause name="site_not_listed">The server is in the file, but its `sites` doesn’t include the folder you’re in.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE8002`.

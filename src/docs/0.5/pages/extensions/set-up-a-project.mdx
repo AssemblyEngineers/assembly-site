@@ -1,0 +1,212 @@
+---
+title: Set up a project
+description: One Gradle build that compiles all three parts, packs them the way the engine expects, and gives you a jar to try on a site.
+summary: A Gradle build that packs all three parts
+section: extensions
+group: Start here
+order: 3
+facts:
+  - { label: Java, value: '25' }
+  - { label: Tried with, value: Gradle 9.8.1 }
+  - { label: You need, value: A GitHub account }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+
+## Lay out the files
+
+To start from a finished project, [download this one](/samples/paths.zip). It has a solver, a survey, a Studio module, and tests.
+
+Keep each part in a source folder of its own, so that none of them can use an API it won’t have when it runs. Leave out the folders of the parts you don’t need.
+
+<Files>
+<File name="Folders">
+
+```text
+paths/
+  build.gradle.kts
+  settings.gradle.kts
+  component.json
+  src/main/java/        the engine part
+  src/authoring/java/   the authoring part
+  src/studio/java/      the Studio part
+```
+
+</File>
+<File name="build.gradle.kts">
+
+```kotlin
+plugins { java }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
+repositories {
+  for (name in listOf("assembly-engine", "assembly-studio")) {
+    maven("https://maven.pkg.github.com/assemblyengineers/$name") {
+      credentials {
+        username = providers.gradleProperty("githubPackagesUsername").orNull
+        password = providers.gradleProperty("githubPackagesPassword").orNull
+      }
+      content { includeGroup("org.assemblyengine") }
+    }
+  }
+}
+
+val authoring by sourceSets.creating
+val studio by sourceSets.creating
+
+dependencies {
+  compileOnly("org.assemblyengine:extension-api:0.5.25")
+  "authoringCompileOnly"("org.assemblyengine:extension-api:0.5.25")
+  "authoringCompileOnly"("org.assemblyengine:authoring-api:0.2.9")
+  "studioCompileOnly"("org.assemblyengine:studio-api:2.2.1")
+}
+
+// The engine refuses the compressed folder entries that Gradle writes by default.
+tasks.withType<Jar>().configureEach { entryCompression = ZipEntryCompression.STORED }
+
+// The authoring and Studio parts are jars of their own inside the extension's jar.
+val parts = listOf(authoring, studio).map { part ->
+  tasks.register<Jar>("${part.name}Part") {
+    from(part.output)
+    archiveFileName = "${part.name}.jar"
+    destinationDirectory = layout.buildDirectory.dir("parts")
+  }
+}
+
+tasks.jar {
+  from("component.json")
+  into("META-INF/assembly") { from(parts) }
+}
+```
+
+</File>
+<File name="settings.gradle.kts">
+
+```kotlin
+rootProject.name = "paths"
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "paths",
+  "api": "0.5.25",
+  "entry": "paths.Entry",
+  "requires": [],
+  "exports": [],
+  "authoring": {
+    "api": "0.2.9",
+    "entry": "paths.authoring.Library",
+    "exports": []
+  },
+  "studio": {
+    "api": "2.2.1",
+    "entry": "paths.studio.PathsStudio"
+  }
+}
+```
+
+</File>
+</Files>
+
+To leave out a part, remove its member from `component.json` and its name from `listOf(authoring, studio)`. The two have to agree, or the engine refuses the jar with [AE8021](/docs/latest/reference/findings/ae8021/).
+
+<Callout tone="careful" title="Keep the STORED line.">
+  Without it, the engine answers `AE8020 not_a_component`, even though nothing is wrong with your files.
+</Callout>
+
+## Get the APIs
+
+The APIs are on GitHub Packages, which asks for a sign-in even for public packages. [Create a token](https://github.com/settings/tokens) with the `read:packages` scope, and put it in the Gradle settings of your own account, never in the project:
+
+<Files>
+<File name="~/.gradle/gradle.properties">
+
+```text
+githubPackagesUsername=your-github-name
+githubPackagesPassword=your-token
+```
+
+</File>
+</Files>
+
+Now build the jar:
+
+<Files>
+<File name="Terminal">
+
+```console
+gradle jar
+```
+
+</File>
+</Files>
+
+It lands in `build/libs/paths.jar`.
+
+## Try it on a site
+
+Make a small site for testing, as in [Your first plan](/docs/latest/guides/first-plan/). Add the jar, then name the extension in the site’s `uses`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file build/libs/paths.jar
+```
+
+</File>
+<File name="Output">
+
+```text
+added: paths sha256:4bdc1c72c14edc1266725216d78f08a001a9988f7dc99a86e5f63b006eb91886
+```
+
+</File>
+<File name="site.ae">
+
+```ae
+site test_site {
+  language = 1
+  uses = ["paths"]
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
+}
+```
+
+</File>
+</Files>
+
+### Try a change
+
+A site never swaps a jar by itself, so adding your rebuilt jar gives this:
+
+<Files>
+<File name="Output">
+
+```text
+AE8020 locked: The component paths cannot be added: locked.
+```
+
+</File>
+</Files>
+
+Remove the extension’s line from `ae.lock`, then add the jar again. On a test site that uses nothing else, you can put this in a script:
+
+<Files>
+<File name="Terminal">
+
+```console
+echo '{"components": {}, "libraries": {}}' > ae.lock
+ae component add --file ../paths/build/libs/paths.jar
+```
+
+</File>
+</Files>
+
+If the jar is refused, the finding names the rule it broke. [AE8006](/docs/latest/reference/findings/ae8006/) lists them all.

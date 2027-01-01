@@ -1,0 +1,215 @@
+---
+title: Build on Urban Infrastructure
+description: Put your own parts on bridges and locks, read a road’s line, and propose a bridge from your solver.
+summary: Use its bridges, locks, and roads from your extension
+section: extensions
+group: Authoring part
+order: 5
+facts:
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: Libraries, value: Two }
+  - { label: You need, value: A project of your own }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+Urban Infrastructure is made for other extensions to build on. You can hang things on its bridges, or make a road that asks for a bridge where it needs one.
+
+## Fill a slot
+
+Its structures offer [slots](/docs/latest/extensions/paths-and-sections/#slots-and-part-kinds), which are rows of places for parts. A part kind of yours can use them without knowing anything about bridges or locks. This one is a gate for a [lock](/docs/latest/guides/locks/#leave-the-gates-to-something-else). It stacks iron blocks from the sill up:
+
+<Files>
+<File name="Entry.java">
+
+```java
+package gates;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+public final class Entry implements Component {
+  private static final Name GATE = new Name("gate_leaf");
+  private static final Name HIGH = new Name("high");
+
+  @Override
+  public void register(Registry registry) {
+    Role leaf =
+        registry.role(new RoleDeclaration(GATE, SpatialClass.FIXTURE, Scope.UNSCOPED));
+    Member high = new Member(HIGH, Member.Type.INTEGER);
+    registry.partKind(new PartKind(GATE, List.of(high), new Leaf(leaf)));
+  }
+
+  private static final class Leaf implements PartLowerer {
+    private final Role role;
+
+    Leaf(Role role) {
+      this.role = role;
+    }
+
+    @Override
+    public Map<Position, Part> lower(Element gate) {
+      var iron = new BlockState("minecraft:iron_block", Map.of());
+      var blocks = new TreeMap<Position, Part>();
+      for (long y = 0; y < gate.integer(HIGH); y++) {
+        blocks.put(new Position(0, y, 0), Part.of(role, "leaf", iron));
+      }
+      return blocks;
+    }
+  }
+}
+```
+
+</File>
+<File name="canal.ae">
+
+```ae
+lock canal_lock {
+  path = [[94, 66, 160], [106, 66, 160]]
+  upper = upper_canal
+  lower = lower_canal
+  gates = none
+}
+
+gate_leaf upper_leaf {
+  on = canal_lock
+  slot = upper_gate
+  high = 4
+}
+
+gate_leaf lower_leaf {
+  on = canal_lock
+  slot = lower_gate
+  high = 7
+}
+```
+
+</File>
+</Files>
+
+The slot has a place in each column of the opening, so the gate fills its whole width. The parts have to be in the same file as the lock, and below it.
+
+<Table label="Slots of the built-in types" cols="24-44-32">
+
+| Type | Slots | Where the places are |
+| --- | --- | --- |
+| `std_piers`, `std_bents`, `std_flared`, `std_beam`, `std_arch`, `std_suspension` | `parapet_left`, `parapet_right` | Over the edge of the deck, in the parapet |
+| `std_truss` | `chord_left`, `chord_right` | Over the top beam |
+| `std_retaining`, `std_dam` | `coping` | Two above the top |
+| `std_quay` | `mooring` | Two above the top, one block over |
+| `std_bored`, `std_covered` | `wall_left`, `wall_right` | On the wall, one block in |
+| Every `lock` | `upper_gate`, `lower_gate` | Over the sill of each gate |
+
+</Table>
+
+A bridge that carries a road has no `parapet` slots, because the edge of the deck belongs to the road.
+
+## Use its libraries
+
+For the rest of this page your solver calls code from Urban Infrastructure. Name it in `component.json`, and nothing that it needs itself:
+
+<Files>
+<File name="component.json">
+
+```json
+"requires": ["urban_infrastructure"]
+```
+
+</File>
+</Files>
+
+There are two packages to compile against. Leave both out of your jar:
+
+- `org.assemblyengine:urban-infrastructure` for the engine part
+- `org.assemblyengine:urban-infrastructure-authoring` for the solver
+
+Both are at version 0.2.0 on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add `assembly-urban-infrastructure` to the list of repository names, and `assembly-earthworks` too, because the solver package brings a package of Earthworks with it. Then add the two:
+
+<Files>
+<File name="build.gradle.kts">
+
+```kotlin
+dependencies {
+  compileOnly("org.assemblyengine:urban-infrastructure:0.2.0")
+  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.2.0")
+}
+```
+
+</File>
+</Files>
+
+## Read a road
+
+`Host.read` takes any element that a bridge can carry and gives you its line, the way a bridge would see it:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Host road = Host.read(problem, lane);
+List<Position> stations = road.line().stations();
+List<Position> surface = road.surface();
+```
+
+</File>
+</Files>
+
+There’s one position for each station, at the height of the road there. `surface` has every column of the road, and `deck` the blocks it’s made of. If the line can’t be built, `read` throws a `Refusal` that says why. Pass its message on when you stop.
+
+## Propose a bridge
+
+`StructureEdit` writes a new element for your solution. The builder sees it in the review and accepts it together with your own result:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Position from = stations.get(first);
+Position to = stations.get(last);
+
+DesignEdit bridge =
+    StructureEdit.of(
+        StructureEdit.Kind.BRIDGE,
+        new Name(lane.name().text() + "_bridge"),
+        List.of(
+            Edit.word(StructureMembers.CARRIES.name(), lane.name()),
+            new Edit(StructureMembers.FROM_AT.name(), written(from)),
+            new Edit(StructureMembers.TO_AT.name(), written(to))));
+```
+
+</File>
+</Files>
+
+`written` is a small method of your own that writes a position the way a design file does, such as `[72, 67, 60]`. `Kind` also has `WALL`, `TUNNEL`, `LOCK`, and `FIXTURES`.
+
+- Give the ends as positions. Stations are counted from the start of the road, so they shift when someone moves it.
+- The bridge is only written down, not solved. The next `ae solve --stale` does that.
+- You can’t change it later. If the design has an element of that name and kind, the engine leaves it as it is.
+
+To find out first whether a type of bridge fits the ground, ask `TypeSupports` and `Supports`. They answer where its supports can stand, or why they can’t.
+
+## Let a bridge carry your road
+
+A bridge can follow any element that has these members, with these names:
+
+<Table label="Members of an element that a bridge can carry" cols="24-76" first="option">
+
+| Member | What it holds |
+| --- | --- |
+| `line` | The corners, as positions. Y is the road’s own block. |
+| `radius` | How round each corner between the ends is, as a list of integers. Declare it even if you make it optional. |
+| `width` | The whole width in blocks, an odd number |
+
+</Table>
+
+If only part of the width is for traffic, save which columns those are with `SolvedWriter.withLanes`. Lamps then stand on the sidewalk and face the lanes. If you don’t, the whole width counts as a lane.
+
+## Before version 1.0
+
+A patch release only adds to these libraries. A minor release can break yours, so accept only the minor version you built against.

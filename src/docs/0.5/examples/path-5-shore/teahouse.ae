@@ -1,0 +1,312 @@
+# Clears the plants on the ground. It comes first, so the building wins.
+cells clearing {
+  box = { min = [88, 67, 107] max = [108, 68, 126] }
+  block = "minecraft:air"
+}
+
+# The terrace: a border, then paving inside it.
+cells terrace_edge {
+  box = { min = [88, 66, 107] max = [108, 66, 126] }
+  block = "minecraft:stone_bricks"
+}
+
+cells terrace {
+  box = { min = [89, 66, 108] max = [107, 66, 125] }
+  block = "minecraft:polished_andesite"
+}
+
+# The deck, one block higher.
+cells deck_edge {
+  box = { min = [90, 67, 110] max = [106, 67, 122] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells deck {
+  box = { min = [91, 67, 111] max = [105, 67, 121] }
+  block = "minecraft:spruce_planks"
+}
+
+cells mats {
+  box = { min = [93, 67, 113] max = [103, 67, 119] }
+  block = "minecraft:bamboo_mosaic"
+}
+
+# A half step up to the deck.
+cells step {
+  box = { min = [96, 67, 123] max = [100, 67, 123] }
+  block = "minecraft:smooth_stone_slab"
+}
+
+# Four walls. The gap between the two south walls is the doorway.
+cells north_wall {
+  box = { min = [92, 68, 112] max = [104, 72, 112] }
+  block = "minecraft:calcite"
+}
+
+cells west_wall {
+  box = { min = [92, 68, 112] max = [92, 72, 120] }
+  block = "minecraft:calcite"
+}
+
+cells east_wall {
+  box = { min = [104, 68, 112] max = [104, 72, 120] }
+  block = "minecraft:calcite"
+}
+
+cells south_wall_west {
+  box = { min = [92, 68, 120] max = [95, 72, 120] }
+  block = "minecraft:calcite"
+}
+
+cells south_wall_east {
+  box = { min = [101, 68, 120] max = [104, 72, 120] }
+  block = "minecraft:calcite"
+}
+
+cells lintel {
+  box = { min = [96, 72, 120] max = [100, 72, 120] }
+  block = "minecraft:dark_oak_planks"
+}
+
+# Dark timber on the corners.
+cells corner_nw {
+  box = { min = [92, 68, 112] max = [92, 72, 112] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells corner_ne {
+  box = { min = [104, 68, 112] max = [104, 72, 112] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells corner_sw {
+  box = { min = [92, 68, 120] max = [92, 72, 120] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells corner_se {
+  box = { min = [104, 68, 120] max = [104, 72, 120] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+# A round window in each side wall: a wide box, a tall box, then glass.
+cells west_frame_wide {
+  box = { min = [92, 69, 114] max = [92, 71, 118] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells west_frame_tall {
+  box = { min = [92, 68, 115] max = [92, 72, 117] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells west_moon {
+  box = { min = [92, 69, 115] max = [92, 71, 117] }
+  block = "minecraft:white_stained_glass"
+}
+
+cells east_frame_wide {
+  box = { min = [104, 69, 114] max = [104, 71, 118] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells east_frame_tall {
+  box = { min = [104, 68, 115] max = [104, 72, 117] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells east_moon {
+  box = { min = [104, 69, 115] max = [104, 71, 117] }
+  block = "minecraft:white_stained_glass"
+}
+
+# A long window at the back.
+cells north_window {
+  box = { min = [95, 69, 112] max = [101, 71, 112] }
+  block = "minecraft:white_stained_glass"
+}
+
+# Posts to carry the eaves.
+cells post_nw {
+  box = { min = [91, 68, 111] max = [91, 72, 111] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_ne {
+  box = { min = [105, 68, 111] max = [105, 72, 111] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_sw {
+  box = { min = [91, 68, 121] max = [91, 72, 121] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_s1 {
+  box = { min = [95, 68, 121] max = [95, 72, 121] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_s2 {
+  box = { min = [101, 68, 121] max = [101, 72, 121] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_se {
+  box = { min = [105, 68, 121] max = [105, 72, 121] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+# The lower roof climbs half a block at a time.
+cells eaves {
+  box = { min = [89, 73, 109] max = [107, 73, 123] }
+  block = "minecraft:oxidized_cut_copper_slab"
+}
+
+cells eaves_inner {
+  box = { min = [90, 73, 110] max = [106, 73, 122] }
+  block = "minecraft:oxidized_cut_copper"
+}
+
+cells lower_roof {
+  box = { min = [91, 74, 111] max = [105, 74, 121] }
+  block = "minecraft:oxidized_cut_copper_slab"
+}
+
+cells lower_roof_inner {
+  box = { min = [92, 74, 112] max = [104, 74, 120] }
+  block = "minecraft:oxidized_cut_copper"
+}
+
+# The upper roof, the same way.
+cells upper_eaves {
+  box = { min = [92, 77, 112] max = [104, 77, 120] }
+  block = "minecraft:oxidized_cut_copper_slab"
+}
+
+cells upper_eaves_inner {
+  box = { min = [93, 77, 113] max = [103, 77, 119] }
+  block = "minecraft:oxidized_cut_copper"
+}
+
+cells upper_roof {
+  box = { min = [94, 78, 114] max = [102, 78, 118] }
+  block = "minecraft:oxidized_cut_copper_slab"
+}
+
+cells upper_roof_inner {
+  box = { min = [95, 78, 115] max = [101, 78, 117] }
+  block = "minecraft:oxidized_cut_copper"
+}
+
+cells ridge {
+  box = { min = [95, 79, 116] max = [101, 79, 116] }
+  block = "minecraft:oxidized_cut_copper_slab"
+}
+
+# A band of wall between the two roofs.
+cells upper_walls {
+  box = { min = [94, 75, 114] max = [102, 76, 118] }
+  block = "minecraft:calcite"
+}
+
+cells upper_windows {
+  box = { min = [96, 76, 114] max = [100, 76, 118] }
+  block = "minecraft:white_stained_glass"
+}
+
+# Raised tips at the corners of both roofs.
+cells tip_nw {
+  box = { min = [89, 73, 109] max = [89, 73, 109] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells tip_ne {
+  box = { min = [107, 73, 109] max = [107, 73, 109] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells tip_sw {
+  box = { min = [89, 73, 123] max = [89, 73, 123] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells tip_se {
+  box = { min = [107, 73, 123] max = [107, 73, 123] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells upper_tip_nw {
+  box = { min = [92, 77, 112] max = [92, 77, 112] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells upper_tip_ne {
+  box = { min = [104, 77, 112] max = [104, 77, 112] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells upper_tip_sw {
+  box = { min = [92, 77, 120] max = [92, 77, 120] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+cells upper_tip_se {
+  box = { min = [104, 77, 120] max = [104, 77, 120] }
+  block = "minecraft:oxidized_cut_copper_slab"
+  properties = { type = top }
+}
+
+# Copper rods on the ends of the ridge.
+cells ridge_west {
+  box = { min = [95, 79, 116] max = [95, 79, 116] }
+  block = "minecraft:oxidized_cut_copper"
+}
+
+cells ridge_east {
+  box = { min = [101, 79, 116] max = [101, 79, 116] }
+  block = "minecraft:oxidized_cut_copper"
+}
+
+cells rod_west {
+  box = { min = [95, 80, 116] max = [95, 80, 116] }
+  block = "minecraft:lightning_rod"
+}
+
+cells rod_east {
+  box = { min = [101, 80, 116] max = [101, 80, 116] }
+  block = "minecraft:lightning_rod"
+}
+
+# Lanterns under the eaves.
+cells lantern_west {
+  box = { min = [93, 72, 122] max = [93, 72, 122] }
+  block = "minecraft:lantern"
+  properties = { hanging = true }
+}
+
+cells lantern_east {
+  box = { min = [103, 72, 122] max = [103, 72, 122] }
+  block = "minecraft:lantern"
+  properties = { hanging = true }
+}
+
+# Shrubs on the front corners.
+cells shrub_west {
+  box = { min = [89, 67, 124] max = [90, 67, 125] }
+  block = "minecraft:flowering_azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells shrub_east {
+  box = { min = [106, 67, 124] max = [107, 67, 125] }
+  block = "minecraft:flowering_azalea_leaves"
+  properties = { persistent = true }
+}

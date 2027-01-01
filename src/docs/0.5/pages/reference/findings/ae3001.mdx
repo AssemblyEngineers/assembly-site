@@ -1,0 +1,88 @@
+---
+title: The element is outside the site
+description: Part of your design reaches past the edge of the site, and a plan never changes anything out there.
+summary: The element is outside the site
+section: reference
+group: Findings
+order: 3001
+finding: { code: AE3001, family: AE3xxx, familyName: Composing }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: Isn’t made }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Term from '../../../../../components/Term.astro';
+
+## What you see
+
+<Output text={"AE3001 outside_bounds at path.ae:2:3: The element's box reaches outside the site's bounds."} />
+
+The finding points at the box that’s too big or in the wrong place. The site’s bounds are in `site.ae`.
+
+## An example
+
+The site ends at X 15, but the path carries on to X 19.
+
+<Files>
+<File name="path.ae">
+
+```ae
+cells path {
+  box = { min = [2, -60, 7] max = [19, -60, 8] }
+  block = "minecraft:gravel"
+}
+```
+
+</File>
+<File name="site.ae">
+
+```ae
+site garden {
+  language = 1
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Top view. A path two blocks wide starts inside the dashed edge of the site and runs four blocks past it."
+  rows={['                    ', '                    ', '  ooooooooooooooxxxx', '  ooooooooooooooxxxx', '                    ', '                    ']}
+  names={{ o: 'Inside the site', x: 'Outside the site' }}
+  frame={{ x: 0, y: 0, width: 16, height: 6, name: 'Bounds' }}
+>
+Top view of the rows around the path. Four blocks of its length are past the edge.
+</BlockPicture>
+
+The engine doesn’t cut off the extra blocks for you. The bounds protect everything around your build, so it asks what you meant.
+
+## How to fix it
+
+Was the design meant to go that far?
+
+If it wasn’t, shorten or move the box. Check X, Y, and Z, because a tower can be too tall for the site as well.
+
+If it was, make `bounds` larger in `site.ae`. Then fetch a new <Term>snapshot</Term> if the old one doesn’t cover the new area.
+
+The path only had to reach the edge of the garden, so here it stops at X 15.
+
+<PlanViewer name="finding-ae3001-fixed" alt="A gravel path two blocks wide on grass, ending at the edge of the site." open="path.ae" />
+
+## What the cause means
+
+<Causes>
+<Cause name="outside_bounds">At least one block of the element’s box is outside `bounds`. This is the only cause.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE3001`.

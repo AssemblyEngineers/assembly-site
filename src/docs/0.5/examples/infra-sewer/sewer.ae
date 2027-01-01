@@ -1,0 +1,15 @@
+conduit main {
+  path = [[12, 58, 128], [51, 56, 128]]
+  shafts = [6, 30]
+}
+
+conduit branch {
+  path = [[30, 57, 112], [30, 57, 128]]
+}
+
+conduit yard_drain {
+  path = [[12, 62, 140], [40, 58, 140], [40, 57, 128]]
+  type = std_drain
+  drain = yes
+  shafts = [4]
+}

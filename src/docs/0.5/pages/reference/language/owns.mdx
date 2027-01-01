@@ -1,0 +1,50 @@
+---
+title: 'owns'
+description: 'Chooses which of an element’s roles get built, for extensions whose elements have several.'
+summary: 'Choose which roles get built'
+section: reference
+group: Language
+order: 7
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Required members, value: '1' }
+  - { label: Named after, value: 'An element' }
+---
+
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+An extension can sort what its elements build into roles, such as the body of a wall and its surface. An `owns` block lists the roles to keep for one element. Anything the element builds under another role is left out.
+
+You won’t need this for `cells`. They only have one role, `core:base`, so the block below changes nothing. It shows the form.
+
+<PlanViewer name="lang-owns" alt="A square floor of pale diorite with a square of darker andesite set into the middle" open="floor.ae" />
+
+## Members
+
+<Table label="Members of owns" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `roles` | Required | List of text | The roles to build. Everything else the element makes is dropped. For example, `["core:base"]`. |
+
+</Table>
+
+Without an `owns` block, an element builds all its roles.
+
+## Finding role names
+
+A role is written as its extension, a colon, and its name. Earthworks has one, `"earthworks:ground"`. An extension’s documentation should list its roles.
+
+The name of the block is the name of the element it’s about, so `owns floor` doesn’t clash with `cells floor`.
+
+## Rules to know
+
+<Table label="Findings about owns" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2320](/docs/latest/reference/findings/ae2320/) | The element or the role doesn’t exist, a role is listed twice, `roles` is empty, or the element has two `owns` blocks. |
+
+</Table>

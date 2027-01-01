@@ -1,0 +1,4 @@
+cells clearing {
+  box = { min = [40, 66, 51] max = [48, 74, 59] }
+  block = "minecraft:air"
+}

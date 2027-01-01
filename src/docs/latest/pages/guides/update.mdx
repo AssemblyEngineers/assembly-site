@@ -32,7 +32,7 @@ Back up both your site folder and your Minecraft world. Do not continue working 
 
 ## Update the programs
 
-Update Studio, `ae`, and the sync mod together. Because Studio bundles its own `ae` binary, running a newer Studio alongside an older CLI `ae` leaves one of them unable to open your world.
+Update Studio and `ae` together. Because Studio bundles its own `ae` binary, running a newer Studio alongside an older CLI `ae` leaves one of them unable to open your world.
 
 1. Update Studio by [downloading the new version](/docs/latest/guides/install-studio/) and replacing the app in Applications.
 2. Update `ae` using the installer command:
@@ -56,7 +56,7 @@ brew upgrade ae assembly-studio
 </File>
 </Files>
 
-3. Stop your server, replace the jar in its `mods` folder with the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod), and restart the server.
+3. Update the sync mod. This step is optional if the server already runs mod 0.5.2, which also works with 0.6.0: only the version number of the mod has changed. Stop your server, replace the jar in its `mods` folder with the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod), and restart the server.
 
 Run `ae --version` in a new terminal and verify that it prints `ae 0.6.0`.
 
@@ -89,6 +89,12 @@ Key differences after conversion:
 
 If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocations and update any hardcoded paths referencing `.ae/` or `receipts/`.
 
+## If you use extensions
+
+Earthworks 0.1.8 and Urban Infrastructure 0.2.0 work in a converted world without changes. This was tested by converting a site with both, rolling its build back, building it again, and rolling that back. If you have an older version of Urban Infrastructure, [update it](/docs/latest/guides/infrastructure/#update-from-010).
+
+`ae` has no command that updates an extension yet. To update one, delete its lines under `components` and `libraries` in `world.lock`, then run `ae component add --file` with the new jar.
+
 ## Known limits in 0.6.0
 
 - `ae` 0.6.0 and Studio 0.6.0 do not open a site from 0.5 until you [convert it](/docs/latest/guides/convert-a-site/).
@@ -98,6 +104,9 @@ If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocat
 - Studio cannot repair a damaged `world.lock`. It opens the world but reports `Studio couldn’t check this site’s extensions. Close and reopen the site after correcting the problem.` Restore the file from a backup or from Git, or correct it in a text editor, then open the world again. `ae plan` describes the problem with [`AE8005`](/docs/latest/reference/findings/ae8005/).
 - Studio cannot change a `servers.json` inside a world folder. [Keep the file outside the world](/docs/latest/guides/connect-a-server/#connect-it-in-studio).
 - After an apply that places or removes blocks with contents of their own, such as chests or signs, Studio does not recognize the finished build. If a solved element needs another solve, Studio then says only `Solve bridge_1 first.`, without mentioning that the build is in the world.
+- Some messages in Studio still say “site” for the open world or its assembly.
+- There is no Studio app for Windows, Linux, or Macs with an Intel processor.
+- On a disk in the older Mac format (HFS+), Studio can miss a change by another program if the file keeps its length and the change falls into the same second.
 - A very large apply next to flowing water can fail even though nobody changed a block. See [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem).
 
 ## If you come from 0.5.1 or older
@@ -118,6 +127,6 @@ Accept the updated proposals as usual, then run `ae plan` again.
 
 ## Go back to 0.5.2
 
-Older versions of `ae` cannot open a world. As long as you have not modified anything after converting, you can [undo the conversion](/docs/latest/guides/convert-a-site/#change-your-mind) with 0.6.0 and reinstall the 0.5.2 binaries.
+Older versions of `ae` cannot open a world. As long as you have not modified anything after converting, you can [undo the conversion](/docs/latest/guides/convert-a-site/#change-your-mind) with 0.6.0 and reinstall 0.5.2. The [documentation for 0.5](/docs/0.5/guides/first-plan/) has the command that installs `ae` 0.5.2 and the download for Studio.
 
 Once you have edited, solved, or applied in 0.6.0, returning to 0.5.2 requires restoring your pre-upgrade backup of the site. Only restore that backup if you have not applied or rolled back any plans since upgrading; otherwise the backup's records will be out of sync with the server.

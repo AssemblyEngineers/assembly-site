@@ -1,0 +1,40 @@
+# The roof flares at the eaves, then climbs a block at a time.
+cells eaves {
+  box = { min = [16, 92, 106] max = [28, 92, 118] }
+  block = "minecraft:weathered_cut_copper_slab"
+}
+
+cells roof_1 {
+  box = { min = [17, 92, 107] max = [27, 92, 117] }
+  block = "minecraft:weathered_cut_copper"
+}
+
+cells roof_2 {
+  box = { min = [18, 93, 108] max = [26, 93, 116] }
+  block = "minecraft:weathered_cut_copper"
+}
+
+cells roof_3 {
+  box = { min = [19, 94, 109] max = [25, 94, 115] }
+  block = "minecraft:weathered_cut_copper"
+}
+
+cells roof_4 {
+  box = { min = [20, 95, 110] max = [24, 95, 114] }
+  block = "minecraft:weathered_cut_copper"
+}
+
+cells roof_5 {
+  box = { min = [21, 96, 111] max = [23, 96, 113] }
+  block = "minecraft:weathered_cut_copper"
+}
+
+cells peak {
+  box = { min = [22, 97, 112] max = [22, 97, 112] }
+  block = "minecraft:weathered_cut_copper"
+}
+
+cells spike {
+  box = { min = [22, 98, 112] max = [22, 99, 112] }
+  block = "minecraft:lightning_rod"
+}

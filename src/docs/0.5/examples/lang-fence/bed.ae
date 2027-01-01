@@ -1,0 +1,11 @@
+# There’s no log nearby, so keep the leaves from decaying.
+cells hedge {
+  box = { min = [5, -60, 4] max = [9, -60, 4] }
+  block = "minecraft:azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells flowers {
+  box = { min = [5, -60, 6] max = [9, -60, 6] }
+  block = "minecraft:cornflower"
+}

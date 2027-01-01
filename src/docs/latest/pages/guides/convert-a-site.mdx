@@ -17,7 +17,7 @@ import Files from '../../../../components/Files.astro';
 import Output from '../../../../components/reference/Output.astro';
 import Table from '../../../../components/Table.astro';
 
-The next release of `ae` uses worlds instead of sites. A world is the local project folder for everything you build on a server, and each design lives in an assembly inside it (currently one assembly per world).
+`ae` 0.6.0 and Studio 0.6.0 use worlds instead of sites. A world is the local project folder for everything you build on a server, and each design lives in an assembly inside it (currently one assembly per world).
 
 `ae` does not open an `ae` 0.5 site until you convert it. Running `ae info`, for example, fails with:
 
@@ -31,6 +31,19 @@ Conversion only rearranges local files; it does not contact your server or modif
 2. Close Studio, your editor, and any other programs accessing the site.
 3. If you cloned the site from Git or cleared its `.ae` folder, re-add its extensions with `ae` 0.5.2 using the same jar files so that `ae plan` does not report `AE8006 missing`.
 4. Back up the site folder to a safe location. Do not continue working in the backup copy, because both folders would target the same server without tracking each other's changes.
+
+## Convert in Studio
+
+Studio can run the whole conversion:
+
+1. Choose **File > Convert site…** and select the site folder.
+2. Enter a [name for the assembly](#choose-a-name) and click **Preview conversion**.
+3. Review which files would move, then click **Convert files**.
+4. Open the folder with **Open world or site…**.
+
+**Undo conversion…** in the same menu [restores the original site](#change-your-mind). If a conversion is interrupted, choose **Recover conversion…**. Checkpoints and window settings from the old site are not carried over; Studio keeps them for use after an undo.
+
+The following sections describe the same conversion with `ae`.
 
 ## Choose a name
 
@@ -95,6 +108,8 @@ ae world convert --assembly teahouse --confirm sha256:<fingerprint>
 </Files>
 
 <Output text={'entries 58 of 58\nconverted. The converted world is ready.'} />
+
+A large site can take several minutes: in one test, a site with 4,624 files and receipts took just under five.
 
 If any file changed after you generated the preview, `ae` reports `Preview changed. Review it again.` and exits without moving files. Re-run the preview and execute the new confirmation command.
 
@@ -161,7 +176,7 @@ Keep `.ae-world/history/` and `.ae-world/ownership/` under version control with 
 
 ## Change your mind
 
-You can revert the world back to a site until you make any change to its files, including editing a design or a note, solving, or applying. Opening the world in Studio to look at it does not count as a change. Preview the undo first, then run the confirmation command it prints:
+You can revert the world back to a site until you make any change to its files, including editing a design or a note, solving, or applying. A change counts even if you revert it, such as a note that you add and then delete. Opening the world in Studio to look at it does not count as a change. Preview the undo first, then run the confirmation command it prints:
 
 <Files>
 <File name="Terminal">

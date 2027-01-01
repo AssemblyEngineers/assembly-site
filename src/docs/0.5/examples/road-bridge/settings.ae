@@ -1,0 +1,3 @@
+settings urban_infrastructure {
+  clear_over_water = 3
+}

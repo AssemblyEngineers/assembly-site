@@ -1,0 +1,4 @@
+cells platform {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:polished_andesite"
+}

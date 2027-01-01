@@ -1,0 +1,194 @@
+---
+title: Write a Studio module
+description: A Studio module gives your extension its own panes, buttons, drawings, and charts inside Assembly Studio.
+summary: Add your own tools to Assembly Studio
+section: extensions
+group: Studio part
+order: 1
+facts:
+  - { label: Language, value: Java 25 and Swing }
+  - { label: Studio API, value: 2.2.1 }
+  - { label: Runs in, value: The Studio app }
+  - { label: Permissions, value: The same as Studio’s }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+## What you can add
+
+Your elements already work in Studio without a module. Write one when people need to see or do something that the standard tools don’t cover.
+
+<Table label="What a Studio module can add" cols="34-66">
+
+| You want to | Read |
+| --- | --- |
+| Add a pane, a button, or a field | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
+| Draw lines, boxes, and labels over the build | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
+| Show a side view of a slope or a road | [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) |
+| Start your solver, or change the design | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
+
+</Table>
+
+A module can’t change the world or read server keys through the API. Plans, applies, and rollbacks stay with Studio.
+
+## A complete module
+
+This module adds a pane that names whatever is selected. The other Studio pages build on it, for the `path` element from [Write a solver](/docs/latest/extensions/write-a-solver/). [Download the whole project](/samples/paths.zip) to see how it all fits together.
+
+<Files>
+<File name="PathsStudio.java">
+
+```java
+package paths.studio;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import org.assemblyengine.studio.api.*;
+
+public final class PathsStudio implements StudioModule {
+  private final List<Registration> registrations = new ArrayList<>();
+  private final JLabel text = new JLabel();
+  private StudioContext context;
+
+  @Override
+  public void start(StudioContext context) {
+    this.context = context;
+    text.setVerticalAlignment(SwingConstants.TOP);
+
+    // Listeners only hear about changes, so show what is there now as well.
+    show(context.selection().current());
+    useTheme();
+
+    registrations.add(context.selection().listen(this::show));
+    registrations.add(context.tokens().listen(this::useTheme));
+    registrations.add(
+        context.pane(new Contributions.Pane("paths", "Paths", "right", () -> text)));
+  }
+
+  private void show(Workspace.Selected selected) {
+    String names =
+        selected.elements().stream().map(Workspace.Element::id).collect(Collectors.joining(", "));
+    text.setText(names.isEmpty() ? "Select a path to see it here." : "Selected: " + names);
+  }
+
+  private void useTheme() {
+    Tokens tokens = context.tokens();
+    int space = tokens.size("space-12");
+    text.setBorder(BorderFactory.createEmptyBorder(space, space, space, space));
+    text.setForeground(tokens.color("text-primary"));
+    text.setFont(tokens.type("ui-body"));
+  }
+
+  @Override
+  public void close() {
+    registrations.reversed().forEach(Registration::close);
+    registrations.clear();
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "paths",
+  "api": "0.5.25",
+  "entry": "paths.Entry",
+  "requires": [],
+  "exports": [],
+  "authoring": {
+    "api": "0.2.9",
+    "entry": "paths.authoring.Library",
+    "exports": []
+  },
+  "studio": {
+    "api": "2.2.1",
+    "entry": "paths.studio.PathsStudio"
+  }
+}
+```
+
+</File>
+</Files>
+
+The entry class is public and has a public constructor without arguments. Studio makes one instance for each open site.
+
+### Start
+
+`start` gets the `StudioContext`. Everything you add to Studio goes through it, and each addition gives you a `Registration`.
+
+A listener only hears about later changes. That’s why the module calls `show` and `useTheme` once by itself before it listens.
+
+### Close
+
+Closing a `Registration` takes that addition away again. Keep them all in a list, and close them in reverse order.
+
+Studio can call `close` after a `start` that failed halfway, so don’t assume everything is there. It also closes whatever you forgot. Only files, threads, and other things you opened yourself need extra care.
+
+## Build and pack it
+
+[Set up a project](/docs/latest/extensions/set-up-a-project/) has a build that compiles the module and packs it. Studio provides the API, so leave it out of your jar.
+
+The Studio part is a jar of its own inside the extension’s jar, always at the same place:
+
+<Files>
+<File name="paths.jar">
+
+```text
+component.json
+paths/Entry.class
+paths/Path.class
+META-INF/assembly/authoring.jar
+META-INF/assembly/studio.jar
+```
+
+</File>
+</Files>
+
+The module sees Java’s own classes, the Studio API, and what’s in `studio.jar`. It can’t see the classes of your other two parts, or any library that you didn’t put in that jar.
+
+If the jar and `component.json` disagree, `ae component add` refuses the extension with [AE8021](/docs/latest/reference/findings/ae8021/): `undeclared_part` when `studio` is missing from `component.json`, and `missing_part` when `studio.jar` is missing from the jar.
+
+## People decide whether to load it
+
+The first time a site with your module opens, Studio asks before it loads any of your code. The question shows the extension’s name and fingerprint, and says that the code can read the site’s files. Studio remembers the answer for that exact file, so a new version asks again.
+
+<Callout tone="careful" title="Your module isn’t in a sandbox.">
+  It runs inside Studio with the permissions of the person using it. Keep it small, and do your heavy work in the solver.
+</Callout>
+
+## Don’t block the window
+
+Studio calls your module on the event thread, which also draws the whole window. If your code takes a second there, Studio freezes for a second.
+
+Two rules follow from that:
+
+- Call the context on the event thread. From any other thread it throws an `IllegalStateException`.
+- Read files on a background thread. On the event thread, reading throws too.
+
+`context.background()` runs work elsewhere and brings the result back to the event thread:
+
+```java
+SiteFiles files = context.siteFiles();
+registrations.add(
+    context.background().submit(
+        () -> files.readDesignText("garden.ae"),
+        text -> show(text),
+        failure -> showProblem(failure)));
+```
+
+Get `files` before the background work starts, as here. Close the registration when you no longer want the answer. Always handle the failure: nobody else will tell the user.
+
+`files.list("data")` gives the paths in one folder, files and folders alike. To find out which one a path is, list it: a file fails with `NotDirectoryException`. Declare Studio API 2.2.1 if you do that. In an older Studio, listing a file could make a save somewhere else fail.
+
+## Next
+
+Check the module without opening Studio: [test a Studio module](/docs/latest/extensions/test-a-studio-module/).

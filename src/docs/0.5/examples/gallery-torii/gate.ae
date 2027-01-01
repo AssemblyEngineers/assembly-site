@@ -1,0 +1,122 @@
+# A torii gate and four pairs of stone lanterns, all standing beside one path.
+# Each pair is a single box drawn straight across the path. The walkway comes
+# after them and cuts the middle out of every pair at once.
+cells footings {
+  box = { min = [25, -60, 30] max = [39, -60, 33] }
+  block = "minecraft:polished_blackstone"
+}
+
+cells posts {
+  box = { min = [26, -60, 31] max = [38, -51, 32] }
+  block = "minecraft:stripped_mangrove_log"
+}
+
+# Lanterns: a shaft, a light and a cap.
+cells shafts_1 {
+  box = { min = [27, -60, 21] max = [37, -59, 21] }
+  block = "minecraft:polished_andesite"
+}
+
+cells lights_1 {
+  box = { min = [27, -58, 21] max = [37, -58, 21] }
+  block = "minecraft:ochre_froglight"
+}
+
+cells caps_1 {
+  box = { min = [27, -57, 21] max = [37, -57, 21] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells shafts_2 {
+  box = { min = [27, -60, 26] max = [37, -59, 26] }
+  block = "minecraft:polished_andesite"
+}
+
+cells lights_2 {
+  box = { min = [27, -58, 26] max = [37, -58, 26] }
+  block = "minecraft:ochre_froglight"
+}
+
+cells caps_2 {
+  box = { min = [27, -57, 26] max = [37, -57, 26] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells shafts_3 {
+  box = { min = [27, -60, 37] max = [37, -59, 37] }
+  block = "minecraft:polished_andesite"
+}
+
+cells lights_3 {
+  box = { min = [27, -58, 37] max = [37, -58, 37] }
+  block = "minecraft:ochre_froglight"
+}
+
+cells caps_3 {
+  box = { min = [27, -57, 37] max = [37, -57, 37] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells shafts_4 {
+  box = { min = [27, -60, 42] max = [37, -59, 42] }
+  block = "minecraft:polished_andesite"
+}
+
+cells lights_4 {
+  box = { min = [27, -58, 42] max = [37, -58, 42] }
+  block = "minecraft:ochre_froglight"
+}
+
+cells caps_4 {
+  box = { min = [27, -57, 42] max = [37, -57, 42] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells walkway {
+  box = { min = [28, -60, 18] max = [36, -51, 45] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+# The lower beam runs through the posts and out the other side.
+cells tie {
+  box = { min = [24, -54, 31] max = [40, -54, 32] }
+  block = "minecraft:mangrove_planks"
+}
+
+cells tablet {
+  box = { min = [31, -53, 31] max = [33, -51, 32] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells tablet_face {
+  box = { min = [32, -52, 31] max = [32, -52, 32] }
+  block = "minecraft:gold_block"
+}
+
+cells lintel {
+  box = { min = [23, -50, 31] max = [41, -50, 32] }
+  block = "minecraft:mangrove_planks"
+}
+
+# The cap rises half a block at each step toward its tips.
+cells cap_tips {
+  box = { min = [20, -48, 30] max = [44, -48, 33] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells cap_dip {
+  box = { min = [22, -48, 30] max = [42, -48, 33] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells cap_ends {
+  box = { min = [21, -49, 30] max = [43, -49, 33] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells cap {
+  box = { min = [24, -49, 30] max = [40, -49, 33] }
+  block = "minecraft:deepslate_tile_slab"
+}

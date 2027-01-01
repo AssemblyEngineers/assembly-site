@@ -1,0 +1,256 @@
+---
+title: Write a survey
+description: A survey looks at a box in the world and proposes new elements and files for the design, with a working example.
+summary: Turn a box in the world into new elements
+section: extensions
+group: Authoring part
+order: 4
+facts:
+  - { label: Authoring API, value: 0.2.5 or later }
+  - { label: Starts from, value: 'A box, not an element' }
+  - { label: Result, value: 'New elements and files to review' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+A survey starts from the world. Somebody marks a box and fills in a few settings, and your code proposes new elements and data files for the design. You could turn an old wall into an element, copy a facade into a kit, or fence in a field.
+
+A [solver](/docs/latest/extensions/write-a-solver/) works on an element that’s already in the design. A survey is for when there’s nothing yet. Surveys came with the authoring API 0.2.5.
+
+## An example
+
+This survey encloses the box with a `hedge`, on top of the highest ground it finds there. It uses the same `hedge` as [Write a drawing tool](/docs/latest/extensions/drawing-tools/#an-example).
+
+<BlockPicture
+  alt="Seen from above. A hedge runs around a field seven blocks wide and eight deep, along the inside of its edge."
+  rows={['#########', '#ooooooo#', '#o#####o#', '#o#####o#', '#o#####o#', '#o#####o#', '#o#####o#', '#o#####o#', '#ooooooo#', '#########']}
+  names={{ o: 'hedge', '#': 'grass' }}
+>
+Seen from above. The hedge follows the edge of the box.
+</BlockPicture>
+
+<Files>
+<File name="Enclose.java">
+
+```java
+package garden.authoring;
+
+import java.util.List;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Enclose implements Surveyor {
+  static final Member NAME = Member.openName(new Name("name"), new Name("garden"));
+  static final Member HEIGHT = Member.optional(new Name("height"), Member.Type.INTEGER);
+
+  @Override
+  public SurveyOutcome survey(SurveyProblem problem, Job job) {
+    Box box = problem.boxes().getFirst();
+    Name name = problem.settings().name(NAME.name());
+    if (problem.hasElement(name)) {
+      return new Stopped(
+          "The site already has something called " + name.text() + ".",
+          List.of(new Stop("Choose another name.", box)));
+    }
+
+    // The hedge stands on the highest ground in the box.
+    long y = box.min().y();
+    for (long z = box.min().z(); z <= box.max().z(); z++) {
+      for (long x = box.min().x(); x <= box.max().x(); x++) {
+        y = Math.max(y, ground(problem.world(), x, z, box) + 1);
+      }
+    }
+
+    String along = "[%s, %s, %s, %s, %s]".formatted(
+        at(box.min().x(), y, box.min().z()),
+        at(box.max().x(), y, box.min().z()),
+        at(box.max().x(), y, box.max().z()),
+        at(box.min().x(), y, box.max().z()),
+        at(box.min().x(), y, box.min().z() + 1));
+    long height = problem.settings().integerOrDefault(HEIGHT);
+    var hedge = new DesignEdit.NewElement(
+        "garden",
+        new Name("hedge"),
+        name,
+        List.of(
+            new Edit(new Name("along"), along),
+            new Edit(new Name("height"), Long.toString(height))));
+    return new SurveyProposal(
+        List.of(), List.of(hedge), "Encloses the box with a hedge.", List.of());
+  }
+
+  /// The highest block in the box that isn't air, or the layer below the box.
+  private static long ground(SnapshotWorld world, long x, long z, Box box) {
+    for (long y = box.max().y(); y >= box.min().y(); y--) {
+      if (!world.block((int) x, (int) y, (int) z).equals("minecraft:air")) return y;
+    }
+    return box.min().y() - 1;
+  }
+
+  private static String at(long x, long y, long z) {
+    return "[" + x + ", " + y + ", " + z + "]";
+  }
+}
+```
+
+</File>
+<File name="Library.java">
+
+```java
+package garden.authoring;
+
+import java.util.List;
+import org.assemblyengine.authoring.api.*;
+import org.assemblyengine.extension.api.*;
+
+public final class Library implements Authoring {
+  @Override
+  public void register(AuthoringRegistry registry) {
+    registry.survey(
+        new SurveyDeclaration(
+            new Name("enclose"),
+            List.of(Enclose.NAME, Enclose.HEIGHT),
+            List.of(
+                Enclose.NAME.withPresentation(
+                    MemberPresentation.builder().label("Name of the hedge").build()),
+                Enclose.HEIGHT.withPresentation(
+                    MemberPresentation.builder()
+                        .label("Height")
+                        .unit("blocks")
+                        .defaultValue(2)
+                        .minimum(1)
+                        .maximum(8)
+                        .build())),
+            new Enclose()));
+  }
+}
+```
+
+</File>
+</Files>
+
+For a box from `[2, -62, 2]` to `[8, -58, 9]` and the name `yard`, it proposes this:
+
+<Files>
+<File name="garden.ae">
+
+```ae
+hedge yard {
+  along = [[2, -60, 2], [8, -60, 2], [8, -60, 9], [2, -60, 9], [2, -60, 3]]
+  height = 2
+}
+```
+
+</File>
+</Files>
+
+For a second one to read, [download the sample project](/samples/paths.zip). Its `find_path` looks for a paved path in the box, and it has the Studio button that starts it.
+
+## Start it from Studio
+
+There’s no `ae` command for surveys. Your extension needs a [Studio module](/docs/latest/extensions/studio-module/) that [starts the survey](/docs/latest/extensions/studio-jobs/#start-a-survey) and passes on the box and the settings. The proposal then opens in Studio’s review, and nothing changes until the builder accepts it.
+
+A request can have up to 64 boxes. `problem.boxes()` lists them in order.
+
+## Ask for settings
+
+A survey can take up to 32 settings. You declare them like [the members of an element](/docs/latest/extensions/members-and-settings/), but with these types:
+
+<Table label="Types of settings" cols="22-78">
+
+| Type | What the builder gives |
+| --- | --- |
+| `INTEGER`, `NUMBER` | A number |
+| `CHOICE` | One of your words |
+| `RESOURCE_ID` | A block or another thing from the game, such as `minecraft:stone` |
+| `NAME` | A new name. Declare it with `Member.openName`. |
+
+</Table>
+
+The presentation adds a label, a unit, a default, and limits. The engine refuses a value outside the limits before your code runs. In the example, a height of 20 is refused.
+
+Read them from `problem.settings()`. `integerOrDefault` and its siblings give the default when somebody leaves a setting out.
+
+## Look around
+
+`problem.world()` is the snapshot, and you can read outside the box too. You can also ask for `bounds()`, `protections()`, `setting(group, name)`, and `defaultBlockState(id)`, [as in a solver](/docs/latest/extensions/solver-toolbox/).
+
+A survey’s results never go stale. Once accepted, they’re ordinary parts of the design, and the builder can change them by hand. So unlike in a solver, it’s fine to read `block`.
+
+## Propose something new
+
+A `SurveyProposal` holds new files, new elements, a summary, and stops for places you weren’t sure about. It needs at least one file or element.
+
+It can only add. If a name or a file is already taken, the engine refuses the whole proposal:
+
+<Files>
+<File name="Output">
+
+```text
+refused proposal, new hedge west: the name belongs to a hedge block
+```
+
+</File>
+</Files>
+
+Ask `hasElement` and `hasDataFile` first, and return `Stopped` with a reason that helps, as the example does.
+
+An element goes in the design file that the request names, unless you give it another. Its kind has to come from your extension or one that yours requires.
+
+A file goes below `data/`:
+
+<Files>
+<File name="Survey.java">
+
+```java
+new DataFile("notes/box.txt", ByteBuffer.wrap(text))
+```
+
+</File>
+</Files>
+
+This one becomes `data/notes/box.txt`. The folders `solved` and `stores` are taken. A file can be up to 64 MiB, and all of them together 256 MiB. If its name ends in `.aekit`, the engine checks that it’s a valid [kit](/docs/latest/reference/language/kits/).
+
+### Check a block before it goes in a kit
+
+If you propose a kit with a block that kits can’t hold, the engine refuses the whole proposal with [AE2601](/docs/latest/reference/findings/ae2601/). It names the block, but not where it stands in the world. Ask `kitTakes` first (<Since version="0.2.11" />), and you can show the builder the place:
+
+<Files>
+<File name="Survey.java">
+
+```java
+BlockState state = problem.world().blockState(x, y, z);
+if (!problem.kitTakes(state)) {
+  Position at = new Position(x, y, z);
+  Stop stop = new Stop("Leave this block out.", new Box(at, at));
+  return new Stopped(
+      "A kit can't hold " + state.block() + ".", List.of(stop));
+}
+```
+
+</File>
+</Files>
+
+It says no in these cases:
+
+- The registry doesn’t list the block, or the block doesn’t have that property or value.
+- The state leaves out `shape`, or one of the four sides of a block like a fence, and no block pack on the site describes the block.
+- The name can’t be written in a kit.
+
+Ask about the state as you’ll write it. A block from the world has all its properties, so if your kit leaves some out, leave them out here too.
+
+A yes is only about the kit. `ae plan` can still refuse the block with [AE5001](/docs/latest/reference/findings/ae5001/), for example a chest or another block that holds data, if no block pack describes it.
+
+When a survey stops, Studio puts a **Show** button beside each stop. It takes the person to the box and outlines it, so make the box as small as you can. Stops in a proposal don’t have the button yet.
+
+<Callout title="Point stops at the box.">
+  A `StopSubject` can only name an element that the site already has. For one that you’re proposing, give its box and say its name in the reason.
+</Callout>
+
+Progress and cancelling work [as in a solver](/docs/latest/extensions/solver-toolbox/#take-your-time).

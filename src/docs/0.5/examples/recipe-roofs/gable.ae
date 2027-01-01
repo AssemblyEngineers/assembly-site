@@ -1,0 +1,77 @@
+cells gable_walls {
+  box = { min = [22, -60, 5] max = [28, -58, 11] }
+  block = "minecraft:calcite"
+}
+
+cells gable_fill_1 {
+  box = { min = [22, -57, 5] max = [28, -57, 11] }
+  block = "minecraft:calcite"
+}
+
+cells gable_fill_2 {
+  box = { min = [22, -56, 6] max = [28, -56, 10] }
+  block = "minecraft:calcite"
+}
+
+cells gable_fill_3 {
+  box = { min = [22, -55, 7] max = [28, -55, 9] }
+  block = "minecraft:calcite"
+}
+
+cells gable_fill_4 {
+  box = { min = [22, -54, 8] max = [28, -54, 8] }
+  block = "minecraft:calcite"
+}
+
+cells gable_north_1 {
+  box = { min = [21, -57, 4] max = [29, -57, 4] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = south }
+}
+
+cells gable_south_1 {
+  box = { min = [21, -57, 12] max = [29, -57, 12] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = north }
+}
+
+cells gable_north_2 {
+  box = { min = [21, -56, 5] max = [29, -56, 5] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = south }
+}
+
+cells gable_south_2 {
+  box = { min = [21, -56, 11] max = [29, -56, 11] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = north }
+}
+
+cells gable_north_3 {
+  box = { min = [21, -55, 6] max = [29, -55, 6] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = south }
+}
+
+cells gable_south_3 {
+  box = { min = [21, -55, 10] max = [29, -55, 10] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = north }
+}
+
+cells gable_north_4 {
+  box = { min = [21, -54, 7] max = [29, -54, 7] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = south }
+}
+
+cells gable_south_4 {
+  box = { min = [21, -54, 9] max = [29, -54, 9] }
+  block = "minecraft:spruce_stairs"
+  properties = { facing = north }
+}
+
+cells gable_ridge {
+  box = { min = [21, -53, 8] max = [29, -53, 8] }
+  block = "minecraft:spruce_slab"
+}

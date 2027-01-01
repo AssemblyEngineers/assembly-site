@@ -1,0 +1,164 @@
+---
+title: Design a junction
+description: Round the corners where roads meet, add crosswalks, stop lines, and signals, or turn the meeting into a roundabout.
+summary: Crosswalks, signals, and roundabouts
+section: guides
+group: Roads
+order: 3
+facts:
+  - { label: Written for, value: Roadways }
+  - { label: You need, value: 'Two roads that meet, or one street to cross' }
+  - { label: You write, value: 'A place and a type' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+import Unreleased from '../../../../components/Unreleased.astro';
+
+<Unreleased extension="Roadways" at="509051c2" />
+
+[Roads that touch](/docs/latest/guides/join-roads/) join by themselves. Add a `junction` when you want more than a plain opening there:
+
+<PlanViewer name="road-signals" alt="Two streets cross on a lawn. Each arm has a striped crosswalk, a stop line on one side, and a signal post on the sidewalk. The corners are rounded." open="roads.ae" />
+
+`roads` names every road that meets there. `at` is the point where their middles cross, and its Y is the roads’ own block. The type says what goes on the arms.
+
+Solve, accept, and apply it with the roads. `ae solve --stale` does the roads first and the junction after them. You can also add one to roads that are already built.
+
+<Callout title="On level ground, for now.">All the roads have to be level where they meet, and a junction can’t stand on a bridge or in a tunnel yet. Studio has no tool for junctions yet either, so write them in the design file.</Callout>
+
+## Types that come with it
+
+<Table label="Junction types that come with the extension" cols="26-74">
+
+| Type | What you get |
+| --- | --- |
+| `std_crossing` | Rounded corners, and a crosswalk on every arm |
+| `std_signals` | The same, with a stop line and a signal on every arm |
+| `std_crosswalk` | One crosswalk, and sharp corners. It’s for a single road. |
+| `std_roundabout` | A ring around a planted island, with crosswalks and sign posts |
+
+</Table>
+
+They’re written in the same words as your own, and the rest of this page shows how. Sidewalks step down where a crosswalk meets them, so nobody has to jump the curb.
+
+Signals and signs are blocks that stand there. They don’t switch, and a sign has no text.
+
+### Drive on the left
+
+Signals and stop lines go where traffic arrives, which is on the right unless you say otherwise. Change it for the whole site:
+
+<Files>
+<File name="settings.ae">
+
+```ae
+settings roadways {
+  drive_on = left
+}
+```
+
+</File>
+</Files>
+
+## Cross in the middle of a block
+
+A junction with one road is a crossing. This one has a type of its own, with a raised band and a post on both sides of each approach:
+
+<PlanViewer name="road-crossing" alt="A straight street with a raised crossing in the middle, painted in wide white bands, and four short posts on the sidewalks beside it." open="types.ae" />
+
+`marks` are bands painted across an arm, and `parts` are things that stand beside it:
+
+- `back` counts blocks from the edge of the junction, away from the middle. With a single road, the band itself stays centered on `at`.
+- `on` and `off` count across the road. Two painted, one not, and so on. With `off = 0` you get a solid line.
+- `up = 1` raises the whole band, gaps included.
+- `side` is `near` for the side where traffic arrives, `far` for the other, or `both`.
+
+A stop line is a mark with `lanes = entering`, which paints only the lanes that lead in. The street can bend at the crossing, too.
+
+## Make a roundabout
+
+<PlanViewer name="road-roundabout" alt="Two streets meet at a round roundabout with a planted island. A sidewalk runs around the outside, and each arm has a crosswalk, a raised divider, and a sign post." open="roads.ae" />
+
+Only the type is different. A roundabout takes a lot more room than a crossing, though. With `std_roundabout`, the streets here reach 24 blocks from the middle to fit it.
+
+A `ring` in the type makes it a roundabout, and `island` fills the middle. This small green has a hedge and a lantern, and neither sidewalks nor stripes:
+
+<PlanViewer name="road-green" alt="Three plain lanes meet at a small square of road around a lawn. A low hedge frames the lawn, and a wooden post with a glowing top stands in the middle." open="types.ae" />
+
+`radius` is the island’s, from the middle to its last block. Then come a curb, the lanes, and another curb. `shape` is `round` unless you write `square`.
+
+The strips of the island go from the outside in. Each one has a `width`, except the last, which fills what’s left. Only the last can have a `part` in the middle.
+
+If the island is too small for its roads, the solve stops and tells you the smallest one that works:
+
+<Files>
+<File name="Summary">
+
+```text
+The ring mouths overlap or touch at Position[x=33, y=-61, z=41].
+The least fitting ring radius is 9 blocks.
+```
+
+</File>
+</Files>
+
+Copy the type under a name of your own and use that number.
+
+## Build your own signal
+
+The lantern is a `part` in the kit, and so are the signals and sign posts. Draw anything you like, block by block:
+
+<Files>
+<File name="data/kits/village.aekit">
+
+```ae
+part lantern {
+  cells = [
+    { at = [0, 0, 0] role = post },
+    { at = [0, 1, 0] role = post },
+    { at = [0, 2, 0] role = post },
+    { at = [0, 3, 0] role = light }
+  ]
+}
+```
+
+</File>
+</Files>
+
+Draw a part as if it faces east. The first number of `at` goes forward, the second up, and the third to the right. The solve turns it on each arm to face the traffic that arrives. In the middle of an island it stays as you drew it.
+
+A part needs a block at `[0, 0, 0]`, and the rest have to connect to it. It can reach out over a lane if it leaves the headroom of `clear_over_road`, which is 4 blocks unless you change it.
+
+Name the kit in the junction with `kit`. It needs the roles of every road that meets there, because the junction builds their lanes and curbs too. [Kits](/docs/latest/reference/language/kits/) has the rest.
+
+## Change it or take it out
+
+Change the type, solve, accept, and apply. Signals can become a roundabout that way, if the roads have the room.
+
+To take a junction out, add `remove = yes` to it, then solve, accept, and apply. You get back the plain meeting of the two roads. After that you can delete the junction, together with its two files in `data/solved`, and solve once more.
+
+If an [earthwork](/docs/latest/guides/earthworks/) shapes the ground beside the roads, list the junction in its `fits` along with them.
+
+## When a junction stops
+
+<Table label="Reasons a junction stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| Road mill_street meets junction market at Position[x=59, y=66, z=138]. Add it to roads or move it away. | Name every road that comes near, not only the two you had in mind. |
+| No meeting of roads high_street, mill_street at height 67 for junction market. | Use the Y of the roads in `at`. |
+| Set at within half the widest road’s width of a meeting of the named roads at height 66. | `at` is too far from where the roads cross. |
+| Road hill must be level with at throughout the outline at Position[x=65, y=67, z=151] for junction market. | Start the climb further away, with another corner in the road’s `line`. |
+| Road mill_street ends before there is room for the junction’s arms at Position[x=65, y=66, z=145] for junction market. | Make that road longer, or use a smaller `corner`. |
+| Road high_street ends before its junction extension and approach. | The same, for a roundabout. Make the road longer, or the ring smaller. |
+| Part sign_post obstructs the travel clearance. | It stands in the way of a crosswalk. Give the two a different `back`. |
+| The kit plain lacks the part lamp. | Check the name, or draw the part in a kit of your own. |
+| Road mill_path at station 8 cannot reach road high_street at station 34 through the junction. | A `std_path` has no lanes, so a junction can’t join it to a street. Let the two [meet without one](/docs/latest/guides/join-roads/#who-builds-what). |
+| A ring needs more than one road and drive strips on every arm. | A `std_path` can’t lead into a roundabout. Use a road with lanes. |
+
+</Table>
+
+[Road elements](/docs/latest/guides/roads-reference/#junction) lists every setting.

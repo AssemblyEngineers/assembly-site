@@ -1,0 +1,29 @@
+cells floor {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:oak_planks"
+}
+
+cells post_a {
+  box = { min = [3, -59, 4] max = [3, -56, 4] }
+  block = "minecraft:oak_log"
+}
+
+cells post_b {
+  box = { min = [12, -59, 4] max = [12, -56, 4] }
+  block = "minecraft:oak_log"
+}
+
+cells post_c {
+  box = { min = [3, -59, 11] max = [3, -56, 11] }
+  block = "minecraft:oak_log"
+}
+
+cells post_d {
+  box = { min = [12, -59, 11] max = [12, -56, 11] }
+  block = "minecraft:oak_log"
+}
+
+cells roof {
+  box = { min = [3, -55, 4] max = [12, -55, 11] }
+  block = "minecraft:spruce_planks"
+}

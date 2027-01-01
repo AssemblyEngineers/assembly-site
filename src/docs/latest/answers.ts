@@ -85,7 +85,7 @@ export const answers: Answer[] = [
   {
     words: ['bridge', 'tunnel', 'viaduct', 'retaining', 'lock', 'canal', 'culvert', 'weir', 'spillway', 'dam', 'lamp', 'lamps'],
     title: 'Urban Infrastructure builds bridges, walls, tunnels, and waterways',
-    text: 'Define a path, and the extension inspects the terrain and generates the structure. It is not released yet, though the guide is available.',
+    text: 'Define a path, and the extension inspects the terrain and generates the structure.',
     pages: ['guides/infrastructure', 'guides/design-a-bridge', 'guides/walls-and-tunnels', 'guides/locks', 'guides/culverts-and-weirs', 'guides/studio/build-a-bridge', 'guides/studio/copy-a-style', 'guides/infrastructure-reference'],
     link: ['/extensions/', 'Extensions'],
   },
