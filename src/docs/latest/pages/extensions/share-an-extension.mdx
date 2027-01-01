@@ -23,7 +23,23 @@ import Table from '../../../../components/Table.astro';
 - Test the jar in a clean world, not only in your development workspace.
 - Include a license file so users know the terms of use.
 
-`component.json` does not include a version field; put the release version in the jar filename instead (for example, `paths-1.0.0.jar`).
+### Give the jar a version
+
+Set the release version in the jar’s manifest as `Implementation-Version`, with three numbers such as `1.0.0`. In `build.gradle.kts`:
+
+<Files>
+<File name="build.gradle.kts">
+
+```kotlin
+tasks.jar {
+  manifest { attributes("Implementation-Version" to "1.0.0") }
+}
+```
+
+</File>
+</Files>
+
+Other extensions can then [require a minimum version](#require-a-minimum-version) of yours. `component.json` has no field for the extension’s own version. Include the version in the filename too, such as `paths-1.0.0.jar`, so users can tell releases apart.
 
 ## Send the jar
 
@@ -39,7 +55,7 @@ ae component add --file paths-1.0.0.jar
 </File>
 </Files>
 
-This copies the jar into `.ae-world/components/` and records its SHA-256 checksum in `world.lock`. Collaborators working on the same world run the same command with the same jar; any jar with a different checksum for that ID is rejected.
+This copies the jar into `.ae-world/components/` and records its SHA-256 checksum in `world.lock`. Collaborators working on the same world run the same command with the same jar; a jar with a different checksum for that ID is rejected unless they add `--replace`.
 
 ## Host an index
 
@@ -121,7 +137,7 @@ ae component add paths --distribution distribution.json
 </File>
 </Files>
 
-By default, `ae component add` installs the highest version in the index; users can pin a specific version with `--version`.
+By default, `ae component add` installs the highest version in the index that is compatible with the other extensions in the world. Users can select a specific version of one extension with `--version`.
 
 If `index.json` does not match `index.json.sig`, the engine rejects it with [AE8019](/docs/latest/reference/findings/ae8019/) (`bad_signature`).
 
@@ -143,6 +159,45 @@ ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 </File>
 </Files>
 
+### Require a minimum version
+
+`requires` accepts any version of an extension. If yours calls something that an older version does not have, add `minimumVersions`. In this example, `parks` needs `paths` 2.0.0 or later:
+
+<Files>
+<File name="component.json">
+
+```json
+{
+  "id": "parks",
+  "api": "0.5.30",
+  "entry": "parks.Entry",
+  "requires": ["paths"],
+  "minimumVersions": { "paths": "2.0.0" },
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+Each ID in `minimumVersions` must also be in `requires`. Versions have three numbers and are compared numerically, so 1.10.0 is later than 1.9.0. Ranges and upper limits are not supported.
+
+The engine compares the minimum with the `Implementation-Version` of the locked jar before it runs any extension code. If the locked version is too old, `ae component add` and `ae plan` report [AE8006](/docs/latest/reference/findings/ae8006/) (`provider_too_old`):
+
+<Files>
+<File name="Part of the output">
+
+```text
+parks requires paths 2.0.0 or later, but the world locks paths 1.4.0. Update paths.
+```
+
+</File>
+</Files>
+
+<Callout tone="careful" title="ae 0.6.0 and older reject the new fields">
+  `ae` 0.6.0 rejects an extension that has `minimumVersions` or `compatibleSince` with `AE8006 invalid_members`, regardless of the API version it declares. Leave out both fields if your extension must load in `ae` 0.6.0. Otherwise, tell users to update `ae` first.
+</Callout>
+
 ## Publish an update
 
 <Table label="What an update can break" cols="34-66">
@@ -155,4 +210,51 @@ ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 
 </Table>
 
-To upgrade, users remove the extension entry from `world.lock` and add the new jar. The next `ae plan` shows any resulting block differences.
+Users [update the extension](/docs/latest/guides/update/#update-an-extension) with `ae component add --file <jar> --replace`. The next `ae plan` shows any resulting block differences. If your extension includes a library whose files changed, tell users to delete its line under `libraries` in `world.lock` first.
+
+### Make a breaking change
+
+If a new version removes or renames Java classes that other extensions call, set `compatibleSince` in `component.json` to the version with the change:
+
+<Files>
+<File name="component.json">
+
+```json
+{
+  "id": "paths",
+  "api": "0.5.30",
+  "entry": "paths.Entry",
+  "requires": [],
+  "compatibleSince": "2.0.0",
+  "exports": ["paths.api"]
+}
+```
+
+</File>
+</Files>
+
+Every extension that requires `paths` must then declare a minimum of at least 2.0.0 for it. An extension built for an older version is rejected with `AE8006` (`consumer_too_old`), including one that declares no minimum:
+
+<Files>
+<File name="Part of the output">
+
+```text
+parks declares no minimum for paths, but the world locks paths 2.0.0, which works only with components made for 2.0.0 or later. Update parks.
+```
+
+</File>
+</Files>
+
+`compatibleSince` cannot be higher than the extension’s own `Implementation-Version`.
+
+After a breaking change, users have to update both extensions in one command, because replacing either one alone is rejected:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file parks-1.1.0.jar --file paths-2.0.0.jar --replace
+```
+
+</File>
+</Files>

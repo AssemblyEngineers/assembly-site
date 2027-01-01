@@ -630,17 +630,17 @@ If those files are not available, the solver has no stored terrain to restore. L
 
 Update [`ae`, the sync mod, and Studio](/docs/latest/guides/update/) first, for everyone who works on the world.
 
-`ae component add` does not replace a component version that is already locked in `world.lock`; it fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Remove the old version manually:
+Urban Infrastructure includes a library that changed in 0.2.0. `ae component add --replace` updates the extension but does not replace a locked library, so remove the library’s entry first:
 
 1. Close Studio and copy `world.lock` to a safe place.
-2. Open `world.lock` in a text editor. Delete the `urban_infrastructure` line under `components` and the one under `libraries`, and leave the other lines unchanged. The last line in a block must not end with a comma. A block with no remaining lines stays as `{}`.
+2. Open `world.lock` in a text editor. Delete the `urban_infrastructure` line under `libraries`, and leave the other lines unchanged, including the one under `components`. The last line in a block must not end with a comma. A block with no remaining lines stays as `{}`.
 3. Copy the new jar into your world folder and add it. Earthworks stays at 0.1.8:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae component add --file urban-infrastructure-0.2.0.jar
+ae component add --file urban-infrastructure-0.2.0.jar --replace
 ```
 
 </File>

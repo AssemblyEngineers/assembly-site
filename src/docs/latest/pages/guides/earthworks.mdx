@@ -72,19 +72,19 @@ The engine records the loaded component jars in `world.lock`. Keep `world.lock` 
 
 ### Update it later
 
-`ae component add` does not replace a component version that is already locked in `world.lock`; it fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Remove the `earthworks` line from `world.lock`, then add the new jar:
+Add the new jar with `--replace`, which allows `ae component add` to change a version that is already locked in `world.lock`:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae component add --file earthworks-<version>.jar
+ae component add --file earthworks-<version>.jar --replace
 ```
 
 </File>
 </Files>
 
-If your world also uses Urban Infrastructure or Roadways, update all of them together. If you are upgrading from `ae` 0.5.1 or older, most earthworks require [one additional solve](/docs/latest/guides/update/#if-you-come-from-051-or-older).
+If your world also uses Urban Infrastructure or Roadways, update all of them [together](/docs/latest/guides/update/#update-an-extension). If you are upgrading from `ae` 0.5.1 or older, most earthworks require [one additional solve](/docs/latest/guides/update/#if-you-come-from-051-or-older).
 
 Upgrading to 0.1.8 from 0.1.4 or newer preserves previously accepted ground. If a road or building already stands on that ground, capture a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before planning. The next plan can then replace grass with dirt [under existing structures](#roll-back-after-the-grass-has-turned).
 

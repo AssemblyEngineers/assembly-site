@@ -55,6 +55,7 @@ When an engine or Studio installation is older than the API version your extensi
 | Declared version | Behavior on an older installation |
 | --- | --- |
 | Newer extension API | `ae component add` rejects the jar with [AE8006](/docs/latest/reference/findings/ae8006/) (`unsupported_api`). |
+| `minimumVersions` or `compatibleSince` in `component.json` | `ae` 0.6.0 and older reject the jar with AE8006 (`invalid_members`), even when they support the API version it declares. See [Require a minimum version](/docs/latest/extensions/share-an-extension/#require-a-minimum-version). |
 | Newer authoring API | The extension installs, but no extension in the world can solve. `ae solve --stale` fails with [AE8029](/docs/latest/reference/findings/ae8029/) (`no_solver`), and naming the solver fails with [AE8026](/docs/latest/reference/findings/ae8026/) (`unknown_solver`). |
 | Newer Studio API | The engine installs the extension and runs its other parts. Studio skips the module and displays `"This version of paths doesn’t work with Studio."`, with details listing the required and supported versions. |
 | Lower authoring API than actually called | The solver starts, then fails on the missing method with `AE8026` (`solver_failed`) and a `NoSuchMethodError` in the job result. |

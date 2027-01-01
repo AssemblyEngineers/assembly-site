@@ -117,7 +117,7 @@ export const commandNotes: CommandNotes[] = [
       'Any unambiguous prefix of the plan ID is accepted.',
       'Servers not marked as a sandbox in `servers.json` require a recorded review first via `ae receipt note`.',
       'If a player or process modified a block that the plan depends on since your snapshot, apply fails with `AE6007` (`expectation_failed`) and reverts any partial changes. Fetch a fresh snapshot, re-plan, and apply the new plan. Plans with blocking errors or stale state are rejected with `AE5002` before contacting the server.',
-      'On snowy ground, `AE6007` can recur when a plan removes snow from grass because the underlying grass block state changes; no blocks are written. Engine builds with extension API 0.5.26 fix this in the vanilla block pack (delete the `vanilla_1_20_1` line from `world.lock` and re-add the updated pack with `ae component add`). On older builds, clear the snow in-game, fetch a new snapshot, and re-plan.',
+      'On snowy ground, `AE6007` can recur when a plan removes snow from grass because the underlying grass block state changes; no blocks are written. Engine builds with extension API 0.5.26 fix this in the vanilla block pack (add the updated pack with `ae component add --file <jar> --replace`). On older builds, clear the snow in-game, fetch a new snapshot, and re-plan.',
     ],
   },
   {
@@ -255,6 +255,7 @@ export const commandNotes: CommandNotes[] = [
     example: 'ae component add --file <jar>',
     notes: [
       'Use `--file` for a local JAR, or pass a component ID with `--distribution` to download from a signed index along with its required dependencies.',
+      'An extension that is already locked keeps its version unless you pass `--replace`, which changes only the extensions you name. [Update an extension](/docs/latest/guides/update/#update-an-extension) covers several extensions at once and extensions that include a library.',
     ],
   },
   {

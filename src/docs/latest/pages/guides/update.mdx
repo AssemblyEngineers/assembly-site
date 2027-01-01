@@ -93,7 +93,39 @@ If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocat
 
 Earthworks 0.1.8 and Urban Infrastructure 0.2.0 work in a converted world without changes. This was tested by converting a site with both, rolling its build back, building it again, and rolling that back. If you have an older version of Urban Infrastructure, [update it](/docs/latest/guides/infrastructure/#update-from-010).
 
-`ae` has no command that updates an extension yet. To update one, delete its lines under `components` and `libraries` in `world.lock`, then run `ae component add --file` with the new jar.
+### Update an extension
+
+Download the new jar, then add it with `--replace`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file earthworks-0.1.8.jar --replace
+```
+
+</File>
+</Files>
+
+`--replace` changes the locked version of the extensions you name and leaves every other entry in `world.lock` unchanged. If the command fails, `world.lock` keeps its previous contents. The same command updates a block pack.
+
+When extensions depend on each other, they may have to be updated together. The error message names them, and one command takes all their jars:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file <first.jar> --file <second.jar> --replace
+```
+
+</File>
+</Files>
+
+For extensions from a [signed index](/docs/latest/extensions/share-an-extension/#host-an-index), list the IDs instead: `ae component add <id> <id> --distribution <file> --replace`.
+
+An extension that includes a library of `.ae` files, such as Urban Infrastructure, needs one more step when its library has changed. The command fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `library_locked`. Delete the extension’s line under `libraries` in `world.lock`, leave its line under `components`, and run the command again.
+
+After an update, run `ae plan` to see whether any blocks change. An extension’s release notes say if its elements need a new solve.
 
 ## Known limits in 0.6.0
 
