@@ -86,9 +86,14 @@ Key differences after conversion:
 - Design files live inside the assembly subfolder, and `site.ae` is replaced by `world.ae` and `assembly.ae`.
 - Plans, snapshots, and receipts are stored in `.ae-world`. Keep this directory because it holds the build history for the world.
 - `servers.json` and its `sites` entries do not need to change.
-- In Studio 0.6.0, **Rename element** is unavailable in a world. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
 
 If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocations and update any hardcoded paths referencing `.ae/` or `receipts/`.
+
+## Known limits in 0.6.0
+
+- **Rename element** is unavailable in a world in Studio. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
+- Studio cannot open a world when `world.ae` or `assembly.ae` contains a block that does not belong there. The error names the file, for example `Expected exactly one assembly block.` for `assembly.ae`. Move the other block to a design file in a text editor, then open the world again. `ae plan` reports the line with [`AE2002`](/docs/latest/reference/findings/ae2002/).
+- A very large apply next to flowing water can fail even though nobody changed a block. See [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem).
 
 ## If you come from 0.5.1 or older
 
