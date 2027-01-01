@@ -89,7 +89,7 @@ cells coping {
 ## Leave these to the person
 
 - Do not run ae apply, ae rollback, ae fetch, ae info or ae receipt.
-- Do not run ae component add.
+- Do not run ae component add or ae component remove.
 - Do not change world.ae.
 - Do not read or edit servers.json or any key.
 - Do not loosen a protection or widen the bounds in assembly.ae to make a finding
