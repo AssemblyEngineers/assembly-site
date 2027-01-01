@@ -27,14 +27,14 @@ Earthworks is an extension that adds four element types to your design files. An
 
 ## Add it to your world
 
-[Download Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar) (no sign-in required). Earthworks also requires the Minecraft 1.20.1 vanilla block pack bundled with `ae`. Place Earthworks in your world folder, copy the block pack there, and add both jars:
+[Download Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) (no sign-in required). Earthworks also requires the Minecraft 1.20.1 vanilla block pack bundled with `ae`. Place Earthworks in your world folder, copy the block pack there, and add both jars:
 
 <Files>
 <File name="Terminal">
 
 ```console
 cp ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
-ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
+ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.9.jar
 ```
 
 </File>
@@ -86,9 +86,14 @@ ae component add --file earthworks-<version>.jar --replace
 
 If your world also uses Urban Infrastructure or Roadways, update all of them [together](/docs/latest/guides/update/#update-an-extension). If you are upgrading from `ae` 0.5.1 or older, most earthworks require [one additional solve](/docs/latest/guides/update/#if-you-come-from-051-or-older).
 
-Upgrading to 0.1.8 from 0.1.4 or newer preserves previously accepted ground. If a road or building already stands on that ground, capture a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before planning. The next plan can then replace grass with dirt [under existing structures](#roll-back-after-the-grass-has-turned).
+Upgrading from 0.1.4 or newer preserves previously accepted ground, and ground solved with 0.1.8 does not need a new solve. If you are upgrading from 0.1.7 or older and a road or building already stands on the ground, capture a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before planning. The next plan can then replace grass with dirt [under existing structures](#roll-back-after-the-grass-has-turned).
 
-Version 0.1.6 and later require an engine with [extension API 0.5.26](/docs/latest/extensions/what-changed/#extension-api-0526) and [authoring API 0.2.12](/docs/latest/extensions/what-changed/#authoring-api-0212). An older engine rejects the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+Version 0.1.9 requires `ae` 0.5.2 or newer. `ae` 0.5.1 and older reject the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+
+New in 0.1.9:
+
+- In Studio, a landform or water body that you draw while an earthwork is selected is always added to the earthwork’s `fits`. Older versions could leave it out if you finished the drawing before Studio had read the earthwork. If Studio cannot add it, the Inspector says so.
+- Studio no longer offers drawing tools for the designs of a locked library.
 
 New in 0.1.8:
 
@@ -327,7 +332,7 @@ Earthworks recognizes structures built from the current world (such as the cabin
 
 Blocks placed manually in-game on the graded ground still block the solve. Remove them or restore the blocks that the earthwork placed, then capture a new snapshot.
 
-In 0.1.8, excavated cuts behave slightly differently: if you place a block of the original terrain (such as grass) back into a cut, the next solve may leave it in place. Break the block in-game to reopen the cut.
+Starting in 0.1.8, excavated cuts behave slightly differently: if you place a block of the original terrain (such as grass) back into a cut, the next solve may leave it in place. Break the block in-game to reopen the cut.
 
 Starting in 0.1.7, there is one exception: if a player fills a hole in excavated ground with the same block type that originally stood there (such as dirt over dirt), the solver cannot distinguish it from a designed floor and leaves it in place. Break the block in-game to remove it.
 
