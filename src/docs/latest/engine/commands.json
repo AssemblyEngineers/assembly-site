@@ -291,7 +291,7 @@
   },
   {
     "arguments": [],
-    "description": "Adds components to the world's lock from a signed index or from disk.",
+    "description": "Adds components to the world's lock or removes them from it.",
     "name": "ae component",
     "options": [
       {
@@ -302,7 +302,8 @@
       }
     ],
     "subcommands": [
-      "ae component add"
+      "ae component add",
+      "ae component remove"
     ],
     "usage": [
       "ae component COMMAND [--help]"
@@ -358,6 +359,30 @@
     "usage": [
       "ae component add <id> [<id> ...] --distribution <file> [--version <version>] [--replace] [--help]",
       "ae component add --file <jar> [--file <jar> ...] [--replace] [--help]"
+    ]
+  },
+  {
+    "arguments": [
+      {
+        "description": "",
+        "name": "<id>",
+        "repeatable": true,
+        "required": true
+      }
+    ],
+    "description": "Removes components from the world's lock and deletes no files.",
+    "name": "ae component remove",
+    "options": [
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae component remove <id> [<id> ...] [--help]"
     ]
   },
   {

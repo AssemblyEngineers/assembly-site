@@ -212,6 +212,8 @@ parks requires paths 2.0.0 or later, but the world locks paths 1.4.0. Update pat
 
 Users [update the extension](/docs/latest/guides/update/#update-an-extension) with `ae component add --file <jar> --replace`. The next `ae plan` shows any resulting block differences. The command also replaces a library that your extension includes.
 
+Users [remove the extension](/docs/latest/guides/update/#remove-an-extension) with `ae component remove <id>`. They first have to take its elements out of their worlds, so describe in your documentation how to do that.
+
 ### Make a breaking change
 
 If a new version removes or renames Java classes that other extensions call, set `compatibleSince` in `component.json` to the version with the change:

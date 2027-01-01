@@ -160,6 +160,7 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE8027: ['Solver files in legacy location', 'Stored solver files must be moved manually to the updated directory path.'],
   AE8028: ['Orphaned solver files', 'Stored solver files remain for an element that was renamed or deleted.'],
   AE8029: ['Pending solves cannot run', 'The engine cannot select a solver, or two elements have a cyclic dependency.'],
+  AE8030: ['Component cannot be removed', 'The world, another component, or blocks on the server still need the component.'],
 };
 
 /** What {name} stands for in a message whose other words don't say. */

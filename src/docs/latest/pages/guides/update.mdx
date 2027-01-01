@@ -141,6 +141,50 @@ In both cases, `world.lock` stays unchanged.
 
 After an update, run `ae plan` to see whether any blocks change. An extension’s release notes say if its elements need a new solve.
 
+### Remove an extension
+
+If you no longer need an extension, remove it from the world while it can still restore the ground under its builds:
+
+1. Take its elements out of your designs the way its guide describes, for example [for bridges, walls, and tunnels](/docs/latest/guides/infrastructure/#take-it-out-again). Plan and apply until no blocks of the extension are left.
+2. Delete its ID from `uses` in `world.ae`.
+3. Run `ae component remove` with the ID:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component remove roadways
+```
+
+</File>
+<File name="Part of the answer">
+
+```text
+removed: roadways sha256:f11d96b5027b99c8a88c71d63644080b569463a5b3ea27a95592c2b2841bc567
+library removed: roadways sha256:aaec73fb38c601aecfcc1863c8781a8a03f9f881a39b022bd01444ee14f4b618
+left in place: streets/data/solved/avenue.solved
+left in place: streets/data/stores/roadways/
+```
+
+</File>
+</Files>
+
+The command removes the extension and the library that came with it from `world.lock`. It changes no other file. You can delete the solved data listed under `left in place:`. Keep a copy, for example in Git, if you might return to a design that uses it. Plans that you made before the removal can still be checked, applied, and rolled back.
+
+If something still needs the extension, the command fails with [`AE8030`](/docs/latest/reference/findings/ae8030/), lists every reason, and leaves `world.lock` unchanged. This happens when the world still has blocks that the extension built, when its ID is still in `uses`, or when another extension requires it. To remove two extensions that belong together, name both in one command:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component remove roadways urban_infrastructure
+```
+
+</File>
+</Files>
+
+If elements from the removed library use another extension and are already built, their blocks stay until your next plan, which takes them out. The output names them after `the next plan takes out:`.
+
 ## Known limits in 0.6.0
 
 - `ae` 0.6.0 and Studio 0.6.0 do not open a site from 0.5 until you [convert it](/docs/latest/guides/convert-a-site/).
