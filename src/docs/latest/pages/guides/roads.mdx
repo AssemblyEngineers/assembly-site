@@ -37,7 +37,7 @@ Roadways depends on [Urban Infrastructure](/docs/latest/guides/infrastructure/),
 ```console
 cp ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.8.jar \
+  --file earthworks-0.1.9.jar \
   --file urban-infrastructure-0.2.0.jar \
   --file roadways-<version>.jar
 ```
@@ -484,7 +484,7 @@ To upgrade Roadways, delete its line under `libraries` in `world.lock` and add t
 
 Key compatibility notes for this version:
 
-- **Earthworks and Urban Infrastructure:** Requires Earthworks 0.1.6 or newer (0.1.8 recommended; 0.1.7+ preserves grass under roads). [Update Earthworks](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure together. Updating resolves `The restoration of minecraft:grass would be unsupported` on hillside streets and unblocks roads that previously failed on their own lamps. Keep your edits, `data` folder, and `.ae-world`, fetch a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`.
+- **Earthworks and Urban Infrastructure:** Requires Earthworks 0.1.6 or newer (0.1.8 or newer recommended; 0.1.7+ preserves grass under roads). [Update Earthworks](/docs/latest/guides/earthworks/#update-it-later) and Urban Infrastructure together. Updating resolves `The restoration of minecraft:grass would be unsupported` on hillside streets and unblocks roads that previously failed on their own lamps. Keep your edits, `data` folder, and `.ae-world`, fetch a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>`.
 - **Previously locked streets:** If an older version locked a street with `Cannot verify the placement above the returned soil`, `would block the lane`, or `cannot replace minecraft:air … without builder evidence`, update Roadways, fetch a new snapshot, and run `ae solve --assembly streets --stale --snapshot <snapshot-hash> --registry <registry-hash>` without editing the street. Accept, plan, and apply that run to restore missing blocks (such as plants under removed lamps), after which you can edit the street normally.
 
 ## In Studio

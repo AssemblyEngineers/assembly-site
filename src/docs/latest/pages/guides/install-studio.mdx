@@ -125,6 +125,30 @@ To add textures to an open world, run **Build textures** from **Explore** (⌘9)
 
 Studio uses its bundled `ae` binary by default. To point Studio at a different binary (such as a local build), configure it under **Settings > Engine**. Studio does not add `ae` to your shell `PATH`; to run `ae` from a terminal, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
 
+## Report a problem
+
+To report a problem with Studio, [open an issue](https://github.com/AssemblyEngineers/assembly-studio/issues/new) and describe what you did, what you expected, and what happened. Include the Studio version and attach the log from that day.
+
+Studio writes its log to `~/Library/Logs/Assembly Studio`. To open the folder in Finder, choose **Go > Go to Folder…** and paste the path. Files are named by date, such as `studio-2027-01-31.1.log`. If a day has more than one file, the highest number is the latest.
+
+The log records each start of Studio, with its Java and macOS versions, and unexpected errors:
+
+<Files>
+<File name="studio-2027-01-01.1.log">
+
+```text
+2027-01-01T06:23:24.872-08:00 INFO [52659 main] org.assemblyengine.studio.diagnostics.StudioLog: Studio started with Java 27+35 on Mac OS X 27.3 aarch64
+```
+
+</File>
+</Files>
+
+Studio replaces your home folder with `~`, server addresses with `[server]`, and passwords and keys that it recognizes with `[removed]`. Names of worlds and files remain, so read the log before you attach it to a public issue.
+
+The same folder contains files whose names start with `runtime`, which hold everything that Studio prints. They can help when Studio does not start, but nothing in them is masked. Remove private details before you share one.
+
+Studio keeps its logs for 14 days and deletes the oldest ones first when they exceed 50 MB. The `runtime` files are kept separately: those of the last 10 finished launches remain.
+
 ## Update or remove Studio
 
 Studio does not auto-update. To upgrade, download the new release and replace the app in Applications; your worlds and settings are preserved. If you also use `ae` in a terminal, [update both together](/docs/latest/guides/update/) so they stay compatible on solved data.
