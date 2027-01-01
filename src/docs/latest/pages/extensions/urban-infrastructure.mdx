@@ -6,7 +6,7 @@ section: extensions
 group: Authoring part
 order: 5
 facts:
-  - { label: Written for, value: Urban Infrastructure 0.1.0 }
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
   - { label: Libraries, value: Two }
   - { label: You need, value: A project of your own }
 ---
@@ -99,7 +99,7 @@ The slot has a place in each column of the opening, so the gate fills its whole 
 
 | Type | Slots | Where the places are |
 | --- | --- | --- |
-| `std_piers`, `std_bents`, `std_beam`, `std_arch`, `std_suspension` | `parapet_left`, `parapet_right` | Over the edge of the deck, in the parapet |
+| `std_piers`, `std_bents`, `std_flared`, `std_beam`, `std_arch`, `std_suspension` | `parapet_left`, `parapet_right` | Over the edge of the deck, in the parapet |
 | `std_truss` | `chord_left`, `chord_right` | Over the top beam |
 | `std_retaining`, `std_dam` | `coping` | Two above the top |
 | `std_quay` | `mooring` | Two above the top, one block over |
@@ -129,15 +129,15 @@ There are two packages to compile against. Leave both out of your jar:
 - `org.assemblyengine:urban-infrastructure` for the engine part
 - `org.assemblyengine:urban-infrastructure-authoring` for the solver
 
-Both are at version 0.1.0 on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add `assembly-urban-infrastructure` to the list of repository names, and `assembly-earthworks` too, because the solver package brings a package of Earthworks with it. Then add the two:
+Both are at version 0.2.0 on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add `assembly-urban-infrastructure` to the list of repository names, and `assembly-earthworks` too, because the solver package brings a package of Earthworks with it. Then add the two:
 
 <Files>
 <File name="build.gradle.kts">
 
 ```kotlin
 dependencies {
-  compileOnly("org.assemblyengine:urban-infrastructure:0.1.0")
-  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.1.0")
+  compileOnly("org.assemblyengine:urban-infrastructure:0.2.0")
+  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.2.0")
 }
 ```
 

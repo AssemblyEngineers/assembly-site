@@ -6,7 +6,7 @@ section: guides
 group: Bridges, walls, and tunnels
 order: 5
 facts:
-  - { label: Written for, value: Urban Infrastructure 0.1.0 }
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
   - { label: You need, value: Earthworks and some water }
   - { label: You write, value: Two points }
 ---
@@ -101,15 +101,44 @@ A weir that names a dam becomes its spillway. The dam leaves an opening, and the
 
 <PlanViewer name="infra-spillway" alt="A stone dam with a gap in the middle. Low stepped walls lead from the gap down the face of the dam to a small pond." open="dam.ae" />
 
-The path crosses the dam at a right angle, from the lake to the pond. This pond was there before. The reservoir’s `level` has to be the same as the dam’s `water_level`, or the solve stops.
+The path crosses the dam at a right angle, from the lake to the pond. This pond was there before. To dig one, see [below](#dig-the-pond-too). The reservoir’s `level` has to be the same as the dam’s `water_level`, or the solve stops.
 
-Apply the dam and the spillway in one plan. Without its spillway, water runs out through the opening. You can also add one to a dam that’s already built.
-
-<Callout tone="careful" title="Build the pond first.">
-  There has to be water at the foot of the dam. If you dig the pond yourself, solve, plan, and apply it before you add the dam and the spillway. Planned together, the dam’s foot stands where the water should land, and the solve stops.
-</Callout>
+Apply the dam and the spillway in one plan. Without its spillway, water runs out through the opening. You can also add one to a dam that’s already built, but the solve can stop with `cells_allowed`, mostly over a pond that’s shallow or lies low. Nothing is written then. Take the dam out, and build it together with the pond and the weir.
 
 End the earthwork’s area before the pond, as here, so that it leaves the pond alone.
+
+### Dig the pond too
+
+There has to be water at the foot of the dam. If there’s none, draw a pond and name it in the weir’s `lower`. The dam then sets its footing below the pond, and all three go into one plan:
+
+```ae
+weir spillway {
+  path = [[115, 68, 174], [115, 64, 187]]
+  dam = valley_dam
+  upper = reservoir
+  lower = pool
+  clear_width = 5
+}
+
+water_body pool {
+  shape = lake
+  points = [[106, 0, 181], [124, 0, 181], [124, 0, 190], [106, 0, 190]]
+  level = 64
+  depth = 3
+}
+```
+
+Draw the pond right up to the dam, at least as wide as the weir. This one starts under the dam’s face, at Z 181. Add it to the `fits` of the earthwork too, and make the earthwork’s area large enough for it.
+
+### Change the pond under a dam
+
+You can’t lower the pond or make it smaller while the dam stands. The solve stops. And if you take out only the weir or the pond, a pit stays open in front of the dam. Both will be fixed in a later release. Until then, take all three out and build them again:
+
+1. Write `remove = yes` into the dam and the weir. Take the pond and the lake out of the earthwork’s `fits`, but leave both in the design, because the weir still names them.
+2. [Solve, accept, and apply](/docs/latest/guides/infrastructure/#take-it-out-again) until a plan has nothing left to do. The ground comes back.
+3. Delete both `remove` lines, change the pond, and put the two names back into `fits`. Then solve, accept, and apply everything in one plan.
+
+If you don’t want the weir back, delete it before step 3, with its files in `data/solved` and its folder in `data/stores/urban_infrastructure`. Delete the pond then too.
 
 ## Once it’s built
 
@@ -119,7 +148,7 @@ Don’t put blocks into the opening. The next solve stops at them and tells you 
 
 To take one out, write `remove = yes` into it and follow [the steps for a bridge](/docs/latest/guides/infrastructure/#take-it-out-again). A few things are different:
 
-- When a spillway goes, its dam closes the opening in the same plan.
+- When a spillway goes, its dam closes the opening in the same plan. If you dug its pond, [take the dam out too](#change-the-pond-under-a-dam).
 - To take out a dam that has a spillway, write `remove = yes` into both, and take the lake out of the earthwork’s `fits`.
 - If only the weir keeps two canals apart, move the start of the lower one away in the same step. Four blocks were enough for the canals above. The earthwork won’t dig them side by side without it. If it stops at the shore, add `shoreline = change` to it.
 - After a weir between two canals is gone, the next plans can still line the bank with a few blocks of clay. Apply each one, update your snapshot, and solve again until a plan has nothing left to do.
@@ -127,7 +156,7 @@ To take one out, write `remove = yes` into it and follow [the steps for a bridge
 
 `ae rollback` works while the water runs, and also while it’s still draining. Both `ae` and the sync mod have to be 0.5.2 or newer for that. If somebody has put a block or a water source in the opening, the rollback stops there and changes nothing.
 
-After you’ve moved a spillway and water runs in the new opening, that plan can’t be rolled back. Nothing changes in that case. Move it back in the design instead.
+If a plan opens a spillway in a dam that already stands, or moves one, you can’t roll it back once water runs in the opening. Nothing changes in that case. Move the spillway back in the design, or take it out with `remove = yes`.
 
 If the server has lost its record of the plan, `ae` says so with [`AE6021`](/docs/latest/reference/findings/ae6021/) and expects the water exactly as it is. An older mod works that way too. The rollback can then fail with [`AE6007`](/docs/latest/reference/findings/ae6007/) while the water is still moving, so wait about 40 seconds and try again. If the plan has more than about 4,000 blocks, it can fail even then. Take the weir or the lock out in the design instead.
 
@@ -147,8 +176,9 @@ If the server has lost its record of the plan, `ae` says so with [`AE6021`](/doc
 | The head wall of the weir canal_weir cannot be tied in | The ground beside the weir is lower than the upper water. Move the weir back to where it’s high enough. |
 | The lower water of canal_weir starts 15 blocks past the fall. | Start the lower water closer to the weir, or make it lower. |
 | lower_canal overlaps or shares a bank with upper_canal. | List the weir in the earthwork’s `fits`. |
-| The footing of valley_dam would keep water out of pool at [113, 62, 185]. | Dig the pond first and apply that plan. Then solve the dam and its spillway. |
-| No water is at [101, 64, 187] below the dam | Build a pond there first, or move the path to one. |
+| The footing of valley_dam would keep water out of pool at [113, 62, 185]. | Do what the end of the message says: dig the pond first and apply that plan, or draw the pond out past the dam’s footing. |
+| The water that spillway lets over comes to the foot of the dam at [113, 64, 184], where no water stands. | Draw the pond up to the dam’s face, as wide as the weir. |
+| No water is at [101, 64, 187] below the dam | [Draw a pond there](#dig-the-pond-too) and name it in `lower`, or move the path to one. |
 | The upper water of spillway, reservoir at Y 68, has to lie at the point [115, 68, 174] and stand at Y 70 | Write `water_level = 68` on the dam. |
 | The finished cells of canal_weir fail the check water_as_stated. | You’ve lowered the canal below a weir that has a floor. [Take the weir out in the same plan](#let-a-canal-fall), then build it again. |
 | Water runs beside the waterway of spillway in 5 cells | Water got past the walls. Close the gap in the world, wait until the water is gone, update your snapshot, and solve again. |

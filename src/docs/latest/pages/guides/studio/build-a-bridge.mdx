@@ -6,7 +6,7 @@ section: guides
 group: Use Studio
 order: 5
 facts:
-  - { label: Requires, value: Urban Infrastructure 0.1.0 and the CLI }
+  - { label: Requires, value: Urban Infrastructure 0.2.0 and the CLI }
   - { label: Changes, value: Your design files }
 ---
 
@@ -133,7 +133,9 @@ fixtures fixtures_1 {
 }
 ```
 
-Solve and accept the lamps like the bridge. A bridge with `type = std_truss` has no parapet, so write `slot = chord` there. If the bridge’s type gives the slot a `spacing` of its own, delete `every`.
+Studio picks a slot that the bridge really has, so on a bridge with `type = std_truss` it writes `slot = chord`. To use another one, select the lamps and choose it in the Inspector, which lists every slot of the bridge.
+
+Solve and accept the lamps like the bridge. If the bridge’s type gives the slot a `spacing` of its own, delete `every`.
 
 ## Draw a wall or a tunnel
 
