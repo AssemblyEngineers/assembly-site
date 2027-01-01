@@ -117,7 +117,7 @@ If conversion is interrupted, run `ae world recover` in the same folder to eithe
 
 </Table>
 
-`servers.json`, notes, and other files not managed by `ae` remain in place, as do kits stored outside `data/` (which designs cannot reference there).
+`servers.json` and other files not managed by `ae` remain in place, as do kits stored outside `data/` (which designs cannot reference there). Notes that you made in Studio are kept and move into `.ae-world` with the rest of its data.
 
 Your design files are moved without modifying their contents. The only exception is a design named `assembly.ae`, which is renamed to `assembly_design.ae` because `assembly.ae` is now reserved for the assembly definition.
 
@@ -161,7 +161,7 @@ Keep `.ae-world/history/` and `.ae-world/ownership/` under version control with 
 
 ## Change your mind
 
-You can revert the world back to a site until you make any subsequent change, including editing a design, solving, or applying. Preview the undo first, then run the confirmation command it prints:
+You can revert the world back to a site until you make any change to its files, including editing a design or a note, solving, or applying. Opening the world in Studio to look at it does not count as a change. Preview the undo first, then run the confirmation command it prints:
 
 <Files>
 <File name="Terminal">

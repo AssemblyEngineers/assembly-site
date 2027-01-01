@@ -92,9 +92,12 @@ If you have custom scripts, add `--assembly` to `ae plan` and `ae solve` invocat
 ## Known limits in 0.6.0
 
 - `ae` 0.6.0 and Studio 0.6.0 do not open a site from 0.5 until you [convert it](/docs/latest/guides/convert-a-site/).
-- You can [undo a conversion](/docs/latest/guides/convert-a-site/#change-your-mind) only until the first change in the world. After you edit a design file, for example, the undo is refused and names that file.
+- You can [undo a conversion](/docs/latest/guides/convert-a-site/#change-your-mind) only until the first change to the world’s files. Opening the world does not count. After you edit a design file, for example, the undo is refused and names that file.
 - **Rename element** is unavailable in a world in Studio. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
 - Studio cannot open a world when `world.ae` or `assembly.ae` contains a block that does not belong there. The error names the file, for example `Expected exactly one assembly block.` for `assembly.ae`. Move the other block to a design file in a text editor, then open the world again. `ae plan` reports the line with [`AE2002`](/docs/latest/reference/findings/ae2002/).
+- Studio cannot repair a damaged `world.lock`. It opens the world but reports `Studio couldn’t check this site’s extensions. Close and reopen the site after correcting the problem.` Restore the file from a backup or from Git, or correct it in a text editor, then open the world again. `ae plan` describes the problem with [`AE8005`](/docs/latest/reference/findings/ae8005/).
+- Studio cannot change a `servers.json` inside a world folder. [Keep the file outside the world](/docs/latest/guides/connect-a-server/#connect-it-in-studio).
+- After an apply that places or removes blocks with contents of their own, such as chests or signs, Studio does not recognize the finished build. If a solved element needs another solve, Studio then says only `Solve bridge_1 first.`, without mentioning that the build is in the world.
 - A very large apply next to flowing water can fail even though nobody changed a block. See [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem).
 
 ## If you come from 0.5.1 or older
