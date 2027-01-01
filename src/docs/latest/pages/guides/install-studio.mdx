@@ -145,9 +145,9 @@ The log records each start of Studio, with its Java and macOS versions, and unex
 
 Studio replaces your home folder with `~`, server addresses with `[server]`, and passwords and keys that it recognizes with `[removed]`. Names of worlds and files remain, so read the log before you attach it to a public issue.
 
-The same folder contains files whose names start with `runtime`, which hold everything that Studio prints. They can help when Studio does not start, but nothing in them is masked. Remove private details before you share one.
+If Studio does not start, attach the newest file whose name starts with `runtime` too. It is in the same folder and says what went wrong before the log began. Nothing in it is masked, so read it first.
 
-Studio keeps its logs for 14 days and deletes the oldest ones first when they exceed 50 MB. The `runtime` files are kept separately: those of the last 10 finished launches remain.
+Studio keeps its logs for 14 days and deletes the oldest ones first when they exceed 50 MB. The same limits apply separately to the `runtime` files, of which only those of the last 10 finished launches remain.
 
 ## Update or remove Studio
 
