@@ -98,6 +98,7 @@ Earthworks 0.1.8 or newer and Urban Infrastructure 0.2.0 work in a converted wor
 ## Known limits in 0.6.0
 
 - `ae` 0.6.0 and Studio 0.6.0 do not open a site from 0.5 until you [convert it](/docs/latest/guides/convert-a-site/).
+- Studio 0.6.0 cannot apply or roll back a plan in a world. [Use `ae apply` and `ae rollback` in a terminal](/docs/latest/guides/studio/plan-and-apply/#apply-or-roll-back-from-a-terminal) instead.
 - You can [undo a conversion](/docs/latest/guides/convert-a-site/#change-your-mind) only until the first change to the world’s files. Opening the world does not count. After you edit a design file, for example, the undo is refused and names that file.
 - **Rename element** is unavailable in a world in Studio. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
 - Studio cannot open a world when `world.ae` or `assembly.ae` contains a block that does not belong there. The error names the file, for example `Expected exactly one assembly block.` for `assembly.ae`. Move the other block to a design file in a text editor, then open the world again. `ae plan` reports the line with [`AE2002`](/docs/latest/reference/findings/ae2002/).
