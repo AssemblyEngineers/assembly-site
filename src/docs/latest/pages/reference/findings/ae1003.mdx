@@ -93,7 +93,7 @@ The [command reference](/docs/latest/reference/commands/) lists the same options
 The cause appears only with `--json` before the command, which prints a single line for scripts, such as `AE1003 missing_option: The command line is not accepted: missing_option: add --registry <hash>.`
 
 <Causes>
-<Cause name="missing_option">A required option was omitted. Several commands require both `--servers` and `--server`, which are easy to confuse.</Cause>
+<Cause name="missing_option">A required option was omitted, or an option has no value after it. Several commands require both `--servers` and `--server`, which are easy to confuse.</Cause>
 <Cause name="unknown_option">The command does not recognize the option. Check the spelling. `--json` and `--short` go directly after `ae`, before the command.</Cause>
 <Cause name="invalid_value">An option or argument value has an invalid format. For `ae plan`, pass the hash rather than a file path. Finding codes must be uppercase, as in `ae explain AE3004`.</Cause>
 <Cause name="unexpected_argument">An extra argument was passed, or two options do not go together. An option may be missing its value, or a path containing spaces may need quotes.</Cause>
