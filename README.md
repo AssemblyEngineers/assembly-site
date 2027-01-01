@@ -62,13 +62,15 @@ SITE_URL=http://127.0.0.1:8787 pnpm test
 
 Write about unreleased features on `main`. While its pages are ahead of the release, `src/docs/latest/version.json` has `"unreleased": true`, and every page says so. `pnpm worker:deploy` stops when the build has that mark or a page that says "Not released yet".
 
-To fix a live page between releases, commit on `release`, push it, and bring the commit to `main` with `git cherry-pick -x`. Don't merge `release` into `main`: it has a commit that leaves out the pages about extensions that aren't released.
+To fix a live page between releases, commit on `release`, bring the commit to `main` with `git cherry-pick -x`, and push both with `git push origin release main`. Don't merge `release` into `main`: it has a commit that leaves out the pages about extensions that aren't released.
+
+`scripts/check-branches.mjs` finds commits on `release` that `main` doesn't have. Run it after `git fetch` when you have pushed a live fix, and before a release. A commit that belongs on `release` only says why in its message, in a line that starts with `Only on release:`. The script doesn't look into merge commits, so make no other changes in them.
 
 When the engine is released:
 
 1. On `main`, set `release` in `version.json` to the new number and remove `unreleased`. For a new version such as 0.7, run `scripts/new-version.mjs` instead. See [Versions](#versions).
 2. Search for "Not released yet" and replace it with the date. Pages about an extension that still isn't released have an `<Unreleased>` note and stay on `main`. Find them with `grep -rl "<Unreleased" src/docs`.
-3. Merge `main` into `release`, and delete those pages there when they are new.
+3. Run `git fetch && node scripts/check-branches.mjs`. Then merge `main` into `release`, and delete those pages there when they are new.
 4. Run `pnpm build && pnpm check:site && node scripts/check-release.mjs` and the tests on `release`, and push it.
 5. Run `SITE_URL=https://assemblyengine.org pnpm test` with the tests of `release`.
 
