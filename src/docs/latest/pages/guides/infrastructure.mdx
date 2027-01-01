@@ -6,7 +6,7 @@ section: guides
 group: Bridges, walls, and tunnels
 order: 1
 facts:
-  - { label: Written for, value: Urban Infrastructure 0.1.0 }
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
   - { label: You write, value: The path of the deck }
   - { label: It works out, value: 'Piers, footings, and steps' }
 ---
@@ -37,7 +37,7 @@ If you come from [Your first plan](/docs/latest/guides/first-plan/), make a new 
 </File>
 </Files>
 
-Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.1.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.1.0/urban-infrastructure-0.1.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.0 or newer, and Studio 0.5.1 or newer if you use it. With another version of `ae`, change the number in the first line:
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both need the block pack for Minecraft 1.20.1. Download [Urban Infrastructure 0.2.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.2.0/urban-infrastructure-0.2.0.jar) and [Earthworks 0.1.8](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.8/earthworks-0.1.8.jar), and put both in your site folder. The block pack came with `ae`, so copy it there too, then add all three. You need `ae` 0.5.2 or newer, and Studio 0.5.2 or newer if you use it. If your site already has version 0.1.0, [update it](#update-from-010) instead. With another version of `ae`, change the number in the first line:
 
 <Files>
 <File name="Terminal">
@@ -45,7 +45,7 @@ Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), an
 ```console
 cp ~/.local/share/assembly-engine/ae-0.5.2-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.8.jar --file urban-infrastructure-0.1.0.jar
+  --file earthworks-0.1.8.jar --file urban-infrastructure-0.2.0.jar
 ```
 
 </File>
@@ -334,6 +334,7 @@ The element lamps names slot parapet, which lake_bridge does not have. Its slots
 | --- | --- | --- |
 | `std_piers` | A pier every 8 blocks. The default | Any length |
 | `std_bents` | Two legs and a beam every 12, with room for a road below | Any length |
+| `std_flared` | Thick piers about 15 apart that widen at the top, and a covered underside | Any length |
 | `std_beam` | One beam, for a stream | 16 |
 | `std_truss` | One span between two trusses | 96 |
 | `std_arch` | One span under two arches | 320 |
@@ -341,7 +342,13 @@ The element lamps names slot parapet, which lake_bridge does not have. Its slots
 
 </Table>
 
-Here are the two longest over a gorge in our example world. The arch wears the default stone, and the other one wears concrete:
+`std_flared` is for a bridge that people see from below. This one crosses a gorge in another of our examples. Its deck is covered underneath, so the road’s markings don’t show through:
+
+<PlanViewer name="infra-flared" alt="A long gray stone viaduct over a gorge with water in it, on four thick piers." open="bridge.ae" />
+
+The cover is one block deep, so there’s a block less room under the deck. Turn the picture to see how the piers widen.
+
+Here are the two longest over the same gorge. The arch wears the default stone, and the other one wears concrete:
 
 <PlanViewer name="infra-arch" alt="A gray stone arch bridge over a gorge. Two arches rise above the deck and thin hangers hold it." open="bridge.ae" />
 
@@ -349,7 +356,7 @@ Here are the two longest over a gorge in our example world. The arch wears the d
 
 Both need high banks, so you can’t build them over the practice lake. The arches start 9 blocks below the deck, and over our lake they’d end up in the water.
 
-These six are a start and not the full range. Each is a few lines in a file that you can open, copy, and change. [Design your own bridge](/docs/latest/guides/design-a-bridge/) builds one from nothing.
+These seven are a start and not the full range. Each is a few lines in a file that you can open, copy, and change. [Design your own bridge](/docs/latest/guides/design-a-bridge/) builds one from nothing.
 
 ### Kits that come with it
 
@@ -505,6 +512,23 @@ The supports then keep clear of the tunnel, and it doesn’t matter which of the
 
 A cellar or another build below the bridge can’t be named. One block of natural ground on top of it is enough for the bridge to pass over. Build it before the bridge, because the bridge only sees it once it’s in the world. If a repeated support would come down on it, the support moves along.
 
+## Put two bridges side by side
+
+Where a ramp leaves a viaduct, their decks touch for a while. Name one of the bridges in the `beside` of the other:
+
+<PlanViewer name="infra-beside" alt="Two stone bridges over a gorge. They start side by side, and then one turns away from the other." open="bridges.ae" />
+
+The one with `beside` is solved second, and it gives way. Its supports keep clear of the other bridge. If one has no free place, the solve stops and names the bridge in its way. At an end where both have a wall in the ground, the two share it.
+
+If one of the decks lies partly over the other bridge’s road, `beside` is enough as long as that road stands clear of the ground. Where the road lies on the ground, as at the foot of a ramp, name it in `crosses` too.
+
+In our example nothing had to move. Name the bridge anyway, because two bridges that don’t know of each other only clash when you plan.
+
+- Put `beside` on the new bridge and name the older one. Then the older one stays as it is.
+- Two bridges can’t name each other, and neither can three in a circle.
+- If you rename or delete a bridge, change the lists that name it too.
+- Don’t take a bridge out, delete it, and draw a new one in the same place while another bridge names it. The new one can then stop at blocks that still count as the old one’s. Bring the old bridge back instead.
+
 ## When a solve stops
 
 A solve stops before it does damage or builds something that can’t stand. [Its summary](#read-the-result) says where, why, and often what to do. All of these are real:
@@ -537,7 +561,7 @@ If the bridge has lamps, leave them in the design and run `ae solve --stale --sn
 
 Once you’ve applied that plan, the freed ground is yours again. Dig a channel there or build on it, and later solves leave it alone. This works for walls, tunnels, and lamps too.
 
-After you update the extension, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` once. A new version can change the files in `data/solved`, and then every structure has to be solved again. What you’ve built stays as it is. The next time you change a bridge, the new version works out all of it, so the plan may also change a few blocks elsewhere on it.
+A new version of the extension doesn’t change what you’ve built. [Update from 0.1.0](#update-from-010) has the steps, and says what can change when you next solve something.
 
 Lamps on a bridge used to point along it unless you wrote `faces`. Built ones stay that way until the bridge or the lamps change, and then they turn toward the deck. To turn them now, add `faces = road`. To keep them as they are, add `faces = line`.
 
@@ -584,14 +608,62 @@ You need its files in `data/solved` and its folder in `data/stores/urban_infrast
 
 Without those files, the solve has nothing to give back. Leave the element deleted, break its blocks in the world, update your snapshot, and solve again.
 
-## Known problems in 0.1.0
+## Update from 0.1.0
 
-The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.1.0) list these, with a way around each:
+Update [`ae`, the sync mod, and Studio](/docs/latest/guides/update/) to 0.5.2 first, for everybody who works on the site. After a rollback with `ae` 0.5.2, an older `ae` can’t open the site anymore.
+
+`ae component add` won’t replace a version that’s already in `ae.lock`. It stops with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. So take the old version out by hand:
+
+1. Close Studio, and copy `ae.lock` to a safe place.
+2. Open `ae.lock` in a text editor. Delete the `urban_infrastructure` line under `components` and the one under `libraries`, and leave the other lines alone. If a line is now the last one in its block, delete the comma at its end. A block with nothing left in it stays as `{}`.
+3. Put the new jar in your site folder and add it. Earthworks stays at 0.1.8:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file urban-infrastructure-0.2.0.jar
+```
+
+</File>
+<File name="Output">
+
+```text
+added: urban_infrastructure sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3
+```
+
+</File>
+</Files>
+
+If something goes wrong before you’ve solved anything, put your copy of `ae.lock` back.
+
+Then run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept every result, and plan. That solves what the new `ae` reads differently, and what you haven’t solved since you last built there. The update itself doesn’t ask for a solve of your bridges, walls, or tunnels, and nothing in the world changes until you apply a plan.
+
+To get the improvements for something you’ve already built, solve it by name. Look at the plan before you apply it, because these can change:
+
+- A slanted tunnel gets [a new portal](/docs/latest/guides/walls-and-tunnels/#dig-the-way-in). Its opening can be about a block narrower than `clear_width`. If the tunnel carries a road, a post of the frame can stand under the road’s outermost column. Two tunnels 11 wide need 21 blocks from middle to middle.
+- A bridge moves a footing that rests on a wall or a culvert of what it crosses.
+- A support under falling water moves. If there’s no place for it, the solve stops.
+- A dam moves its footing down if you built it after the pond of its spillway.
+- If a bridge once moved its supports only because another bridge crosses there, they go back to where they belong.
+
+A bridge with exactly the least height over a road can’t change to `std_flared`, because the cover under its deck takes a block. Raise the deck by one.
+
+## Known problems
+
+The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.2.0) list these and a few rarer ones, with a way around each:
 
 - An earthwork lays grass under a building that you plan together with it. Solve and apply once more right after the first plan.
+- When a weir or the pond under it goes and the dam stays, a pit stays open in front of the dam. [Take all three out in one plan](/docs/latest/guides/culverts-and-weirs/#change-the-pond-under-a-dam), then build the dam again.
+- A tunnel can stop without a hint after a bridge was built into its lining. Name the tunnel in the bridge’s `crosses`.
 - A lamp above a lock can lose blocks to it when both are in one file. Write the lamp below the lock.
 - When a wall and its earthwork move together, some of the old fill can stay. Shape that ground by hand, or move the edge of the earthwork.
 - A `std_covered` tunnel and a road on a bank about six blocks high can’t be solved together. Build the road first.
+- If two structures cross and you apply their plan despite the warning [`AE3006`](/docs/latest/reference/findings/ae3006/), you can’t take them out through the design. Don’t apply a plan with that warning. If you have, roll it back.
+- Where conduits meet and one of them moves or goes, some rock at the junction doesn’t come back. Rolling the plans back restores it.
+- A row of lamps along a road that runs on over a bridge can put a lamp inside the bridge. End the row at the bridge, and give the bridge a row of its own.
 - A dam with a spillway stops with `solver_failed` if its top is under the ground. Raise the top.
+- On a climbing road, you can’t take the bridge out while the road stays. Take both out, or roll the plans back.
+- A very large plan over running water can stop partway with [`AE6007`](/docs/latest/reference/findings/ae6007/). `ae` takes its blocks out again, but a few cells of water can stay changed. The next solve can then stop with `AE8026`. The release notes say how to go on.
 
-What each kind can’t do is under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.1.0/README.md#limits) in the README.
+What each kind can’t do is under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.2.0/README.md#limits) in the README.
