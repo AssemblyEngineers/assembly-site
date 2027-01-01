@@ -105,7 +105,16 @@ ae component add --file earthworks-0.1.9.jar --replace
 ```
 
 </File>
+<File name="Answer">
+
+```text
+replaced: earthworks 0.1.8 sha256:955393fe7806720fd8b504efb05ab7cf9fec5f70561c69565d2fbf1a3fae0a70 -> 0.1.9 sha256:3cdcebe6d1c9761f20464b21b3c9a8631e1f73e4b1531b8f0e6535a94c5b6f3e
+```
+
+</File>
 </Files>
+
+The line names the old and the new version. If the world already has this jar, `ae` prints `unchanged: earthworks`.
 
 `--replace` changes the locked version of the extensions you name and leaves every other entry in `world.lock` unchanged. If the command fails, `world.lock` keeps its previous contents. The same command updates a block pack.
 
