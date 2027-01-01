@@ -1,0 +1,5 @@
+world cherry_shore {
+  format = 2
+  language = 1
+  uses = ["earthworks"]
+}

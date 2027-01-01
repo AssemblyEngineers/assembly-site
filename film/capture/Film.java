@@ -21,12 +21,14 @@ import javax.imageio.ImageIO;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import org.assemblyengine.studio.demo.DemoSite;
+import org.assemblyengine.studio.lsp.WorldServeFixture;
 import org.assemblyengine.studio.theme.StudioTheme;
 import org.assemblyengine.studio.view3d.Camera;
 import org.assemblyengine.studio.view3d.PreviewReadiness;
 import org.assemblyengine.studio.view3d.View3dPane;
 import org.assemblyengine.studio.workspace.WorkspaceFrame;
 import org.assemblyengine.studio.workspace.WorkspaceParts;
+import org.assemblyengine.studio.workspace.command.AssetArchiveStore;
 
 /** Films the running workspace a frame at a time: input, wait for the 3D view, paint, next. */
 final class Film implements AutoCloseable {
@@ -59,18 +61,21 @@ final class Film implements AutoCloseable {
     var site = walks.copy(Path.of(System.getProperty("film.site")), System.getProperty("film.title", "cherry-shore"));
     preferences.setEnginePath(Path.of(System.getProperty("film.engine")));
     preferences.setSiteTrust(site, true);
-    var games = Files.createDirectories(preferences.directory().resolve("asset-archives/games"));
-    Files.writeString(games.resolve("1.20.1.txt"), System.getProperty("film.assets") + "\n");
-    if (Files.isRegularFile(site.resolve("ae.lock"))) {
+    if (Files.isRegularFile(site.resolve("world.lock"))) {
       var consent = Files.createDirectories(preferences.directory().resolve("extension-consent"));
-      var digest = Pattern.compile("sha256:([0-9a-f]{64})").matcher(Files.readString(site.resolve("ae.lock")));
+      var digest = Pattern.compile("sha256:([0-9a-f]{64})").matcher(Files.readString(site.resolve("world.lock")));
       while (digest.find()) Files.writeString(consent.resolve(digest.group(1) + ".decision"), "allowed\n");
     }
+    var world =
+        DemoSite.openWorld(
+            WorldServeFixture.scope(Path.of(System.getProperty("film.engine")), site).inspection());
+    AssetArchiveStore.forSite(preferences, world.root(), world.name())
+        .save(Path.of(System.getProperty("film.assets")));
     JFrame frame =
         CaptureStage.ask(
             () ->
                 new WorkspaceFrame(
-                    DemoSite.openLocal(site), path -> {}, StudioTheme::switchTo, null, null, preferences));
+                    world, path -> {}, StudioTheme::switchTo, null, null, preferences));
     var stage = walks.workspace(frame);
     var walk = new Walk(out.resolve(name + "-log"), focus, stage);
     try (var film = new Film(walk, stage, out)) {

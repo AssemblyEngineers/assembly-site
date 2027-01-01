@@ -1,5 +1,4 @@
-site cherry_shore {
-  language = 1
+assembly shore {
   dimension = "minecraft:overworld"
   bounds = { min = [0, 40, 0] max = [191, 140, 191] }
 }
