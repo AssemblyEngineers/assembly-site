@@ -275,15 +275,16 @@ export const commandNotes: CommandNotes[] = [
   },
   {
     name: 'ae check-solve',
-    description: 'Re-validates a solver proposal against the current design right before a tool accepts it.',
-    summary: 'Check a solve before accepting it',
+    description: 'Re-validates a solver or survey proposal against the current design right before a tool accepts it.',
+    summary: 'Check a proposal before accepting it',
     reads: 'Standard input, assembly, snapshot, registry',
     writes: 'Nothing',
     contacts: 'No',
     example: 'ae check-solve --snapshot <hash> --registry <hash> < review.json',
     notes: [
-      'Intended for tools that accept solver results automatically, such as Studio; you do not need it when accepting results manually.',
+      'Intended for tools that accept proposals automatically, such as Studio; you do not need it when accepting solver results manually.',
       'When a proposal includes a `solveGuard` asserting that surrounding design inputs have not changed, this command verifies that guard against the current files.',
+      'It also checks the proposal of a [survey](/docs/latest/extensions/surveys/), which ends in a `surveyGuard`. Pass one survey at a time.',
     ],
   },
   {

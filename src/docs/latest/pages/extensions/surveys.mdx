@@ -154,7 +154,7 @@ For a second example, [download the sample project](/samples/paths.zip). Its `fi
 
 ## Start it from Studio
 
-There is no `ae` CLI command for running surveys. Your extension needs a [Studio module](/docs/latest/extensions/studio-module/) that [starts the survey](/docs/latest/extensions/studio-jobs/#start-a-survey) with the selected box and settings. Studio opens the returned proposal for review, and nothing is written until the user accepts it.
+There is no `ae` CLI command for running surveys. Your extension needs a [Studio module](/docs/latest/extensions/studio-module/) that [starts the survey](/docs/latest/extensions/studio-jobs/#start-a-survey) with the selected box and settings. Studio opens the returned proposal for review, and nothing is written until the user accepts it. A custom client must run [`ae check-solve`](/docs/latest/reference/commands/check-solve/) on the proposal before it writes the files.
 
 A survey request can include up to 64 boxes, returned in order by `problem.boxes()`.
 

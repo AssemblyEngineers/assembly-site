@@ -1068,7 +1068,7 @@
   },
   {
     "arguments": [],
-    "description": "Checks a guarded solve review from standard input.",
+    "description": "Checks a guarded solve review or world survey from standard input.",
     "name": "ae check-solve",
     "options": [
       {
