@@ -2,7 +2,8 @@
  * Checks the built site: every internal link and #fragment resolves, every
  * file a page names exists, and no page carries an inline style or script,
  * which the content security policy would refuse. Checks what coding agents get
- * too: the Markdown copies and the skill. Lists media still to record.
+ * too: the Markdown copies and the skill. Checks every ae command, with
+ * check-commands.mjs. Lists media still to record.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -12,6 +13,7 @@ import { select, selectAll } from 'hast-util-select';
 import { toText } from 'hast-util-to-text';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
+import { checkCommands } from './check-commands.mjs';
 
 const root = 'dist';
 const origin = 'https://assemblyengine.org';
@@ -87,7 +89,10 @@ for (const heading of ['Rules of the language that are easy to miss', 'Leave the
   if (!inSkill || inSkill !== rules('docs/latest/guides/agents.md', heading)) problems.push(`The skill and the guide to agents differ under "${heading}"`);
 }
 
-console.log(`${pages.size} pages and ${copies} Markdown copies checked`);
+const commands = await checkCommands(root);
+problems.push(...commands.problems);
+
+console.log(`${pages.size} pages, ${copies} Markdown copies and ${commands.count} commands checked`);
 if (slots.length) console.log(`Still to record:\n${slots.map((slot) => `  ${slot}`).join('\n')}`);
 if (problems.length) {
   console.error(`${problems.length} problems:\n${problems.map((problem) => `  ${problem}`).join('\n')}`);

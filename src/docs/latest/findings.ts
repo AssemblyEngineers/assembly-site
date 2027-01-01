@@ -15,6 +15,18 @@ export const families: Record<string, string> = {
   AE8: 'World and components',
 };
 
+/** Examples of the engine that its own command line refuses, and what the page shows instead. */
+export const correctedExamples: Record<string, { engine: string; shown: string }> = {
+  AE8026: {
+    engine: 'ae solve route3 --component example.transport --solver route',
+    shown: 'ae solve route3 --assembly bay --component example.transport --solver route',
+  },
+  AE8028: {
+    engine: 'ae solve item --component example.solver --solver place',
+    shown: 'ae solve item --assembly bay --component example.solver --solver place',
+  },
+};
+
 /** Known problems that end in a finding, for the page of that finding. `code` and [links](/docs/…) work here. */
 export const knownProblems: Record<string, { title: string; text: string[]; steps?: string[]; after?: string }> = {
   AE6007: {

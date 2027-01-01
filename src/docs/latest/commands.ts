@@ -265,7 +265,7 @@ export const commandNotes: CommandNotes[] = [
     writes: '.ae-world/jobs/',
     contacts: 'No',
     example: 'ae solve --assembly <name> --stale --snapshot <hash> --registry <hash>',
-    usage: ['ae solve (<element> --component <id> --solver <name> | --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
+    usage: ['ae solve (<element> [--assembly <name>] --component <id> --solver <name> | --assembly <name> --stale) [--snapshot <hash>] [--registry <hash>] [--help]'],
     notes: [
       'Target a single element by component and solver name, or pass `--stale` to solve every element that is waiting for a solve. Solvers write proposals without modifying your design until accepted.',
       'With `--stale`, the terminal prints each result path and summary, or the failure reason and locations if a solve fails. Targeting a single element prints one JSON line containing the summary.',
