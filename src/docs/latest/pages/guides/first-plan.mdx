@@ -278,14 +278,14 @@ applied: .ae-world/history/entries/r-000000000001
 </File>
 </Files>
 
-The platform is now placed on the server, and the output prints the <Term>receipt</Term> recording the apply. Copy the full receipt ID starting with `r-` as `<receipt>`.
+The platform is now placed on the server, and the output prints the <Term>receipt</Term> recording the apply. The receipt ID is the last part of the path and starts with `r-`.
 
 </Step>
 <Step>
 
 ## Roll it back
 
-Revert the build using the receipt ID:
+Revert the build. For `<receipt>`, use the receipt ID or the whole path that `ae apply` printed:
 
 <Files>
 <File name="Terminal">

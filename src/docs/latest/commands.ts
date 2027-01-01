@@ -5,7 +5,7 @@
  */
 import type { CommandNotes } from '../../lib/reference';
 
-const servers = '--servers servers.json --server sandbox';
+const servers = '--servers ../servers.json --server sandbox';
 
 export const commandNotes: CommandNotes[] = [
   {

@@ -49,8 +49,8 @@ const steps = [
     code: 'cells platform {\n  box = { min = [3, -60, 4] max = [12, -60, 11] }\n  block = "minecraft:polished_andesite"\n}',
   },
   { name: 'Plan', image: 'platform-plan', alt: 'The planned blocks in ochre', lang: 'console', code: planCommand },
-  { name: 'Apply', image: 'platform-built', alt: 'The platform built in stone', lang: 'console', code: 'ae apply <plan> --servers servers.json --server sandbox' },
-  { name: 'Undo', image: 'platform-bare', alt: 'Empty ground again', lang: 'console', code: 'ae rollback <receipt> --servers servers.json --server sandbox' },
+  { name: 'Apply', image: 'platform-built', alt: 'The platform built in stone', lang: 'console', code: 'ae apply <plan> --servers ../servers.json --server sandbox' },
+  { name: 'Undo', image: 'platform-bare', alt: 'Empty ground again', lang: 'console', code: 'ae rollback <receipt> --servers ../servers.json --server sandbox' },
 ] as const;
 
 const cards = [

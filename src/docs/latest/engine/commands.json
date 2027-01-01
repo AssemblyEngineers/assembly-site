@@ -1065,7 +1065,7 @@
   {
     "arguments": [
       {
-        "description": "The apply receipt: r- and 12 digits.",
+        "description": "The apply receipt: r- and 12 digits, or the path ae apply prints.",
         "name": "<receipt>",
         "repeatable": false,
         "required": true
@@ -1096,7 +1096,7 @@
   {
     "arguments": [
       {
-        "description": "The apply receipt: r- and 12 digits, alone or after receipts/ as ae apply prints it. With --stage before it, every done stage of its plan on its server is rolled back, last first.",
+        "description": "The apply receipt: r- and 12 digits, or the path ae apply prints. With --stage before it, every done stage of its plan on its server is rolled back, last first.",
         "name": "<receipt>",
         "repeatable": false,
         "required": true
