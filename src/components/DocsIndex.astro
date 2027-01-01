@@ -9,6 +9,7 @@ import File from './File.astro';
 import Files from './Files.astro';
 import Base from '../layouts/Base.astro';
 import { allDocs, docLabel, docUrl, type Doc } from '../lib/docs';
+import { referenceOf } from '../lib/reference';
 import { type Version } from '../lib/versions';
 import OldVersion from './OldVersion.astro';
 
@@ -34,6 +35,11 @@ const routes = {
 
 const project = ['walls-and-roof', 'on-the-shore', 'shape-the-ground'].flatMap((name) => page(`guides/teahouse/${name}`) ?? []);
 
+/** The plan command with what it can't do without, in the words of this version's engine. */
+const planCommand = referenceOf(version)
+  .commands.find(({ name }) => name === 'ae plan')!
+  .usage[0].replace(/ \[[^\]]*\]/g, '');
+
 const steps = [
   {
     name: 'Design',
@@ -42,7 +48,7 @@ const steps = [
     lang: 'ae',
     code: 'cells platform {\n  box = { min = [3, -60, 4] max = [12, -60, 11] }\n  block = "minecraft:polished_andesite"\n}',
   },
-  { name: 'Plan', image: 'platform-plan', alt: 'The planned blocks in ochre', lang: 'console', code: 'ae plan --snapshot <hash> --registry <hash>' },
+  { name: 'Plan', image: 'platform-plan', alt: 'The planned blocks in ochre', lang: 'console', code: planCommand },
   { name: 'Apply', image: 'platform-built', alt: 'The platform built in stone', lang: 'console', code: 'ae apply <plan> --servers servers.json --server sandbox' },
   { name: 'Undo', image: 'platform-bare', alt: 'Empty ground again', lang: 'console', code: 'ae rollback <receipt> --servers servers.json --server sandbox' },
 ] as const;

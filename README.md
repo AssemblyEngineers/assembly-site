@@ -31,7 +31,7 @@ Searching the text of pages needs an index that only a build makes, so `pnpm dev
 
 ```sh
 pnpm check                          # types
-pnpm build && pnpm check:site       # links, inline styles and scripts, media still to record
+pnpm build && pnpm check:site       # links, ae commands, inline styles and scripts, media still to record
 pnpm exec playwright install chromium
 pnpm test                           # accessibility and behavior, at 1440 and 390 pixels
 ```
@@ -130,6 +130,12 @@ The pages for commands and findings are made from the engine's own data in `src/
 
 ```sh
 node scripts/sync-engine.mjs ../assembly-engine
+```
+
+Every `ae` command that a page shows is checked against the options in that data, by `scripts/check-commands.mjs` as part of `pnpm check:site`. After a sync, also give the commands to the released `ae`, which knows more than the list of options:
+
+```sh
+pnpm build && node scripts/check-commands.mjs --ae <path to ae>
 ```
 
 The order, descriptions and examples of commands are in `src/docs/latest/commands.ts`, and the titles of findings in `src/docs/latest/findings.ts`. The build stops when either misses something the engine has, or describes something it doesn't. An `.mdx` file at the same address, such as `reference/commands/plan.mdx`, takes the place of a made page.

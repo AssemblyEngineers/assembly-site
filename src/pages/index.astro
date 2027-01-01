@@ -43,7 +43,7 @@ const stages: Stage[] = [
 /** What an agent runs, and which of the design, plan and built pictures goes with it. */
 const agentSteps = [
   { name: 'Check formatting', shows: 0, code: 'ae --json fmt --check' },
-  { name: 'Generate a plan', shows: 1, code: 'ae --json plan \\\n  --snapshot <snapshot-hash> \\\n  --registry <registry-hash>' },
+  { name: 'Generate a plan', shows: 1, code: 'ae --json plan \\\n  --assembly <name> \\\n  --snapshot <snapshot-hash> \\\n  --registry <registry-hash>' },
   { name: 'Render a preview', shows: 2, code: 'ae render <plan> --assets <archive> \\\n  --view iso --image after' },
   { name: 'Run a dry run', shows: 1, code: 'ae --json apply <plan> \\\n  --servers servers.json --server sandbox \\\n  --dry-run' },
   { name: 'Inspect a finding', shows: 0, code: 'ae --json explain AE3004' },

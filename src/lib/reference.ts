@@ -84,6 +84,7 @@ const files = {
     findingNotes: Record<string, [string, string]>;
     knownProblems?: Record<string, { title: string; text: string[]; steps?: string[]; after?: string }>;
     nameSlots?: Record<string, string>;
+    correctedExamples?: Record<string, { engine: string; shown: string }>;
   }>('../docs/*/findings.ts', { eager: true }),
 };
 
@@ -100,7 +101,7 @@ function read(version: Version) {
   const engineCommands = from(files.commands, 'engine/commands.json');
   const findings = from(files.findings, 'engine/findings.json');
   const { commandNotes, exitStatuses } = from(files.commandNotes, 'commands.ts');
-  const { families, findingNotes, knownProblems = {}, nameSlots = {} } = from(files.findingNotes, 'findings.ts');
+  const { families, findingNotes, knownProblems = {}, nameSlots = {}, correctedExamples = {} } = from(files.findingNotes, 'findings.ts');
   const runnable = engineCommands.filter((command) => !command.subcommands.length);
   const folder = `src/docs/${version.id}`;
 
@@ -109,6 +110,11 @@ function read(version: Version) {
   const { api } = from(files.source, 'engine/source.json');
   releaseUrl(version.id, 'authoring', api.authoring);
   releaseUrl(version.id, 'extension', api.extension);
+
+  for (const [code, { engine }] of Object.entries(correctedExamples)) {
+    const now = findings.find((entry) => entry.code === code)?.example.trim();
+    if (now !== engine) throw new Error(`${folder}/findings.ts corrects an example of ${code} that the engine has changed. Remove the correction.`);
+  }
 
   const written = writtenFindings(version);
   const lost = Object.keys(knownProblems).filter((code) => !findingNotes[code]);
@@ -197,7 +203,7 @@ function read(version: Version) {
 
   const findingDocs: Doc[] = findings
     .filter(({ code }) => findingNotes[code])
-    .map((entry) => ({ ...entry, problem: knownProblems[entry.code] }))
+    .map((entry) => ({ ...entry, example: correctedExamples[entry.code]?.shown ?? entry.example, problem: knownProblems[entry.code] }))
     .map((entry) => ({
       version,
       id: idOf(findingUrl(entry.code)),
