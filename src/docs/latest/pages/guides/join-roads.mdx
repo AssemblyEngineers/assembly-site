@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="45ec8e1f" />
+<Unreleased extension="Roadways" at="6c8154e4" />
 
 Roads that touch at the same elevation join automatically, even across different design files, without referencing each other. To add rounded corners, crosswalks, signals, or a roundabout, [add a junction](/docs/latest/guides/junctions/).
 
@@ -170,7 +170,7 @@ To relocate an existing road, update its `line`, then solve, accept, and apply a
 
 You can also add a new lane to an already-built street. Vegetation that was cleared under the sidewalk remains cleared under the new lane and returns if the roads are later removed.
 
-If you lower a street’s sidewalk from a full block to half a block while a path ends at it, **Solve stale** can stop with `The walk cannot meet pond_path here. Check the paint and headroom.` Solve the path by itself first and accept it, then solve the street.
+If you lower a street’s sidewalk from a full block to half a block while a path ends at it, run `ae solve` with `--stale` and accept both roads together. The path no longer needs its half-block step, and the solver removes it.
 
 Whenever you accept changes to a road that touches other roads, run `ae solve --assembly streets --stale` again until no stale elements remain. Studio’s review view also indicates when a neighboring road requires another solve.
 
@@ -185,7 +185,7 @@ To remove a road, follow [the same removal steps](/docs/latest/guides/roads/#mov
 | Roads street and lane are 3 blocks apart at (29, -58, 24). Raise street or lower lane by 2 blocks to join. To pass over, raise lane or lower street by 3 blocks. | Adjust one road's elevation by the amount listed for either joining or passing over. |
 | The lane of lane ends short of the lanes of street. | Extend the side lane to the centerline of the main street. |
 | Road b needs a taper of at least 9 blocks at (32, -61, 30) to keep its edges connected to a. Increase taper or reduce the width change. | Set a larger `taper` on the wider road's type, or step down the width across two segments. |
-| The walk cannot meet pond_path here. Check the paint and headroom. | After a change to the sidewalk’s height, [solve the path first](#change-roads-that-are-built). Otherwise check for a block above the meeting, and that the kit uses blocks players can walk on. |
+| The walk cannot meet pond_path here. Check the paint and headroom. | Check for a block above the place where they meet, and that the kit uses blocks players can walk on. |
 | A drive strip ends inside the taper without an opening. | A lane is cut off behind a median; continue the lane through the transition. |
 
 </Table>
