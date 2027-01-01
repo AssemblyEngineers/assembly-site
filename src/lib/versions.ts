@@ -9,17 +9,19 @@ export interface Version {
   number: string | null;
   /** The exact release that the pages and the reference were made from, such as 0.6.2. */
   release?: string;
+  /** The pages are ahead of that release. Set on `main` between releases, and never on the public site. */
+  unreleased?: boolean;
   /** The address its pages are under, such as /docs/0.6/. */
   base: string;
 }
 
-const files = import.meta.glob<{ version: string | null; release?: string }>('../docs/*/version.json', { eager: true, import: 'default' });
+const files = import.meta.glob<{ version: string | null; release?: string; unreleased?: boolean }>('../docs/*/version.json', { eager: true, import: 'default' });
 
 /** Newest first. */
 export const versions: Version[] = Object.entries(files)
-  .map(([path, { version, release }]) => {
+  .map(([path, { version, release, unreleased }]) => {
     const id = path.split('/').at(-2)!;
-    return { id, number: version, release, base: `/docs/${id}/` };
+    return { id, number: version, release, unreleased, base: `/docs/${id}/` };
   })
   .sort((a, b) =>
     a.id === 'latest' ? -1 : b.id === 'latest' ? 1 : b.id.localeCompare(a.id, 'en', { numeric: true }),

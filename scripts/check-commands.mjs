@@ -20,10 +20,10 @@ import { toText } from 'hast-util-to-text';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
 
-/** Commands that are wrong on purpose, with the page that explains the mistake. */
+/** Commands that are wrong on purpose, with the page, in any version, that explains the mistake. */
 const wrongOnPurpose = [
-  ['/docs/latest/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot <snapshot-hash>'],
-  ['/docs/0.5/reference/findings/ae1003/', 'ae plan --snapshot <snapshot-hash>'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot <snapshot-hash>'],
+  ['/reference/findings/ae1003/', 'ae plan --snapshot <snapshot-hash>'],
 ];
 
 /** Splits a command line into words as a shell does, up to a pipe or redirection. `<two words>` stays one word. */
@@ -151,7 +151,7 @@ const versions = () => new Map(readdirSync('src/docs', { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map(({ name }) => [name, JSON.parse(readFileSync(`src/docs/${name}/engine/commands.json`, 'utf8'))]));
 
-const isOnPurpose = ({ page, line }) => wrongOnPurpose.some(([at, command]) => page === at && line === command);
+const isOnPurpose = ({ page, line }) => wrongOnPurpose.some(([at, command]) => page.endsWith(at) && line === command);
 
 export async function checkCommands(root = 'dist') {
   const known = versions();

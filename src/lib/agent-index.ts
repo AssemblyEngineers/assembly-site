@@ -24,7 +24,7 @@ export async function agentIndex(version: Version, site: URL): Promise<string> {
 
 > Assembly Engine builds in Minecraft Java worlds from text. You describe a build in \`.ae\` files, the \`ae\` program turns it into a plan that lists every block it would change, and a person looks at the plan, applies it, and can roll it back.
 
-${version.release ? `This documentation is for version ${version.release}. ` : ''}These links lead to Markdown. Any documentation page is also Markdown when you add \`.md\` to its address, or ask for it with \`Accept: text/markdown\`.
+${version.release ? `This documentation is for ${version.unreleased ? 'the unreleased version after' : 'version'} ${version.release}. ` : ''}These links lead to Markdown. Any documentation page is also Markdown when you add \`.md\` to its address, or ask for it with \`Accept: text/markdown\`.
 
 - To write a design, read [The .ae language](${at(`${version.base}reference/language.md`)}), [cells](${at(`${version.base}reference/language/cells.md`)}), and [Block states](${at(`${version.base}reference/language/block-states.md`)}) first. The language has no variables, loops, or functions.
 - To work with someone’s designs, follow [Work with an agent](${at(`${version.base}guides/agents.md`)}). Make plans, and leave \`ae apply\` and \`ae rollback\` to a person unless they told you to run them.

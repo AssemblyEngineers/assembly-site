@@ -7,16 +7,17 @@ test('/docs/ leads to the latest version', async ({ page }) => {
   await expect(page).toHaveURL(/\/docs\/latest\/$/);
 });
 
-const { version, release } = JSON.parse(readFileSync('src/docs/latest/version.json', 'utf8'));
+const { version, release, unreleased } = JSON.parse(readFileSync('src/docs/latest/version.json', 'utf8'));
 
 test('every documentation page says which release it is for', async ({ page, request }) => {
   test.skip(!release, 'the sample versions have their own numbers');
   for (const path of ['', 'guides/first-plan/', 'reference/commands/plan/', 'reference/findings/ae4091/']) {
     await page.goto(`/docs/latest/${path}`);
-    await expect(page.getByText(`For version ${release}`, { exact: true })).toBeVisible();
+    await expect(page.getByText(unreleased ? `Unreleased, after ${release}` : `For version ${release}`, { exact: true })).toBeVisible();
   }
-  expect(await (await request.get('/docs/latest/guides/first-plan.md')).text()).toContain(`documentation for version ${release}`);
-  expect(await (await request.get('/llms.txt')).text()).toContain(`for version ${release}`);
+  const named = unreleased ? `for the unreleased version after ${release}` : `for version ${release}`;
+  expect(await (await request.get('/docs/latest/guides/first-plan.md')).text()).toContain(`documentation ${named}`);
+  expect(await (await request.get('/llms.txt')).text()).toContain(named);
 });
 
 test('an address with the latest version’s number leads to the latest pages', async ({ request }) => {
