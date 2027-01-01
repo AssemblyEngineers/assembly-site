@@ -24,6 +24,11 @@ import { unified } from 'unified';
 const wrongOnPurpose = [
   ['/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot <snapshot-hash>'],
   ['/reference/findings/ae1003/', 'ae plan --snapshot <snapshot-hash>'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot 00bcae6d'],
+  ['/reference/findings/ae1003/', 'ae plna'],
+  ['/reference/findings/ae1003/', 'ae plan --asembly garden'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly garden --json'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly=garden'],
 ];
 
 /** Splits a command line into words as a shell does, up to a pipe or redirection. `<two words>` stays one word. */
@@ -60,6 +65,10 @@ function faultOf(line, commands, mention) {
   const byName = new Map(commands.map((command) => [command.name, command]));
   const root = byName.get('ae');
   const rest = words(line).slice(1);
+  // `ae help plan` and `ae plan -h` are `ae plan --help`.
+  const asks = rest[0] === 'help';
+  if (asks) rest.shift();
+  for (const [i, word] of rest.entries()) if (word === '-h') rest[i] = '--help';
   let help = false;
   while (rest[0]?.startsWith('-')) {
     const word = rest.shift();
@@ -68,6 +77,7 @@ function faultOf(line, commands, mention) {
   }
   let command = root;
   while (rest.length && byName.has(`${command.name} ${rest[0]}`)) command = byName.get(`${command.name} ${rest.shift()}`);
+  if (asks) return rest.length ? `${command.name} has no command ${rest[0]}` : undefined;
   if (help) return;
   if (command.subcommands.length) {
     if (rest.includes('--help') || (!rest.length && mention)) return;
