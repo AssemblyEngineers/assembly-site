@@ -1,0 +1,79 @@
+---
+title: The value has the wrong form
+description: A setting in your design has a value it can’t use, such as a box with its corners swapped.
+summary: The value has the wrong form
+section: reference
+group: Findings
+order: 2004
+finding: { code: AE2004, family: AE2xxx, familyName: Names and values }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: Isn’t made }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+
+## What you see
+
+<Output text={"AE2004 inverted_box at wall.ae:2:3: The value of box is not accepted: inverted_box."} />
+
+The message names the member, and the cause says what’s wrong with its value. Here, it’s the `box` on line 2.
+
+## An example
+
+This wall should be three blocks tall. Its `min` starts at Y -58, which is above its `max` at Y -60.
+
+<Files>
+<File name="wall.ae">
+
+```ae
+cells wall {
+  box = { min = [2, -58, 8] max = [13, -60, 8] }
+  block = "minecraft:stone_bricks"
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Side view. The corner called min is at the top left, two blocks higher than the corner called max at the bottom right."
+  rows={['x           ', '            ', '           o', '############']}
+  names={{ x: 'min, at Y -58', o: 'max, at Y -60', '#': 'Ground' }}
+>
+Side view. The corners are upside down.
+</BlockPicture>
+
+## How to fix it
+
+For a box, compare `min` and `max` one number at a time: X, then Y, then Z. Each number in `min` has to be the same as the one in `max`, or lower. Be careful below zero, because -60 is lower than -58.
+
+Swap only the numbers that are the wrong way around. In the example, that’s Y.
+
+<PlanViewer name="finding-ae2004-fixed" alt="A wall of stone bricks, twelve blocks long and three blocks tall, on grass." open="wall.ae" />
+
+For any other cause, find it in the list below. If it’s `quoted_word`, or `wrong_type` because a name has no quotes, [`ae fix`](/docs/latest/reference/commands/fix/) can correct it for you.
+
+## What each cause means
+
+<Causes>
+<Cause name="inverted_box">A number in `min` is higher than the matching number in `max`.</Cause>
+<Cause name="malformed_resource_id">A Minecraft name isn’t written in full. Include the part before the colon and use lowercase letters: `"minecraft:oak_planks"` and not `"oak_planks"`.</Cause>
+<Cause name="wrong_type">The value is the wrong kind of thing. A block name might have no quotes, or a corner might have two numbers when it needs three.</Cause>
+<Cause name="quoted_word">The value has quotes and shouldn’t. In `properties`, for example, write `facing = east` and not `facing = "east"`.</Cause>
+<Cause name="unsupported_language">The `language` in `site.ae` isn’t a version this engine reads. Use `language = 1`.</Cause>
+<Cause name="unsupported_look">The `look` of a view has to be `top` or `iso`.</Cause>
+<Cause name="unsupported_adoption">The only value `adopt` takes is `in_place`.</Cause>
+<Cause name="malformed_element_name">A member that names another element has something that can’t be a name. Names use lowercase letters, digits, and underscores.</Cause>
+<Cause name="malformed_slot_name">The name of a slot, which some extensions use, has a character it can’t have. The same rules apply as for element names.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE2004`.

@@ -1,0 +1,10 @@
+junction_type green {
+  corner = 2
+  ring = [
+    { shape = square radius = 4 width = 4 paint = asphalt curb = curb }
+  ]
+  island = [
+    { width = 1 paint = hedge up = 1 },
+    { paint = lawn part = lantern }
+  ]
+}

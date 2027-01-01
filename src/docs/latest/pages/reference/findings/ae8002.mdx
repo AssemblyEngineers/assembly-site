@@ -1,15 +1,15 @@
 ---
 title: The server isn’t listed
-description: The server name you typed isn’t in servers.json, or that server isn’t set up for this site.
+description: The server name you typed isn’t in servers.json, or that server isn’t set up for this world.
 summary: The server isn’t listed
 section: reference
 group: Findings
 order: 8002
-finding: { code: AE8002, family: AE8xxx, familyName: Site and components }
+finding: { code: AE8002, family: AE8xxx, familyName: World and components }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae, mono: true }
-  - { label: The server, value: Isn’t contacted }
+  - { label: Server, value: Not contacted }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -24,15 +24,15 @@ import Output from '../../../../../components/reference/Output.astro';
 
 <Output text={"AE8002 unknown at ../servers.json: The server mian cannot be used: unknown."} />
 
-Or, when the name is right but the site isn’t:
+Or, when the server name is valid but the world directory is not listed:
 
 <Output text={"AE8002 site_not_listed at ../servers.json: The server sandbox cannot be used: site_not_listed."} />
 
-`ae` stops before it sends anything, so your server doesn’t know you tried.
+`ae` aborts before making any network request, so the server is never contacted.
 
 ## An example
 
-Two things in `servers.json` have to match. The name after `--server` has to be one of the names in the file, and the folder you’re in has to be in that server’s `sites`. Here, neither does.
+Two entries in `servers.json` must match: the `--server` name must exist in the file, and the world directory must be listed under that server’s `sites`. In this example, neither matches:
 
 <div class="pair">
 <Files>
@@ -66,13 +66,13 @@ ae info --servers ../servers.json \
 </Files>
 </div>
 
-The command says `sandbx`, but the file says `sandbox`. The site is also in `assembly/first_plan`, and the file leaves out `assembly`. You’d see `unknown` first, and `site_not_listed` once the name is right.
+The command passes `sandbx` instead of `sandbox`, and the world is in `/Users/you/assembly/first_plan`, while `sites` lists `/Users/you/first_plan`. `ae` reports `unknown` first, then `site_not_listed` after the server name is corrected.
 
 ## How to fix it
 
-If the cause is `unknown`, compare the name in the message with the names in `servers.json`, letter by letter. Also check the path after `--servers`, in case you have more than one of these files.
+If the cause is `unknown`, compare the name in the error message against the keys in `servers.json`, and verify that `--servers` points to the intended file.
 
-If it’s `site_not_listed`, go to your site’s folder and ask for its full path:
+If the cause is `site_not_listed`, print the canonical path of your world directory:
 
 <Files>
 <File name="Terminal">
@@ -85,9 +85,9 @@ pwd -P
 </File>
 </Files>
 
-Copy what it prints into `sites`. Use `pwd -P` and not `pwd`, because the engine needs the folder’s real location and not a shortcut to it. You also see this cause when you run `ae` from the wrong folder, such as one inside your site.
+Add the printed path to `sites`. Use `pwd -P` rather than `pwd` so symlinks are resolved to the real directory path.
 
-With both corrected, the file and the command match.
+With both entries corrected, `servers.json` and the command match:
 
 <div class="pair">
 <Files>
@@ -121,17 +121,17 @@ ae info --servers ../servers.json \
 </Files>
 </div>
 
-When it worked, `ae info` prints the server’s game version and dimensions. If you see `ConnectException` instead, the names match now, but the server isn’t answering. [Connect a server](/docs/latest/guides/connect-a-server/#fix-a-connection-problem) has the next steps.
+On success, `ae info` prints the server’s Minecraft version and dimensions. If it fails with `ConnectException` instead, the server entry is valid but the server is unreachable; see [Connect a server](/docs/latest/guides/connect-a-server/#fix-a-connection-problem).
 
-<Callout tone="careful" title="Did ae apply or ae rollback name a server you removed?">
-  An earlier change on that server never finished, and the engine has to ask it how things ended. Put the server’s old entry back in `servers.json` and run the command again. Don’t give the name to another server.
+<Callout tone="careful" title="Server removed after an incomplete operation">
+  An earlier operation on that server did not finish, and `ae` must query the server to determine its outcome. Restore the server’s previous entry in `servers.json` and re-run the command; do not reuse that server name for a different server.
 </Callout>
 
 ## What each cause means
 
 <Causes>
-<Cause name="unknown">No server in `servers.json` has this name.</Cause>
-<Cause name="site_not_listed">The server is in the file, but its `sites` doesn’t include the folder you’re in.</Cause>
+<Cause name="unknown">No server entry in `servers.json` matches the name passed to `--server`.</Cause>
+<Cause name="site_not_listed">The server exists in `servers.json`, but its `sites` array does not include your world directory.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE8002`.
+You can also view the engine’s built-in explanation offline with `ae explain AE8002`.

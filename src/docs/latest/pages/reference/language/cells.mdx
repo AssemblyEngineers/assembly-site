@@ -1,10 +1,10 @@
 ---
 title: 'cells'
-description: 'Fills a box with one block. Most of what you build is made of these.'
+description: 'Fills an inclusive bounding box with a single block type.'
 summary: 'Fill a box with a block'
 section: reference
 group: Language
-order: 3
+order: 4
 mono: true
 facts:
   - { label: Goes in, value: 'Design files' }
@@ -16,71 +16,64 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Table from '../../../../../components/Table.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
-A `cells` block fills a box with one kind of block. Walls, floors, windows, and doors are all `cells`.
+A `cells` block fills an axis-aligned box with one block type. Walls, floors, windows, and doors are all defined with `cells`.
 
 <PlanViewer name="lang-cells" alt="A cottage front with a cobblestone base, pale walls, two glass windows, a spruce door, and a log beam along the top" open="front.ae" />
 
-Read the file from the top and you can see it being built. The wall goes up first, and then the base, windows, and door each take their place in it.
+Elements in the same file apply in top-to-bottom order. Here, the wall is placed first, and the base, windows, and door then override their respective regions.
 
 ## Members
 
 <Table label="Members of cells" cols="22-78" first="option">
 
-| Member | Default | Value | What it sets |
+| Member | Default | Value | Description |
 | --- | --- | --- | --- |
-| `box` | Required | Box | The blocks to fill, both corners included. |
-| `block` | Required | Text | What to fill them with. For example, `"minecraft:stone"`. |
-| `properties` | The block’s own defaults | Record | The block’s state, such as which way it faces. [Block states](/docs/latest/reference/language/block-states/) explains them. For example, `{ facing = north }`. |
-| `adopt` | Off | `in_place` | Takes over blocks that are already there and already right. |
+| `box` | Required | Box | Region to fill, inclusive of both corners. |
+| `block` | Required | String | Namespaced block ID to place (for example, `"minecraft:stone"`). |
+| `properties` | Block defaults | Record | Block state properties, such as `{ facing = north }`. See [Block states](/docs/latest/reference/language/block-states/). |
+| `adopt` | Off | `in_place` | Claims ownership of existing in-game blocks that already match the element. |
 
 </Table>
 
 ## Cut an opening
 
-Fill with `"minecraft:air"` to leave a hole. Write it after the wall.
+Fill a region with `"minecraft:air"` after the enclosing element to cut an opening.
 
 <PlanViewer name="lang-opening" alt="A stone brick wall with a wide opening in the middle and a slab coping along the top" open="wall.ae" />
 
-This plan comes with a warning:
+Planning this example emits a warning:
 
-<Files>
-<File name="Terminal">
+<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
 
-```text
-AE5007 nothing_written at wall.ae:6:7: opening wrote nothing: nothing_written.
-```
-
-</File>
-</Files>
-
-There was already air where the opening goes, so `opening` had nothing to change. It still kept the wall out. The warning doesn’t stop you from applying the plan. For a door or a window you don’t need air at all, since the door takes its blocks from the wall.
+Because those coordinates were already air in the snapshot, `opening` writes no new blocks while still overriding `wall`. This warning does not block `ae apply`. For doors or windows, you do not need an air block because the door or glass block overrides the wall directly.
 
 ## Take over what’s already there
 
-A plan skips blocks that already match your design. If you want an element to count them as its own, add `adopt = in_place`.
+Plans skip coordinates where the snapshot already matches the target block. Add `adopt = in_place` when you want the element to claim ownership of those matching blocks.
 
 <PlanViewer name="lang-adopt" alt="A dirt path across a flat lawn" open="walk.ae" />
 
-All of `lawn` is grass that was there before. The plan lists those blocks as confirmed, and applying it records that `lawn` owns them. Without `adopt`, `lawn` would get the same `AE5007` warning as the opening. Where the block doesn’t match yet, `adopt` changes nothing and the block is written as usual.
+In this example, `lawn` consists entirely of existing grass blocks. With `adopt = in_place`, the plan marks those blocks as confirmed and records `lawn` as their owner when applied, avoiding the `AE5007` warning. Any block that does not yet match is written normally.
 
 ## Blocks you can’t place yet
 
-`cells` can’t place blocks that store data of their own: chests, barrels, furnaces, signs, banners, beds, skulls, campfires, lecterns, and others like them. The plan reports [AE5001](/docs/latest/reference/findings/ae5001/) with the cause `block_entity`. Leave a space and add them by hand after you apply.
+`cells` cannot place block entities that store extra NBT data, including chests, barrels, furnaces, signs, banners, beds, skulls, campfires, and lecterns. Attempting to do so reports [AE5001](/docs/latest/reference/findings/ae5001/) with the cause `block_entity`. Leave space for these blocks and place them in-game after applying the plan.
 
 ## Rules to know
 
 <Table label="Findings about cells" cols="22-78" first="cause">
 
-| Finding | When you see it |
+| Finding | Cause |
 | --- | --- |
-| [AE3001](/docs/latest/reference/findings/ae3001/) | The box reaches past the site’s bounds. |
-| [AE3004](/docs/latest/reference/findings/ae3004/) | The box shares blocks with an element in another file. |
-| [AE4090](/docs/latest/reference/findings/ae4090/) | The box clears what holds up something that isn’t part of your design, such as half a tree. |
-| [AE4091](/docs/latest/reference/findings/ae4091/) | Part of your build floats, which you’re allowed to do. Blocks have to join the ground face to face, and touching at an edge doesn’t count. |
-| [AE4160](/docs/latest/reference/findings/ae4160/) | Sand, gravel, or another falling block has nothing under it. |
-| [AE5001](/docs/latest/reference/findings/ae5001/) | The block doesn’t exist, has no such property, stores data, or is in a protected box. |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | The box extends outside the assembly's bounds. |
+| [AE3004](/docs/latest/reference/findings/ae3004/) | The box overlaps an element defined in another file. |
+| [AE4090](/docs/latest/reference/findings/ae4090/) | The box removes support under existing blocks outside the design, such as part of a tree. |
+| [AE4091](/docs/latest/reference/findings/ae4091/) | Part of the build floats (warning only). Support requires face-to-face contact rather than edge contact. |
+| [AE4160](/docs/latest/reference/findings/ae4160/) | Sand, gravel, or another gravity-affected block lacks support underneath. |
+| [AE5001](/docs/latest/reference/findings/ae5001/) | The block ID does not exist, has an invalid property, is a block entity, or intersects a protected box. |
 
 </Table>
 
-`AE4160` needs the vanilla block pack, which [block states](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack) shows how to add.
+`AE4160` requires the vanilla block pack; see [Lock the vanilla block pack](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack).

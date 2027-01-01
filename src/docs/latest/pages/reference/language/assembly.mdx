@@ -1,0 +1,61 @@
+---
+title: 'assembly'
+description: 'Declares an assembly name, target dimension, and writable bounding box.'
+summary: 'The dimension and the bounds'
+section: reference
+group: Language
+order: 3
+mono: true
+facts:
+  - { label: Goes in, value: 'assembly.ae', mono: true }
+  - { label: How many, value: 'Exactly one' }
+  - { label: Required members, value: '2' }
+---
+
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+An assembly represents one design inside a [world](/docs/latest/reference/language/world/), such as a teahouse and its garden. Each assembly lives in its own folder containing an `assembly.ae` file that declares the target dimension and the bounding box plans may modify.
+
+Currently, each world holds a single assembly.
+
+<PlanViewer name="lang-site" alt="A cobblestone well full of water under a small plank roof on two log posts" open="assembly.ae" />
+
+In this example, the bounds restrict all plans for the well to a 9 by 9 block area regardless of what other design files contain.
+
+The assembly name must match its folder name, and `shared` is reserved. Choose the name carefully because it cannot be changed after you have applied builds from it.
+
+## Members
+
+<Table label="Members of assembly" cols="22-78" first="option">
+
+| Member | Default | Value | Description |
+| --- | --- | --- | --- |
+| `dimension` | Required | String | Target dimension ID, which must match the snapshot used for planning (for example, `"minecraft:overworld"`). |
+| `bounds` | Required | Box | Inclusive bounding box restricting where a plan may place or modify blocks. |
+
+</Table>
+
+## Choosing the bounds
+
+Leave extra margin around the structure and extend a few blocks below ground level if you plan to excavate or replace terrain. On a flat Minecraft world, the top grass layer is at `y = -61`, so the examples start at `y = -64`.
+
+The bounds do not need to align with chunk boundaries, although your snapshot must cover every chunk the assembly writes to. `bounds` only sets a write limit and does not modify any blocks on its own.
+
+## Names of elements
+
+Design files live in the assembly folder or its subdirectories. Relative paths in a design (such as kit paths) are resolved from the assembly's `data` folder.
+
+CLI commands and findings refer to elements by their qualified name, `assembly.element` (for example, `teahouse.roof`). Inside the assembly's own files, you can write either `roof` or `teahouse.roof`.
+
+## Rules to know
+
+<Table label="Findings about assemblies" cols="22-78" first="cause">
+
+| Finding | Cause |
+| --- | --- |
+| [AE2007](/docs/latest/reference/findings/ae2007/) | The name in `assembly` does not match its folder name. |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | An element's box extends outside the assembly bounds. |
+| [AE3480](/docs/latest/reference/findings/ae3480/) | A view's box extends outside the assembly bounds. |
+
+</Table>

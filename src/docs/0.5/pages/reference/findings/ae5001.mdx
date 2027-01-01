@@ -1,0 +1,67 @@
+---
+title: The element’s blocks can’t be planned
+description: The plan can’t safely set one or more of the blocks this element asks for.
+summary: The element’s blocks can’t be planned
+section: reference
+group: Findings
+order: 5001
+finding: { code: AE5001, family: AE5xxx, familyName: Planning }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: 'Is made, but can’t be applied' }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Term from '../../../../../components/Term.astro';
+
+## What you see
+
+<Output text={"AE5001 lone_half at cabin.ae:7:7: The cells of door cannot be planned: lone_half.\nplanned: .ae/plans/p-a0bc5d9d920ba983"} />
+
+This code covers several different problems, so the cause is the part to read. Here, it’s `lone_half`, and the element is `door`. The plan leaves out everything the element sets, and you can’t apply it.
+
+## An example
+
+A Minecraft door is two blocks tall. This one only has room for one.
+
+<PlanViewer name="finding-ae5001-broken" alt="A wall of spruce planks with a gap one block tall where the door should be." open="cabin.ae" />
+
+<BlockPicture
+  alt="Side view of a wall four blocks tall. The door’s space is a single block at the bottom, with wall right above it."
+  rows={['oooooooooo', 'oooooooooo', 'oooooooooo', 'ooooxooooo', '##########']}
+  names={{ x: 'Space for the door', o: 'Wall', '#': 'Ground' }}
+>
+Side view. The upper half of the door has nowhere to go.
+</BlockPicture>
+
+## How to fix it
+
+Find the cause in your terminal, then follow its entry below. If you’re new to the engine, it’s most likely one of the first five.
+
+For the door, make its box two blocks tall. It takes both blocks from the wall because it comes later in the file.
+
+<PlanViewer name="finding-ae5001-fixed" alt="The same wall with a full oak door in it, two blocks tall." open="cabin.ae" />
+
+## What each cause means
+
+<Causes>
+<Cause name="unlisted_block">The server doesn’t have a block with this name. Check the spelling, such as `oak_plank` for `oak_planks`. If the block comes from a mod, fetch the registry from a server that has the mod.</Cause>
+<Cause name="lone_half">A door, tall flower, or other block with two halves would lose one. Make its box an even number of blocks tall. If your design cuts into one that’s already in the world, take both halves or neither.</Cause>
+<Cause name="invalid_state">Something in `properties` doesn’t fit the block. Stairs can’t have `facing = up`, for example. Check the name of the property and its value.</Cause>
+<Cause name="protected">The element would build inside a `protection` box. Move one of them. If this element may build there, name it in the protection, such as `allows = [floor]`.</Cause>
+<Cause name="unknown_content">The <Term>snapshot</Term> doesn’t cover this place, so the engine can’t know what’s there now. [Fetch a snapshot](/docs/latest/reference/commands/fetch-snapshot/) that includes it.</Cause>
+<Cause name="block_entity">The block stores extra data, as a chest does, and no block pack in your site says what to put in it. The vanilla pack doesn’t cover chests, so place those by hand after you apply the plan.</Cause>
+<Cause name="claimed">Another element already has a claim on this place that can’t be shared. Move your element, or roll back the apply that made the claim.</Cause>
+<Cause name="outside_bounds">An extension’s element sets a block outside the site. Change its settings, or make `bounds` larger. For a `cells` element, you’d see [AE3001](/docs/latest/reference/findings/ae3001/).</Cause>
+<Cause name="no_block_entity">The block pack or extension has data for a block that doesn’t store any. Check that the block pack matches your Minecraft version, or report it to the author of the extension.</Cause>
+<Cause name="undeclared_field">An extension sets a piece of stored data that the block pack doesn’t allow. Report it to the author of the extension.</Cause>
+<Cause name="field_type">An extension stores data of the wrong type. Report it to the author of the extension.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE5001`.

@@ -1,0 +1,25 @@
+kit village {
+  version = 1
+  roles = {
+    asphalt = "minecraft:gray_concrete"
+    edge = "minecraft:light_gray_concrete"
+    curb = "minecraft:polished_andesite"
+    hedge = "minecraft:moss_block"
+    lawn = "minecraft:grass_block"
+    post = "minecraft:stripped_spruce_log"
+    light = "minecraft:shroomlight"
+    line = "minecraft:white_concrete"
+    step = "minecraft:polished_andesite_slab[type=bottom]"
+    railing = "minecraft:stone_brick_wall"
+  }
+  legend = { a = asphalt e = edge c = curb h = hedge g = lawn p = post l = light w = line s = step r = railing }
+}
+
+part lantern {
+  cells = [
+    { at = [0, 0, 0] role = post },
+    { at = [0, 1, 0] role = post },
+    { at = [0, 2, 0] role = post },
+    { at = [0, 3, 0] role = light }
+  ]
+}

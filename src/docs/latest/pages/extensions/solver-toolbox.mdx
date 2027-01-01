@@ -1,6 +1,6 @@
 ---
 title: What a solver can use
-description: What a solver can read, what makes its result out of date, and everything it can hand back to the builder.
+description: What a solver can read from the snapshot and design, what invalidates a saved solution, and what results a solver can propose.
 summary: Everything a solver can read and propose
 section: extensions
 group: Authoring part
@@ -19,18 +19,18 @@ import Since from '../../../../components/Since.astro';
 import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 
-[Write a solver](/docs/latest/extensions/write-a-solver/) shows a whole <Term>solver</Term> and how to run it. This page covers what else a solver can do: look at the ground, read settings, check its own work, and suggest changes to the design.
+[Write a solver](/docs/latest/extensions/write-a-solver/) introduces a complete <Term>solver</Term> and shows how to run it. This page covers the rest of the authoring API: reading terrain and design settings, validating geometry before proposing it, and proposing design edits.
 
 ## An example
 
-This `flowerbed` only plants where there’s grass with nothing on it. It reports each block it had to skip.
+This `flowerbed` plants poppies only on empty grass blocks and records a stop for every block it skips.
 
 <BlockPicture
   alt="Seen from above. A bed three blocks wide and two deep, with flowers everywhere except in the middle of one row, where a stone lies."
   rows={['#####', '#ooo#', '#oxo#', '#####']}
   names={{ o: 'poppy', x: 'a stone in the way', '#': 'grass' }}
 >
-Seen from above. Five flowers, and one block where nothing grows.
+Top-down view: five planted flowers and one blocked cell.
 </BlockPicture>
 
 <Files>
@@ -197,50 +197,50 @@ public final class Entry implements Component {
 </File>
 </Files>
 
-The result says `Plants 5 flowers.` and has one stop, "Nothing grows here.", at the stone.
+The solver returns the summary `Plants 5 flowers.` and one stop (`"Nothing grows here."`) at the stone block.
 
-## Read the world
+## Read the ground
 
-`problem.world()` is the snapshot you solve with. A block outside it is unknown, and asking for one throws an `IllegalStateException`. Without a snapshot, every block is unknown.
+`problem.world()` provides read access to the snapshot used for solving. Querying a block outside the snapshot throws an `IllegalStateException`, and when no snapshot is loaded every block is unknown.
 
-<Table label="Questions for the world" cols="24-44-32">
+<Table label="Questions about the ground" cols="24-44-32">
 
-| Call | Answer | Goes stale when |
+| Call | Returns | Invalidated when |
 | --- | --- | --- |
-| `blockState` | The block and its properties | Either changes |
-| `hasBlockEntity` | Whether the block holds data, as a chest does | It gains or loses that data |
-| `biome` | The biome | It changes |
-| `block` | Only the block’s name | Never |
+| `blockState` | Block ID and its properties | Either the block ID or a property changes |
+| `hasBlockEntity` | Whether the block holds block-entity data (such as a chest) | Block-entity data is added or removed |
+| `biome` | The biome at the position | The biome changes |
+| `block` | Block ID only | Never |
 
 </Table>
 
-<Callout tone="careful" title="Don’t use block in a solver.">
-  The engine doesn’t record that you asked. We put a stone in a solved bed: with `blockState`, `ae plan` asked for a new solve. With `block`, it planned a flower in place of the stone. Use `blockState(x, y, z).block()`.
+<Callout tone="careful" title="Do not use block in a solver">
+  The engine does not record queries made through `block`. If a stone block is placed in a solved flowerbed, `ae plan` marks the solution stale when the solver used `blockState`. When the solver used `block`, `ae plan` leaves the solution valid and plans a flower in place of the stone. Always use `blockState(x, y, z).block()` instead.
 </Callout>
 
 ## Read the design
 
 <Table label="Questions about the design" cols="24-44-32">
 
-| Call | Answer | Goes stale when |
+| Call | Returns | Invalidated when |
 | --- | --- | --- |
-| `element` | Your element | Your lowerer says so, by [its digest](/docs/latest/extensions/write-a-solver/#an-example) |
-| `named` | An element that yours names in a member | Your lowerer says so |
-| `setting` | A setting of the site | The setting changes |
-| `bounds` | The site’s box | The bounds change |
-| `protections` | The protected boxes your element must stay out of | One of those boxes changes |
-| `peers` | [The other elements of a kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind) | One is added, changed, or removed |
-| `namedBy` | [The names of the elements that name yours](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours) in a member | An element starts or stops naming yours |
-| `otherAreas` | The boxes of the other elements of your kinds | Any of those boxes changes |
-| `intersectingAreaPaths` | Only the ones that touch your boxes | One of those changes, or a new one touches |
+| `element` | The element being solved | The lowerer rejects the solution based on [its digest](/docs/latest/extensions/write-a-solver/#an-example) |
+| `named` | Another element referenced by a member of your element | The lowerer rejects the solution |
+| `setting` | An assembly-level setting | The setting changes |
+| `bounds` | The assembly’s bounding box | The bounds change |
+| `protections` | Protected boxes your element must stay outside of | Any of those boxes changes |
+| `peers` | [All other elements of a given kind](/docs/latest/extensions/write-a-solver/#see-the-other-elements-of-a-kind) | Any element of that kind is added, changed, or removed |
+| `namedBy` | [Names of elements that reference yours](/docs/latest/extensions/write-a-solver/#see-which-elements-name-yours) in a member | An element starts or stops referencing yours |
+| `otherAreas` | Peer-area boxes of other elements of your kinds | Any of those boxes changes |
+| `intersectingAreaPaths` | Peer-area boxes that intersect your element’s boxes | An intersecting box changes, or a new box intersects yours |
 
 </Table>
 
-The two calls about areas only see boxes that you declared with [`Member.peerArea`](/docs/latest/extensions/members-and-settings/). Prefer `intersectingAreaPaths`, because far-away changes then don’t cost a new solve.
+`otherAreas` and `intersectingAreaPaths` only see boxes declared with [`Member.peerArea`](/docs/latest/extensions/members-and-settings/). Prefer `intersectingAreaPaths` so changes to distant elements do not invalidate your solve.
 
-`protections()` leaves out a box whose `allows` names your element. If you never call it, a new protection doesn’t make your result stale, though the plan still respects it.
+`protections()` omits boxes whose `allows` list includes your element. If your solver never calls `protections()`, adding a new protection does not mark the solution stale, though `ae plan` still enforces it.
 
-A [setting](/docs/latest/extensions/members-and-settings/#settings-for-the-whole-site) can be missing, so check before you read it:
+An [assembly setting](/docs/latest/extensions/members-and-settings/#settings-for-the-whole-assembly) can be absent, so check `has()` before reading its value:
 
 <Files>
 <File name="Solver.java">
@@ -258,22 +258,22 @@ Box other = beside.box(new Name("at"));
 
 ## Check your result
 
-These calls tell you what a plan would say, before the builder sees anything.
+These methods let a solver preview planning checks before proposing a result.
 
 <Table label="Checks" cols="24-44-32">
 
-| Call | Answer | Available |
+| Call | Returns | Available |
 | --- | --- | --- |
-| `stranded(removed)` | Which blocks would float, fall, or decay if you cleared these? | All versions |
-| `stranded(removed, replacements)` | The same, with other blocks put in their place | Since authoring API 0.2.3 |
-| `defaultBlockState(id)` | All the properties of a block, at their defaults | Since authoring API 0.2.3 |
-| `lower(forms)` | Which blocks would a plan make from these [forms](/docs/latest/extensions/shapes/#forms)? | <Since version="0.2.4" /> |
+| `stranded(removed)` | Blocks that would float, fall, or decay if the given positions were cleared | All versions |
+| `stranded(removed, replacements)` | Same check with replacement blocks placed at those positions | Since authoring API 0.2.3 |
+| `defaultBlockState(id)` | Default properties for a block ID | Since authoring API 0.2.3 |
+| `lower(forms)` | Blocks that planning would produce from the given [forms](/docs/latest/extensions/shapes/#forms) | <Since version="0.2.4" /> |
 
 </Table>
 
-`stranded` needs a snapshot. A result that used any of these goes stale when the answer changes.
+`stranded` requires a snapshot. A solution that calls any of these methods becomes stale if the returned answer changes.
 
-`lower` gives either the blocks or the causes for refusing them, such as `outside_bounds`:
+`lower` returns either the lowered cells or the refusal causes (such as `outside_bounds`):
 
 <Files>
 <File name="Solver.java">
@@ -290,26 +290,26 @@ switch (problem.lower(forms)) {
 </File>
 </Files>
 
-It doesn’t look at the world or at other elements. Forms that read the ground, or that hang on another element, throw an `IllegalArgumentException`.
+`lower` does not inspect the snapshot or other elements. Passing forms that read terrain or depend on another element throws an `IllegalArgumentException`.
 
 ## Report problems
 
-There are two ways to end a solve:
+A solver ends by returning one of two outcomes:
 
-- Return a `Solution` when you have something to propose. Put the places you skipped in its list of stops.
-- Return `Stopped` when you have nothing to propose. The command reports [AE8026](/docs/latest/reference/findings/ae8026/), and the design stays as it was.
+- Return `Solution` when you have a result to propose, including any skipped locations in its `stops` list.
+- Return `Stopped` when you cannot produce a valid result. The CLI reports [AE8026](/docs/latest/reference/findings/ae8026/) and leaves the design unchanged.
 
-A `Stop` has a reason and a box. Add a `StopSubject` to point at the member that the builder should change, as `Plant.java` does with `at`. It has to exist, or the whole solve fails.
+Each `Stop` carries a reason message and a bounding box. Add a `StopSubject` to point to the member the user should edit (as `Plant.java` does with `at`). The referenced member must exist, or the solve fails.
 
-If your code throws, or returns null, the solve fails too. Keep that for bugs, and use `Stopped` for anything the builder can fix.
+Throwing an exception or returning `null` also fails the solve. Reserve exceptions for bugs, and return `Stopped` for any condition the user can fix in the design.
 
 ## Take your time
 
-Call `job.progress(done, total)` as you go, or `job.progress(done)` if you don’t know the total. Check `job.cancelled()` between steps, and return soon after it turns true. Whatever you return then is thrown away.
+Call `job.progress(done, total)` periodically during long solves, or `job.progress(done)` when the total is unknown. Check `job.cancelled()` between steps and return promptly once it becomes `true`; any result returned after cancellation is discarded.
 
 ## Hand back more than one result
 
-The longest form of `Solution` takes everything at once. The builder accepts or refuses it as a whole.
+The full `Solution` constructor submits all outputs together, and the user accepts or rejects the proposal as a single unit.
 
 <Files>
 <File name="Solver.java">
@@ -327,11 +327,11 @@ return new Solution(
 
 ### Several solved members
 
-An element can have more than one `Member.solvedDataFile`. Fill the first in the usual way and the others with `SolvedMember` (<Since version="0.2.6" />). A member you leave out keeps the file it has.
+An element can declare more than one `Member.solvedDataFile`. Pass the primary file as the main `Solution` payload and supply additional files with `SolvedMember` (<Since version="0.2.6" />). Any omitted solved member retains its existing file.
 
 ### Files for next time
 
-The store holds files that only your solvers read. Use it for something slow to work out that the next solve can start from.
+The store holds files that only your solvers use. Use it to cache intermediate data that is expensive to compute so subsequent solves can reuse it.
 
 <Files>
 <File name="Solver.java">
@@ -345,24 +345,24 @@ StoreFile after = new StoreFile(file, counts);
 </File>
 </Files>
 
-Leave the owner empty for a file that all your elements share. They’re saved in the site, in `data/stores/`, once the builder accepts.
+Leave the owner `Optional.empty()` for a store file shared across all elements of your extension. Once the user accepts the proposal, store files are saved under `data/stores/` in the assembly folder.
 
-A changed store doesn’t make a saved result stale. If the lowerer needs something, put it in a solved member.
+Changes to store files do not invalidate saved solutions. Put any data the lowerer needs in a solved member instead.
 
-One solve can propose 1,024 files of up to 64 MiB each, and 256 MiB together.
+A single solve can propose up to 1,024 store files, up to 64 MiB per file and 256 MiB total.
 
 ### Changes to the design
 
-A solver can also propose edits to the design files (<Since version="0.2.5" />):
+A solver can propose edits to design files alongside its solved output (<Since version="0.2.5" />):
 
 <Table label="Design edits" cols="24-44-32">
 
-| Edit | What it does | Good to know |
+| Edit | Behavior | Notes |
 | --- | --- | --- |
-| `Members` | Sets members of your own element | One per solution |
-| `NewElement` | Adds an element | Does nothing if one of that name and kind exists |
-| `GuardBox` | Adds or moves a protection that lets your element in, [and others](#protections) | Other elements in the box may need a new solve |
-| `RemoveGuard` | Removes such a protection | Only one that allows your element |
+| `Members` | Updates members on the element being solved | At most one per solution |
+| `NewElement` | Adds a new element | Ignored if an element with the same name and kind already exists |
+| `GuardBox` | Adds or moves a protection that allows your element (and optionally [other elements](#protections)) | Other elements inside the box may need to be re-solved |
+| `RemoveGuard` | Removes a protection | Only allowed for protections that allow your element |
 
 </Table>
 
@@ -385,13 +385,13 @@ List<DesignEdit> edits = List.of(
 </File>
 </Files>
 
-Changing your own element changes its digest, so the result would be stale as soon as it’s accepted. `digestWith` gives the digest it will have afterwards. If you call `digest()` and forget `digestWith`, the engine refuses the solution.
+Updating your own element changes its digest, which would immediately make the saved solution stale once accepted. Call `digestWith(changes)` to compute the post-edit digest and write that digest into the solved file; if you write `element.digest()` instead, the engine rejects the solution.
 
-An edit can’t touch `site.ae` or the files of a library.
+Design edits cannot modify `world.ae`, `assembly.ae`, or library files.
 
 ### Add an element with a free name
 
-Somebody may already use the name you want for a new element. `firstUnused` takes the first one in your list that’s free (<Since version="0.2.13" />):
+When proposing a new element, another element may already occupy the preferred name. `firstUnused` selects the first available name from a candidate list (<Since version="0.2.13" />):
 
 <Files>
 <File name="Solver.java">
@@ -409,26 +409,26 @@ problem.requireUnlinked(sprinklers, List.of(name));
 </File>
 </Files>
 
-`requireUnlinked` makes sure that you don’t add a second sprinkler to a bed that has one. Both are checked again when somebody accepts the result.
+`requireUnlinked` ensures your solver does not add a second sprinkler to a bed that already has one. Both `firstUnused` and `requireUnlinked` are re-verified when the proposal is accepted.
 
-If you change your own element, the questions on `problem` still see it as it was. `problem.proposed(edit)` answers them for the changed one. Return exactly the same edit in your solution.
+If your solver proposes edits to its own element, queries on `problem` still reflect the original element. Call `problem.proposed(edit)` to query the post-edit state, and return the exact same edit in your `Solution`.
 
 ### Results that are checked again
 
-Some answers have to still be true at the moment somebody accepts the result. Studio 0.5.2 checks that before it changes anything. Older versions of Studio can’t read such a result.
+Certain solver queries must still hold true when the proposal is accepted. Studio 0.5.2 and newer verify these preconditions before applying changes; older versions of Studio cannot open proposals that contain them.
 
-This applies when your solver uses one of these:
+This re-verification applies whenever a solver uses:
 
-- A question or condition with a `DesignLink`, such as `incoming` or `requireUnlinked`.
+- A query or precondition with `DesignLink`, such as `incoming` or `requireUnlinked`.
 - `firstUnused`, `requireUnused`, or `requireUnusedOrExact`.
 - `proposed`, `originalBlocks`, or `protectionsForNewElement`.
-- A `Read.OfDigest` that waits for another element’s solve.
+- A `Read.OfDigest` that depends on another element’s solve.
 
-If you write a program that accepts results, use [`ae check-solve`](/docs/latest/reference/commands/check-solve/) for this.
+If you build a custom client that accepts solver proposals, run [`ae check-solve`](/docs/latest/reference/commands/check-solve/) to verify these preconditions.
 
 ### Protections
 
-A `GuardBox` can let more elements in than your own (<Since version="0.2.10" />). This one lets in every sprinkler that waters the bed:
+A `GuardBox` can allow additional elements beyond the one being solved (<Since version="0.2.10" />). The example below allows every sprinkler that waters the bed:
 
 <Files>
 <File name="Solver.java">
@@ -451,13 +451,13 @@ protection roses_guard {
 </File>
 </Files>
 
-If the protection exists, the missing names go at the end of its `allows`. The edit never takes a name out, because somebody may have added it by hand.
+If the protection already exists, missing names are appended to its `allows` list. `GuardBox` never removes existing names, preserving entries added manually by users.
 
-Tell the people who use your extension about these two cases, because they have to change the list themselves:
+Document these two behaviors for users of your extension, as both require manual edits to `allows`:
 
-- When somebody adds a sprinkler that builds in there, `ae solve` stops with [AE5001](/docs/latest/reference/findings/ae5001/) before your solver runs. They have to add its name to `allows` first.
-- When somebody deletes or renames an element, its old name stays in the list, and everything stops with [AE2490](/docs/latest/reference/findings/ae2490/) until they take it out.
+- When a user adds a sprinkler that builds inside the guard box, `ae solve` fails with [AE5001](/docs/latest/reference/findings/ae5001/) before your solver runs. The user must add the sprinkler’s name to `allows` first.
+- When a user deletes or renames an element listed in `allows`, the old name remains in the list, and everything, including `ae solve` and `ae plan`, stops with [AE2490](/docs/latest/reference/findings/ae2490/) until the user removes it.
 
-Name the protection after your element. Any element in `allows` can have its solver move or remove the protection, so two solvers shouldn’t share one.
+Name each protection after the element that owns it. Because any element listed in `allows` can have its solver move or remove the protection, two solvers should not share the same protection.
 
-`protections()` leaves out the boxes that let your element in. They can still keep out an element that you want to add. `protectionsForNewElement()` gives you all of them (<Since version="0.2.16" />).
+Because `protections()` omits boxes that already allow your element, those boxes can still block a new element your solver wants to create. Use `protectionsForNewElement()` (<Since version="0.2.16" />) to retrieve all protections, including ones that allow your element.

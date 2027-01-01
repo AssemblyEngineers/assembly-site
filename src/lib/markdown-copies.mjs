@@ -128,7 +128,10 @@ export function markdownCopies() {
           // A version's first page is an index, and has one of its own for agents.
           if (/^docs\/[^/]+\/index\.html$/.test(file)) continue;
           const path = file.replace(/\/index\.html$/, '');
-          copies.set(`${path}.md`, await convert(await readFile(join(root, file), 'utf8'), site, `${path}/`));
+          const html = await readFile(join(root, file), 'utf8');
+          // The old address of a page that moved holds only a redirect.
+          if (/<meta http-equiv="refresh"/i.test(html)) continue;
+          copies.set(`${path}.md`, await convert(html, site, `${path}/`));
         }
         for (const [path, markdown] of copies) await writeFile(join(root, path), markdown);
         await packSkill(root, site, copies);

@@ -1,0 +1,71 @@
+---
+title: The element changes nothing
+description: Everything this element asks for is already in the world, or it doesn’t set any blocks.
+summary: The element changes nothing
+section: reference
+group: Findings
+order: 5007
+finding: { code: AE5007, family: AE5xxx, familyName: Planning }
+facts:
+  - { label: Severity, value: Warning }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: The plan, value: Can still be applied }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"AE5007 nothing_written at garden.ae:1:7: lawn wrote nothing: nothing_written.\nplanned: .ae/plans/p-7102128255c87393"} />
+
+This is a warning, so it doesn’t stop you. The rest of the plan works as usual. The engine tells you about it in case you expected `lawn` to do something.
+
+## An example
+
+The lawn is meant to be a raised bed of grass, but it’s at Y -61. In a flat world, that’s the ground itself, and it’s already grass.
+
+<PlanViewer name="finding-ae5007-broken" alt="A bench of spruce slabs on flat grass. The lawn can’t be seen, because it matches the ground." open="garden.ae" />
+
+<BlockPicture
+  alt="Side view. The lawn is level with the ground on both sides of it. A bench stands on top."
+  rows={['   oooooooo   ', '##xxxxxxxxxx##']}
+  names={{ x: 'Lawn, already grass', o: 'Bench', '#': 'Ground' }}
+>
+Side view. The lawn takes the place of grass with grass.
+</BlockPicture>
+
+## How to fix it
+
+Did you expect this element to change something?
+
+<Table label="How to choose a fix" cols="34-66">
+
+| What happened | What to do |
+| --- | --- |
+| You already applied it | Nothing. It’s built, and it matches your design. Keep the element in your files, so that its blocks keep belonging to it. |
+| You expected new blocks | Check the height first, then the block name. The element is probably one block too low, as it is here. |
+| You renamed the element | Think about whether you need the new name. The engine sees a renamed element as a new one, so the blocks stop belonging to the old name and don’t belong to the new one. |
+| You don’t need it anymore | Remove the element from your design. Blocks it has already built stay in the world. |
+
+</Table>
+
+One block higher, the lawn becomes the raised bed it was meant to be. The bench moves up with it.
+
+<PlanViewer name="finding-ae5007-fixed" alt="A bed of grass one block above the ground around it, with a bench of spruce slabs on top." open="garden.ae" />
+
+If no element changes anything, you still get a plan, but `ae apply` refuses it with [AE5002](/docs/latest/reference/findings/ae5002/) and the cause `empty`.
+
+## What each cause means
+
+<Causes>
+<Cause name="nothing_written">Every block the element sets is already there.</Cause>
+<Cause name="sets_no_cells">The element doesn’t set any blocks at all. This comes from an extension’s element. Check its settings, or leave it if it’s only there to hold information.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE5007`.

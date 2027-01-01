@@ -1,7 +1,7 @@
 ---
 title: What you can build
-description: An extension can add new things to design, work out hard shapes, and add tools to Studio. Pick the parts you need.
-summary: What extensions can do, and which part does it
+description: Extensions add new element kinds, precompute complex geometry with solvers, and add tools to Studio.
+summary: What extensions can do and which module handles each capability
 section: extensions
 group: Start here
 order: 1
@@ -16,19 +16,19 @@ import Table from '../../../../components/Table.astro';
 
 ## Three parts
 
-An extension is one jar with up to three parts. Each part has an API of its own, and only the engine part is required.
+An extension is a single jar containing up to three parts. Each part has its own API, and only the engine part is required.
 
 <Table label="The parts of an extension" cols="24-44-32">
 
-| Part | What it does | Runs when |
+| Part | Purpose | Runs when |
 | --- | --- | --- |
-| Engine | Turns an element in a design into blocks | Somebody plans |
-| Authoring | Works out results that are too slow or too tricky for a plan, and gives Studio drawing tools | Somebody solves or draws |
-| Studio | Adds panes, buttons, and drawings to the Studio app | Studio has the site open |
+| Engine | Lowers design elements into blocks | During planning (`ae plan`) |
+| Authoring | Computes complex geometry ahead of planning and provides Studio drawing tools | During solving (`ae solve`) or interactive drawing |
+| Studio | Adds panels, actions, and viewport overlays to the Studio desktop app | When Studio opens the world |
 
 </Table>
 
-An extension doesn’t place blocks itself. It shapes a plan, and somebody still reviews and applies that.
+Extensions never place blocks directly on the server. They generate forms for a plan, which a user still reviews and applies.
 
 ## Find what you need
 
@@ -36,14 +36,14 @@ An extension doesn’t place blocks itself. It shapes a plan, and somebody still
 
 <Table label="Pages about the engine part" cols="34-66">
 
-| You want to | Read |
+| Goal | Page |
 | --- | --- |
-| Add a new kind of element | [Inside an extension](/docs/latest/extensions/inside-an-extension/) |
-| Let builders set options on it, or for the whole site | [Members and settings](/docs/latest/extensions/members-and-settings/) |
-| Make blocks from it, and decide what wins an overlap | [Shapes and parts](/docs/latest/extensions/shapes/) |
-| Build along a line, such as a road or a wall | [Paths and sections](/docs/latest/extensions/paths-and-sections/) |
-| Let builders swap its look, or ship looks with it | [Use kits and ship a library](/docs/latest/extensions/kits-and-libraries/) |
-| Connect it to other elements, or check a design | [Work with other elements](/docs/latest/extensions/rules-and-reports/) |
+| Define a new element kind | [Inside an extension](/docs/latest/extensions/inside-an-extension/) |
+| Add element members and assembly settings | [Members and settings](/docs/latest/extensions/members-and-settings/) |
+| Lower geometry into blocks and control overlap priority | [Shapes and parts](/docs/latest/extensions/shapes/) |
+| Sweep a cross-section along a route (roads, walls, rails) | [Paths and sections](/docs/latest/extensions/paths-and-sections/) |
+| Support swappable kits and bundle a library | [Use kits and ship a library](/docs/latest/extensions/kits-and-libraries/) |
+| Read other elements, enforce rules, and emit plan reports | [Work with other elements](/docs/latest/extensions/rules-and-reports/) |
 
 </Table>
 
@@ -51,12 +51,12 @@ An extension doesn’t place blocks itself. It shapes a plan, and somebody still
 
 <Table label="Pages about the authoring part" cols="34-66">
 
-| You want to | Read |
+| Goal | Page |
 | --- | --- |
-| Work something out once and save it | [Write a solver](/docs/latest/extensions/write-a-solver/) |
-| Read the world, or change the design from a solver | [What a solver can use](/docs/latest/extensions/solver-toolbox/) |
-| Let builders draw your element with the mouse | [Write a drawing tool](/docs/latest/extensions/drawing-tools/) |
-| Turn something already built into a design | [Write a survey](/docs/latest/extensions/surveys/) |
+| Precompute and save complex geometry once | [Write a solver](/docs/latest/extensions/write-a-solver/) |
+| Inspect terrain or propose design edits from a solver | [What a solver can use](/docs/latest/extensions/solver-toolbox/) |
+| Add an interactive mouse drawing tool | [Write a drawing tool](/docs/latest/extensions/drawing-tools/) |
+| Convert existing in-game structures into design elements | [Write a survey](/docs/latest/extensions/surveys/) |
 
 </Table>
 
@@ -64,28 +64,28 @@ An extension doesn’t place blocks itself. It shapes a plan, and somebody still
 
 <Table label="Pages about the Studio part" cols="34-66">
 
-| You want to | Read |
+| Goal | Page |
 | --- | --- |
-| Get your first code running in Studio | [Write a Studio module](/docs/latest/extensions/studio-module/) |
-| Add a pane, a button, or a section in the Inspector | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
-| Draw lines, labels, and profiles over the preview | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
-| Start a solve, or offer a change to the design | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
-| Test all that without opening Studio | [Test a Studio module](/docs/latest/extensions/test-a-studio-module/) |
+| Create and load a Studio module | [Write a Studio module](/docs/latest/extensions/studio-module/) |
+| Add panels, actions, and Inspector sections | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
+| Draw overlays, labels, and profiles in the preview | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
+| Trigger solves and propose design edits | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
+| Test a Studio module headless | [Test a Studio module](/docs/latest/extensions/test-a-studio-module/) |
 
 </Table>
 
 ## Do you need an extension?
 
-Often not. [Cells](/docs/latest/reference/language/cells/) can already build any shape out of boxes, and a [recipe](/docs/latest/guides/recipes/) may cover what you have in mind.
+Often not. [Cells](/docs/latest/reference/language/cells/) can already build arbitrary shapes from boxes, and a [recipe](/docs/latest/guides/recipes/) may cover your use case.
 
-Write an extension when builders should think in bigger pieces than boxes, such as a bridge with a deck height, or when the blocks depend on the ground.
+Write an extension when builders need higher-level abstractions than raw boxes (such as a bridge parameterized by deck height) or when block placement depends on the terrain.
 
-<Callout title="Read a real one.">
+<Callout title="Example extension">
   [Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks) is open source and uses all three parts.
 </Callout>
 
 ## Start
 
-1. [Set up a project](/docs/latest/extensions/set-up-a-project/) that builds a jar.
-2. Read [Inside an extension](/docs/latest/extensions/inside-an-extension/) and add your first element.
-3. [Share it](/docs/latest/extensions/share-an-extension/) when it works.
+1. [Set up a project](/docs/latest/extensions/set-up-a-project/) to build an extension jar.
+2. Read [Inside an extension](/docs/latest/extensions/inside-an-extension/) to implement your first element kind.
+3. [Share the extension](/docs/latest/extensions/share-an-extension/) once it is ready.

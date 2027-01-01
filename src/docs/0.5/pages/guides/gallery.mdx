@@ -1,0 +1,200 @@
+---
+title: Gallery
+description: Five builds to look around, download, and take apart. Each one has a trick in it that works in your own designs.
+summary: Five builds to take apart
+section: guides
+group: Write designs
+order: 1
+facts:
+  - { label: Builds, value: Five }
+  - { label: Made with, value: 'cells', mono: true }
+  - { label: Needs, value: No extensions or block packs }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Term from '../../../../components/Term.astro';
+
+Everything here is made of boxes. Each build is a list of <Term>cells</Term> blocks, and where two boxes in a file overlap, the later one wins. That one rule does most of the work on this page.
+
+Turn each build around, then read its files from the top.
+
+## Torii gate and stone path
+
+A red gate stands over a stone path, with lanterns on both sides and a small shrine at the end. The gate’s dark cap lifts toward its tips, which is what makes a torii look like one.
+
+<PlanViewer name="gallery-torii" alt="A red torii gate with a dark, upturned cap over a stone path. Four pairs of lanterns line the path, which leads to a small shrine between two cherry trees." open="gate.ae" />
+
+### Steal this: draw pairs as one box
+
+None of the lanterns are placed one at a time. Each pair is a bar drawn straight across the path, and so are the gate’s posts. Then a single box of air clears the path and leaves both ends of every bar standing.
+
+<Files>
+<File name="gate.ae">
+
+```ae
+cells shafts_1 {
+  box = { min = [27, -60, 21] max = [37, -59, 21] }
+  block = "minecraft:polished_andesite"
+}
+
+# … the lights, the caps, and three more pairs
+
+cells walkway {
+  box = { min = [28, -60, 18] max = [36, -51, 45] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+```
+
+</File>
+</Files>
+
+Both sides always match, and to widen the path you change one box. The beams come after `walkway` in the file, so it doesn’t cut them. [Repeat a shape](/docs/latest/guides/recipes/repeat/) takes this further.
+
+## Arched bridge
+
+This bridge crosses the cove in the valley where many of our examples are set. It’s five blocks wide, with a stone wall on each side and a deck of spruce that follows the curve.
+
+<PlanViewer name="gallery-bridge" alt="A stone bridge that rises in a shallow arch over a cove, with a spruce deck, low walls, and lanterns at both ends and in the middle. Cherry trees grow on the shore." open="bridge.ae" />
+
+### Steal this: a curve from slabs
+
+Every box in the arch has the same middle, and each is shorter than the one under it. The slab layer sticks out past the full layer that shares its height, so the surface climbs half a block at a time instead of a whole one.
+
+<Files>
+<File name="bridge.ae">
+
+```ae
+cells side_1 {
+  box = { min = [55, 65, 78] max = [59, 65, 106] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells side_2 {
+  box = { min = [55, 65, 79] max = [59, 65, 105] }
+  block = "minecraft:stone_bricks"
+}
+
+cells side_3 {
+  box = { min = [55, 66, 81] max = [59, 66, 103] }
+  block = "minecraft:stone_brick_slab"
+}
+```
+
+</File>
+</Files>
+
+How much shorter each box gets sets the curve. Here the ends move in by 1, 2, 1, 2, 1, 2, and 2 blocks, so the bridge starts steep and flattens at the top. The opening underneath is a second stack, made of air.
+
+## Lighthouse on a rock
+
+The rock starts on the lake bed and the tower rises 29 blocks from the top of it, counting the spike. A footbridge runs back to the shore. The build is split over four files, one for each part you’d want to work on by itself.
+
+<PlanViewer name="gallery-lighthouse" alt="A white lighthouse with red bands on a rock in a lake, with a glass lamp room under a dark red roof and a wooden footbridge to the shore" open="tower.ae" />
+
+### Steal this: windows that go all the way through
+
+A window here is one bar of glass that pokes through the whole tower. The inside is cut out afterwards, and takes the middle of the bar with it. What’s left is a window in each wall, exactly opposite each other.
+
+<Files>
+<File name="tower.ae">
+
+```ae
+cells middle_windows {
+  box = { min = [127, 73, 76] max = [133, 74, 76] }
+  block = "minecraft:light_blue_stained_glass"
+}
+
+cells inside {
+  box = { min = [129, 65, 75] max = [131, 85, 77] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+```
+
+</File>
+</Files>
+
+The tower is round because its boxes cross each other. [Make something round](/docs/latest/guides/recipes/round-shapes/) has the sizes for that.
+
+## Hillside watchtower
+
+A stone tower carries a wooden lookout that’s wider than it is. It stands on a slope, high enough to see the lake over the trees, and there’s a ladder inside.
+
+<PlanViewer name="gallery-watchtower" alt="A square stone tower on a wooded hillside with a timber lookout on top, a green copper roof, and stone steps up to its door" open="tower.ae" />
+
+### Steal this: paint the corners in backwards
+
+The stone corners and the wooden posts would be four separate boxes each. Instead, the file fills the whole square with the corner block. Then it draws the walls over it as two boxes, one that stops short of the corners from west to east and one from north to south.
+
+<Files>
+<File name="tower.ae">
+
+```ae
+cells corners {
+  box = { min = [19, 76, 109] max = [25, 86, 115] }
+  block = "minecraft:polished_andesite"
+}
+
+cells walls_across {
+  box = { min = [19, 76, 110] max = [25, 86, 114] }
+  block = "minecraft:stone_bricks"
+}
+
+cells walls_along {
+  box = { min = [20, 76, 109] max = [24, 86, 115] }
+  block = "minecraft:stone_bricks"
+}
+```
+
+</File>
+</Files>
+
+The foundation has a trick of its own. It goes down to `y = 69`, well below the grass. On uneven ground you don’t have to work out where each side meets the slope, because the extra stone is out of sight.
+
+## Walled garden
+
+Four flower beds sit around a round pool, inside a low brick wall. There’s a gate on the south side and a clipped hedge around every bed.
+
+<PlanViewer name="gallery-garden" alt="A square brick-walled garden seen from above: four hedged flower beds with a clipped bush in each, stone paths between them, and a round pool with a lamp in the middle" open="garden.ae" />
+
+### Steal this: plant one bed, then divide it
+
+The file never describes four beds. It plants one big square in rings, with a hedge on the outside and flowers inside it. Then it lays hedges across the whole garden in a cross, and runs the paths down the middle of those.
+
+<Files>
+<File name="garden.ae">
+
+```ae
+cells inner_hedges_across {
+  box = { min = [21, -60, 29] max = [43, -60, 35] }
+  block = "minecraft:flowering_azalea_leaves"
+  properties = { persistent = true }
+}
+
+# … the same from north to south
+
+cells open_paths_across {
+  box = { min = [20, -60, 30] max = [44, -60, 34] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+```
+
+</File>
+</Files>
+
+A hedge seven blocks wide with a path of five cut out of it leaves one block of hedge on each side. All four beds get their borders from that.
+
+## Build one yourself
+
+Every build comes with its `site.ae` and design files. The garden and the torii gate are made for a flat world. To put one in a [test server like the one from the first guide](/docs/latest/guides/connect-a-server/), fetch enough chunks to cover its bounds: `--cx 0 --cz 0 --count-x 4 --count-z 4`.
+
+The other three fit the shape of our example valley. In your own world, the coordinates will be somewhere else and the ground will have another shape, so use them to read and borrow from.
+
+<Callout title="Short on ideas for the next one?">
+  Open [Recipes](/docs/latest/guides/recipes/) for doorways, roofs, railings, and what to do when you change your mind.
+</Callout>

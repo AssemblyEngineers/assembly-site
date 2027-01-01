@@ -1,0 +1,66 @@
+# A cabin that stands on the pad.
+cells floor {
+  box = { min = [32, 69, 138] max = [40, 69, 146] }
+  block = "minecraft:cobblestone"
+}
+
+cells walls {
+  box = { min = [32, 70, 138] max = [40, 72, 146] }
+  block = "minecraft:spruce_planks"
+}
+
+cells room {
+  box = { min = [33, 70, 139] max = [39, 72, 145] }
+  block = "minecraft:air"
+}
+
+cells post_nw {
+  box = { min = [32, 70, 138] max = [32, 72, 138] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells post_ne {
+  box = { min = [40, 70, 138] max = [40, 72, 138] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells post_sw {
+  box = { min = [32, 70, 146] max = [32, 72, 146] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells post_se {
+  box = { min = [40, 70, 146] max = [40, 72, 146] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells window_south {
+  box = { min = [35, 71, 146] max = [37, 71, 146] }
+  block = "minecraft:glass"
+}
+
+cells window_north {
+  box = { min = [35, 71, 138] max = [37, 71, 138] }
+  block = "minecraft:glass"
+}
+
+cells door {
+  box = { min = [40, 70, 142] max = [40, 71, 142] }
+  block = "minecraft:spruce_door"
+  properties = { facing = west }
+}
+
+cells roof_1 {
+  box = { min = [31, 73, 137] max = [41, 73, 147] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells roof_2 {
+  box = { min = [31, 74, 139] max = [41, 74, 145] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells roof_3 {
+  box = { min = [31, 75, 141] max = [41, 75, 143] }
+  block = "minecraft:dark_oak_planks"
+}

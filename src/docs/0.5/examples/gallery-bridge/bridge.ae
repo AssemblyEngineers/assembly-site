@@ -1,0 +1,152 @@
+# An arched bridge over the cove, five blocks wide. The curve is a stack of
+# boxes centered on z = 92, each shorter than the one under it. Slabs and full
+# blocks take turns, so it climbs half a block at a time.
+#
+# First the sides, drawn right across the bridge.
+cells north_footing {
+  box = { min = [55, 59, 79] max = [59, 63, 82] }
+  block = "minecraft:mossy_stone_bricks"
+}
+
+cells south_footing {
+  box = { min = [55, 59, 102] max = [59, 63, 105] }
+  block = "minecraft:mossy_stone_bricks"
+}
+
+cells base {
+  box = { min = [55, 64, 77] max = [59, 64, 107] }
+  block = "minecraft:stone_bricks"
+}
+
+cells side_1 {
+  box = { min = [55, 65, 78] max = [59, 65, 106] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells side_2 {
+  box = { min = [55, 65, 79] max = [59, 65, 105] }
+  block = "minecraft:stone_bricks"
+}
+
+cells side_3 {
+  box = { min = [55, 66, 81] max = [59, 66, 103] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells side_4 {
+  box = { min = [55, 66, 82] max = [59, 66, 102] }
+  block = "minecraft:stone_bricks"
+}
+
+cells side_5 {
+  box = { min = [55, 67, 84] max = [59, 67, 100] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells side_6 {
+  box = { min = [55, 67, 85] max = [59, 67, 99] }
+  block = "minecraft:stone_bricks"
+}
+
+cells side_7 {
+  box = { min = [55, 68, 87] max = [59, 68, 97] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells side_8 {
+  box = { min = [55, 68, 89] max = [59, 68, 95] }
+  block = "minecraft:stone_bricks"
+}
+
+# Posts and lanterns, in pairs drawn across the bridge like the sides.
+cells north_posts {
+  box = { min = [55, 65, 77] max = [59, 66, 77] }
+  block = "minecraft:chiseled_stone_bricks"
+}
+
+cells south_posts {
+  box = { min = [55, 65, 107] max = [59, 66, 107] }
+  block = "minecraft:chiseled_stone_bricks"
+}
+
+cells middle_posts {
+  box = { min = [55, 68, 92] max = [59, 69, 92] }
+  block = "minecraft:chiseled_stone_bricks"
+}
+
+cells north_lanterns {
+  box = { min = [55, 67, 77] max = [59, 67, 77] }
+  block = "minecraft:lantern"
+}
+
+cells south_lanterns {
+  box = { min = [55, 67, 107] max = [59, 67, 107] }
+  block = "minecraft:lantern"
+}
+
+cells middle_lanterns {
+  box = { min = [55, 70, 92] max = [59, 70, 92] }
+  block = "minecraft:lantern"
+}
+
+# Clearing the middle leaves a wall along each side.
+cells walkway {
+  box = { min = [56, 64, 77] max = [58, 70, 107] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+# The deck follows the same curve, one block lower.
+cells landings {
+  box = { min = [56, 64, 77] max = [58, 64, 107] }
+  block = "minecraft:spruce_planks"
+}
+
+cells deck_1 {
+  box = { min = [56, 65, 81] max = [58, 65, 103] }
+  block = "minecraft:spruce_slab"
+}
+
+cells deck_2 {
+  box = { min = [56, 65, 82] max = [58, 65, 102] }
+  block = "minecraft:spruce_planks"
+}
+
+cells deck_3 {
+  box = { min = [56, 66, 84] max = [58, 66, 100] }
+  block = "minecraft:spruce_slab"
+}
+
+cells deck_4 {
+  box = { min = [56, 66, 85] max = [58, 66, 99] }
+  block = "minecraft:spruce_planks"
+}
+
+cells deck_5 {
+  box = { min = [56, 67, 87] max = [58, 67, 97] }
+  block = "minecraft:spruce_slab"
+}
+
+cells deck_6 {
+  box = { min = [56, 67, 89] max = [58, 67, 95] }
+  block = "minecraft:spruce_planks"
+}
+
+# Last, the opening for the water. It's a stack too, cut out of the stone.
+cells arch_low {
+  box = { min = [55, 64, 83] max = [59, 64, 101] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells arch_middle {
+  box = { min = [55, 65, 85] max = [59, 65, 99] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells arch_top {
+  box = { min = [55, 66, 88] max = [59, 66, 96] }
+  block = "minecraft:air"
+  adopt = in_place
+}

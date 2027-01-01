@@ -1,13 +1,13 @@
 ---
 title: Share an extension
-description: Send people the jar, or run a signed index that they can download from. Either way, everybody on a site gets the same file.
-summary: Hand out the jar, or host a signed index
+description: Distribute an extension as a standalone jar or through a signed HTTP index verified by SHA-256 checksums.
+summary: Distribute a jar directly or host a signed index
 section: extensions
 group: Share it
 order: 1
 facts:
   - { label: Simplest way, value: Send the jar }
-  - { label: Checked by, value: 'SHA-256, in ae.lock' }
+  - { label: Checked by, value: 'SHA-256, in world.lock' }
   - { label: Index signed with, value: Ed25519 }
 ---
 
@@ -18,16 +18,16 @@ import Table from '../../../../components/Table.astro';
 
 ## Before you share it
 
-- Pick an id that nobody else will use, such as `yourname.paths`. The id goes in every site’s `uses`, so changing it later breaks designs.
-- Declare the [API versions you need](/docs/latest/extensions/what-changed/#declare-the-version-you-need), and tell people which engine release that means.
-- Try the jar on a fresh site, not only on the one you built it with.
-- Include a license, so people know what they may do with it.
+- Choose a unique extension ID, such as `yourname.paths`. Because the ID appears in every world's `uses` list, renaming it later breaks existing designs.
+- Declare the minimum [API versions you need](/docs/latest/extensions/what-changed/#declare-the-version-you-need) and document which `ae` and Studio releases they require.
+- Test the jar in a clean world, not only in your development workspace.
+- Include a license file so users know the terms of use.
 
-`component.json` has no version of its own. Put the version in the file’s name, such as `paths-1.0.0.jar`.
+`component.json` does not include a version field; put the release version in the jar filename instead (for example, `paths-1.0.0.jar`).
 
 ## Send the jar
 
-Attach the jar to a release or send it over chat. It’s added with one command:
+Attach the jar to a release or share it directly. Users install it with:
 
 <Files>
 <File name="Terminal">
@@ -39,11 +39,11 @@ ae component add --file paths-1.0.0.jar
 </File>
 </Files>
 
-The site’s `ae.lock` now holds the jar’s checksum. The jar itself goes in `.ae/components/`. Somebody else who works on the site runs the same command with the same file. A different file with that id is refused.
+This copies the jar into `.ae-world/components/` and records its SHA-256 checksum in `world.lock`. Collaborators working on the same world run the same command with the same jar; any jar with a different checksum for that ID is rejected.
 
 ## Host an index
 
-With an index, people add your extension by name and get what it requires along with it. An index is a folder on any web server:
+Hosting a signed index lets users install your extension by name and automatically fetches its dependencies. An index is a directory on any web server:
 
 <Files>
 <File name="Folders">
@@ -75,11 +75,11 @@ components/
 </File>
 </Files>
 
-Each jar is named by its SHA-256 checksum, and `size` is its length in bytes. The server has to answer directly, because the engine doesn’t follow redirects.
+Name each jar file by its SHA-256 hex digest and set `size` to its exact byte length. Serve the files directly without HTTP redirects, because the engine does not follow redirects.
 
 ### Sign it
 
-Make a key once, and keep `key.pem` to yourself. Sign `index.json` again after every change. This needs OpenSSL 3:
+Generate an Ed25519 key pair once, keep `key.pem` private, and re-sign `index.json` after every update. These commands require OpenSSL 3:
 
 <Files>
 <File name="Make a key">
@@ -99,7 +99,7 @@ openssl pkeyutl -sign -inkey key.pem -rawin -in index.json | xxd -p -c 128 > ind
 </File>
 </Files>
 
-The second command prints your public key. Give it to people together with the address, in a file like this one:
+The second command prints the hex-encoded public key. Distribute it with your index URL in a `distribution.json` file:
 
 <Files>
 <File name="distribution.json">
@@ -121,17 +121,17 @@ ae component add paths --distribution distribution.json
 </File>
 </Files>
 
-People get the highest version in the index unless they name one with `--version`.
+By default, `ae component add` installs the highest version in the index; users can pin a specific version with `--version`.
 
-If the index was changed without your key, the engine refuses it with [AE8019](/docs/latest/reference/findings/ae8019/) and the cause `bad_signature`.
+If `index.json` does not match `index.json.sig`, the engine rejects it with [AE8019](/docs/latest/reference/findings/ae8019/) (`bad_signature`).
 
-<Callout tone="careful" title="A signature says who, not whether it’s safe.">
-  An extension runs code on people’s computers. Link to your source so they can read it.
+<Callout tone="careful" title="Signatures verify origin, not safety">
+  Extensions execute Java code on the user's machine. Link to your source repository so users can audit the code before installing.
 </Callout>
 
 ## Build on another extension
 
-`requires` in `component.json` names the extensions yours needs, and `exports` names the Java packages that others may use from yours. An index adds what’s required by itself. With `--file`, people give every jar:
+Use `requires` in `component.json` to list extensions yours depends on, and `exports` to list Java packages that other extensions may import from yours. An index resolves dependencies automatically; when installing with `--file`, pass every required jar:
 
 <Files>
 <File name="Terminal">
@@ -147,12 +147,12 @@ ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.8.jar
 
 <Table label="What an update can break" cols="34-66">
 
-| If you change | Then |
+| Change | Impact |
 | --- | --- |
-| A member’s name or type | Designs that use it stop compiling. Add a new member instead. |
-| What an element builds | The next plan changes blocks that are already in the world. Say so in your notes. |
-| What a solver saves | Old results may no longer read. Refuse them with `stale_solution`, so the site asks for a new solve. |
+| Renaming or changing a member's type | Existing designs fail to compile. Add a new member instead. |
+| Changing generated blocks | The next plan modifies already-built blocks on the server. Document this in your release notes. |
+| Changing solver output format | Existing solved files may no longer parse. Reject them with `stale_solution` so `ae` prompts for a new solve. |
 
 </Table>
 
-To update, people remove the extension from `ae.lock` and add the new jar. The next `ae plan` shows them what it would change.
+To upgrade, users remove the extension entry from `world.lock` and add the new jar. The next `ae plan` shows any resulting block differences.

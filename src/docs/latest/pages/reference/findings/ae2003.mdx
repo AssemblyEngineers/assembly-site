@@ -9,7 +9,7 @@ finding: { code: AE2003, family: AE2xxx, familyName: Names and values }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: Isn’t made }
+  - { label: Plan output, value: Not written }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -23,13 +23,13 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"AE2003 missing at bench.ae:1:1: The member block is missing.\nAE2003 unknown at bench.ae:3:3: The member blocks is unknown."} />
+<Output text={"error[AE2003]: `cells bench` is missing `block`, and `blocks` on line 3 looks like `block` misspelled.\n --> garden/bench.ae:1:1\n  |\n1 | cells bench {\n  | ^\n  = note: Member block\n  = note: Block cells bench\n  = note: Declared members `box` (BOX), `block` (RESOURCE_ID), `adopt` (ADOPTION), `properties` (PROPERTIES)\n  = note: Expected type RESOURCE_ID\n  = note: Misspelled as blocks\n  = help: Rename `blocks` to `block`; that clears this finding and the one on `blocks`.\nerror[AE2003]: `cells bench` has no member `blocks`. Did you mean `block`, a resource id in quotes, such as `\"minecraft:stone\"`?\n --> garden/bench.ae:3:3\n  |\n3 |   blocks = \"minecraft:spruce_slab\"\n  |   ^\n  = note: Member blocks\n  = note: Block cells bench\n  = note: Declared members `box` (BOX), `block` (RESOURCE_ID), `adopt` (ADOPTION), `properties` (PROPERTIES)\n  = help: Rename `blocks` to `block`."} />
 
-A member is one `name = value` line inside a block. `missing` points at the block that needs the member, and `unknown` points at the member itself.
+A member is a `name = value` assignment inside a block. Missing members are reported on the enclosing block header, while unknown members are reported on the assignment line itself.
 
 ## An example
 
-There are two findings above, but only one mistake: `blocks` should be `block`.
+Both findings above stem from a single typo: `blocks` instead of `block`.
 
 <Files>
 <File name="bench.ae">
@@ -44,19 +44,20 @@ cells bench {
 </File>
 </Files>
 
-The engine doesn’t know `blocks`, so that’s one finding. That also leaves the bench without a `block`, which is the other.
+Because `blocks` is not a recognized member of `cells`, the parser reports an `unknown` member on line 3 and a `missing` `block` member on line 1.
 
 ## How to fix it
 
-If you see `missing` and `unknown` together, start with `unknown`. Correcting a misspelled name often clears both.
+When `missing` and `unknown` appear on the same block, resolve `unknown` first; fixing a misspelled member name typically clears both findings.
 
-Otherwise, compare your block with this list. A block needs each required member once, and can only have the members listed.
+Otherwise, check your declaration against the supported members for each built-in block type. Each required member must appear exactly once, and no unlisted members are permitted.
 
 <Table label="The members of each block" cols="22-36-42">
 
 | Block | Required | Optional |
 | --- | --- | --- |
-| `site` | `language`, `dimension`, `bounds` | `uses` |
+| `world` | `format`, `language` | `uses` |
+| `assembly` | `dimension`, `bounds` | |
 | `cells` | `box`, `block` | `properties`, `adopt` |
 | `protection` | `box` | `allows` |
 | `view` | `look`, `box` | |
@@ -65,18 +66,18 @@ Otherwise, compare your block with this list. A block needs each required member
 
 </Table>
 
-Every box, including `bounds`, needs both `min` and `max`. The types an extension adds have members of their own, which its documentation lists.
+Every box value, including `bounds`, requires both `min` and `max`. Extension-provided block types define their own members; check the extension’s documentation for their schemas.
 
-Here’s the bench with its name corrected.
+Renaming `blocks` to `block` resolves both findings:
 
 <PlanViewer name="finding-ae2003-fixed" alt="A row of eight spruce slabs on grass, forming a bench." open="bench.ae" />
 
 ## What each cause means
 
 <Causes>
-<Cause name="missing">The block doesn’t have a member it needs. Add it, or look for a misspelled version of it.</Cause>
-<Cause name="unknown">The block doesn’t take a member with this name. Correct the spelling or remove it.</Cause>
-<Cause name="duplicate">The block has the same member more than once, and the engine won’t guess which value you want. Each copy gets a finding. Keep one and delete the rest.</Cause>
+<Cause name="missing">The block is missing a required member. Add it, or fix a misspelled member name.</Cause>
+<Cause name="unknown">The block does not accept a member with this name. Fix the spelling or remove the line.</Cause>
+<Cause name="duplicate">The same member appears more than once in the block. Each occurrence is reported; keep one assignment and remove the duplicates.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE2003`.
+You can also view the engine’s built-in explanation offline with `ae explain AE2003`.

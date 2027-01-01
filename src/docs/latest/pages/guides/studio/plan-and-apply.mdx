@@ -1,6 +1,6 @@
 ---
 title: Make, review, and apply a plan
-description: Turn a saved design into a plan in Studio, compare it with the world, apply it, and roll it back.
+description: Turn a saved design into a plan in Studio, compare before and after views, apply it to a server, and roll it back.
 summary: Compare before and after, then apply
 section: guides
 group: Use Studio
@@ -15,70 +15,68 @@ import Callout from '../../../../../components/Callout.astro';
 import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 
-A plan is the exact list of blocks your design would change. In Studio you make one, look at it over the real world, and then send it to the server.
+A plan is the exact list of block changes your design will make. In Studio, you generate a plan, compare it against the existing terrain, and apply it to the server.
 
-The top right of the window always offers the next step. If you don’t see the button you expect, save your files and check for findings.
+The top right of the window shows the next available action. If the expected button is not visible, save your files and resolve any validation findings.
 
 <Steps>
 <Step>
 
 ## Make the plan
 
-Press **Create plan…** (⌘↩). Studio has already chosen the world snapshot and block list you’re working with. Check them, and press **Create plan**.
+Click **Create plan…** (⌘↩). Studio preselects the active world snapshot and block registry; verify both and click **Create plan**.
 
-The **Plan** pane opens with the number of blocks added, replaced, and removed. Below that is each element’s share. The **Material** tab counts the blocks by type.
-
-Is a number much bigger than you expected? Look at that element first.
+The **Plan** pane opens with counts of blocks added, replaced, and removed, followed by a per-element breakdown. The **Material** tab groups block counts by block type. If a count looks much higher than expected, inspect that element before applying.
 
 </Step>
 <Step>
 
-## Compare it with the world
+## Compare it with what’s there
 
-The preview now has **Before**, **After**, and **Split** above it. Choose **Split** and drag the line across the build. The arrows beside the count step through the changes one at a time, and **Highlight changes** marks them all.
+The preview now displays **Before**, **After**, and **Split** tabs. Choose **Split** and drag the divider across the build to compare states. Use the arrows beside the change count to step through individual changes, or enable **Highlight changes** to mark all modified blocks.
 
-Press **Render…** (⌘R) for pictures with the game’s own textures. It needs the textures that you can build when you make a site. If you skipped that, choose **Build textures** in **Explore** (⌘9) first.
+Press **Render…** (⌘R) to generate images using Minecraft’s own textures. Rendering requires the texture pack built when connecting a server; if you skipped that step, run **Build textures** from **Explore** (⌘9) first.
 
 </Step>
 <Step>
 
 ## Sign off, if it’s a real server
 
-You can skip this for a server marked as a sandbox. For any other, the engine wants a record that somebody looked at the pictures.
+You can skip this step on servers marked as a sandbox. For non-sandbox servers, the engine requires a sign-off record confirming that a reviewer inspected the rendered images.
 
-Open the renders and look at them. Then press ⇧⌘A, choose **Record inspected renders…**, select the ones you looked at, and enter your name.
+Open and inspect the renders. Then press ⇧⌘A, choose **Record inspected renders…**, select the renders you reviewed, and enter your name.
 
 </Step>
 <Step>
 
 ## Apply it
 
-Press **Apply…**. Studio shows what will happen and where. If it asks for a server first, choose it and press **Review change**. If it names the wrong one, press **Edit inputs**.
+Click **Apply…**. Studio displays a summary of the planned changes and target server. If prompted for a server, select one and click **Review change**; if the wrong server is selected, click **Edit inputs**.
 
-Press **Apply dry run** first if you want the checks that come before the first block is written, without a single block changed. It doesn’t notice every change in the world since your snapshot. The real apply does, and stops. Leave **Read the world again and check the result when it finishes** ticked. Then press **Apply and check**.
+Click **Apply dry run** to run pre-flight checks without writing any blocks. A dry run does not detect every in-game change made since your snapshot; the actual apply does, and stops. Keep **Read the world again and check the result when it finishes** checked, then click **Apply and check**.
 
-For a server that isn’t a sandbox, you also have to tick a box that says you understand the world will change. No shortcut runs this step, so you can’t do it by accident.
+On non-sandbox servers, you must also check the confirmation box acknowledging that this modifies the Minecraft world. This confirmation has no keyboard shortcut to prevent accidental applies.
 
-When it’s done, go and look at your build in the game.
+Once the apply finishes, inspect the build in-game.
 
-If your plan had a bridge or another solved element in it, Studio can now say `The build is in the world. Solve bridge_1 once more before the next plan.` Nothing went wrong. The world has changed, because your build is in it. When you’re ready for the next plan, press **Solve stale** near the bottom of the preview’s toolbar, and accept the result.
+If the plan included a bridge or another solved element, Studio may display `The build is in the world. Solve bridge_1 once more before the next plan.` If the plan contains blocks with contents of their own, such as chests or signs, or if other blocks changed in the meantime, it says `Solve bridge_1 first.` instead. Both are expected: the terrain snapshot has changed because your build now stands on it. Before creating your next plan, click **Solve stale** near the bottom of the preview toolbar and accept the result.
 
 </Step>
 <Step>
 
 ## Roll it back
 
-Open **History** in the **Plan** pane, choose the change, and press **Roll back…** below it. You can roll back a change once, and only if it finished applying.
+Open **History** in the **Plan** pane, select the applied change, and click **Roll back…**. Each applied change can be rolled back once, provided the apply completed.
 
 </Step>
 </Steps>
 
-<Callout title="The world changed since you started?">
-  A plan stops if the world isn’t how it was when you planned. Studio then names the first block that differs, and **Show in view** outlines it.
+<Callout title="Something changed since you started?">
+  An apply aborts if the server state differs from the snapshot used to create the plan. Studio reports the first differing block, and **Show in view** highlights it.
 
   1. Choose **Fetch world…** from the **Server** menu.
-  2. If Studio says that an element needs a solve, press **Solve stale** near the bottom of the preview’s toolbar, and accept the result.
-  3. Make the plan again.
+  2. If Studio indicates that an element needs re-solving, click **Solve stale** near the bottom of the preview toolbar and accept the result.
+  3. Create the plan again.
 
-  If the solve stops, there may be a block where your build goes. The message gives its position and offers **Show in view** again. Take the block away in the game or change the design, then start again with **Fetch world…**.
+  If the re-solve fails, a block may be obstructing the build. The message reports its coordinates and provides **Show in view** to highlight it. Clear the block in-game or adjust your design, then run **Fetch world…** again.
 </Callout>

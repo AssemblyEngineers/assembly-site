@@ -19,19 +19,11 @@ import Files from '../../../../../components/Files.astro';
 import SharedRow from '../../../../../components/SharedRow.astro';
 import Cause from '../../../../../components/reference/Cause.astro';
 import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-<Files>
-<File name="Terminal">
-
-```text
-AE3004 structure at path.ae:1:7: The element path and another element
-set one cell, and they conflict: structure.
-```
-
-</File>
-</Files>
+<Output text={"error[AE3004]: `garden.floor` and another element conflict because they both put a structure part in the same cell.\n --> garden/floor.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `garden.path` and another element conflict because they both put a structure part in the same cell.\n --> garden/path.ae:1:7\n  |\n1 | cells path {\n  |       ^"} />
 
 ## An example
 
@@ -131,6 +123,6 @@ cells path {
 <Cause name="earth">Two solid fills assign different terrain blocks to the same position.</Cause>
 </Causes>
 
-If you write the extension, [Shapes and parts](/docs/latest/extensions/shapes/#when-forms-overlap) explains how to say which form wins.
+If you are authoring an extension, [Shapes and parts](/docs/latest/extensions/shapes/#when-forms-overlap) explains how to specify form precedence.
 
-You can also view this reference in your terminal with `ae explain AE3004`.
+You can also view the engine’s built-in explanation offline with `ae explain AE3004`.

@@ -16,32 +16,32 @@ import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 
-A `lock` is a walled chamber between two waters of different heights. It has a gate at each end, so the upper water can’t run down into the lower one. The gates are solid blocks and don’t open. An extension [can add gates that do](#leave-the-gates-to-something-else).
+A `lock` is a walled chamber connecting two bodies of water at different elevations, with a gate at each end to prevent the upper water from draining into the lower. Built-in gates are solid blocks that do not open; another extension [can supply operable gates](#leave-the-gates-to-something-else).
 
 ## Two canals and a lock
 
-This canal drops by three blocks:
+In this example, the canal drops by 3 blocks:
 
 <PlanViewer name="infra-lock" alt="Two straight stretches of canal in a meadow, one lower than the other, with a walled chamber and two dark gates between them." open="canal.ae" />
 
-The two canals are [`water_body`](/docs/latest/guides/earthworks/#dig-a-pond) elements of Earthworks. `path` goes from the edge of one to the edge of the other, and the gates stand on its two points. Each point is on land, one block past the end of the water.
+Both canals are Earthworks [`water_body`](/docs/latest/guides/earthworks/#dig-a-pond) elements. `path` runs from the edge of one canal to the edge of the other, with a gate built at each endpoint. Place each endpoint on dry land, 1 block past the end of the water.
 
-`upper` and `lower` name the two waters, so the lock knows their levels before anything is dug. For a lake or a river that’s already in the world, leave them out. The lock then looks for water next to the point.
+`upper` and `lower` reference the two water bodies so the lock knows their elevations before excavation. For an existing lake or river, omit both fields and the lock detects the adjacent water automatically.
 
-List all three in the `fits` of one earthwork, and `ae solve --stale` does the lock first and the digging after it. Accept them together.
+Include the lock and both canals in a single earthwork’s `fits` array. `ae solve --assembly crossing --stale` solves the lock before the excavation; accept all results together.
 
 ## Where it can go
 
-- The path is straight. It can run at a slant, and then the chamber moves over in steps.
-- The land beside the gates has to be as high as the water next to it, or the water would run around them. If your canal stands higher than the land, build its banks first.
-- The ground under the chamber has to be solid. Over a cave, the earthwork stops.
-- The chamber doesn’t have to be as wide as the canal. Walls close the gap beside each gate.
+- The path must be straight. On a diagonal, the chamber steps laterally along the line.
+- The land flanking each gate must be at least as high as the adjacent water so water cannot flow around the gates. If your canal sits above surrounding terrain, build its banks first.
+- The ground beneath the chamber must be solid; an earthwork solve fails over a cave.
+- The chamber width does not need to match the canal width, as wing walls close the remaining width beside each gate.
 
-Grass, flowers, and snow in the way are cleared, and come back when you move the lock.
+Grass, flowers, and snow cleared for the lock are restored if you move it.
 
 ## Change the size
 
-The chamber is 5 blocks wide, and its water is as low as the lower canal. Both are one line:
+By default, the chamber is 5 blocks wide and filled to the lower canal’s elevation. Override either with `clear_width` and `chamber`:
 
 <Files>
 <File name="canal.ae">
@@ -59,13 +59,13 @@ lock canal_lock {
 </File>
 </Files>
 
-How thick the walls and the gates are, and how far they stand above the water, comes from the type. The built-in one is `std_lock`. [Copy it](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type) to change those, or see [every field of `lock_type`](/docs/latest/guides/infrastructure-reference/#lock_type).
+Wall thickness, gate thickness, and freeboard above the water come from the `lock_type` (default `std_lock`). [Copy `std_lock`](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type) to customize those dimensions, or see the [`lock_type` reference](/docs/latest/guides/infrastructure-reference/#lock_type).
 
 ## Leave the gates to something else
 
-With `gates = none`, the lock leaves both openings free for gates from another extension. They go into its slots, `upper_gate` and `lower_gate`. Write such a gate into the same design file as the lock, below it. In another file, the two claim the same blocks and the plan stops with [`AE3004`](/docs/latest/reference/findings/ae3004/). Above the lock, the plan goes through, but the gate gets none of the blocks that the lock fills.
+Setting `gates = none` leaves both gate openings empty so another extension can fill the `upper_gate` and `lower_gate` slots. Define any slot-filling gate in the same file as the lock, below the lock definition: placing it in a separate file causes both elements to claim the same blocks and fail planning with [`AE3004`](/docs/latest/reference/findings/ae3004/), while placing it above the lock lets the lock overwrite the gate’s blocks.
 
-You can also build the lock first and add the gates later. Until then the solve warns you:
+You can also apply the lock first and add gates later; until both slots are bound, the solver emits a warning:
 
 <Files>
 <File name="Summary">
@@ -79,30 +79,30 @@ the lower. Empty slots: upper_gate, lower_gate.
 </File>
 </Files>
 
-Until the gates are in, water runs through the lock and into the lower canal. Later plans leave that water alone, and you can still change the lock, take it out, or roll it back. Let the water settle before a rollback, or [it can fail](/docs/latest/guides/culverts-and-weirs/#once-its-built).
+While the gates are open, water flows through the lock into the lower canal. Subsequent plans leave that flowing water alone, and you can still modify, remove, or roll back the lock. Wait for the water to settle before rolling back, or [the rollback can fail](/docs/latest/guides/culverts-and-weirs/#once-its-built).
 
-If all you want is water that falls to a lower level, a [weir](/docs/latest/guides/culverts-and-weirs/#let-a-canal-fall) is simpler.
+If you only need water to drop to a lower level without a chamber, a [weir](/docs/latest/guides/culverts-and-weirs/#let-a-canal-fall) is simpler.
 
-The lock can’t tell whether a gate really closes the opening. Look at both before you apply. To make such a gate yourself, see [Build on Urban Infrastructure](/docs/latest/extensions/urban-infrastructure/#fill-a-slot).
+The lock does not verify that a custom gate actually seals the opening, so inspect both ends before applying. To implement a custom gate, see [Build on Urban Infrastructure](/docs/latest/extensions/urban-infrastructure/#fill-a-slot).
 
 ## Once it’s built
 
-Don’t put other blocks into the chamber or a gate opening. The next solve stops at them and tells you where they are.
+Do not place extra blocks inside the chamber or gate openings, because the next solve fails and reports their coordinates.
 
-To take a lock out, write `remove = yes` into it, and delete it from your design once it’s gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps. If you delete it first, its blocks stay in the world.
+To remove a lock, set `remove = yes`, apply the removal plan, and delete the element from your design once its blocks are gone (see [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again)). Deleting the element first leaves its blocks on the server.
 
-If you move an open lock downstream after water has run, the first plan can leave ground across the upper canal. Apply it, update your snapshot, and solve once more. The second plan clears it.
+If you move an open lock downstream after water has flowed through it, the first plan may leave a strip of ground across the upper canal. Apply the plan, update your snapshot, and solve once more so the second plan clears it.
 
 ## When a solve stops
 
 <Table label="Reasons a lock stops, and what to change" cols="56-44">
 
-| What it says | What to change |
+| Solver message | How to fix it |
 | --- | --- |
-| The first point of the path of canal_lock, at [92, 66, 160], lies in the water of upper_canal. | Move the point onto land. It tells you where. |
-| No water is past the first point of the path of canal_lock, at [97, 66, 160]. | Move the point to the water’s edge, or name the water in `upper` or `lower`. |
-| The water at both ends of the lock canal_lock stands at Y 65. | Give the two waters different levels. |
-| The path of the lock canal_lock has 3 points. | Keep the first and the last. |
-| The work would leave minecraft:tall_grass without support. | This is the earthwork. Its edge cuts through a tall plant. Make its area bigger or smaller, or clear the plant. |
+| The first point of the path of canal_lock, at [92, 66, 160], lies in the water of upper_canal. | Move the point onto dry land using the position suggested in the message. |
+| No water is past the first point of the path of canal_lock, at [97, 66, 160]. | Move the point to the water’s edge, or reference the water body in `upper` or `lower`. |
+| The water at both ends of the lock canal_lock stands at Y 65. | Give the two water bodies different elevations. |
+| The path of the lock canal_lock has 3 points. | Keep only the start and end points. |
+| The work would leave minecraft:tall_grass without support. | The earthwork boundary intersects a two-block plant. Resize the earthwork area, or clear the plant manually. |
 
 </Table>

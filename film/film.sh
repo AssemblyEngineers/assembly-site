@@ -8,13 +8,13 @@ set -euo pipefail
 cd "$(dirname "$0")"; here=$PWD
 
 # The versions the films in the site were made from. Move these on when you film again.
-STUDIO_REF=${STUDIO_REF:-c50580af}
-EARTHWORKS_REF=${EARTHWORKS_REF:-0eaaa2d421f069a7865724cb91d9ed2dbf26e5f7}
+STUDIO_REF=${STUDIO_REF:-e7b68c1456df38d48f426d136dcb80b4300692ff}
+EARTHWORKS_REF=${EARTHWORKS_REF:-v0.1.8}
 
 [ -f local.env ] && . ./local.env
 : "${ENGINE:?Set ENGINE in film/local.env to the ae program of an engine}"
 : "${ASSETS:?Set ASSETS in film/local.env to a Minecraft 1.20.1 texture archive}"
-: "${REGISTRY:?Set REGISTRY in film/local.env to a 1.20.1 block list from the .ae/registry of any site}"
+: "${REGISTRY:?Set REGISTRY in film/local.env to a 1.20.1 block list from the .ae-world/registry of any world}"
 WORK=${WORK:-$HOME/Library/Caches/assembly-film}
 GIT=${GIT:-https://github.com/AssemblyEngineers}
 ffmpeg=$(command -v ffmpeg)
@@ -61,9 +61,9 @@ vanilla=$(ls "$(dirname "$ENGINE")"/packs/vanilla-1.20.1/*.jar)
 for film in "${films[@]}"; do
   read -r scene site size hold <<<"$(describe "$film")"
   say "$film"
-  set=$WORK/sites/$site; rm -rf "$set"; mkdir -p "$set"; cp sites/"$site"/*.ae "$set/"
+  set=$WORK/sites/$site; rm -rf "$set"; mkdir -p "$set"; cp -R sites/"$site"/. "$set/"
   "$WORK/venv/bin/python" world.py "$set" "$REGISTRY"
-  if grep -q earthworks "$set/site.ae"; then
+  if grep -q earthworks "$set/world.ae"; then
     (cd "$set" && "$ENGINE" component add --file "$vanilla" --file "$earthworks" </dev/null)
   fi
 

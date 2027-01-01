@@ -1,0 +1,5 @@
+world meadow {
+  format = 2
+  language = 1
+  uses = ["earthworks"]
+}

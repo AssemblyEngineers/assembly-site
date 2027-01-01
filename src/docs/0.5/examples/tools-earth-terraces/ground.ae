@@ -1,0 +1,10 @@
+earthwork slope {
+  areas = [
+    { box = { min = [12, 58, 128] max = [58, 86, 158] } }
+  ]
+  terraces = [
+    { box = { min = [18, 58, 132] max = [50, 86, 154] } step = 3 min_width = 4 edge_slope = 1 }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+}

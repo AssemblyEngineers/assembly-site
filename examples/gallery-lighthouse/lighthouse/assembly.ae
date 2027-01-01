@@ -1,0 +1,4 @@
+assembly lighthouse {
+  dimension = "minecraft:overworld"
+  bounds = { min = [112, 50, 64] max = [159, 100, 95] }
+}

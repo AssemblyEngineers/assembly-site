@@ -1,0 +1,4 @@
+assembly teahouse {
+  dimension = "minecraft:overworld"
+  bounds = { min = [144, 50, 70] max = [191, 100, 116] }
+}

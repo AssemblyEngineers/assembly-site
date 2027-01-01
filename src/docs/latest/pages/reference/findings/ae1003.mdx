@@ -9,7 +9,7 @@ finding: { code: AE1003, family: AE1xxx, familyName: Reading files }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae, mono: true }
-  - { label: The command, value: Doesn’t run }
+  - { label: Command, value: Does not run }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -23,27 +23,27 @@ import Output from '../../../../../components/reference/Output.astro';
 
 <Output text={"AE1003 missing_option: The command line is not accepted: missing_option: add --registry <hash>."} />
 
-Your design is fine. The problem is in the command you just typed, and nothing has happened yet. If something is missing, the message says what to add. For the other causes, look at the list below.
+Your design files were not checked because `ae` rejected the command line before running. When an option is missing, the error message names the flag to add; see the causes below for other command-line errors.
 
 ## An example
 
-Here, someone wants to make a plan and gives `ae` only the snapshot.
+In this example, `ae plan` is run with `--snapshot` but without `--registry`:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash>
+ae plan --assembly garden --snapshot <snapshot-hash>
 ```
 
 </File>
 </Files>
 
-`ae plan` also needs a registry, so the cause is `missing_option`, and the message names it.
+Because `ae plan` requires `--registry`, the command fails with `missing_option` and names the missing flag.
 
 ## How to fix it
 
-Put `--help` after the command to see what it takes.
+Run the command with `--help` to view its required and optional arguments:
 
 <Files>
 <File name="Terminal">
@@ -55,31 +55,31 @@ ae plan --help
 </File>
 </Files>
 
-<Output text={"Usage: ae plan --snapshot <hash> --registry <hash> [--time-limit <duration>]\n               [--stage <cells>] [--help]\nCompiles the site against a stored snapshot and registry dump into a plan.\n\u2026"} />
+<Output text={"Usage: ae plan --assembly garden --snapshot <hash> --registry <hash> \n               [--time-limit <duration>] [--stage <cells>] [--help]\nCompiles an assembly against a stored snapshot and registry dump into a plan.\n\u2026"} />
 
-Compare the `Usage` line with what you typed, one part at a time. You can leave out anything in square brackets. Everything else is required. Words in angle brackets, such as `<hash>`, are for you to replace, brackets included.
+Compare the `Usage` line against the command you ran. Arguments in square brackets (`[...]`) are optional; all other arguments are required. Replace placeholder tokens in angle brackets (such as `<hash>`) with actual values, omitting the brackets.
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae plan --snapshot <snapshot-hash> --registry <registry-hash>
+ae plan --assembly garden --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
 </Files>
 
-The [command pages](/docs/latest/reference/commands/) have the same information with an example for each command.
+The [command reference](/docs/latest/reference/commands/) lists the same options along with examples for each command.
 
 ## What each cause means
 
 <Causes>
-<Cause name="missing_option">The command needs an option you didn’t give. Several commands need both `--servers` and `--server`, which are easy to mix up.</Cause>
-<Cause name="unknown_option">The command doesn’t have this option. Check the spelling. You also see this if `--json` comes after the command, because it belongs right after `ae`.</Cause>
-<Cause name="invalid_value">An option or a name has the wrong form. For `ae plan`, give the hash and not the path of the file. Finding codes need capitals, as in `ae explain AE3004`.</Cause>
-<Cause name="unexpected_argument">There’s an extra word on the line. An option may be missing its value, or a path with spaces may need quotes around it.</Cause>
-<Cause name="unknown_command">There’s no command with this name. Run `ae --help` to see them all.</Cause>
-<Cause name="missing_command">You typed `ae` without a command after it.</Cause>
+<Cause name="missing_option">A required option was omitted. Several commands require both `--servers` and `--server`, which are easy to confuse.</Cause>
+<Cause name="unknown_option">The command does not recognize the option. Check the spelling, and verify that global flags such as `--json` appear immediately after `ae` rather than after the subcommand.</Cause>
+<Cause name="invalid_value">An option or argument value has an invalid format. For `ae plan`, pass the hash rather than a file path. Finding codes must be uppercase, as in `ae explain AE3004`.</Cause>
+<Cause name="unexpected_argument">An extra positional argument was passed. An option may be missing its value, or a path containing spaces may need quotes.</Cause>
+<Cause name="unknown_command">No subcommand matches the given name. Run `ae --help` to list all available commands.</Cause>
+<Cause name="missing_command">`ae` was invoked without a subcommand.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE1003`.
+You can also view the engine’s built-in explanation offline with `ae explain AE1003`.

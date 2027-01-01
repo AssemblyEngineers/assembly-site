@@ -1,7 +1,7 @@
 ---
 title: Protect an area
-description: 'Put a protection around something you want to keep, and no plan of your site will touch it.'
-summary: Keep your designs away from something
+description: 'Add a protection box around blocks you want to preserve so plans in your assembly cannot modify them.'
+summary: Prevent plans from modifying an area
 section: guides
 group: Write designs
 order: 17
@@ -14,33 +14,26 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
 
-A <Term>protection</Term> is a box your site won’t build in. Use it around an old build, a farm, or anything else you’d hate to overwrite by accident.
+A <Term>protection</Term> defines a box that your assembly cannot modify. Use it to guard existing builds, farms, or terrain against accidental overwrites.
 
 <PlanViewer name="recipe-protect" alt="A square stone courtyard that goes around a small area in the middle, which has a wooden cover on it" open="courtyard.ae" />
 
 ## How it works
 
-The box covers the well from the bottom of the world to a few blocks above ground. Give it room on every side, since it only protects the blocks inside it.
+The protection box covers the well from the bottom of the Minecraft world to a few blocks above ground. Include a margin on every side if needed, because a protection only guards blocks inside its bounds.
 
-`allows` lists elements that may build there anyway. Leave it out to keep everything out.
+The `allows` list names elements that are permitted to write inside the box. Omit `allows` to block all elements.
 
-If any other element reaches into the box, the plan stops you. This is what you see when `paving_west` is one block too wide:
+If any disallowed element overlaps the protection box, planning fails with an `AE5001` error. For example, if `paving_west` extends one block into the protected area:
 
-<Files>
-<File name="Terminal">
+<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
 
-```text
-AE5001 protected at courtyard.ae:22:7: The cells of paving_west cannot be planned: protected.
-```
-
-</File>
-</Files>
-
-The whole element is held back, and the plan can’t be applied until you change it.
+The conflicting element is rejected, and the plan cannot be applied until you move the element or add it to `allows`.
 
 ## What it doesn’t do
 
-It doesn’t stop players. They can still build and break blocks there.
+A protection does not restrict players in-game; players can still place and break blocks inside the area.
 
-A protection without `allows` is also sent to the server when you apply a plan, so other sites on that server are refused there too. One with `allows` only guards your own site. The [protection reference](/docs/latest/reference/language/protection/) has the details.
+When you apply a plan, any protection without an `allows` list is also synced to the server, preventing other Assembly Engine worlds on that server from modifying the area. A protection with an `allows` list only applies to your own assembly. See the [protection reference](/docs/latest/reference/language/protection/) for full details.

@@ -2,7 +2,7 @@
 
 The films in `src/assets/media` show the real Studio at work. `film.sh` makes them from fresh clones of Studio and Earthworks, so they can be made again whenever Studio changes.
 
-| Film | Where it shows | Scene | Site | What happens |
+| Film | Where it shows | Scene | World | What happens |
 | --- | --- | --- | --- | --- |
 | `teahouse` | Home, main | `teahouse` | `sites/garden` | A jetty is added in the source, then dragged through the gate in 3D |
 | `earthworks-hill` | Home, square | `hill` | `sites/meadow` | A hill is outlined, given a height, solved and accepted |
@@ -15,7 +15,7 @@ You need macOS, ffmpeg with libx264 and SVT-AV1, Python 3 and a JDK that Gradle 
 ```sh
 ENGINE=/path/to/runtime/ae          # packs/vanilla-1.20.1 must be beside it
 ASSETS=/path/to/assets-1.20.1.zip   # the texture archive Studio made from a game client
-REGISTRY=/path/to/registry.json     # any 1.20.1 block list, from a site's .ae/registry
+REGISTRY=/path/to/registry.json     # any 1.20.1 block list, from a world's .ae-world/registry
 ```
 
 Then:
@@ -40,7 +40,7 @@ Do this when the films no longer look like the Studio people download.
 ## How it works
 
 - `world.py` makes up a landscape and writes it as a world snapshot with a block list. No server and no one's real world is involved. The same seed gives the same ground.
-- `sites/` holds the designs that each film opens. Studio edits a copy.
+- `sites/` holds the world that each film opens, with one assembly in it. Studio edits a copy. `Film.java` saves the texture archive for that copy, because Studio before a6cadb9b doesn't pick up a remembered archive in a world (ASS-1030). If a sheet is gray, look there first.
 - `capture/studio.patch` adds a `film` walk to Studio's own walkthrough harness, and three small hooks. It also turns off `-Werror`. It is for the clone only.
 - `capture/Film.java` is the camera crew. For each frame it sends the input, waits until the 3D view is current, paints the window at twice its size, draws the pointer and hands the frame to ffmpeg. Film time doesn't depend on how fast the computer is.
 - `capture/Scenes.java` holds the scenes.
@@ -51,7 +51,7 @@ Only frames count as time. Anything between two frames, such as a solve, is left
 ## Add a film
 
 1. Add a scene to `Scenes.java` and its name to `play`. Start from the scene closest to yours.
-2. Add a site under `sites/` if none fits, and a line to `describe` in `film.sh`.
+2. Add a world under `sites/` if none fits, with its `.ae-world/format.json`, and a line to `describe` in `film.sh`.
 3. Film it, then give a `MediaSlot` its `name`.
 
 In a scene, `open` opens a file with the camera in place, and `film.roll` and `film.cut` start and stop. Between them, use `move`, `click`, `doubleClick`, `press` and `release` for the pointer, `glide` and `drag` for the camera, and `hold` to let the viewer read. `film.project(x, y, z)` gives the window point of a block, and `film.at(component, .5, .5)` that of a button. `film.still("name")` saves one picture, which is the quick way to try cameras and steps before filming.

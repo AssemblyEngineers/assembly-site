@@ -1,7 +1,7 @@
 ---
 title: Write a solver
-description: A solver works out the hard part of an element once, saves the result, and lets the builder review it before it goes in the design.
-summary: Work out an element ahead of the plan, with a working example
+description: Write an authoring solver that computes complex element geometry once, saves the result, and lets the user review it before accepting.
+summary: Compute element geometry ahead of planning, with a working example
 section: extensions
 group: Authoring part
 order: 1
@@ -22,28 +22,28 @@ import Term from '../../../../components/Term.astro';
 
 ## When you need one
 
-Most elements don’t need a <Term>solver</Term>. Your lowerer reads the element and returns its blocks, as in [Inside an extension](/docs/latest/extensions/inside-an-extension/).
+Most element kinds do not need a <Term>solver</Term>; their lowerer can read the element and return its blocks directly, as shown in [Inside an extension](/docs/latest/extensions/inside-an-extension/).
 
-Write a solver when the lowerer can’t do the job alone:
+Add a solver when lowering alone is not sufficient:
 
-- The work takes too long to repeat for every plan.
-- The result depends on the world, or on other elements of the same kind.
-- The builder should look at the result before it counts.
+- Computing the geometry is too expensive to repeat on every `ae plan`.
+- The output depends on terrain or on other elements of the same kind.
+- The user should inspect and accept the generated result before it takes effect.
 
-To let people draw an element, [write a drawing tool](/docs/latest/extensions/drawing-tools/) instead. To make new elements from what’s in the world, [write a survey](/docs/latest/extensions/surveys/).
+If you want interactive mouse drawing in Studio, [write a drawing tool](/docs/latest/extensions/drawing-tools/) instead. To generate new elements from existing server blocks, [write a survey](/docs/latest/extensions/surveys/).
 
-The solver saves its result in a file. From then on, the lowerer only reads that file.
+A solver writes its output to a data file, and the lowerer reads that saved file during planning.
 
 ## An example
 
-This extension adds a `path` element. Where two paths cross, only one of them should pave the crossing. The solver decides which one: the path whose name comes first.
+This extension defines a `path` element. When two paths intersect, the solver assigns the overlapping blocks to whichever path’s name sorts first alphabetically.
 
 <BlockPicture
   alt="Seen from above. One path runs from west to east without a gap. The other runs from north to south and leaves out the blocks where they cross."
   rows={['      +++       ', '      +++       ', '      +++       ', ' oooooooooooooo ', ' oooooooooooooo ', ' oooooooooooooo ', '      +++       ', '      +++       ', '      +++       ']}
   names={{ o: 'east_west', '+': 'north_south' }}
 >
-Seen from above. `east_west` paves the crossing, and `north_south` stops on either side.
+Top-down view: `east_west` paves the crossing, and `north_south` leaves a gap there.
 </BlockPicture>
 
 <Files>
@@ -225,18 +225,18 @@ public final class Entry implements Component {
 </File>
 </Files>
 
-[Download the whole project](/samples/paths.zip) to build it yourself. It also has a survey and a Studio module, which later pages explain.
+[Download the complete project](/samples/paths.zip) to build it locally. The archive also includes a survey and a Studio module covered in later pages.
 
-`Pave` is the solver, and `Library` registers it. Both belong to the authoring part. `Path` and `Entry` are the engine part.
+`Pave` and `Library` belong to the authoring module, while `Path` and `Entry` belong to the engine module.
 
-Two things in `Path.java` make the solve work:
+Two conventions in `Path.java` integrate the lowerer with `ae solve`:
 
-- `missing_solution` and `stale_solution` tell the engine that the element is waiting for a solve. Use exactly these words.
-- The file starts with the element’s digest, a short code that changes when the element does. That’s how the lowerer notices an old result.
+- Throwing `LoweringRefusal` with `"missing_solution"` or `"stale_solution"` signals that the element needs to be solved. Use these exact reason strings.
+- Writing the element’s `digest` at the start of the solved file lets the lowerer detect when the element’s fields have changed since the last solve.
 
 ### Pack it
 
-The authoring part is a jar of its own inside the extension’s jar, always at the same place:
+Package the authoring module as a nested jar at `META-INF/assembly/authoring.jar` inside the extension jar:
 
 <Files>
 <File name="paths.jar">
@@ -253,57 +253,59 @@ META-INF/assembly/authoring.jar
 
 ### Run it
 
-Add the jar to a site, put `uses = ["paths"]` in its `site` block, and write the two paths. Then solve with the same snapshot and registry that you plan with:
+Add `paths.jar` to a world, include `uses = ["paths"]` in `world.ae`, and write the two paths (in the [test world](/docs/latest/extensions/set-up-a-project/#try-it-in-a-world), put them in `yard/garden.ae`). Then run `ae solve` with the same snapshot and registry hashes that you plan with:
 
 <Files>
 <File name="Terminal">
 
 ```console
 ae component add --file paths.jar
-ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>
+ae solve --assembly yard --stale --snapshot <snapshot-hash> --registry <registry-hash>
 ```
 
 </File>
 <File name="Output">
 
 ```text
-solved: east_west, proposal in .ae/jobs/5e530c7e…/result.json
-solved: north_south, proposal in .ae/jobs/a8d9cf87…/result.json
-review set: accept or refuse these proposals together in a client
+solved: yard.east_west, proposal in .ae-world/jobs/5e530c7e…/result.json
+  Paves east_west.
+solved: yard.north_south, proposal in .ae-world/jobs/a8d9cf87…/result.json
+  Paves north_south.
+review set: accept or refuse these proposals together, in a client
 ```
 
 </File>
 </Files>
 
-Once you’ve [accepted both results](/docs/latest/guides/earthworks/#accept-it), the site plans. If you then move one path, `ae plan` asks for a new solve of both, because the other path asked about it.
+After you [accept both proposals](/docs/latest/guides/earthworks/#accept-it), `ae plan` succeeds. If you later move one path, `ae plan` marks both paths stale because each solver queried the other as a peer.
 
 ## What a solver can ask
 
-`problem.world()` gives the blocks in the snapshot. These questions tell you what they mean:
+`problem.world()` provides block states from the snapshot. The methods below inspect ownership, history, and related elements:
 
 <Table label="Questions for the problem" cols="24-44-32">
 
-| Call | Answer | Available |
+| Call | Returns | Available |
 | --- | --- | --- |
-| `ownBlocks` | Which of these blocks did my element build? | <Since version="0.2.9" /> |
-| `builders` | Which of these blocks did another element build, and which element? | <Since version="0.2.8" /> |
-| `firstBlocks` | What stood here before the design built on it? | <Since version="0.2.12" /> |
-| `originalBlocks` | The same, also where a plan only cleared the place | <Since version="0.2.14" /> |
-| `peers` | What are the other elements of this kind? | <Since version="0.2.9" /> |
-| `peersNear` | Which of them are close by? | <Since version="0.2.13" /> |
-| `peersAtEnds` | Which of them start or end where mine does? | <Since version="0.2.15" /> |
-| `namedBy` | Which elements name mine? | <Since version="0.2.10" /> |
-| `incoming` | What did those elements write? | <Since version="0.2.13" /> |
+| `ownBlocks` | Which of the requested blocks were built by this element | <Since version="0.2.9" /> |
+| `builders` | Which of the requested blocks were built by another element, and which element | <Since version="0.2.8" /> |
+| `firstBlocks` | What block stood at each position before the design built there | <Since version="0.2.12" /> |
+| `originalBlocks` | Same as `firstBlocks`, including positions cleared by earlier plans | <Since version="0.2.14" /> |
+| `peers` | All other elements of a given kind | <Since version="0.2.9" /> |
+| `peersNear` | Other elements of a given kind near specified boxes | <Since version="0.2.13" /> |
+| `peersAtEnds` | Other elements of the same kind sharing a start or end point | <Since version="0.2.15" /> |
+| `namedBy` | Names of elements that reference this element | <Since version="0.2.10" /> |
+| `incoming` | Written field values from elements that reference this element | <Since version="0.2.13" /> |
 
 </Table>
 
-The engine saves the answers with the result. When an answer changes, the result is out of date and `ae plan` asks for a new solve.
+The engine records these query answers alongside the solved result. Whenever any recorded answer changes, the result becomes stale and `ae plan` requires a re-solve.
 
-[What a solver can use](/docs/latest/extensions/solver-toolbox/) covers the rest: settings, protections, checks, and proposing changes to the design.
+See [What a solver can use](/docs/latest/extensions/solver-toolbox/) for settings, protections, validation checks, and proposing design edits.
 
 ### Tell whose block it is
 
-A lamp on an old bridge may belong to another element, which will move it by itself. Or somebody placed it by hand, and it should stay. `ownBlocks` and `builders` tell them apart:
+When a block already exists on the server (such as a lamp on a bridge), it may belong to another element or it may have been placed manually by a player. Use `ownBlocks` and `builders` to distinguish them:
 
 <Files>
 <File name="Solver.java">
@@ -325,23 +327,23 @@ if (own.contains(block)) {
 </File>
 </Files>
 
-`followsTarget` is true when `ae solve --stale` solves that element after yours.
+`followsTarget()` is `true` when `ae solve --stale` solves that other element after yours.
 
-No answer doesn’t prove that somebody placed the block. The engine also gives none in these cases:
+An empty result does not guarantee that a player placed the block manually. The engine also returns no owner when:
 
-- An element <Term>adopted</Term> the block, or it was already there when the plan was made.
-- Your element was renamed, or was left out of the design for a while. `ownBlocks` never gets its earlier blocks back.
-- An <Term>apply</Term> is unfinished, or the site’s records can’t be read.
+- An element <Term>adopted</Term> the block, or the block was already present before the plan ran.
+- Your element was renamed or temporarily removed from the design (`ownBlocks` does not recover prior ownership).
+- An <Term>apply</Term> is incomplete, or the world’s records cannot be read.
 
-An answer isn’t permission to take a block. The usual rules for overlapping elements still apply.
+Ownership lookup does not grant permission to overwrite a block; standard overlap rules still apply during planning.
 
 <Callout title="One extra solve after an apply">
-  If you ask about a block that your own plan then writes, the result is out of date once after you apply that plan. Solve one more time, and it settles.
+  If a solver queries a block that its own plan subsequently modifies, the result becomes stale once after that apply. Running one additional solve settles it.
 </Callout>
 
 ### Find out what was there before
 
-An element that moves away may have to put the ground back. The snapshot only shows what stands there now. `firstBlocks` follows the applied plans back to the block that the first of them found:
+When an element moves, it may need to restore the original terrain rather than leaving what is currently in the snapshot. `firstBlocks` traces applied receipts back to the block present before the first plan wrote to each position:
 
 <Files>
 <File name="Solver.java">
@@ -358,28 +360,26 @@ if (original == null) {
 </File>
 </Files>
 
-It doesn’t matter which elements held the place since then. There’s no answer when nothing in the design owns the block, when somebody changed it by hand, when an element adopted it, or when a receipt is missing.
+This works regardless of how many elements have owned the position since. No entry is returned if no element owns the block, a player modified it manually, an element adopted it, or a receipt is missing.
 
-An answer can also be air where you’d expect earth. If a plan dug the place out before, nobody owned it after that, so the count starts again with the hole. `originalBlocks` also counts plans that only cleared a place, so it still gives you the earth (<Since version="0.2.14" />). Where no plan has changed anything, it gives the block that’s there now. A block that’s missing from the answer is unknown, for example because it had contents, like a chest.
+Note that `firstBlocks` can return air if an earlier plan cleared the position and dropped ownership, restarting the history from the hole. `originalBlocks` (<Since version="0.2.14" />) also traces through plans that only cleared a position, and returns the current block wherever no plan has made changes. Positions missing from the returned map are unknown (for example, blocks that held block-entity data such as chests).
 
-Asking about 500,000 blocks takes a few seconds.
+Querying 500,000 blocks takes a few seconds.
 
 ### See the other elements of a kind
 
-`peers` lists every element of a kind except your own, with its values, defaults, and inherited settings. The kind has to be one that your extension registers.
+`peers` returns every element of a registered kind in your extension except the current one, including its written values, defaults, and inherited settings. Because neither element explicitly references the other, they are solved independently (in the example above, both paths compute the same crossing deterministically).
 
-Neither element names the other, so neither waits for the other’s solve. In the example, both paths work out the same crossing on their own.
+Keep these constraints in mind:
 
-There are limits:
-
-- You can’t read another element’s files or its result. Work from what the builder wrote.
-- A solve that asks about a kind can’t add a new element of that kind to the design. The engine refuses the change.
-- A solver may also change its own element. If that change depends on its peers, two elements can keep setting each other off and never settle.
-- The saved answers add up when every element asks about all the others: about 18 MB for 500 elements, and 74 MB for 1,000.
+- You cannot read another element’s data files or solved output; work only from its design fields.
+- A solver that calls `peers` on a kind cannot propose adding a new element of that kind; the engine rejects the proposal.
+- If a solver edits its own element based on its peers, mutually dependent elements can oscillate and fail to converge.
+- Recording full peer answers scales quadratically: roughly 18 MB for 500 elements and 74 MB for 1,000 elements.
 
 ### Ask only about the ones nearby
 
-With `peers`, a change to any path makes every other path solve again. `peersNear` only gives you the elements around the boxes you name (<Since version="0.2.13" />):
+Because `peers` depends on every element of a kind, editing one path invalidates all others. `peersNear` (<Since version="0.2.13" />) restricts the query to elements overlapping the boxes you pass:
 
 <Files>
 <File name="Solver.java">
@@ -391,7 +391,7 @@ List<Element> close = problem.peersNear(new Name("path"), List.of(box));
 </File>
 </Files>
 
-For that, the engine has to know how far an element reaches before it’s solved. Say so when you register the kind (<Since api="extension" version="0.5.28" />):
+For spatial filtering to work, declare the element’s maximum reach when registering the kind (<Since api="extension" version="0.5.28" />):
 
 <Files>
 <File name="Entry.java">
@@ -405,19 +405,19 @@ registry.elementKind(
 </File>
 </Files>
 
-This path matters up to 3 blocks to each side of the points in `route`, 4 blocks up, and 1 down. Count everything it can do, with every setting. If you’re not sure, leave the `PeerPlace` out. The element then counts as near everything, which costs extra solves but is never wrong.
+This declaration states that a `path` can reach up to 3 blocks horizontally from `route`, 4 blocks upward, and 1 block downward across all possible settings. If you cannot bound the reach safely, omit `PeerPlace`; the engine will treat the element as near everything, which causes extra solves but stays correct.
 
-If the reach depends on other elements, `elementKindWithReferencePlace` lets you work it out in code.
+If an element’s reach depends on referenced elements, use `elementKindWithReferencePlace` to compute it programmatically.
 
-These calls are narrower still:
+Even narrower peer queries are available:
 
-- `peersAtEnds` gives the elements of your own kind whose list of positions starts or ends exactly where yours does. <Since version="0.2.15" />
-- `peerNames` gives only the names, so a change to the elements themselves doesn’t matter. <Since version="0.2.13" />
-- `peer` looks up one element by its name. <Since version="0.2.13" />
+- `peersAtEnds`: elements of the same kind whose point list starts or ends at the same coordinate as yours (<Since version="0.2.15" />).
+- `peerNames`: returns only element names, so changes to other elements’ fields do not invalidate your solve (<Since version="0.2.13" />).
+- `peer`: looks up a single element by name (<Since version="0.2.13" />).
 
 ### See which elements name yours
 
-A sprinkler that says `waters = roses` names the flowerbed, but the flowerbed doesn’t know about it. `namedBy` takes the name of the member and tells you who’s there:
+If a `sprinkler` references `waters = roses`, the `flowerbed` does not directly know about the sprinkler. `namedBy` returns the names of elements referencing yours through a given member:
 
 <Files>
 <File name="garden.ae">
@@ -443,13 +443,13 @@ List<Name> sprinklers = problem.namedBy(new Name("waters"));  // [north]
 </File>
 </Files>
 
-You only get names, from any extension’s elements. To read values too, use [`incoming`](#read-what-they-wrote). A `cells` element never counts, and neither does a name inside a record.
+`namedBy` returns names across all extensions (excluding `cells` elements and references nested inside records). To read field values from those elements as well, use [`incoming`](#read-what-they-wrote).
 
-The result goes out of date when an element starts or stops naming yours, and at no other change to those elements. A solve that asks can’t add a new element that names yours in the same member.
+The solve becomes stale only when an element starts or stops referencing yours in that member, not when its other fields change. A solver that calls `namedBy` cannot propose adding a new element referencing yours in the same member.
 
 ### Read what they wrote
 
-`incoming` gives you the elements of one kind that name yours, with the values you ask for (<Since version="0.2.13" />). The kind can belong to your extension or to one that it requires:
+`incoming` (<Since version="0.2.13" />) returns elements of a specific kind (from your extension or one listed in `requires`) that reference yours, along with the requested fields:
 
 <Files>
 <File name="Solver.java">
@@ -473,14 +473,12 @@ for (DesignRow sprinkler : problem.incoming(question)) {
 </File>
 </Files>
 
-`written` only has what’s in the design file. If somebody left a value out, it’s missing there too.
+`written()` contains only fields explicitly written in the `.ae` file; omitted fields are absent. Use `outgoing` to traverse references in the reverse direction, from your element to the elements it names.
 
-`outgoing` goes the other way, from your element to the ones it names.
-
-These answers, and those of `originalBlocks`, are [checked again](/docs/latest/extensions/solver-toolbox/#results-that-are-checked-again) when somebody accepts the result. That takes Studio 0.5.2 or newer.
+Answers from `incoming`, `outgoing`, and `originalBlocks` are [re-verified](/docs/latest/extensions/solver-toolbox/#results-that-are-checked-again) when the proposal is accepted (requires Studio 0.5.2 or newer).
 
 ## Set the version
 
-In `component.json`, under `authoring`, declare the version of the newest call you use. The example uses `peers`, so it declares 0.2.9.
+In `component.json`, set `authoring.api` to the version that introduced the newest authoring API call your solver uses (the example above uses `peers`, so it declares `0.2.9`).
 
-The engine doesn’t check this when you add the extension. A wrong version only shows up when somebody with an older engine solves. [What changed in the APIs](/docs/latest/extensions/what-changed/#declare-the-version-you-need) shows the errors, and what each release added.
+The engine does not validate this version during `ae component add`; a mismatch only surfaces when someone solves with an older engine. See [What changed in the APIs](/docs/latest/extensions/what-changed/#declare-the-version-you-need) for the release history and error messages.

@@ -1,0 +1,509 @@
+---
+title: Infrastructure elements
+description: Every setting of bridges, walls, tunnels, locks, culverts, weirs, conduits, and fixtures, and every field of the types that shape them.
+summary: Every setting and its default
+section: guides
+group: Bridges, walls, and tunnels
+order: 7
+facts:
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: Elements, value: 'Eight that build, six types' }
+---
+
+import Table from '../../../../components/Table.astro';
+
+These are the elements that Urban Infrastructure adds. To see them at work, start with [Build a bridge](/docs/latest/guides/infrastructure/).
+
+Distances along a path are in stations, and all others are in blocks. A station is one step along the path, counted from 0.
+
+## Bridges, walls, and tunnels
+
+These settings work on all three.
+
+<Table label="Settings shared by bridge, wall, and tunnel" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `path` | The line, as a list of positions. | This or `carries` |
+| `carries` | An element to follow, such as a road from Roadways, which isn’t released yet. | This or `path` |
+| `radius` | How round each corner is. One number for each corner between the ends. | Sharp |
+| `max_grade` | The steepest climb of the path. | `1/6` |
+| `from`, `to` | Build only this stretch, in stations. | The whole line |
+| `from_at`, `to_at` | The same stretch, as positions. Only with `carries`. | The whole line |
+| `type` | The shape. One that comes with the extension or your own. | One for each kind |
+| `kit` | The blocks. | Plain stone |
+| `section` | A drawing in the kit to use for the deck or the lining. Walls don’t read it. | Chosen from the type and width |
+| `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+
+</Table>
+
+After a solve, an element also has `solved` and `formation` values. The extension looks after both. Don’t write them yourself.
+
+### bridge
+
+<Table label="Settings of bridge" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `width` | How wide the deck is, an odd number up to 33. The kits that come with it draw 5, 7, and 9. | Required with `path`, unless you give `section` |
+| `span` | How far apart repeated supports are, in place of the type’s `every`. | The type’s |
+| `crosses` | [Roads and tunnels the bridge passes over](/docs/latest/guides/infrastructure/#cross-a-road-or-a-tunnel). | None |
+| `beside` | [Bridges that stand right next to this one](/docs/latest/guides/infrastructure/#put-two-bridges-side-by-side). This one gives way to them. | None |
+| `in_water` | `yes` lets supports stand in water. Keep them [out from under waterfalls](/docs/latest/guides/infrastructure/#draw-the-path). | `no` |
+| `gaps` | Stretches with no deck, such as `[{ from = 10 to = 12 }]`. Only with `path`. | None |
+| `max_step` | The most blocks the deck may step up at once. | `1` |
+
+</Table>
+
+The default type is `std_piers`.
+
+### wall
+
+A wall takes these from its type. Write one here to change it for this wall only.
+
+<Table label="Settings of wall" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `top` | `crest` follows the ground behind the wall. `line` follows the path. | The type’s |
+| `top_up` | How far the top is above the ground, with `top = crest`. | The type’s |
+| `top_height` | How far the top is above the path. It wins over the other two. | The type’s |
+| `returns` | How far the wall turns back at an end where the ground falls away. `0` is never. | The type’s |
+| `faces` | `back` holds the ground behind the wall. `none` stands free. | The type’s |
+| `holds` | `nothing` or `water`. With `water`, a lake [can end at the wall](/docs/latest/guides/walls-and-tunnels/#hold-back-water). | The type’s |
+| `water_level` | The Y of the highest water it holds. Only for a wall with `holds = water`. | The block under its coping, where the top is lowest |
+| `max_step` | The most blocks the top may step up at once. | `1` |
+
+</Table>
+
+The default type is `std_retaining`.
+
+### tunnel
+
+<Table label="Settings of tunnel" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `clear_width` | The space between the walls, up to 65. | Required with `path`, unless the type has it |
+| `min_cover` | The least solid ground above the roof. | The type’s |
+| `crosses` | [Roads the tunnel passes under](/docs/latest/guides/walls-and-tunnels/#under-a-street). | None |
+| `guard` | `bore` adds a [protection around the tunnel](/docs/latest/guides/walls-and-tunnels/#keep-other-builds-out). `none` takes it away. | Neither |
+
+</Table>
+
+The default type is `std_bored`.
+
+## lock
+
+A chamber [between two levels of water](/docs/latest/guides/locks/).
+
+<Table label="Settings of lock" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `path` | Two points, one at the upper water and one at the lower, in either order. | Required |
+| `upper`, `lower` | The `water_body` at each end. | The water in the world |
+| `clear_width` | The water between the walls, from 1 to 64 blocks. | The type’s |
+| `chamber` | The level inside, `lower` or `upper`. | `lower` |
+| `gates` | `solid`, or `none` to leave both openings free. | `solid` |
+| `type` | The sizes, a `lock_type`. | `std_lock` |
+| `kit` | The blocks. | Plain stone |
+| `section` | A drawing in the kit to take the blocks from. | `lock` |
+| `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+
+</Table>
+
+Its slots are `upper_gate` and `lower_gate`.
+
+## culvert
+
+A pipe that takes [water under a road or a bank](/docs/latest/guides/culverts-and-weirs/#take-a-stream-under-a-road).
+
+<Table label="Settings of culvert" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `path` | A line along the water. The end walls stand at its first and last point. | Required |
+| `channel` | The `water_body` it serves, with `shape = channel`. | The water in the world |
+| `crosses` | Roads that pass over it. | None |
+| `headwall` | The type of the end walls, a [`wall_type`](#wall_type). | `std_headwall` |
+| `clear_width` | The least width between the walls, from 1 to 64 blocks. | The type’s |
+| `clear_height` | The least height from floor to roof, from 2 to 32 blocks. | The type’s |
+| `type` | The sizes, a `culvert_type`. | `std_culvert` |
+| `kit` | The blocks. | Plain stone |
+| `section` | A drawing in the kit to take the blocks from. | `culvert` |
+| `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+
+</Table>
+
+## weir
+
+An edge that [water falls over](/docs/latest/guides/culverts-and-weirs/#let-a-canal-fall), or the [spillway of a dam](/docs/latest/guides/culverts-and-weirs/#give-a-dam-a-spillway).
+
+<Table label="Settings of weir" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `path` | Two points, one where the water goes over and one in the lower water. | Required |
+| `upper`, `lower` | The `water_body` on each side. | The water in the world |
+| `dam` | The wall it’s the spillway of, one that holds water. | None |
+| `clear_width` | The water between the walls, from 1 to 64 blocks. | The type’s |
+| `type` | The sizes, a `weir_type`. | `std_weir` |
+| `kit` | The blocks. | Plain stone |
+| `section` | A drawing in the kit to take the blocks from. | `weir` |
+| `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+
+</Table>
+
+## conduit
+
+A small passage [under the ground](/docs/latest/guides/sewers/), such as a sewer or a drain. It takes the [settings shared by bridges, walls, and tunnels](#bridges-walls-and-tunnels), and these:
+
+<Table label="Settings of conduit" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `shafts` | The stations where a shaft goes up to the ground, such as `[6, 30]`. | None |
+| `drain` | `yes` stops the solve where the path rises. | `no` |
+| `clear_width` | The space between the walls, up to 65. | The type’s |
+| `min_cover` | The least solid ground above the roof, 2 or more. | The type’s |
+| `crosses` | Roads it passes under. | None |
+
+</Table>
+
+Its `type` is a [`tunnel_type`](#tunnel_type). The default is `std_sewer`, 3 wide and 3 high. `std_drain` is 1 wide and 2 high. A conduit with `carries` isn’t joined to any other. For a road, [a tunnel is the better choice](/docs/latest/guides/sewers/#under-a-road-or-around-it).
+
+## fixtures
+
+Repeats one part of a kit, such as a lamp. The kits that come with the extension have `lamp_single`, `lamp_double`, and `bollard`.
+
+<Table label="Settings of fixtures" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `part` | The part to repeat. | Required |
+| `carries` | The structure or road to follow. | This or `path` |
+| `path`, `radius`, `max_grade` | A line of its own. | This or `carries` |
+| `slot` | A row of places on the structure in `carries`. | None |
+| `every` | How many stations apart the parts are. | `24`, or every place of a slot |
+| `side` | `left`, `right`, `both`, or `center` of a line. Not with `slot`. | `center` |
+| `offset` | How many blocks to that side. Not with `slot`. | None |
+| `faces` | `road` turns each part toward the road. `line` turns it the way the line runs. | `road` at a `slot` of something with a roadway, otherwise `line` |
+| `road_within` | How near the road has to be for parts to face it. | `8` |
+| `link` | Something from the kit to hang between neighbors, such as a wire. | None |
+| `from`, `to` | Use only this stretch, in stations. | The whole line |
+| `from_at`, `to_at` | The same stretch, as positions. | The whole line |
+| `kit` | The kit that has the part. | Plain stone |
+| `keep` | Boxes that nothing may be built in. | None |
+| `remove` | `yes` [takes it out](/docs/latest/guides/infrastructure/#take-it-out-again) of the world. | `no` |
+
+</Table>
+
+A place that can’t take a part is skipped, and the summary of the solve says why. If you leave `faces` out and no road is near a place, the part stands there anyway and faces the way the slot does. With `faces = road` written out, that place is skipped.
+
+## Settings for the site
+
+Put these in a `settings urban_infrastructure` block, in any file except `site.ae`.
+
+<Table label="Settings for the whole site" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `clear_over_road` | Blocks to keep clear above a road. | `4` |
+| `clear_over_water` | Blocks to keep clear above water. | `6` |
+
+</Table>
+
+## bridge_type
+
+<Table label="Fields of bridge_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `guides` | [Lines along the bridge](#guides). | None |
+| `points` | [Points](#points) that a guide goes through. | None |
+| `supports` | [Columns](#supports) that hold it up. | None |
+| `braces` | [Straight pieces](#braces) between lines. | None |
+| `sections` | [Drawings from the kit](#sections), repeated along a line. | None |
+| `slots` | [Places](#slots) for fixtures. | None |
+| `max_span` | The longest gap between two supports. | No limit |
+| `abutments` | Which ends get a wall under them: `both`, `start`, `end`, or `none`. | `both` |
+| `abutment` | What those walls are made of. | The first support’s `part` |
+| `abutment_bearing` | What they stand on: `rock` or `ground`. | Same as the first support |
+| `floating` | `yes` if nothing has to reach the ground. | `no` |
+| `underside` | What covers the deck from below. | None |
+| `underside_deep` | How many blocks deep that cover is, up to 16. | `1` |
+| `clear_over_deck` | How high above the road to keep supports, guides, and their braces away. | `4` |
+
+</Table>
+
+In the lists below, `part`, `brace`, `joint`, `section`, `cap`, and `footing` are names from the kit.
+
+### Guides
+
+<Table label="Fields of a guide" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `name` | A name for the other parts to use. | Required |
+| `side` | `center`, `left`, `right`, or `both`. | `center` |
+| `across` | How far outward from that side. On a side, `0` is the edge of the deck and `1` is just outside it. | `0` |
+| `base` | Where heights count from: `deck`, or `soffit` for the underside. | `deck` |
+| `up`, `up_middle`, `up_end` | Its height at the start, middle, and end. | `0`, straight, and `up` |
+| `share`, `share_middle`, `share_end` | Adds a share of the bridge’s length to each of those heights. | `0`, `0`, and `share` |
+| `from`, `to` | The stretch it covers, from `0` to `1`. | `0` and `1` |
+| `over` | `structure` runs it once. `span` repeats it between supports. | `structure` |
+| `part` | What it’s made of. Without one, it’s only a line. | Not built |
+| `wide`, `deep` | How thick it is. | `1` and `1` |
+| `join` | How its points are joined: `straight`, `steps`, or `smooth`. | `straight` |
+
+</Table>
+
+Give the middle a height and the line becomes a curve.
+
+### Points
+
+For a line that isn’t a simple curve, list the points it goes through. A guide needs at least two.
+
+<Table label="Fields of a point" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `guide` | The guide it belongs to. | Required |
+| `at` | Where it is along the guide, from `0` to `1`. | Required |
+| `up` | The height there. | `0` |
+| `share` | Adds a share of the length to that height. | `0` |
+| `across` | Moves the line outward there. | `0` |
+
+</Table>
+
+### Supports
+
+Give each one either `every`, to repeat it, or `at`, to place it once.
+
+<Table label="Fields of a support" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `part` | What it’s made of. | Required |
+| `every` | Repeats it about this far apart. | This or `at` |
+| `at` | Places it once, from `0` to `1` along the bridge. | This or `every` |
+| `name` | A name for braces and slots to use. | None |
+| `long`, `wide` | Its thickness along and across the bridge. It’s the same in a bend and on a slant, if there’s room. | `2` and `2` |
+| `side`, `across` | Where it stands. `both` makes two legs. | `center` and `0` |
+| `to` | A guide to hold up. | The deck |
+| `rise`, `share_rise` | How far it goes above what it holds, such as a tower. | `0` and `0` |
+| `cap`, `cap_deep`, `cap_out` | A beam across the top, its depth, and how far it sticks out. | None, `1`, and `0` |
+| `footing`, `footing_out`, `footing_deep` | A wider foot, how far it sticks out, and its depth. | None, `1`, and `1` |
+| `bearing` | What it stands on: `rock`, `ground`, or `none` to end in the air. | `rock` |
+| `down` | How long a leg is with `bearing = none`. | Required with `none` |
+| `spacing` | `even` fits the bridge. `fixed` keeps `every` exact. | `even` |
+| `start` | The station of the first one, with `spacing = fixed`. | `0` |
+| `least` | The closest two repeated ones may stand. | Half of `every` |
+| `within` | How far one with `at` may move to find ground. | `4` |
+
+</Table>
+
+### Heads
+
+These widen the top of a support in steps, [from the deck down](/docs/latest/guides/design-a-bridge/#widen-the-top-of-a-pier). Only bridges have them.
+
+<Table label="Fields of a head" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `support` | The `name` of the support it belongs to. | Required |
+| `part` | What the step is made of. | Required |
+| `deep` | How many blocks deep the step is. | `1` |
+| `out` | How far it sticks out past the support on every side. | `1` |
+| `along` | The same, only along the bridge. | `out` |
+| `outward`, `inward` | The same, only to one side of the bridge or the other. | `out` |
+| `edge`, `corner` | Other blocks for its rim and the corners of the rim, such as stairs. | `part` |
+
+</Table>
+
+### Braces
+
+<Table label="Fields of a brace" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `brace` | What it’s made of. | Required |
+| `from`, `to` | The guides or supports it joins. | Required |
+| `joint` | What fills the corners where it slopes. | None |
+| `every` | Repeats it this far apart. | None |
+| `at` | Places it once, from `0` to `1`. | None |
+| `to_side` | `opposite` crosses the bridge. | `same` |
+| `step` | How many places further along it ends, with `every`. | `0` |
+| `reach` | How far along it ends, as a share of the length. | `0` |
+| `where` | `above` or `below` keeps only those where `from` is above or below `to`. | `any` |
+| `clear_over_deck` | Skips those with less room than this above the road. | None skipped |
+| `from_across`, `to_across` | Moves an end outward. | `0` |
+| `from_up`, `to_up` | Moves an end up. | `0` |
+| `spacing`, `start` | As for a support, but `start` counts places to skip. | `even` and `0` |
+
+</Table>
+
+With neither `every` nor `at`, one end has to be a support, and each support gets one brace.
+
+### Sections
+
+Give each one a `section` or a `part`.
+
+<Table label="Fields of a section" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `follows` | The guide it runs along. | Required |
+| `section` | A drawing from the kit. | This or `part` |
+| `part` | A single block from the kit. | This or `section` |
+| `across`, `up` | Moves it outward and up. | `0` and `0` |
+| `every` | Draws it only this far apart. | Every station |
+| `long` | How many stations each one covers, with `every`. | `1` |
+| `spacing` | How `every` is laid out. `even` fits the bridge, with one at each end. `fixed` keeps `every` exact. | `even` |
+| `start` | The station of the first one, with `spacing = fixed`. | `0` |
+| `into_deck` | `yes` lets it replace the lower blocks of the deck, for a beam that reaches up into it. The surface stays. Only for bridges. | `no` |
+
+</Table>
+
+To keep a drawing on the supports, give both the same `every`, `spacing`, `start`, and `long`. Write `long` on both, because a support’s default is `2`.
+
+### Slots
+
+<Table label="Fields of a slot" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `name` | The name that `fixtures` uses. | Required |
+| `follows` | The guide or support it runs along. | Required |
+| `across`, `up` | Moves it outward and up. `up = 1` is on top. | `0` and `0` |
+| `every` | How far apart its places are. | `1` |
+| `spacing` | How `every` is laid out, as for a section. | Counts from the start of the line |
+| `start` | The station of the first place, with `spacing = fixed`. | `0` |
+
+</Table>
+
+A slot on both sides makes two, such as `parapet_left` and `parapet_right`. Name either one, or write `parapet` for both.
+
+If a slot has `spacing`, leave `every` out of the `fixtures` that use it. They then take every place. With `every = 8`, they only take the places that are also a multiple of 8.
+
+## wall_type
+
+<Table label="Fields of wall_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `part` | What the wall is made of. | Required |
+| `thick` | How thick the top is. | `2` |
+| `batter`, `batter_back` | How far the front and back step out for each block down. | `0` and `0` |
+| `courses` | [Bands of something else](#courses). | None |
+| `coping`, `coping_out` | A course on top, and how far it sticks out. | None and `0` |
+| `footing`, `footing_out`, `footing_deep` | A wider foot, how far it sticks out, and its depth. It’s one piece with the wall. | None, `1`, and `1` |
+| `bearing` | What it goes down to: `rock`, `ground`, or `none`. | `rock` |
+| `least_courses` | The fewest courses it has anywhere. | `3` |
+| `returns` | How far it turns back at its ends. | `3` |
+| `top`, `top_up`, `top_height` | Where the top is, as for a [wall](#wall). | `crest`, `0`, and none |
+| `faces` | `back` or `none`. | `none` |
+| `holds` | `nothing` or `water`. With `water`, the kit needs full blocks for the wall, since water gets past slabs and stairs. | `nothing` |
+
+</Table>
+
+It also takes `guides`, `points`, `supports`, `braces`, `sections`, and `slots`. For a wall, the `base` of a guide is `top` or `foot`. Supports stand beside the wall as buttresses and have no cap, and guides have no `over`.
+
+### Courses
+
+<Table label="Fields of a course" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `part` | What the band is made of. | Required |
+| `deep` | How many courses it covers. | `1` |
+| `from` | Where to count from: `top` or `foot`. | `top` |
+| `offset` | How many courses to skip first. | `0` |
+| `every` | Repeats the band. | Once |
+
+</Table>
+
+## tunnel_type
+
+<Table label="Fields of tunnel_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `lining` | The layers around the space, from the inside out. Each has a `part`, and `where` can be `all`, `roof`, `walls`, or `floor`. | Required |
+| `method` | `bored`, `covered`, or `either`, which bores where there’s enough ground above. | `bored` |
+| `clear_width` | The space between the walls. | From the tunnel |
+| `clear_height` | The space from floor to roof. | `7` |
+| `min_cover` | The least solid ground above the roof. | `2` |
+| `max_void` | The longest cave it may run through. | `32` |
+| `rib` | What the ribs are made of. | None |
+| `rib_every`, `rib_long` | How far apart the ribs are, and how thick. | `6` and `1` |
+| `portal` | What the portals are made of, with the front row of the tunnel’s floor. A road keeps its own floor. | Same as the lining |
+| `portal_form` | `headwall` is a wall across the mouth. `collar` is a ring around it, one block longer than the tunnel. `flush` builds nothing. | `headwall` |
+| `portal_up` | How far it stands above the roof. | `2` |
+| `portal_out` | How far it reaches past the lining on each side. | `3` |
+| `portal_section` | A drawing in the kit to use instead of the four above. | None |
+| `portal_long` | How many stations deep that drawing is. | `1` |
+| `section` | Only for a conduit. A drawing in the kit to take the blocks of the lining from. | None |
+| `shaft_size` | Only for a conduit. How wide its shafts are inside, from 1 to 5. | `1` |
+| `shaft_cover` | Only for a conduit. What closes the top of a shaft. | `shaft_cover` |
+| `ladder` | Only for a conduit. What you climb in a shaft. | None |
+
+</Table>
+
+It also takes `guides`, `points`, `braces`, `sections`, and `slots`. For a tunnel, the `base` of a guide is `floor` or `crown`, and guides have no `over`.
+
+With `portal_form = flush`, leave `portal`, `portal_up`, and `portal_out` out.
+
+A type for a [conduit](#conduit) can’t have `guides`, `points`, `braces`, `sections`, or `slots`. The fields for portals do nothing there.
+
+Two tunnels side by side need room for their portals. With `std_bored` and a clear width of 5, put their paths 13 blocks apart.
+
+## lock_type
+
+<Table label="Fields of lock_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `clear_width` | The water between the walls. | `5` |
+| `gate_thick` | How thick each gate is, along the path. | `1` |
+| `thick` | How thick the walls are. | `2` |
+| `margin` | How far walls and gates stand above the upper water. | `1` |
+| `bearing` | What the walls go down to, `rock` or `ground`. | `rock` |
+
+</Table>
+
+The blocks come from the `lock` section of the kit. A kit of your own needs one too: a wall beside a middle column, with the floor, the sill, and the gate above each other in the middle.
+
+## culvert_type
+
+<Table label="Fields of culvert_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `clear_width` | The least width between the walls. | `3` |
+| `clear_height` | The least height from floor to roof. | `3` |
+
+</Table>
+
+The culvert gets wider and higher than this where the water needs it. The blocks come from the `culvert` section of the kit.
+
+## weir_type
+
+<Table label="Fields of weir_type" cols="24-44-32" first="option">
+
+| Field | What it does | Default |
+| --- | --- | --- |
+| `clear_width` | The water between the walls. | `3` |
+| `crest` | How long the edge is along the path, from 1 to 3 blocks. | `1` |
+| `thick` | How thick the walls are. | `1` |
+| `margin` | How far the walls stand above the upper water. | `1` |
+| `bearing` | What it goes down to, `rock` or `ground`. | `rock` |
+
+</Table>
+
+On a dam, `crest` and `bearing` do nothing. The blocks come from the `weir` section of the kit.

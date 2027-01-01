@@ -1,0 +1,16 @@
+bridge_type tall_viaduct {
+  underside = beam
+  guides = [
+    { name = edge side = both }
+  ]
+  supports = [
+    { name = pier part = pier every = 20 least = 12 long = 3 wide = 3 footing = footing }
+  ]
+  heads = [
+    { support = pier part = pier out = 2 },
+    { support = pier part = pier }
+  ]
+  slots = [
+    { name = parapet follows = edge up = 1 }
+  ]
+}

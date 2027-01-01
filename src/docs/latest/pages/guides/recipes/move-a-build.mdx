@@ -1,6 +1,6 @@
 ---
 title: Move a build
-description: 'Changing the coordinates builds a second copy. Roll the first one back, then build it in the new place.'
+description: 'Roll back an existing build before changing its coordinates so you move it instead of creating a duplicate.'
 summary: Put it somewhere else
 section: guides
 group: Work with a world
@@ -16,16 +16,16 @@ import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
 
-If you change the coordinates of something you’ve already built and apply it, you get a second one. The first stays where it is. The engine never removes blocks just because a design stopped mentioning them.
+If you change the coordinates of an applied build and apply the updated plan, the engine places a second copy at the new location while leaving the original blocks intact. The engine does not delete blocks simply because they are no longer referenced in a design.
 
-So take the old one out first.
+To move a build, roll back the original placement first.
 
 <Steps>
 <Step>
 
 ## Roll back the old build
 
-Use the <Term>receipt</Term> you got when you applied it. If you lost track of it, look in the site’s `receipts` folder.
+Use the <Term>receipt</Term> returned when you applied the build. If you do not have it handy, check `.ae-world/history/entries`.
 
 <Files>
 <File name="Terminal">
@@ -37,14 +37,14 @@ ae rollback <receipt> --servers ../servers.json --server sandbox
 </File>
 </Files>
 
-This puts back what was there before, including the grass and flowers.
+Rollback restores the original terrain and blocks, including grass and flowers.
 
 </Step>
 <Step>
 
 ## Change the coordinates
 
-Add the same amount to `min` and `max` in every box. This platform moves 20 blocks east, so 20 is added to both `x` values:
+Shift both `min` and `max` by the same offset in every box. For example, to move this platform 20 blocks east, add 20 to both `x` coordinates:
 
 <Files>
 <File name="platform.ae">
@@ -59,24 +59,24 @@ cells platform {
 </File>
 </Files>
 
-There’s no setting that moves a whole site at once. Every box has its own coordinates, and you change them all. This is a good job for a [coding agent](/docs/latest/guides/agents/) or your editor.
+There is no assembly-level offset setting, so you must update each box’s coordinates individually. For large assemblies, use a [coding agent](/docs/latest/guides/agents/) or editor search-and-replace.
 
-Widen `bounds` in `site.ae` if the new place is outside them. Otherwise you’ll see [AE3001](/docs/latest/reference/findings/ae3001/).
+If the new coordinates fall outside the assembly’s existing `bounds` in `platform/assembly.ae`, widen `bounds` to avoid [AE3001](/docs/latest/reference/findings/ae3001/).
 
 </Step>
 <Step>
 
 ## Fetch, plan, and apply
 
-Fetch a snapshot that covers the new place. The old one still shows the build where it used to be.
+Fetch a new snapshot covering the destination area; the previous snapshot still reflects the old location.
 
-A chunk is 16 blocks wide. The platform now ends at `x = 32`, which is in the third chunk, so this one takes `--count-x 3`.
+Because each chunk is 16 blocks wide and the platform now ends at `x = 32` (in the third chunk), pass `--count-x 3` when fetching the snapshot.
 
 </Step>
 </Steps>
 
 ## If the rollback is refused
 
-`AE6009 touched` means you applied something else over the same blocks later. Roll that back first, then this one.
+An `AE6009 touched` error means a later apply modified some of the same blocks. Roll back that later apply first, then roll back this one.
 
-If you can’t roll back, [clear the old build with air](/docs/latest/guides/recipes/remove-part-of-a-build/) instead.
+If rolling back is not an option, [clear the old build with air](/docs/latest/guides/recipes/remove-part-of-a-build/) instead.

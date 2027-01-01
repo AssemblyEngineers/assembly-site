@@ -1,0 +1,378 @@
+---
+title: Build walls and tunnels
+description: Hold back a terrace or a lake, fence a yard, bore through a hill, and run a passage under a street with Urban Infrastructure.
+summary: Hold back a hill, or go through it
+section: guides
+group: Bridges, walls, and tunnels
+order: 3
+facts:
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: You need, value: A site from Build a bridge }
+  - { label: You write, value: 'A path, and the width of a tunnel' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Table from '../../../../components/Table.astro';
+
+Walls and tunnels work like [bridges](/docs/latest/guides/infrastructure/). You write a path, solve, accept, and plan. A type gives the shape, a kit gives the blocks, and you can write both yourself.
+
+## Walls
+
+This terrace ends in a bare cut. One wall holds it, and another one stands free around a yard:
+
+<PlanViewer name="infra-wall" alt="A grass terrace held by a gray stone wall that gets taller along its length, beside a low white wall around a corner." open="walls.ae" />
+
+The path of a wall is the front of its top. The front is on your right as you walk along the path, and the ground it holds is on your left. If your wall faces the wrong way, write the points in the opposite order.
+
+By default the top follows the ground behind it, and the Y of your points doesn’t matter. Set `top_height`, or `top = line`, when you want to choose the height yourself. The wall goes down to rock by itself.
+
+<Table label="Wall types that come with the extension" cols="24-76">
+
+| Type | What it’s for |
+| --- | --- |
+| `std_retaining` | Holds a cut or a terrace. The default |
+| `std_headwall` | Closes the ground around the end of a passage |
+| `std_barrier` | Stands free, three blocks high |
+| `std_quay` | Edges a lake or a harbor, with ground behind it |
+| `std_dam` | Holds a lake up across a valley |
+
+</Table>
+
+Some walls have a footing, a wider foot that spreads out in the ground. It’s one piece with the wall, and where the ground is low you see it as a band of stone along the front. On a slanted or bent wall, the footing also comes up through gaps one or two blocks wide, so no patches of grass are left inside it. Leave that ground clear: a chest or a torch in its place stops the solve.
+
+A wall doesn’t move ground. To fill the space behind one, list it in the `fits` of an [earthwork](/docs/latest/guides/earthworks/).
+
+### Beside a road
+
+A wall can hold the bank along a road. Roads come from the Roadways extension, which isn’t released yet. List both in the `fits` of one earthwork:
+
+<Files>
+<File name="walls.ae">
+
+```ae
+road lane {
+  line = [[8, 70, 128], [36, 70, 128]]
+  width = 7
+  type = std_lane
+}
+
+wall side {
+  path = [[12, 72, 123], [32, 72, 123]]
+}
+
+earthwork banks {
+  areas = [{ box = { min = [0, 45, 104] max = [43, 100, 149] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [lane, side]
+}
+```
+
+</File>
+</Files>
+
+This lane is 7 wide, so its edge is at Z 125. The wall’s front is at Z 123, which leaves one free block between them. Keep that block free: some walls get wider toward the foot, and the solve stops if the foot meets the road.
+
+You can build both in one plan if the road is level with the ground, as it is here. If the road lies deeper or higher, build it first, with an earthwork that lists only the road. Then update your snapshot, add the wall to `fits`, and solve again. In one plan, the earthwork stops with `The slopes cannot meet here` or `conflicts with the fitted height`.
+
+## Hold back water
+
+`std_quay` and `std_dam` are built without a gap, so a lake can end at them. The lake is a [`water_body`](/docs/latest/guides/earthworks/#dig-a-pond) of Earthworks. List the wall and the water in the `fits` of the same earthwork:
+
+<PlanViewer name="infra-dam" alt="A wide stone dam across a grassy valley. Behind it a lake fills the valley, and in front the valley is dry." open="dam.ae" />
+
+`ae solve --stale` does the wall first and the lake after it. Accept them together.
+
+Put the water on the left of a dam’s path and on the right of a quay’s. A quay needs ground behind it:
+
+<PlanViewer name="infra-quay" alt="A square pond in a meadow. One side is a low stone quay whose edge sticks out over the water." open="quay.ae" />
+
+### Tie in the ends
+
+Water mustn’t get around the wall, so run both ends into ground that’s higher than the water. The bank there has to be at least 4 blocks thick. If an end is open, the solve stops and names the first gap. This is what you get if the dam above starts at X 106 instead of 94:
+
+<Files>
+<File name="Summary">
+
+```text
+The start of the wall valley_dam is open: [105, 69, 177]
+past it holds minecraft:air, the first of 16 open cells
+up to Y 70. Take the line on, or write water_level = 68.
+```
+
+</File>
+</Files>
+
+Either one fixes it. Without a `water_level`, the wall has to hold water up to the block under its coping, here Y 70. The lake in this example is only at 68, so the lower level is enough.
+
+The solve looks 4 blocks past each end and no further. It also doesn’t see a wall that’s only planned, so build one wall before you run another into it.
+
+### Fit the lake to the wall
+
+- End a lake’s outline right at the face of a dam. One block short leaves a gap in the bank, and one block too far runs into the dam. The earthwork stops at both.
+- A lake can run past the ends of a `std_quay`, as this one does, or stop short of them.
+- Keep the lake’s `level` at or below what the wall holds. The summary of the wall’s solve says how high that is, but nothing warns you if the lake is higher.
+- If you lower a lake that runs past a built quay, write the new level as the quay’s `water_level` too. To raise it again, raise the lake and apply, then take `water_level` out.
+- If you move the wall, move the edge of the lake with it.
+
+If you delete the wall from the design, its blocks stay in the world and go on holding the water.
+
+To let water over a dam, [give it a spillway](/docs/latest/guides/culverts-and-weirs/#give-a-dam-a-spillway).
+
+## Tunnels
+
+<PlanViewer name="infra-tunnel" alt="A grassy hill with a steep stone face at the end. A square tunnel mouth stands in it, framed by a low stone wall." open="tunnel.ae" />
+
+The path is the floor you walk on, and `clear_width` is the space between the walls. This one bends twice on its way through the hill. It gets a lining, a rib every 6 blocks, and a lamp in the roof every 8.
+
+[The summary of a solve](/docs/latest/guides/infrastructure/#read-the-result) says how much ground is left above the roof, and where it’s thinnest:
+
+<Files>
+<File name="Summary">
+
+```text
+A bored tunnel of std_bored, 105 blocks long. The least cover is 4 blocks, at station 0, [28, 79, 8].
+The near portal stands at station 0 of the line.
+The far portal stands at station 104 of the line.
+```
+
+</File>
+</Files>
+
+A tunnel needs at least 2 blocks of solid ground above its roof. With 7 blocks of clear height and a roof two thick, that makes 11 blocks from the floor to the top of the ground. Where the hill is lower at an end of your path, the tunnel starts further in.
+
+For a sewer or another small passage, build [a conduit](/docs/latest/guides/sewers/).
+
+Caves are fine. The lining runs straight through one of up to 32 blocks as a tube.
+
+### Dig the way in
+
+Each open end gets a portal, a wall that frames the mouth. You don’t say where. The solve finds the first place with enough ground above it, puts the portal there, and leaves the rest of your path open. An earthwork digs that part out:
+
+<PlanViewer name="infra-portal" alt="A wooded hillside with a cutting dug into it. At its end, a stone wall frames the square mouth of a tunnel." open="tunnel.ae" />
+
+This path starts on the meadow, and the portal stands 22 stations in. The other end stops inside the hill, so it gets no portal. A tunnel that carries a road gets one wherever the road goes on past its end, even deep in the hill. Where a second tunnel takes the road on from the next station, there’s none between the two.
+
+On a slant, the portal takes one of two shapes. If the path moves up to 3 blocks aside for every 8 along, the portal’s face is flat and runs along X or Z. If it’s steeper, the face follows the slant. The first shape needs more room, so the solve uses the other one where something is in the way. The summary says which one you got, and why.
+
+If your path starts at a steep face, as in the first tunnel, there’s nothing to dig and you don’t need the earthwork.
+
+The earthwork needs three things to fit:
+
+- One area over the whole hill. Ground at the edge of an area stays as it is, so two areas that meet inside a hill get in each other’s way.
+- `cut_slope` and `fill_slope` at least as steep as the hill. They start at 1/3, which is gentle. This hill needs 2.
+- Room beside the cutting. At a slope of 1/3, its sides need three columns for each block they climb. At a slope of 2, one column climbs two blocks.
+
+If something you built stands in the part to dig, the tunnel leaves it alone. The type decides [what the portal looks like](/docs/latest/guides/infrastructure-reference/#tunnel_type).
+
+### Meet a bridge or another tunnel
+
+On a road, one structure can take over from the next: out of the hill and straight onto a bridge. End one at a station and start the other at the station after it:
+
+<Files>
+<File name="crossing.ae">
+
+```ae
+tunnel hill_side {
+  carries = gorge_road
+  to = 23
+}
+
+bridge gorge {
+  carries = gorge_road
+  from = 24
+  to = 77
+  in_water = yes
+}
+```
+
+</File>
+</Files>
+
+The road’s summary has the stations. After the first solve, look at the tunnel’s summary too. If it says that a portal stands a few stations further in, end the tunnel there and let the bridge begin right after it. Otherwise that bit of road can hang in the air.
+
+If you can, put the place where they meet on a straight piece of road along X or Z. Every type fits there. On a slant or in a bend, the two share out the blocks between them by themselves, but a few things can stop you:
+
+- A cliff. The road’s own solve can stop with `blocks the lane within clear_over_road` where it comes out of a steep face at a slant. An earthwork doesn’t help. Run the road straight out of the rock, and bend it over the gorge.
+- `std_truss`, and now and then `std_arch`. The bridge gives up blocks to its neighbor there, and too little can be left of a support. Use `std_bents`. If a `std_arch` does solve, check the plan for gaps under the deck near the tunnel.
+- A short piece between two others. Two `std_covered` tunnels with only a few stations between them can claim the same blocks. The solve finishes, and the plan reports [`AE3006`](/docs/latest/reference/findings/ae3006/), or [`AE3004`](/docs/latest/reference/findings/ae3004/) if they’re in two files. `AE3006` is only a warning, so `ae apply` would still build that plan. Don’t apply it. Make the piece in the middle at least 5 stations long, and solve again.
+- A neighbor that’s already built. Add a tunnel beside a finished bridge, and it can stop at the bridge’s blocks as if somebody else had put them there. [Take the bridge out](/docs/latest/guides/infrastructure/#take-it-out-again), then build both in one plan. Do the same with both of them to move the place where they meet.
+
+If you take out only one of the two, [the other needs one more plan](/docs/latest/guides/infrastructure/#take-it-out-again) at the end.
+
+### Move a tunnel
+
+If you move or shorten a tunnel that’s already built, even by a block or two, the solve can stop. For now, it can’t tell what the hill looked like before you dug into it. Go around that in two steps:
+
+1. Move the tunnel well away from the old cutting, and add an area for the earthwork there. Keep the old area, so the hill gets filled in again. Solve, plan, and apply.
+2. Move the tunnel to where you want it. Solve, plan, and apply once more.
+
+Some small moves go through but leave part of the old cutting open, mostly on bare stone. Look over the slopes in the plan before you apply it.
+
+Lamps and other `fixtures` inside a tunnel can need a second round, both when it’s new and when you move it sideways. Where there’s still rock, a part is skipped, and the summary counts it as `overlaps_built`. Apply the plan, update your snapshot, and run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>` again. The next plan adds the missing ones.
+
+### Take the lamps out again
+
+If you delete lamps from your design, their blocks stay in the tunnel, and its next solve stops with `This block changed since the Saved solution was accepted`. So write `remove = yes` into the lamps first, and delete them once they’re gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps, also for lamps that you’ve already deleted, and for the tunnel itself.
+
+If the tunnel has a [protection](#keep-other-builds-out), take the lamps’ name out of its `allows` when you delete them.
+
+### Keep other builds out
+
+A tunnel can ask for a [`protection`](/docs/latest/reference/language/protection/), a box that other elements of your design can’t build in. Add `guard = bore`:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+tunnel hill_bore {
+  path = [[28, 70, 12], [56, 70, 12], [84, 70, 32], [112, 70, 32]]
+  radius = [16, 16]
+  clear_width = 7
+  guard = bore
+}
+```
+
+</File>
+</Files>
+
+Solve the tunnel. When you accept the result, this block is added to your design:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+protection hill_bore_guard {
+  box = { min = [28, 69, 8] max = [112, 79, 36] }
+  allows = [hill_bore]
+}
+```
+
+</File>
+</Files>
+
+The box fits closely around the tunnel and its lining. If you move the tunnel, the next solve moves the box too. It only guards the plans of this site, so players can still dig there.
+
+It’s one straight box, so around a tunnel that bends or runs at a slant it takes in a lot of ground beside it. If something else has to go there, add its name to `allows` yourself. Leave `guard` out if the box would mostly hold ground you want to use.
+
+If you add lamps inside the tunnel later, run `ae solve --stale --snapshot <snapshot-hash> --registry <registry-hash>`. It adds them to `allows` and places them. If you solve only the lamps, all of them are skipped as `protected`, and running this command after that puts it right.
+
+To take the protection away, write `guard = none` and solve the tunnel. Deleting the `guard` line isn’t enough: the box stays, and it no longer follows the tunnel. If you take the tunnel out with `remove = yes`, accepting that solve removes the protection as well. If you only delete the tunnel, delete its protection too. Otherwise you see `AE2490 unknown_element`, because `allows` names something that’s gone. The same goes for lamps you delete. No solve removes a name from `allows`, so take it out by hand.
+
+### Under a street
+
+For a passage that’s too shallow to bore, use `std_covered`. It builds a box in the ground, from one end of your path to the other, and an earthwork puts the ground back over it:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+tunnel underpass {
+  path = [[125, 59, 64], [125, 59, 94]]
+  clear_width = 5
+  type = std_covered
+}
+
+earthwork cover {
+  areas = [{ box = { min = [112, 45, 56] max = [138, 90, 102] } }]
+  fits = [underpass]
+}
+```
+
+</File>
+<File name="site.ae">
+
+```ae
+uses = ["earthworks", "urban_infrastructure"]
+```
+
+</File>
+</Files>
+
+If the street is a `road` from Roadways, which isn’t released yet, name it in `crosses`, and list both in `fits`. The earthwork then keeps the road’s ground out of the tunnel:
+
+<Files>
+<File name="tunnel.ae">
+
+```ae
+road high_street {
+  line = [[118, 66, 145], [150, 66, 145]]
+  width = 13
+  type = std_street
+}
+
+tunnel underpass {
+  path = [[134, 55, 132], [134, 55, 158]]
+  clear_width = 5
+  type = std_covered
+  crosses = [high_street]
+}
+
+earthwork cover {
+  areas = [{ box = { min = [110, 40, 124] max = [158, 90, 166] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [underpass, high_street]
+}
+```
+
+</File>
+</Files>
+
+The floor is 11 blocks below the road here, which is as close as it gets with a clear height of 7. You can write the road and the tunnel together, or add the tunnel under a road that’s built.
+
+If the road stands on a bank of its own, build it first, with an earthwork that lists only the road. Add the tunnel after that. A bored tunnel works there too, where the ground is deep enough: the earthwork keeps its soil out of the passage.
+
+`ae solve --stale` does the tunnel first and the earthwork after it. Accept them together, and solve both again each time you change the tunnel. Tall grass and large ferns that the floor or the roof cuts through are taken away whole, and they don’t come back if you move the tunnel. This site writes an element of Earthworks itself, so `uses` names it too.
+
+## When a solve stops
+
+<Table label="Reasons a wall or tunnel stops, and what to change" cols="56-44">
+
+| What it says | What to change |
+| --- | --- |
+| The tunnel shallow has 1 block of ground over its lining at station 0, at [97, 70, 70], and needs 2. | Go deeper, or use `std_covered`. |
+| The tunnel tunnel_1 runs through a void for 43 stations, from station 0 to 42, and max_void of std_bored is 32. | Go deeper if the path is near the surface. If it’s a real cave, go around it, or raise `max_void`. |
+| The top of wall_1 would step 10 blocks down from station 69 to station 70, and max_step is 1. | End the wall where the slope ends. |
+| The finished cells of valley_dam fail the check cells_allowed. | Something stands where the wall or its footing goes. The message ends with the place. Take it away, or move the wall. |
+| The tunnel underpass would not pass under high_street: its roadway is at [122, 66, 73], no higher than the tunnel. | Go deeper. |
+| The ground at 50, 84, 19 was cut or filled for the last build of this tunnel, so the hill that it now has to go by can’t be read. | [Move it in two steps](#move-a-tunnel). |
+| The slopes cannot meet here. | Make the earthwork’s area wider, or its slopes steeper. |
+| The terrain exceeds the Fill slope of 2. | The hill is steeper than the earthwork’s slopes. Raise `cut_slope` and `fill_slope`. |
+| The type std_bored cannot be laid out: a tunnel with a path of its own needs clear_width. | Add `clear_width`. |
+| The tunnel hill_bore runs into the minecraft:spruce_log at [37, 76, 27], which somebody built. | Move the path, or take that block away first. |
+| The tunnel far runs into the minecraft:stone_bricks at [81, 43, 150], which somebody built. | If those are the blocks of the bridge that it meets, [take the bridge out and build both together](#meet-a-bridge-or-another-tunnel). |
+| The site protects the box from [28, 69, 8] to [112, 79, 36], which the structure cellar would touch. | Move the path. If it belongs there, find the `protection` with that box and add the name to its `allows`. |
+| This block changed since the Saved solution was accepted. | Something new stands inside the tunnel or wall. If it’s lamps you deleted, [take them out](#take-the-lamps-out-again). If a bridge passes over the tunnel, [name the tunnel in its `crosses`](/docs/latest/guides/infrastructure/#cross-a-road-or-a-tunnel) and solve again. Otherwise take it away. |
+| The start of the wall valley_dam is open: [105, 69, 177] past it holds minecraft:air. | Run the path further into the bank, or write the lower `water_level` that it suggests. |
+| The water_level of valley_dam is 75, and the wall can hold water up to Y 70 at the most. | Write 70 or less, or raise the wall. |
+| There is a gap in bank containment for reservoir at Water level Y 68. | The lake’s outline stops short of the wall, or the ground around it is too low. |
+| Water body points for reservoir would put water at Y 68 in a cell that a structure fills to seal water. | The lake’s outline runs into the dam. End it at the face. |
+
+</Table>
+
+## Make your own
+
+The types are elements like the ones for bridges. If there’s already a wall or a tunnel in your world that you like, Studio can [copy its style](/docs/latest/guides/studio/copy-a-style/#copy-a-wall). To write one yourself, copy one from the [library folder](/docs/latest/guides/design-a-bridge/#copy-a-built-in-type), rename it, and change it. This wall is three blocks thick and leans back one block for every four up:
+
+<Files>
+<File name="types.ae">
+
+```ae
+wall_type fortress {
+  part = wall
+  thick = 3
+  batter = 1/4
+  coping = coping
+  footing = footing
+  faces = back
+}
+```
+
+</File>
+</Files>
+
+The [list of settings](/docs/latest/guides/infrastructure-reference/) has every field of `wall_type` and `tunnel_type`.

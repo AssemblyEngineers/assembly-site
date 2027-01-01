@@ -1,26 +1,26 @@
 /**
- * Runs the example sites in examples/ through the real engine.
+ * Runs the example worlds in examples/ through the real engine.
  *
  *   node scripts/examples.mjs [--keep] [--solve] [--export] [name ...]
  *
- * Each example is a folder of design files with an example.json:
+ * Each example is a world with one assembly and an example.json:
  *   title     what it is called
  *   world     flat, valley, the made-up lake of film/world.py, or works, the hill and
  *             gorge of scripts/works-world.mjs
- *   pack      true when the site needs the vanilla block pack, for stairs, fences and walls.
+ *   pack      true when the design needs the vanilla block pack, for stairs, fences and walls.
  *             The page that shows it has to tell the reader to add the pack.
  *   findings  the codes its plan must report. None when left out.
  *   from      the corner the picture is seen from, such as southeast. Left out,
  *             it is the side where the ground is lowest.
  *
  * AE names the engine's program, or film/local.env does as ENGINE. EARTHWORKS
- * names the Earthworks jar for sites that use it, INFRASTRUCTURE the Urban
+ * names the Earthworks jar for worlds that use it, INFRASTRUCTURE the Urban
  * Infrastructure jar, and ROADWAYS the Roadways jar. --keep leaves the planned
- * sites in place and prints where they are.
+ * worlds in place and prints where they are.
  *
  * --solve solves what is out of date, accepts all of it, and saves the results in
- * the example's data folder. Commit those too. Use it after a new release of an
- * extension, with ae.lock deleted from the example.
+ * the example, with the table of what they belong to. Commit those too. Use it after
+ * a new release of an extension, with world.lock deleted from the example.
  *
  * --export also writes what the pages show of each plan to src/data/plans,
  * through scripts/export-plan.mjs. Commit those files: building the site reads
@@ -86,15 +86,15 @@ function addWorld(world, site) {
   } else if (['flat', 'works', 'works-pond'].includes(world)) {
     const { blocks, biomes } = JSON.parse(readFileSync(source, 'utf8'));
     const vanilla = Object.fromEntries(Object.entries(blocks).filter(([, block]) => block.mod === 'minecraft'));
-    save(join(site, '.ae/registry'), { game: '1.20.1', mods: { minecraft: '1.20.1' }, blocks: vanilla, biomes });
-    save(join(site, '.ae/snapshots'), world === 'flat' ? flatWorld() : worksWorld({ pond: world === 'works-pond' }));
+    save(join(site, '.ae-world/registry'), { game: '1.20.1', mods: { minecraft: '1.20.1' }, blocks: vanilla, biomes });
+    save(join(site, '.ae-world/snapshots'), world === 'flat' ? flatWorld() : worksWorld({ pond: world === 'works-pond' }));
   } else throw new Error(`There is no world named ${world}`);
 }
 
 /** Solves everything out of date, accepts it, and keeps the results with the example. */
-function solveAll(name, site, world) {
-  const run = spawnSync(engine, ['solve', '--stale', ...world], { cwd: site, encoding: 'utf8' });
-  const jobs = join(site, '.ae/jobs');
+function solveAll(name, site, assembly, world) {
+  const run = spawnSync(engine, ['solve', '--assembly', assembly, '--stale', ...world], { cwd: site, encoding: 'utf8' });
+  const jobs = join(site, '.ae-world/jobs');
   const ids = existsSync(jobs) ? readdirSync(jobs) : [];
   // Elements can share a store, and each one adds to what the one before it saved.
   // The review lists them in that order.
@@ -116,12 +116,15 @@ function solveAll(name, site, world) {
     for (const change of edit?.documentChanges ?? []) {
       if (change.kind === 'solvedFile') save(change);
       else if (change.kind === 'solverStore') change.files.forEach(save);
+      else if (change.kind === 'solutionBindings') save(change);
+      else if (change.kind === 'solveGuard') continue;
       else throw new Error(`${name} proposes a ${change.kind}, which this script can't accept`);
     }
   }
   const example = join(root, 'examples', name);
-  cpSync(join(site, 'data'), join(example, 'data'), { recursive: true });
-  copyFileSync(join(site, 'ae.lock'), join(example, 'ae.lock'));
+  cpSync(join(site, assembly, 'data'), join(example, assembly, 'data'), { recursive: true });
+  cpSync(join(site, '.ae-world/bindings'), join(example, '.ae-world/bindings'), { recursive: true });
+  copyFileSync(join(site, 'world.lock'), join(example, 'world.lock'));
 }
 
 /** Plans an example in a folder of its own, without some of its files if asked, and returns what the engine said. */
@@ -131,29 +134,30 @@ export function planExample(name, without = [], solve = false) {
   cpSync(join(root, 'examples', name), site, { recursive: true });
   for (const file of without) rmSync(join(site, file));
   addWorld(example.world, site);
-  const uses = /uses\s*=\s*\[(.*)\]/.exec(readFileSync(join(site, 'site.ae'), 'utf8'))?.[1] ?? '';
+  const assembly = readdirSync(site).find((folder) => existsSync(join(site, folder, 'assembly.ae')));
+  const uses = /uses\s*=\s*\[(.*)\]/.exec(readFileSync(join(site, 'world.ae'), 'utf8'))?.[1] ?? '';
   const jars = [
     [/"(earthworks|urban_infrastructure|roadways)"/, 'EARTHWORKS'],
     [/"(urban_infrastructure|roadways)"/, 'INFRASTRUCTURE'],
     [/"roadways"/, 'ROADWAYS'],
   ].filter(([wanted]) => wanted.test(uses));
-  if (jars.length && !existsSync(join(site, '.ae/components'))) {
+  if (jars.length && !existsSync(join(site, '.ae-world/components'))) {
     const files = jars.map(([, variable]) => {
       if (!process.env[variable]) throw new Error(`Set ${variable} to the jar of the extension to plan ${name}`);
       return process.env[variable];
     });
-    rmSync(join(site, 'ae.lock'), { force: true });
+    rmSync(join(site, 'world.lock'), { force: true });
     execFileSync(engine, ['component', 'add', ...[packJar, ...files].flatMap((file) => ['--file', file])], { cwd: site, stdio: 'pipe' });
   }
-  if (example.pack && !existsSync(join(site, '.ae/components')))
+  if (example.pack && !existsSync(join(site, '.ae-world/components')))
     execFileSync(engine, ['component', 'add', '--file', packJar], { cwd: site, stdio: 'pipe' });
-  const only = (folder) => readdirSync(join(site, '.ae', folder)).find((file) => file.endsWith('.json')).slice(0, -5);
+  const only = (folder) => readdirSync(join(site, '.ae-world', folder)).find((file) => file.endsWith('.json')).slice(0, -5);
   const world = ['--snapshot', only('snapshots'), '--registry', only('registry')];
-  if (solve) solveAll(name, site, world);
-  const args = ['--json', 'plan', ...world];
+  if (solve) solveAll(name, site, assembly, world);
+  const args = ['--json', 'plan', '--assembly', assembly, ...world];
   const run = spawnSync(engine, args, { cwd: site, encoding: 'utf8' });
   const events = run.stdout.split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  // A refused site has findings and no plan.
+  // A refused design has findings and no plan.
   const finished = events.find(({ event }) => event === 'finished' || event === 'refused');
   if (!finished) throw new Error(`${name} has no plan (status ${run.status}):\n${run.stdout}${run.stderr}`);
   return { example, site, snapshot: only('snapshots'), findings: finished.findings, plan: finished.path && join(site, finished.path) };
@@ -171,7 +175,7 @@ function cellsToShow(name, plan) {
   const cells = new Map(cellsOf(plan).map((cell) => [String(cell.at), cell]));
   const rivals = [...new Set([...cells.values()].flatMap(({ elements = [] }) => elements))];
   const files = exampleFiles(name)
-    .filter(({ path, content }) => path.endsWith('.ae') && rivals.some((rival) => new RegExp(`^[a-z0-9_]+\\s+${rival}\\s*\\{`, 'm').test(content)))
+    .filter(({ path, content }) => path.endsWith('.ae') && rivals.some((rival) => new RegExp(`^[a-z0-9_]+\\s+${rival.split('.').at(-1)}\\s*\\{`, 'm').test(content)))
     .map(({ path }) => path);
   for (const file of files) {
     const alone = planExample(name, files.filter((other) => other !== file));
@@ -198,7 +202,7 @@ if (process.argv[1] === import.meta.filename) {
       console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${found.length ? ` ${found.join(' ')}` : ''}${keep ? ` ${site}` : ''}`);
       if (!ok) console.log(JSON.stringify(findings, null, 2));
       if (ok && publish) {
-        console.log(`     ${await exportPlan({ name, example, findings, cells: cellsToShow(name, plan), snapshot: join(site, '.ae/snapshots', `${snapshot}.json`) })}`);
+        console.log(`     ${await exportPlan({ name, example, findings, cells: cellsToShow(name, plan), snapshot: join(site, '.ae-world/snapshots', `${snapshot}.json`) })}`);
       }
       if (!keep) rmSync(dirname(site), { recursive: true, force: true });
     } catch (error) {

@@ -7,8 +7,8 @@ group: Commands
 order: 6
 mono: true
 facts:
-  - { label: Reads, value: 'Site, snapshot, registry' }
-  - { label: Writes, value: .ae/plans/, mono: true }
+  - { label: Reads, value: 'Assembly, snapshot, registry' }
+  - { label: Writes, value: .ae-world/plans/, mono: true }
   - { label: Contacts a server, value: 'No' }
   - { label: Time limit, value: None by default }
 ---
@@ -24,14 +24,14 @@ import Table from '../../../../../components/Table.astro';
 <File name="Synopsis">
 
 ```console
-ae plan --snapshot <hash> --registry <hash>
+ae plan --assembly <name> --snapshot <hash> --registry <hash>
         [--time-limit <duration>] [--stage <cells>]
 ```
 
 </File>
 </Files>
 
-Run this from your site folder. It reads your `.ae` files along with the local snapshot and registry, without connecting to a server.
+Run this from your world’s folder. It reads your `.ae` files along with the local snapshot and registry, without connecting to a server.
 
 ## Options
 
@@ -39,6 +39,7 @@ Run this from your site folder. It reads your `.ae` files along with the local s
 
 | Option | Description | Accepts |
 | --- | --- | --- |
+| `--assembly`<br />required | The assembly to plan. | Name |
 | `--snapshot`<br />required | The local world snapshot to plan against. Any unambiguous hash prefix works. | Hash or prefix |
 | `--registry`<br />required | The saved block registry from your target server. | Hash or prefix |
 | `--time-limit` | Aborts if planning doesn't finish in time. Prints nothing and exits with status 5. | 1s to 24h |
@@ -51,20 +52,20 @@ Run this from your site folder. It reads your `.ae` files along with the local s
 By default, the command prints any findings followed by one line with the plan path. Pass `--json` before the subcommand for newline-delimited JSON output.
 
 <Files label="Choose an output format">
-<File name="Text" copy="ae plan --snapshot bda553 --registry 0fd2c7">
+<File name="Text" copy="ae plan --assembly garden --snapshot bda553 --registry 0fd2c7">
 
 ```console
-$ ae plan --snapshot bda553 --registry 0fd2c7
-planned: .ae/plans/p-fa33de085ac59a25
+$ ae plan --assembly garden --snapshot bda553 --registry 0fd2c7
+planned: .ae-world/plans/p-fa33de085ac59a25
 ```
 
 </File>
-<File name="JSON" copy="ae --json plan --snapshot bda553 --registry 0fd2c7">
+<File name="JSON" copy="ae --json plan --assembly garden --snapshot bda553 --registry 0fd2c7">
 
 ```console
-$ ae --json plan --snapshot bda553 --registry 0fd2c7
+$ ae --json plan --assembly garden --snapshot bda553 --registry 0fd2c7
 {"command":"plan","event":"started","registry":"0fd2c7","snapshot":"bda553"}
-{"event":"finished","findings":[],"path":".ae/plans/p-fa33de085ac59a25","plan_id":"p-fa33de085ac59a25"}
+{"event":"finished","findings":[],"path":".ae-world/plans/p-fa33de085ac59a25","plan_id":"p-fa33de085ac59a25"}
 ```
 
 </File>
@@ -85,22 +86,22 @@ $ ae --json plan --snapshot bda553 --registry 0fd2c7
 | 2 | Invalid CLI arguments. | Check the options above. |
 | 3 | Internal engine error. | File a bug report with the output. |
 | 4 | File read or write error. | Check file paths and permissions. |
-| 5 | Time limit exceeded. | Increase the limit or plan a smaller site. |
+| 5 | Time limit exceeded. | Increase the limit or plan a smaller assembly. |
 
 </Table>
 
-## Large sites
+## Large assemblies
 
-Planning defaults to a 6 GiB Java heap. If a large site runs out of memory, increase the heap limit for that run.
+Planning defaults to a 6 GiB Java heap. If a large assembly runs out of memory, increase the heap limit for that run.
 
 <Files>
 <File name="Terminal">
 
 ```console
-AE_PLAN_MAX_HEAP=8g ae plan --snapshot <hash> --registry <hash>
+AE_PLAN_MAX_HEAP=8g ae plan --assembly <name> --snapshot <hash> --registry <hash>
 ```
 
 </File>
 </Files>
 
-[`ae batch`](/docs/latest/reference/commands/batch/) reads the same variable when it starts, and saves the start-up time if a program of yours makes many plans.
+[`ae batch`](/docs/latest/reference/commands/batch/) reads the same variable at startup and avoids process startup overhead when running multiple plans.

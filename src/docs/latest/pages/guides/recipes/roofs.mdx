@@ -1,6 +1,6 @@
 ---
 title: Make a roof
-description: 'Three roofs from nested boxes: stepped, low and smooth, and a gable made of stairs.'
+description: 'Build three roof styles from nested boxes: stepped full blocks, low slab-and-block layers, and a stair gable.'
 summary: Stepped, low, or a gable
 section: guides
 group: Write designs
@@ -14,17 +14,17 @@ import File from '../../../../../components/File.astro';
 import Files from '../../../../../components/Files.astro';
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 
-A roof is a stack of boxes that gets smaller toward the top. What you make the layers of decides how steep it looks.
+Build a roof by stacking nested boxes that narrow toward the top. The block type used for each layer controls the roof’s pitch.
 
 <PlanViewer name="recipe-roofs" alt="Three small white houses side by side: one with a steep stepped roof, one with a low dark roof, and one with a gable roof of spruce stairs" open="low.ae" />
 
 ## Stepped
 
-In `stepped.ae`, each layer is full blocks, one block higher and one block in from every side. It rises as fast as it narrows. Start the first layer one block outside the walls to get eaves.
+In `stepped.ae`, each layer uses full blocks, stepping one block up and one block inward on all sides for a 1:1 slope. Start the first layer one block outside the walls to create eaves.
 
 ## Low and smooth
 
-`low.ae` climbs half as fast. A layer of slabs comes first, then a smaller layer of full blocks at the same height. The full blocks are later in the file, so they replace the slabs in the middle and leave a rim of them.
+`low.ae` rises at half the slope of a stepped roof. Each level places a wider layer of slabs first, followed by a narrower layer of full blocks at the same height. Because the full blocks appear later in the file, they replace the interior slabs and leave a slab rim around the outside:
 
 <Files>
 <File name="low.ae">
@@ -44,12 +44,12 @@ cells low_2 {
 </File>
 </Files>
 
-The next pair starts one block up. This is the roof on the shrine in the [gallery](/docs/latest/guides/gallery/#torii-gate-and-stone-path).
+The next slab-and-block pair starts one block higher. The shrine in the [gallery](/docs/latest/guides/gallery/#torii-gate-and-stone-path) uses this roof style.
 
 ## Gable
 
-In `gable.ae`, rows of stairs climb from the north and the south and meet under a ridge of slabs. The rows on the north side have `facing = south`, and the other way around, because `facing` is the way you’d climb.
+In `gable.ae`, rows of stairs climb from the north and south sides to meet under a ridge of slabs. The north-side rows use `facing = south` and the south-side rows use `facing = north`, because `facing` indicates the direction a player climbs the stairs.
 
-The walls continue up under the roof as `gable_fill_1` to `gable_fill_4`. They fill the whole space under the roof and hold the stairs up. If you want an attic, keep only a one-block slice at each end. The rows of stairs still join them.
+The walls extend up under the roof via `gable_fill_1` through `gable_fill_4`, filling the space beneath the stairs to support them. To leave an open attic space, replace the full fill with a one-block-thick gable wall at each end; the stair rows remain supported through their connections to the end walls.
 
-Stairs need the [vanilla block pack](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack) in your site. Without it, the plan reports `AE5271` for each row. If the rows are straight like these, you can add `shape = straight` to their properties instead. With the pack, you can also run stairs around all four sides, and the plan turns the corners for you.
+Stairs require the [vanilla block pack](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack) in your world; without it, planning reports `AE5271` for each row. For straight runs like these, you can omit the block pack and set `shape = straight` on each stair element instead. With the block pack installed, you can wrap stairs around all four sides and the engine computes corner shapes automatically.

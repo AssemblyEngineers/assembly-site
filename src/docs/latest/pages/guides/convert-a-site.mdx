@@ -1,0 +1,198 @@
+---
+title: Turn a site into a world
+description: Convert a site from ae 0.5 into a world, check what moves before anything does, and undo it if you change your mind.
+summary: Move a site from ae 0.5 to a world
+section: guides
+group: Start here
+order: 5
+facts:
+  - { label: From, value: 'A site from ae 0.5' }
+  - { label: Your blocks, value: Stay as they are }
+  - { label: How often, value: Once for each site }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
+import Table from '../../../../components/Table.astro';
+
+`ae` 0.6.0 and Studio 0.6.0 use worlds instead of sites. A world is the local project folder for everything you build on a server, and each design lives in an assembly inside it (currently one assembly per world).
+
+`ae` does not open an `ae` 0.5 site until you convert it. Running `ae info`, for example, fails with:
+
+<Output text="site.ae This folder is a site from ae 0.5. This version works with worlds. Run ae world convert --assembly <name> --preview to see what would change; <name> is a name you choose for the design." />
+
+Conversion only rearranges local files; it does not contact your server or modify any blocks.
+
+## Before you start
+
+1. Complete any in-progress operation with `ae` 0.5.2, such as an interrupted apply or rollback. If you have already upgraded, the conversion preview lists any pending operations, which must be finished with 0.5.2.
+2. Close Studio, your editor, and any other programs accessing the site.
+3. If you cloned the site from Git or cleared its `.ae` folder, re-add its extensions with `ae` 0.5.2 using the same jar files so that `ae plan` does not report `AE8006 missing`.
+4. Back up the site folder to a safe location. Do not continue working in the backup copy, because both folders would target the same server without tracking each other's changes.
+
+## Convert in Studio
+
+Studio can run the whole conversion:
+
+1. Choose **File > Convert site…** and select the site folder.
+2. Enter a [name for the assembly](#choose-a-name) and click **Preview conversion**.
+3. Review which files would move, then click **Convert files**.
+4. Open the folder with **Open world or site…**.
+
+**Undo conversion…** in the same menu [restores the original site](#change-your-mind). If a conversion is interrupted, choose **Recover conversion…**. Checkpoints and window settings from the old site are not carried over; Studio keeps them for use after an undo.
+
+The following sections describe the same conversion with `ae`.
+
+## Choose a name
+
+The converted world keeps your site's name. Choose a name for the assembly, which becomes a subfolder inside the world. Assembly names must start with a letter and contain only lowercase letters, digits, and underscores. `shared` is reserved, as is any name already used by a top-level file or folder in your site.
+
+Choose a descriptive name for what you are building, such as `teahouse`, because it cannot be renamed after conversion.
+
+## Look at the preview
+
+From the site folder, run:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae world convert --assembly teahouse --preview
+```
+
+</File>
+</Files>
+
+The preview does not modify any files. For a small teahouse, the output looks like this:
+
+<Files>
+<File name="Answer">
+
+```text
+Convert to a world
+Root /Users/you/assembly/hillside
+World hillside, assembly teahouse
+Files moved 34, created 7, removed 3
+  Move ae.lock -> world.lock (1 file)
+  Move ./ -> teahouse/ (3 files)
+  …
+No blocks or server records will change.
+Undo restores files only and ends at the first change to the world's files, including a design edit. Opening the world doesn't count.
+Warning at site.ae  AE3005 The solved data for ground is stale.
+  …
+To confirm, run this command in the root shown above.
+ae world convert --assembly teahouse --confirm sha256:<fingerprint>
+```
+
+</File>
+</Files>
+
+Warnings report pre-existing issues such as stale solves; they do not block conversion, and conversion does not resolve them. You will typically see an `AE5007` warning for each element already applied to the server. If a blocking issue prevents conversion, a `Refusal at` line explains the cause and no confirmation command is printed.
+
+If a warning reports `AE8006` and `missing`, do not convert yet. Without the extension files, `ae` cannot match existing solved results to your designs, forcing you to re-solve them. Restore the missing extension files first. If you have already converted, [undo the conversion](#change-your-mind), restore the files, and convert again.
+
+## Convert
+
+Copy and run the confirmation command from the end of the preview:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae world convert --assembly teahouse --confirm sha256:<fingerprint>
+```
+
+</File>
+</Files>
+
+<Output text={'entries 58 of 58\nconverted. The converted world is ready.'} />
+
+A large site can take several minutes: in one test, a site with 4,624 files and receipts took just under five.
+
+If any file changed after you generated the preview, `ae` reports `Preview changed. Review it again.` and exits without moving files. Re-run the preview and execute the new confirmation command.
+
+If conversion is interrupted, run `ae world recover` in the same folder to either complete the conversion or restore your original files.
+
+## Where everything went
+
+<Table label="Paths before and after" cols="42-58">
+
+| In the site | In the world |
+| --- | --- |
+| `site.ae` | `world.ae` and `teahouse/assembly.ae` |
+| `roof.ae` and your other designs | `teahouse/roof.ae` |
+| `data/` | `teahouse/data/` |
+| `ae.lock` | `world.lock` |
+| `receipts/` | `.ae-world/history/entries/` |
+| `index/` | `.ae-world/ownership/` |
+| `.ae/plans/` | `.ae-world/history/legacy/plans/` |
+| `.ae/snapshots/`, `.ae/registry/` | `.ae-world/snapshots/`, `.ae-world/registry/` |
+
+</Table>
+
+`servers.json` and other files not managed by `ae` remain in place, as do kits stored outside `data/` (which designs cannot reference there). Notes that you made in Studio are kept and move into `.ae-world` with the rest of its data.
+
+Your design files are moved without modifying their contents. The only exception is a design named `assembly.ae`, which is renamed to `assembly_design.ae` because `assembly.ae` is now reserved for the assembly definition.
+
+The original `site.ae` is split into two files: [`world.ae`](/docs/latest/reference/language/world/) holds the world name, language version, and extensions, while [`assembly.ae`](/docs/latest/reference/language/assembly/) holds the dimension and bounds.
+
+## What’s different from now on
+
+`ae plan` now requires the `--assembly` flag:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+`ae solve` also requires either `--assembly teahouse` or a qualified element name such as `teahouse.roof`. Findings report qualified names as well, though your design files can continue to reference elements by their short name (such as `roof`).
+
+Existing receipts keep their IDs, so you can still inspect and roll back previous builds. Old plans cannot be applied after conversion; generate a new plan instead.
+
+## If you use git
+
+Existing `.gitignore` rules do not cover the new directory layout, and `ae` does not edit `.gitignore` automatically. The preview warns about newly tracked files; add these entries to `.gitignore`:
+
+<Files>
+<File name=".gitignore">
+
+```text
+.ae-world/conversion.json
+.ae-world/undo.pack
+.ae-world/studio/*/components.lock
+```
+
+</File>
+</Files>
+
+Keep `.ae-world/history/` and `.ae-world/ownership/` under version control with the rest of the world, because they record what `ae` has built.
+
+## Change your mind
+
+You can revert the world back to a site until you make any change to its files, including editing a design or a note, solving, or applying. A change counts even if you revert it, such as a note that you add and then delete. Opening the world in Studio to look at it does not count as a change. Preview the undo first, then run the confirmation command it prints:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae world undo-conversion --preview
+ae world undo-conversion --confirm sha256:<fingerprint>
+```
+
+</File>
+</Files>
+
+If a change has already occurred, the preview reports `Changed since conversion.` along with the first modified file.
+
+Undoing the conversion restores your original files so `ae` 0.5.2 can open the site again. It does not modify any blocks on the server.
+
+<Callout title="Keep the hidden folder.">
+  `.ae-world` stores your receipts and ownership records, not just temporary files. Without it, `ae` cannot open the world or roll back previous builds.
+</Callout>

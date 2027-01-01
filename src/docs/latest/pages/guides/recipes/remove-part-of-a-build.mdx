@@ -1,7 +1,7 @@
 ---
 title: Remove part of a build
-description: 'Deleting an element from your design leaves its blocks in the world. Fill them with air, or roll back.'
-summary: Take something out again
+description: 'Deleting an element from a design leaves its blocks on the server. Replace them with air or roll back the apply.'
+summary: Remove applied blocks
 section: guides
 group: Work with a world
 order: 14
@@ -16,20 +16,20 @@ import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Term from '../../../../../components/Term.astro';
 
-You’ve built a house with a porch, and now the porch has to go. Deleting `porch` from the design isn’t enough. The next plan <Term name="release">releases</Term> it, which means your site stops keeping track of those blocks. The blocks stay in the world.
+Removing an applied element (such as `porch`) from your design files does not delete its blocks from the server. Instead, the next plan <Term name="release">releases</Term> the element, meaning `ae` stops tracking those blocks while leaving them in place.
 
-There are two ways to get rid of them.
+To remove the blocks from the server, use one of two approaches:
 
 ## Turn it into air
 
-This removes one element and leaves everything else alone.
+Use this approach to remove a single element while keeping the rest of the build intact.
 
 <Steps>
 <Step>
 
 ### Change the block to air
 
-Keep the name and the box.
+Keep the element’s name and box unchanged, and set `block` to `"minecraft:air"`:
 
 <Files>
 <File name="house.ae">
@@ -49,27 +49,27 @@ cells porch {
 
 ### Fetch, plan, and apply
 
-Fetch a new snapshot first. The plan then clears every block of the porch that’s still there.
+Fetch a fresh snapshot, then plan and apply. The plan clears every remaining block of the porch.
 
 </Step>
 <Step>
 
 ### Delete the element
 
-Now the design can forget about it. Delete `porch` from the file. The next plan you apply releases the empty space.
+Delete `porch` from the design file. The next applied plan releases the empty space.
 
 </Step>
 </Steps>
 
-If you’ve already deleted the element, write it again with the same name and box, and start from the first step. A new snapshot lets the plan see what’s still there.
+If you already deleted the element from the design, re-add it with its original name and box and follow the steps above. A fresh snapshot lets the plan detect the blocks that remain on the server.
 
-If the porch had replaced part of the ground, you’ll have a hole. Fill it with the block that used to be there instead of air. If something rested on the porch, the plan tells you. For a part of your own design it’s the warning [AE4091](/docs/latest/reference/findings/ae4091/), and for anything else it’s the error [AE4090](/docs/latest/reference/findings/ae4090/).
+If the element originally replaced terrain, fill its box with the original terrain block instead of air to avoid leaving a hole. If other blocks depended on the removed element for support, planning reports a warning ([AE4091](/docs/latest/reference/findings/ae4091/)) for blocks in your own design or an error ([AE4090](/docs/latest/reference/findings/ae4090/)) for blocks outside your design.
 
-This also works for part of an element. Write a box of air after it in the same file, as you would for [a doorway](/docs/latest/guides/recipes/doorways-and-windows/). In that case, leave the air in the design. If you delete it, the next plan fills the gap again.
+To remove only part of an element, declare a box of air after it in the same file, as described in [Cut a doorway or a window](/docs/latest/guides/recipes/doorways-and-windows/). Keep that air element in the design; deleting it causes the next plan to refill the gap.
 
 ## Roll it back
 
-A <Term>rollback</Term> restores what was there before, down to the last flower. It takes back everything in one apply, and you can’t roll back only a part, so it fits best when the piece you regret went in by itself. For anything smaller, use air.
+A <Term>rollback</Term> reverts every block modified by a single apply, restoring the exact previous terrain and blocks. Because rollback applies to an entire receipt rather than individual elements, it works best when the unwanted piece was applied on its own. For partial removals, use air.
 
 <Files>
 <File name="Terminal">
@@ -81,8 +81,8 @@ ae rollback <receipt> --servers ../servers.json --server sandbox
 </File>
 </Files>
 
-A server that isn’t marked as a sandbox needs [a review of the rollback](/docs/latest/reference/commands/receipt-note/) first.
+Servers that are not marked as sandboxes require [a rollback review](/docs/latest/reference/commands/receipt-note/) before running `ae rollback`.
 
-Delete the element from the design as well, or the next plan builds it again.
+Delete the element from your design files after rolling back so the next plan does not rebuild it.
 
-You can’t roll back an apply if a later one changed the same blocks. `AE6009` with the cause `touched` tells you so. Roll back the later one first.
+Rollback fails with `AE6009` (cause `touched`) if a later apply modified any of the same blocks. Roll back the later apply first.

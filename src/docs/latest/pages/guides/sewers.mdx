@@ -7,7 +7,7 @@ group: Bridges, walls, and tunnels
 order: 6
 facts:
   - { label: Written for, value: Urban Infrastructure 0.2.0 }
-  - { label: You need, value: A site from Build a bridge }
+  - { label: You need, value: The world from Build a bridge }
   - { label: You write, value: 'A path, and where the shafts go' }
 ---
 
@@ -17,27 +17,27 @@ import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 
-A `conduit` is a small lined passage under the ground, such as a sewer, a service tunnel, or a drain. Conduits that meet are joined. For something a road can run through, build [a tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) instead.
+A `conduit` is a small lined underground passage such as a sewer, service tunnel, or drain. Conduits that meet join automatically. For a passage that carries a road, use a [tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) instead.
 
 ## Lay a sewer
 
-This one starts under a meadow, passes under a road, and opens above the water of a gorge. A branch and a drain run into it:
+This sewer starts under a meadow, passes beneath a road, and exits above a gorge, with a branch and a drain joining it along the way:
 
 <PlanViewer name="infra-sewer" alt="A meadow with a gray road, cut off by a gorge with water. A square stone pipe comes out of the slope above the water, and three small hatches lie in the grass." open="sewer.ae" />
 
-You only see the open end and the hatches of the shafts, because the rest is underground. The road comes from the Roadways extension, which isn’t released yet. To build this without it, leave out `roads.ae`, and take `roadways` out of `uses`.
+Only the open outfall and shaft hatches are visible from above because the rest runs underground. The road uses the Roadways extension, which is not released yet; to try this without Roadways, omit `roads.ae` and remove `"roadways"` from `uses`.
 
-The path is the floor you walk on. A sewer is 3 blocks wide and 3 high inside, and a drain is 1 wide and 2 high. Both have a lining one block thick, and need 2 blocks of ground above that. So put a sewer’s path at least 6 blocks below the top of the ground.
+`path` defines the walking floor. A sewer (`std_sewer`) is 3 blocks wide and 3 blocks high inside, and a drain (`std_drain`) is 1 block wide and 2 blocks high. Both add a 1-block-thick lining and require at least 2 blocks of cover above the roof, so place a sewer path at least 6 blocks below the surface.
 
-It climbs or falls at most 1 block in 6, unless you write `max_grade`.
+The default maximum grade is `1/6`, which you can override with `max_grade`.
 
-An end that comes out into the air stays open, like the one in the gorge. All other ends are closed. Near an open end the ground may be thinner, for up to 16 blocks. Let the path run on until the whole opening is clear of the slope. If it ends too early, the solve stops with `0 blocks of ground over its lining`.
+An endpoint that emerges into air remains open (such as the outfall into the gorge); all other endpoints are sealed. Near an open end, ground cover may be thinner than `min_cover` for up to 16 blocks. Extend the path far enough that the entire opening clears the slope, or the solve fails with `0 blocks of ground over its lining`.
 
-No water is placed. A drain is a dry passage.
+Conduits do not place water; a drain is a dry passage.
 
 ## Join them
 
-You don’t have to say which conduits belong together. End the path of a branch on the path of the sewer, with floors no more than one block apart, and the wall between them opens. [The summary of the solve](/docs/latest/guides/infrastructure/#read-the-result) names what each one meets:
+You do not need to declare connections explicitly. End a branch’s path on the main conduit’s path with floor elevations at most 1 block apart, and the solver opens the wall between them. [The solve summary](/docs/latest/guides/infrastructure/#read-the-result) lists every joined conduit:
 
 <Files>
 <File name="Summary">
@@ -50,9 +50,9 @@ It meets branch, yard_drain. Shafts: 2. Ends open into the air: 1.
 </File>
 </Files>
 
-If a name is missing there, the branch ends too far away and was closed. That isn’t an error, so read the summary.
+If an expected branch is missing from that list, its endpoint was too far away and was sealed instead. Because that is not an error, check the summary after solving.
 
-Two that cross at different heights stay apart if there’s a layer between them. If there isn’t, the solve stops and tells you how far to move one:
+Two conduits crossing at different heights remain separate if at least one block of ground or lining separates them. Otherwise the solve fails and reports the exact vertical offset needed to clear or join them:
 
 <Files>
 <File name="Summary">
@@ -68,21 +68,21 @@ or lower it by 1 block to join it.
 </File>
 </Files>
 
-With `drain = yes`, the solve also checks that the path never rises from its first point to its last. The word doesn’t change the size. That comes from `type = std_drain`.
+Setting `drain = yes` checks that the path never rises from start to end. It does not change the conduit dimensions, which are controlled by `type = std_drain`.
 
-A conduit doesn’t join a tunnel.
+Conduits do not join with tunnels.
 
 ## Under a road, or around it
 
-To pass under a road, a conduit needs nothing special, as long as it’s deep enough.
+A conduit passes beneath a road without special configuration as long as it has sufficient cover.
 
-It can also have the road inside it, if you write `carries` in place of a `path`. For that, [a tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) is the better choice. A conduit builds no portals. Where its end meets rock, it’s closed with a wall, right across the road, and it only stays open where there’s air past the end. It isn’t joined to other conduits either.
+A conduit can also carry a road by setting `carries` instead of `path`, though a [tunnel](/docs/latest/guides/walls-and-tunnels/#tunnels) is usually the better choice: a conduit builds no portals, seals any end that meets rock with a wall across the road, only stays open where air lies beyond the endpoint, and does not join other conduits.
 
-If you use one anyway, give it a type of your own. `clear_width` has to be at least as wide as the road’s deck, and `clear_height` at least 4. With `std_sewer`, which is 3 high, the first solve goes through, but the road’s next one stops.
+If you do use a conduit to carry a road, define a custom `tunnel_type` with `clear_width` at least as wide as the road deck and `clear_height` at least `4`. Using `std_sewer` (height 3) passes the initial solve, but the road’s next solve fails.
 
 ## Where it’s too shallow
 
-If there isn’t enough ground above the path, build that part as a box and let an earthwork cover it. This needs a type of your own, because `std_covered` is only for tunnels:
+Where ground cover is too thin for boring, build that section as a covered box and grade soil over it with an earthwork. Because `std_covered` is only for tunnels, define a custom `tunnel_type`:
 
 <Files>
 <File name="top.ae">
@@ -113,46 +113,46 @@ earthwork refill {
 </File>
 </Files>
 
-This one starts just below the grass and runs down into the sewer from above. `method = either` bores where there’s enough ground and builds a box where there isn’t. Over the box, the earthwork raises the ground until 2 blocks lie on the roof. `method = covered` builds a box all the way.
+This conduit starts just below the grass and descends into the main sewer. `method = either` bores where cover is sufficient and builds a covered box where it is not; the earthwork then raises the surface over the box until 2 blocks cover the roof. `method = covered` builds a covered box along the entire path.
 
-Shafts can’t stand on a covered part.
+Shafts cannot be placed on a covered section.
 
 ## Add shafts
 
-`shafts` lists the stations where a shaft goes up to the ground. Station 0 is the start of the path. A shaft is one block wide and ends in a hatch that’s level with the ground. In a sewer it has a ladder, and in a drain it’s empty.
+`shafts` lists the stations where vertical access shafts rise to the surface, counting from station 0 at the start of `path`. Each shaft is 1 block wide inside and capped with a flush hatch. Sewers include a ladder; drains leave the shaft empty.
 
-A shaft can’t come up in a road, in water, or in something you built. Move it a few stations along.
+A shaft cannot surface inside a road, water, or a built structure. Move it a few stations away if it conflicts.
 
 ## Once it’s built
 
-You can move a conduit. The others open and close their walls to match, so accept all of them together.
+When you move a conduit, neighboring conduits automatically open or close their walls to match, so accept all updated proposals together.
 
-Don’t put anything inside, not even water. The next solve stops at it until it’s gone.
+Do not place blocks or water inside a conduit, because the next solve fails until they are removed.
 
-To take out a whole network, write `remove = yes` into every conduit and follow [the steps for a bridge](/docs/latest/guides/infrastructure/#take-it-out-again). If you moved one before, a few blocks of air can stay in the ground. Fill them by hand.
+To remove an entire network, set `remove = yes` on every conduit and follow [the removal steps for a bridge](/docs/latest/guides/infrastructure/#take-it-out-again). If any conduit was previously moved, a few air blocks may remain underground and need to be filled manually.
 
 <Callout tone="careful" title="Taking out only one of them.">
-  Write `remove = yes` into it, solve, and apply as usual, but leave it in your design after that, with its files. The summary names the conduits that may still need its blocks. If you delete it while they stand, they can stop with `runs into the minecraft:cobblestone`. Delete it when they go too.
+  Set `remove = yes` on the conduit, solve, and apply as usual, but keep the element and its solved files in your design afterward. The solve summary lists any remaining conduits that may still depend on its blocks. Deleting the element while those conduits remain can cause them to fail with `runs into the minecraft:cobblestone`; delete it only when those conduits are removed as well.
 </Callout>
 
-If you’ve already deleted it, bring its files back [as for a bridge](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it).
+If you already deleted a conduit prematurely, restore its files using the [recovery steps for a bridge](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it).
 
 ## When a solve stops
 
 <Table label="Reasons a conduit stops, and what to change" cols="56-44">
 
-| What it says | What to change |
+| Solver message | How to fix it |
 | --- | --- |
-| The conduit branch has 0 blocks of ground over its lining at station 0 | Put the path deeper. At an opening, let it run on until it’s clear of the slope. |
-| The path of main falls 12 in 39 from station 0, steeper than the limit of 1 in 6. | Make the path longer or less steep, or raise `max_grade`. |
-| The drain yard_drain rises at station 14 | Lower the path there, or write its points in the opposite order. |
-| The conduit main crosses the conduit yard_drain | Move one up or down by as much as it says. |
-| A shaft of the conduit main would come up in the minecraft:gray_concrete | Choose another station. |
-| A shaft of the conduit top stands on a covered stretch | Move the shaft to a bored part. |
-| shafts of the conduit main names station 80, and its stations go from 0 to 39. | Choose a station on the path. |
-| The conduit shallow would not pass under lane | The road is in its `crosses`, but the path is too high. Put it deeper. |
-| The conduit main runs into the minecraft:cobblestone | Something is built there. If it’s from a conduit you deleted, bring that one back. |
+| The conduit branch has 0 blocks of ground over its lining at station 0 | Lower the path, or at an outfall extend it until the opening clears the slope. |
+| The path of main falls 12 in 39 from station 0, steeper than the limit of 1 in 6. | Lengthen or flatten the path, or increase `max_grade`. |
+| The drain yard_drain rises at station 14 | Lower the path at that station, or reverse the point order. |
+| The conduit main crosses the conduit yard_drain | Raise or lower one conduit by the amount reported in the message. |
+| A shaft of the conduit main would come up in the minecraft:gray_concrete | Choose a different station for the shaft. |
+| A shaft of the conduit top stands on a covered stretch | Move the shaft to a bored section. |
+| shafts of the conduit main names station 80, and its stations go from 0 to 39. | Choose a station within the path’s range. |
+| The conduit shallow would not pass under lane | The road is listed in `crosses`, but the conduit is too high. Lower the path. |
+| The conduit main runs into the minecraft:cobblestone | An obstruction occupies the path. If it belongs to a deleted conduit, restore that conduit. |
 
 </Table>
 
-Every setting is in the [list of elements](/docs/latest/guides/infrastructure-reference/#conduit).
+See the [infrastructure reference](/docs/latest/guides/infrastructure-reference/#conduit) for every setting.

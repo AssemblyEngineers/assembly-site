@@ -1,0 +1,148 @@
+---
+title: 'Kits'
+description: 'A file of materials and small drawings that tells an extension what its structures should look like.'
+summary: 'The look of an extension’s structures'
+section: reference
+group: Language
+order: 10
+facts:
+  - { label: File name, value: '*.aekit', mono: true }
+  - { label: Goes in, value: 'data/kits/', mono: true }
+  - { label: Used by, value: 'Extensions that take a kit' }
+  - { label: Extension API, value: 0.5.24 or later }
+  - { label: Checked against, value: 'Your registry' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Table from '../../../../../components/Table.astro';
+
+A kit describes a look: which blocks a structure is made of, what it looks like cut across, and small details to stamp along it. An extension supplies the shape, and you can swap the kit to change the style.
+
+Kits aren’t design files. A kit builds nothing until an extension’s element names it, and `cells` can’t use one. [Urban Infrastructure](/docs/latest/guides/infrastructure/) is the first extension of ours to use them.
+
+<Files>
+<File name="data/kits/village_lane.aekit">
+
+```ae
+# The look of a village lane.
+kit village_lane {
+  version = 1
+  roles = {
+    curb = "minecraft:stone_bricks"
+    paving = "minecraft:cobblestone"
+    post = "minecraft:spruce_fence"
+    light = "minecraft:lantern[hanging=false]"
+  }
+  legend = { c = curb p = paving }
+}
+
+# Looking along the lane, top row first.
+section lane {
+  bay = 1
+  at = [2, 1]
+  rows = [
+    "c...c",
+    "ppppp"
+  ]
+}
+
+part lamp {
+  cells = [
+    { at = [0, 0, 0] role = post },
+    { at = [0, 1, 0] role = post },
+    { at = [0, 2, 0] role = light }
+  ]
+}
+
+brace ramp {
+  flat = "minecraft:spruce_planks"
+  gentle = "minecraft:spruce_slab"
+  diagonal = "minecraft:spruce_stairs[facing=east]"
+  steep = "minecraft:spruce_fence"
+}
+```
+
+</File>
+</Files>
+
+An element names a kit by its path inside `data/`, such as `"kits/village_lane.aekit"`. If a library ships the kit, put the library’s name and a colon first.
+
+## Entries
+
+A kit file has exactly one `kit` entry, and any number of the others.
+
+<Table label="Members of kit" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `version` | Required | `1` | The version of the format. |
+| `roles` | Required | Record of names and blocks | Names for the blocks you use. |
+| `legend` | Required | Record of letters, `a` to `z` | A letter for each role or brace you draw with. |
+
+</Table>
+
+### section
+
+A drawing of the structure cut across, seen looking along its path.
+
+<Table label="Members of section" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `rows` | Required | List of text | The drawing, top row first. Each letter is a block from the legend, and a dot is left alone. All rows are the same length. |
+| `at` | Required | Two whole numbers | The spot in the drawing that sits on the path: column, then row, counted from 0 at the top left. |
+| `bay` | Required | Whole number, 1 or more | How many blocks a preview repeats the drawing for. It doesn’t change what gets built. |
+
+</Table>
+
+### part
+
+A small stamp, such as a lamp.
+
+<Table label="Members of part" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `cells` | Required | List of records | The blocks of the stamp. Each has an `at` (forward, up, right) and a `role`. |
+| `else` | None | Name of a part | The part to use where this one doesn’t fit. |
+
+</Table>
+
+### brace
+
+Four blocks for something that climbs. The extension picks one by how steep the path is.
+
+<Table label="Members of brace" cols="22-78" first="option">
+
+| Member | Default | Value | What it sets |
+| --- | --- | --- | --- |
+| `flat` | Required | Block | The block where it’s level. |
+| `gentle` | Required | Block | The block on a gentle slope. |
+| `diagonal` | Required | Block | The block on a diagonal. |
+| `steep` | Required | Block | The block on a steep climb. |
+
+</Table>
+
+## Block states in a kit
+
+In a kit, a block’s state goes in brackets after its name, with no spaces, as in `spruce_stairs[facing=east]` above. Draw everything as if the path runs east. The extension turns it from there.
+
+## Rules to know
+
+`ae fmt` formats kits along with your designs. A plan checks each kit that an element names, and a kit with a mistake stops the plan.
+
+<Table label="Findings about kits" cols="22-78" first="cause">
+
+| Finding | When you see it |
+| --- | --- |
+| [AE2340](/docs/latest/reference/findings/ae2340/) | The file is missing, isn’t a kit, or has findings of its own. |
+| [AE2600](/docs/latest/reference/findings/ae2600/) | There’s no `kit` entry or more than one, or two entries share a name. |
+| [AE2601](/docs/latest/reference/findings/ae2601/) | A block doesn’t exist, or its state is written wrong. |
+| [AE2602](/docs/latest/reference/findings/ae2602/) | A letter, role, or part is used but never declared. |
+| [AE2603](/docs/latest/reference/findings/ae2603/) | The rows have different lengths, or `at` is outside the drawing. |
+| [AE2604](/docs/latest/reference/findings/ae2604/) | Two blocks of a part are in one place, or parts name each other in a circle. |
+
+</Table>
+
+To use a kit in an extension of your own, see [Use kits and ship a library](/docs/latest/extensions/kits-and-libraries/).

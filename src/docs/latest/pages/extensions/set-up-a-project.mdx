@@ -1,14 +1,14 @@
 ---
 title: Set up a project
-description: One Gradle build that compiles all three parts, packs them the way the engine expects, and gives you a jar to try on a site.
-summary: A Gradle build that packs all three parts
+description: Configure a Gradle build that compiles all three extension parts, packages them into a single jar, and loads the jar into a test world.
+summary: A Gradle build that packages all three parts
 section: extensions
 group: Start here
 order: 3
 facts:
   - { label: Java, value: '25' }
-  - { label: Tried with, value: Gradle 9.8.1 }
-  - { label: You need, value: A GitHub account }
+  - { label: Tested with, value: Gradle 9.8.1 }
+  - { label: Requirements, value: A GitHub account }
 ---
 
 import Callout from '../../../../components/Callout.astro';
@@ -17,9 +17,9 @@ import Files from '../../../../components/Files.astro';
 
 ## Lay out the files
 
-To start from a finished project, [download this one](/samples/paths.zip). It has a solver, a survey, a Studio module, and tests.
+If you prefer a working starter project, [download the sample project](/samples/paths.zip). It includes an engine part, a solver, a survey, a Studio module, and tests.
 
-Keep each part in a source folder of its own, so that none of them can use an API it won’t have when it runs. Leave out the folders of the parts you don’t need.
+Keep each part in its own source set so it can only compile against the APIs available in its runtime environment. Omit the source folders for parts your extension does not use.
 
 <Files>
 <File name="Folders">
@@ -114,15 +114,15 @@ rootProject.name = "paths"
 </File>
 </Files>
 
-To leave out a part, remove its member from `component.json` and its name from `listOf(authoring, studio)`. The two have to agree, or the engine refuses the jar with [AE8021](/docs/latest/reference/findings/ae8021/).
+To omit a part, remove its section from `component.json` and remove its source set from `listOf(authoring, studio)`. Both files must match, or the engine rejects the jar with [AE8021](/docs/latest/reference/findings/ae8021/).
 
-<Callout tone="careful" title="Keep the STORED line.">
-  Without it, the engine answers `AE8020 not_a_component`, even though nothing is wrong with your files.
+<Callout tone="careful" title="Keep entryCompression set to STORED">
+  Without `ZipEntryCompression.STORED`, the engine rejects the jar with `AE8020 not_a_component` even when your files are valid.
 </Callout>
 
 ## Get the APIs
 
-The APIs are on GitHub Packages, which asks for a sign-in even for public packages. [Create a token](https://github.com/settings/tokens) with the `read:packages` scope, and put it in the Gradle settings of your own account, never in the project:
+The extension APIs are published on GitHub Packages, which requires authentication even for public packages. [Create a personal access token](https://github.com/settings/tokens) with the `read:packages` scope and add it to your user-level Gradle properties (never commit credentials to the project):
 
 <Files>
 <File name="~/.gradle/gradle.properties">
@@ -135,7 +135,7 @@ githubPackagesPassword=your-token
 </File>
 </Files>
 
-Now build the jar:
+Build the jar:
 
 <Files>
 <File name="Terminal">
@@ -147,17 +147,49 @@ gradle jar
 </File>
 </Files>
 
-It lands in `build/libs/paths.jar`.
+Gradle writes the output jar to `build/libs/paths.jar`.
 
-## Try it on a site
+## Try it in a world
 
-Make a small site for testing, as in [Your first plan](/docs/latest/guides/first-plan/). Add the jar, then name the extension in the site’s `uses`:
+Create a small test world in a `test_world` directory next to `paths`, then initialize it:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae component add --file build/libs/paths.jar
+mkdir test_world
+cd test_world
+ae world create test_world --assembly yard \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 15,-45,15
+```
+
+</File>
+</Files>
+
+This creates `world.ae` and `yard/assembly.ae`. Add your extension ID to the `uses` list in `world.ae`:
+
+<Files>
+<File name="world.ae">
+
+```ae
+world test_world {
+  format = 2
+  language = 1
+  uses = ["paths"]
+}
+```
+
+</File>
+</Files>
+
+Register the jar with the world:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file ../paths/build/libs/paths.jar
 ```
 
 </File>
@@ -168,23 +200,11 @@ added: paths sha256:4bdc1c72c14edc1266725216d78f08a001a9988f7dc99a86e5f63b006eb9
 ```
 
 </File>
-<File name="site.ae">
-
-```ae
-site test_site {
-  language = 1
-  uses = ["paths"]
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
-}
-```
-
-</File>
 </Files>
 
 ### Try a change
 
-A site never swaps a jar by itself, so adding your rebuilt jar gives this:
+Because a world locks each component jar by checksum, re-adding a rebuilt jar fails:
 
 <Files>
 <File name="Output">
@@ -196,17 +216,17 @@ AE8020 locked: The component paths cannot be added: locked.
 </File>
 </Files>
 
-Remove the extension’s line from `ae.lock`, then add the jar again. On a test site that uses nothing else, you can put this in a script:
+To test a new build, remove the extension entry from `world.lock` and run `ae component add` again. In a test world with no other locked components, you can reset the lockfile directly:
 
 <Files>
 <File name="Terminal">
 
 ```console
-echo '{"components": {}, "libraries": {}}' > ae.lock
+echo '{"components": {}, "libraries": {}}' > world.lock
 ae component add --file ../paths/build/libs/paths.jar
 ```
 
 </File>
 </Files>
 
-If the jar is refused, the finding names the rule it broke. [AE8006](/docs/latest/reference/findings/ae8006/) lists them all.
+If `ae component add` rejects the jar, the finding identifies which validation rule failed. See [AE8006](/docs/latest/reference/findings/ae8006/) for the complete list.

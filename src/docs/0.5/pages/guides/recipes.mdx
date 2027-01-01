@@ -1,0 +1,58 @@
+---
+title: Recipes
+description: Short answers to “how do I”, with designs to turn around and copy, or the commands to run.
+summary: Short answers to “how do I”
+section: guides
+group: Write designs
+order: 2
+facts:
+  - { label: Recipes, value: '14' }
+  - { label: Each one has, value: A design or the commands }
+---
+
+import Table from '../../../../components/Table.astro';
+
+Find what you want to do and take what you need. The examples are small, and most use a flat world, so you can try them on the [test server from the first guide](/docs/latest/guides/connect-a-server/).
+
+## Shape a build
+
+<Table label="Recipes for writing designs" cols="34-66">
+
+| I want to | The short answer |
+| --- | --- |
+| [Cut a doorway or a window](/docs/latest/guides/recipes/doorways-and-windows/) | Write a box of air or glass after the wall. |
+| [Repeat a shape](/docs/latest/guides/recipes/repeat/) | Draw one long box and cut gaps in it. |
+| [Build stairs and railings](/docs/latest/guides/recipes/stairs-and-railings/) | One row for each step, on a solid fill. |
+| [Make a roof](/docs/latest/guides/recipes/roofs/) | Stack boxes that get smaller. |
+| [Make something round](/docs/latest/guides/recipes/round-shapes/) | Cross boxes that share a middle. |
+| [Split a site into files](/docs/latest/guides/recipes/split-into-files/) | Keep parts that overlap in one file. |
+| [Protect an area](/docs/latest/guides/recipes/protect-an-area/) | Put a protection around it. |
+
+</Table>
+
+## Work with what’s there
+
+<Table label="Recipes for working with a world" cols="34-66">
+
+| I want to | The short answer |
+| --- | --- |
+| [Clear an area](/docs/latest/guides/recipes/clear-an-area/) | Fill it with air, and take whole trees. |
+| [Change what something is made of](/docs/latest/guides/recipes/change-the-material/) | Edit the block and keep the name. |
+| [Move a build](/docs/latest/guides/recipes/move-a-build/) | Roll it back, then change the coordinates. |
+| [Remove part of a build](/docs/latest/guides/recipes/remove-part-of-a-build/) | Turn it into air. Deleting it from the design leaves the blocks. |
+
+</Table>
+
+## Before and after you apply
+
+<Table label="Recipes for previewing and applying" cols="34-66">
+
+| I want to | The short answer |
+| --- | --- |
+| [Draw a picture of a plan](/docs/latest/guides/recipes/preview-with-pictures/) | `ae render`, with no server or game running. |
+| [Apply a big build in stages](/docs/latest/guides/recipes/apply-in-stages/) | Add `--stage` to `ae plan`. |
+| [See what players changed](/docs/latest/guides/recipes/see-what-changed/) | Fetch the world again and run `ae index diff`. |
+
+</Table>
+
+For bigger designs to learn from, look around the [gallery](/docs/latest/guides/gallery/).

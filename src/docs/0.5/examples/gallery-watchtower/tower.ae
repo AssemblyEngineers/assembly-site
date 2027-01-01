@@ -1,0 +1,146 @@
+# The foundation starts six blocks down, so it meets the slope on every side
+# however the ground falls away. The grass on top of it has to go first.
+cells grass {
+  box = { min = [18, 76, 108] max = [26, 77, 116] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells foundation {
+  box = { min = [18, 69, 108] max = [26, 75, 116] }
+  block = "minecraft:cobblestone"
+}
+
+# The stone half. It starts as one solid block of the corner stone, and the
+# walls paint over all but its edges.
+cells corners {
+  box = { min = [19, 76, 109] max = [25, 86, 115] }
+  block = "minecraft:polished_andesite"
+}
+
+cells walls_across {
+  box = { min = [19, 76, 110] max = [25, 86, 114] }
+  block = "minecraft:stone_bricks"
+}
+
+cells walls_along {
+  box = { min = [20, 76, 109] max = [24, 86, 115] }
+  block = "minecraft:stone_bricks"
+}
+
+cells band_across {
+  box = { min = [19, 81, 110] max = [25, 81, 114] }
+  block = "minecraft:polished_andesite"
+}
+
+cells band_along {
+  box = { min = [20, 81, 109] max = [24, 81, 115] }
+  block = "minecraft:polished_andesite"
+}
+
+cells slits_across {
+  box = { min = [19, 83, 112] max = [25, 84, 112] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells slits_along {
+  box = { min = [22, 78, 109] max = [22, 79, 115] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells inside {
+  box = { min = [20, 76, 110] max = [24, 86, 114] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells door {
+  box = { min = [25, 76, 112] max = [25, 77, 112] }
+  block = "minecraft:spruce_door"
+  properties = { facing = west }
+}
+
+# The lookout is wider than the stone below, and rests on two beams.
+cells beam_north {
+  box = { min = [18, 86, 110] max = [26, 86, 110] }
+  block = "minecraft:stripped_spruce_log"
+  properties = { axis = x }
+}
+
+cells beam_south {
+  box = { min = [18, 86, 114] max = [26, 86, 114] }
+  block = "minecraft:stripped_spruce_log"
+  properties = { axis = x }
+}
+
+cells floor {
+  box = { min = [18, 87, 108] max = [26, 87, 116] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells posts {
+  box = { min = [18, 88, 108] max = [26, 91, 116] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells rail_across {
+  box = { min = [18, 88, 109] max = [26, 88, 115] }
+  block = "minecraft:spruce_planks"
+}
+
+cells rail_along {
+  box = { min = [19, 88, 108] max = [25, 88, 116] }
+  block = "minecraft:spruce_planks"
+}
+
+cells view_across {
+  box = { min = [18, 89, 109] max = [26, 90, 115] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells view_along {
+  box = { min = [19, 89, 108] max = [25, 90, 116] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells lintel_across {
+  box = { min = [18, 91, 109] max = [26, 91, 115] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells lintel_along {
+  box = { min = [19, 91, 108] max = [25, 91, 116] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells mullions_across {
+  box = { min = [18, 89, 112] max = [26, 90, 112] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells mullions_along {
+  box = { min = [22, 89, 108] max = [22, 90, 116] }
+  block = "minecraft:stripped_spruce_log"
+}
+
+cells room {
+  box = { min = [19, 88, 109] max = [25, 91, 115] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells ladder {
+  box = { min = [20, 76, 111] max = [20, 87, 111] }
+  block = "minecraft:ladder"
+  properties = { facing = east }
+}
+
+cells lantern {
+  box = { min = [22, 91, 112] max = [22, 91, 112] }
+  block = "minecraft:lantern"
+  properties = { hanging = true }
+}

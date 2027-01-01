@@ -9,7 +9,7 @@ finding: { code: AE5002, family: AE5xxx, familyName: Planning }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae apply, mono: true }
-  - { label: The world, value: Isn’t changed }
+  - { label: Server state, value: Unchanged }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -20,47 +20,47 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 ## What you see
 
-<Output text={"AE5002 blocking at .ae/plans/p-3098d6e544ef8f68: The plan p-3098d6e544ef8f68 cannot be applied: blocking."} />
+<Output text={"AE5002 blocking at .ae-world/plans/p-c64a2f538d70c5f2: The plan p-c64a2f538d70c5f2 cannot be applied: blocking."} />
 
-The cause after the code tells you why. `blocking` is the one you’ll see most, and it means the plan had an error when you made it. A dry run shows the same finding.
+The cause after the code explains why `ae apply` refused the plan. The most common cause is `blocking`, which indicates that `ae plan` reported at least one error. Dry runs report the same finding.
 
 ## An example
 
-This clearing stops halfway up a tree.
+This clearing ends partway up an oak tree:
 
 <PlanViewer name="finding-ae4090-broken" alt="A square clearing in a meadow. The top of an oak hangs in the air above it, with its trunk gone." open="clearing.ae" />
 
-`ae plan` reports the treetop left in the air and still prints a `planned:` line, so it’s easy to miss that something is wrong.
+`ae plan` reports the unsupported treetop as an error while still printing a `planned:` line, so it is easy to overlook the error before running `ae apply`:
 
-<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nAE4090 newly_floating at clearing.ae:1:7: The cells of clearing leave a component of blocks with no support.\nplanned: .ae/plans/p-3098d6e544ef8f68\n$ ae apply p-3098d6e544ef8f68 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae/plans/p-3098d6e544ef8f68: The plan p-3098d6e544ef8f68 cannot be applied: blocking."} />
+<Output text={"$ ae plan --assembly cabin --snapshot <snapshot-hash> --registry <registry-hash>\nerror[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n…\nplanned: .ae-world/plans/p-c64a2f538d70c5f2\n$ ae apply p-c64a2f538d70c5f2 --servers ../servers.json --server sandbox\nAE5002 blocking at .ae-world/plans/p-c64a2f538d70c5f2: The plan p-c64a2f538d70c5f2 cannot be applied: blocking."} />
 
 ## How to fix it
 
-A plan never changes after you make it. Whatever the cause, you nearly always fix the reason and then make a new plan.
+Plans are immutable once written. For most causes, fix the underlying issue and run `ae plan` to generate a new plan.
 
-For `blocking`, scroll up to where you made the plan, or run `ae plan` again. Fix the errors it lists, starting with the first. Warnings don’t block a plan, and `ae explain` tells you which is which. [AE4090](/docs/latest/reference/findings/ae4090/) explains this one. With the whole tree in the box, the new plan has no findings and gets an ID of its own.
+For `blocking`, review the output from `ae plan` (or re-run it) and resolve each reported error, starting with the first. Warnings do not block `ae apply`; `ae explain` shows the severity of each finding. In this example (see [AE4090](/docs/latest/reference/findings/ae4090/)), extending the clearing box to include the full tree clears the error and produces a new plan ID:
 
-<Output text={"$ ae plan --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae/plans/p-480a85483eae01f6"} />
+<Output text={"$ ae plan --assembly cabin --snapshot <snapshot-hash> --registry <registry-hash>\nplanned: .ae-world/plans/p-480a85483eae01f6"} />
 
 <PlanViewer name="finding-ae4090-fixed" alt="The same clearing with the whole oak gone." open="clearing.ae" />
 
-Apply the new ID. The old plan stays blocked, even though you fixed the design.
+Apply the new plan ID; the earlier plan remains blocked even after the design is fixed.
 
 ## What each cause means
 
 <Causes>
-<Cause name="blocking">The plan had an error when it was made. Fix the design and plan again.</Cause>
-<Cause name="empty">The plan doesn’t change anything, often because everything in it is already built. There’s nothing to apply.</Cause>
-<Cause name="owned">The plan would change a block that belongs to an element it doesn’t know about. You probably applied another plan after making this one. Plan again.</Cause>
-<Cause name="protected">A protected area was added after you made the plan, and the plan changes a block inside it. Plan again to see which element it is.</Cause>
-<Cause name="claimed">Another element claimed one of these blocks after you made the plan. Plan again to see which of your elements is affected.</Cause>
-<Cause name="released_since">The plan lets go of an element that you’ve brought back and applied since. Plan again from your current design.</Cause>
-<Cause name="applied">You made the plan in stages, and every stage is already applied. You’re done.</Cause>
-<Cause name="stage_order">A later stage is applied while an earlier one isn’t. Roll back the later stages, last one first, then apply again.</Cause>
-<Cause name="stage_support_changed">Something changed a block from an earlier stage that this stage needs for support. Fetch a new snapshot and plan again.</Cause>
-<Cause name="stage_support_unknown">The server can’t read a block from an earlier stage that this stage needs for support. Wait until it can, then try again.</Cause>
-<Cause name="role_changed">An extension changed how it describes one of its roles. If you make the extension, give the changed role a new name.</Cause>
-<Cause name="dimension_path">The dimension has a name that can’t be used as a folder. You won’t see this with the Overworld, the Nether, or the End.</Cause>
+<Cause name="blocking">The plan had at least one error when it was created. Fix the design and run `ae plan` again.</Cause>
+<Cause name="empty">The plan makes no block changes, usually because every block is already in place on the server. There is nothing to apply.</Cause>
+<Cause name="owned">The plan would modify a block owned by an element it does not know about, typically because another plan was applied after this one was created. Re-run `ae plan`.</Cause>
+<Cause name="protected">A protected region was added after this plan was created, and the plan modifies a block inside it. Re-run `ae plan` to see which element conflicts.</Cause>
+<Cause name="claimed">Another element claimed one of the affected blocks after this plan was created. Re-run `ae plan` to see which element is affected.</Cause>
+<Cause name="released_since">The plan releases an element that was restored and applied afterward. Re-run `ae plan` from your current design.</Cause>
+<Cause name="applied">All stages of this staged plan have already been applied.</Cause>
+<Cause name="stage_order">A later stage is applied while an earlier stage is not. Roll back the later stages in reverse order, then apply again.</Cause>
+<Cause name="stage_support_changed">A block from an earlier stage that this stage relies on for support was modified. Fetch a new snapshot and re-run `ae plan`.</Cause>
+<Cause name="stage_support_unknown">The server could not read a block from an earlier stage that this stage relies on for support. Wait until the chunk is readable and retry.</Cause>
+<Cause name="role_changed">An extension changed the definition of one of its roles. If you maintain the extension, give the changed role a new name.</Cause>
+<Cause name="dimension_path">The dimension name cannot be mapped to a directory path. This does not occur with the Overworld, Nether, or End.</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE5002`.
+You can also view the engine’s built-in explanation offline with `ae explain AE5002`.

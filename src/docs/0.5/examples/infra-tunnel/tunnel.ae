@@ -1,0 +1,5 @@
+tunnel hill_bore {
+  path = [[28, 70, 12], [56, 70, 12], [84, 70, 32], [112, 70, 32]]
+  radius = [16, 16]
+  clear_width = 7
+}

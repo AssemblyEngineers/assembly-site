@@ -1,12 +1,12 @@
 ---
 title: 'The .ae language'
-description: 'Everything a design file can say: its layout, its values, its block types, and how elements share space.'
+description: 'Syntax, file layout, value types, block types, and overlap rules for .ae design files.'
 summary: 'The whole language on one page'
 section: reference
 group: Language
 order: 1
 facts:
-  - { label: Files, value: 'site.ae and *.ae', mono: true }
+  - { label: Files, value: 'world.ae, assembly.ae, and *.ae', mono: true }
   - { label: Block types, value: '7' }
   - { label: Language version, value: '1' }
   - { label: Formatter, value: 'ae fmt', mono: true }
@@ -18,23 +18,24 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 
-A design is a list of boxes to fill, and each box has a name. This garden shelter is seven boxes in two files, and `site.ae` sets how far it can reach.
+An `.ae` design defines named boxes of blocks. The garden shelter below consists of seven boxes across two files, constrained by the bounds in `assembly.ae`.
 
 <PlanViewer name="lang-tour" alt="A garden shelter with a stone back wall, a window, two log posts, and a flat slab roof, standing on paving with a gravel path" open="shelter.ae" />
 
 ## Files
 
-A site is a folder. The engine reads every `.ae` file in it, including those in folders inside it. The file names don’t matter, apart from `site.ae`.
+Each design is stored as an assembly folder inside a world folder. The engine loads every `.ae` file in the assembly folder and its subdirectories. Apart from `assembly.ae`, file names have no effect on planning. In the example below, the assembly is named `garden_shelter`.
 
-<Table label="Files of a site" cols="22-78" first="option">
+<Table label="Files of a world" cols="34-66" first="option">
 
-| Path | What goes in it |
+| Path | Purpose |
 | --- | --- |
-| `site.ae` | One [`site`](/docs/latest/reference/language/site/) block and nothing else. |
-| `*.ae` | Your design. Any other block type, in any order, as many as you like. |
-| `data/` | Files that extensions read, such as [kits](/docs/latest/reference/language/kits/). Design files in here are ignored. |
-| `ae.lock` | The extensions and block packs the site uses. `ae component add` writes it. |
-| `.ae/` | <Term name="snapshot">Snapshots</Term>, plans, and other files the engine stores. Folders that start with a dot are never searched for designs. |
+| `world.ae` | Contains a single [`world`](/docs/latest/reference/language/world/) block. |
+| `world.lock` | Records the extensions and block packs locked to the world. Managed by `ae component add`. |
+| `garden_shelter/assembly.ae` | Contains a single [`assembly`](/docs/latest/reference/language/assembly/) block. |
+| `garden_shelter/*.ae` | Design files containing any other block types in any order. |
+| `garden_shelter/data/` | Data files read by extensions, such as [kits](/docs/latest/reference/language/kits/). Design files in this folder are ignored. |
+| `.ae-world/` | Stores <Term name="snapshot">snapshots</Term>, plans, and build history. Do not delete this directory. Directories starting with a dot are never scanned for design files. |
 
 </Table>
 
@@ -42,21 +43,22 @@ A site is a folder. The engine reads every `.ae` file in it, including those in 
 
 <Table label="Block types" cols="22-36-42" first="option">
 
-| Type | What it does | Where it goes |
+| Type | Purpose | Location |
 | --- | --- | --- |
-| [`site`](/docs/latest/reference/language/site/) | Sets the dimension and the box a plan may write in. | `site.ae`, exactly once |
-| [`cells`](/docs/latest/reference/language/cells/) | Fills a box with one block. | Design files |
-| [`protection`](/docs/latest/reference/language/protection/) | Keeps plans out of a box. | Design files |
-| [`view`](/docs/latest/reference/language/view/) | Names a picture for `ae render` to draw. | Design files |
-| [`owns`](/docs/latest/reference/language/owns/) | Chooses which parts of an extension’s element get built. | Design files |
-| [`downgrade`](/docs/latest/reference/language/downgrade/) | Turns one finding into a warning, with a reason. | Design files |
-| [`settings`](/docs/latest/reference/language/settings/) | Sets an extension’s options for the whole site. | Design files |
+| [`world`](/docs/latest/reference/language/world/) | Declares the world name and the extensions it uses. | `world.ae`, exactly once |
+| [`assembly`](/docs/latest/reference/language/assembly/) | Sets the target dimension and the writable bounding box. | `assembly.ae`, exactly once |
+| [`cells`](/docs/latest/reference/language/cells/) | Fills a box with a single block type. | Design files |
+| [`protection`](/docs/latest/reference/language/protection/) | Prevents plans from writing inside a box. | Design files |
+| [`view`](/docs/latest/reference/language/view/) | Defines a named camera frame for `ae render`. | Design files |
+| [`owns`](/docs/latest/reference/language/owns/) | Selects which roles of an extension element are built. | Design files |
+| [`downgrade`](/docs/latest/reference/language/downgrade/) | Downgrades a specific error finding to a warning with a recorded reason. | Design files |
+| [`settings`](/docs/latest/reference/language/settings/) | Configures an extension's assembly-wide options. | Design files |
 
 </Table>
 
-Extensions add types of their own. [Earthworks](/extensions/earthworks/) adds `earthwork` and `landform`, for example. You can use them once the extension is listed in the site’s `uses`.
+Extensions register additional block types, such as `earthwork` and `landform` from [Earthworks](/extensions/earthworks/). Extension block types become available after you list the extension under `uses` in `world.ae`.
 
-`cells` blocks and the blocks that extensions add are called <Term name="element">elements</Term>. They’re the ones that build something.
+`cells` blocks and extension blocks are <Term name="element">elements</Term>, which are the blocks that produce block placements in a plan.
 
 ## Anatomy of a block
 
@@ -74,76 +76,76 @@ cells back_wall {
 </File>
 </Files>
 
-First comes the type, then a name you choose, then the members between braces. Members can go in any order, and each is written once. Put a space or a new line between them. Don’t use a comma there. Commas only go between the items of a list.
+A block starts with its type and an identifier, followed by members enclosed in braces. Members can appear in any order, each at most once, separated by whitespace or newlines rather than commas. Commas are used only between list items.
 
-A name starts with a lowercase letter and continues with lowercase letters, digits, and underscores. `cells`, `protection`, `view`, and extension blocks share one set of names across the whole site, so no two can be called `roof`.
+Identifiers must start with a lowercase letter and contain only lowercase letters, digits, and underscores. `cells`, `protection`, `view`, and extension blocks share a single namespace across the entire assembly, so names must be unique across all of them.
 
 ## Values
 
 <Table label="Values" cols="24-44-32">
 
-| Kind | Written like | Good to know |
+| Kind | Syntax | Notes |
 | --- | --- | --- |
-| Whole number | `12`, `-60` | No plus sign, no leading zeros. |
-| Decimal or fraction | `0.5`, `1/3` | Only for extension members that take one. |
-| Text | `"minecraft:stone"` | Always in double quotes. |
-| Word | `iso`, `north`, `true` | Never in quotes. |
-| Position | `[4, -60, 4]` | East, up, south: x, then y, then z. |
-| List | `[north_pile, south_pile]` | Commas between items, and none after the last. |
-| Box | `{ min = [4, -60, 4] max = [10, -57, 4] }` | Both corners are part of the box. |
+| Integer | `12`, `-60` | No leading `+` sign or leading zeros. |
+| Decimal or fraction | `0.5`, `1/3` | Accepted only by extension members that expect a numeric ratio or decimal. |
+| String | `"minecraft:stone"` | Always enclosed in double quotes. |
+| Keyword | `iso`, `north`, `true` | Written without quotes. |
+| Position | `[4, -60, 4]` | Coordinates in `[x, y, z]` order (east, up, south). |
+| List | `[north_pile, south_pile]` | Comma-separated items with no trailing comma. |
+| Box | `{ min = [4, -60, 4] max = [10, -57, 4] }` | Inclusive of both corners. |
 
 </Table>
 
-Block names are text and always include where they come from: `"minecraft:stone"`, not `"stone"`.
+Block IDs are strings and must include their namespace, such as `"minecraft:stone"` rather than `"stone"`.
 
-A box is measured in whole blocks. To count how many blocks it covers in one direction, subtract and add one: from 4 to 10 is 7 blocks. A box with the same `min` and `max` is a single block. Each number in `min` has to be at or below the one in `max`.
+Boxes are measured in whole blocks and include both endpoints, so a range from 4 to 10 spans 7 blocks (`10 - 4 + 1`). A box with equal `min` and `max` coordinates selects a single block. Each coordinate in `min` must be less than or equal to the corresponding coordinate in `max`.
 
 ## When elements overlap
 
-Overlaps are normal. A window goes in a wall, and a door goes in after it.
+Elements frequently overlap, such as a window or door placed inside a wall.
 
-- In one file, the `cells` block written later takes the blocks they share. In the shelter, `window` comes after `back_wall`, so the glass wins.
-- In two files, neither wins. The engine reports [AE3004](/docs/latest/reference/findings/ae3004/) on both, and the plan can’t be applied until you fix it.
+- Within a single file, the later `cells` block overrides shared coordinates. In the shelter example, `window` appears after `back_wall`, so the glass replaces the stone bricks.
+- Across separate files, neither block takes precedence. The engine reports [AE3004](/docs/latest/reference/findings/ae3004/) on both elements and blocks the plan from being applied until the overlap is resolved.
 
-So keep things that cut into each other in one file, in the order you’d build them. Things that never touch can go anywhere. If they do meet by accident, you’ll hear about it.
+Place intersecting elements in the same file in construction order. Independent elements can be placed in any file, and accidental overlaps between files are flagged as errors.
 
-Extensions can also build looser kinds of material, such as earth or air for a tunnel. Those give way to a `cells` block, whichever file it’s in.
+Extensions can also emit lower-priority materials, such as graded earth or excavated air for a tunnel. Those materials yield to a `cells` block regardless of which file contains it.
 
 ## What the language leaves out
 
-There are no loops, variables, functions, or imports. Every number is written where it’s used, so you can read a box and know where it is.
+The `.ae` language has no loops, variables, functions, or imports. Every coordinate is written explicitly where it is used so each box can be read directly without evaluating expressions.
 
-<Table label="What to use instead" cols="34-66">
+<Table label="Alternatives" cols="34-66">
 
-| If you want | Do this |
+| Goal | Approach |
 | --- | --- |
-| A row of the same block | Make one longer box. |
-| The same post in ten places | Copy the block, and give each copy a name and a position. |
-| Stairs, roofs, and fences that join up | Set the direction and let the plan [connect them](/docs/latest/reference/language/block-states/). |
-| Curves, slopes, or hundreds of parts | Use an extension with an element for it, or let a script or [an agent](/docs/latest/guides/agents/) write the `.ae` files. They’re plain text. |
+| A row of identical blocks | Use a single longer box. |
+| Repeated posts in multiple locations | Duplicate the block with a unique name and updated coordinates. |
+| Connected stairs, roofs, and fences | Set the orientation and let the planner [compute connections](/docs/latest/reference/language/block-states/). |
+| Curves, slopes, or large repetitive structures | Use an extension that provides the shape, or generate the plain-text `.ae` files with a script or [an agent](/docs/latest/guides/agents/). |
 
 </Table>
 
 ## Formatting
 
-`ae fmt` puts every file in the standard layout: two spaces of indentation, one member per line, one empty line between blocks. It keeps your comments and the order of your blocks and members. Run `ae fmt --check` to find out if anything would change.
+`ae fmt` formats every `.ae` file into the standard style: two-space indentation, one member per line, and one blank line between blocks. It preserves comments as well as block and member order. Run `ae fmt --check` to verify formatting without modifying files.
 
 ## Deleting an element
 
-When you delete a block from a design, the next plan gives up ownership of what it built. The blocks stay in the world. To remove something you’ve already applied, [roll it back](/docs/latest/reference/commands/rollback/), or set its `block` to `"minecraft:air"` and apply that before you delete it.
+Removing a block from a design file causes the next plan to release ownership of its blocks while leaving those blocks in-game. To remove blocks that have already been applied to the server, [roll back the receipt](/docs/latest/reference/commands/rollback/), or set the element's `block` to `"minecraft:air"`, apply that plan, and then delete the block from the design.
 
-A bridge, a wall, a tunnel, or anything else from Urban Infrastructure has a member for this instead. Write `remove = yes` into it, solve, accept, and apply, and delete it once it’s gone. [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again) has the steps. Until then, keep its files in `data/solved`. If you’ve already deleted the element, the plan stops with [AE2342](/docs/latest/reference/findings/ae2342/).
+Urban Infrastructure elements (bridges, walls, tunnels, and similar structures) use a dedicated removal flow: set `remove = yes`, solve, accept, and apply, then delete the element once the blocks are cleared. See [the removal steps](/docs/latest/guides/infrastructure/#take-it-out-again) for details. Keep the element's files in `data/solved` until removal is complete; deleting the element prematurely causes planning to fail with [AE2342](/docs/latest/reference/findings/ae2342/).
 
 ## When a file doesn’t read
 
 <Table label="Findings about files, names, and values" cols="22-78" first="cause">
 
-| Finding | When you see it |
+| Finding | Cause |
 | --- | --- |
-| [AE1001](/docs/latest/reference/findings/ae1001/) | A comma between members, a capital letter in a name, or a missing brace. |
-| [AE2002](/docs/latest/reference/findings/ae2002/) | A misspelled type, a block in the wrong file, or an extension that isn’t in `uses`. |
-| [AE2003](/docs/latest/reference/findings/ae2003/) | A member is missing, misspelled, or written twice. |
-| [AE2004](/docs/latest/reference/findings/ae2004/) | A value of the wrong kind, such as a word in quotes or a box with its corners swapped. |
-| [AE2005](/docs/latest/reference/findings/ae2005/) | Two blocks have the same name. |
+| [AE1001](/docs/latest/reference/findings/ae1001/) | Syntax error, such as a comma between members, an uppercase letter in an identifier, or a missing brace. |
+| [AE2002](/docs/latest/reference/findings/ae2002/) | Unknown block type, a block in the wrong file, or an extension missing from `uses`. |
+| [AE2003](/docs/latest/reference/findings/ae2003/) | A required member is missing, misspelled, or declared more than once. |
+| [AE2004](/docs/latest/reference/findings/ae2004/) | Value type mismatch, such as a quoted keyword or a box with inverted corners. |
+| [AE2005](/docs/latest/reference/findings/ae2005/) | Two blocks share the same name. |
 
 </Table>

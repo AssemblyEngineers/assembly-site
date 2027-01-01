@@ -17,7 +17,7 @@ final class FindPath implements Surveyor {
     Name name = problem.settings().name(NAME.name());
     if (problem.hasElement(name)) {
       return new Stopped(
-          "The site already has something called " + name.text() + ".",
+          "The assembly already has something called " + name.text() + ".",
           List.of(new Stop("Rename it, then look for the path again.", box)));
     }
 

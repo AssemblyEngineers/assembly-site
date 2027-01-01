@@ -43,6 +43,8 @@ export interface Finding {
   causes: string[];
   message: string;
   remedy: string;
+  /** One short instruction per cause, for some findings. */
+  steps?: Record<string, string>;
   explanation: string;
   example: string;
   /** A known problem that ends in this finding, in the site's own words. */
@@ -136,7 +138,7 @@ function read(version: Version) {
         mono: false,
         facts: [
           { label: 'Requires', value: 'macOS or Linux', mono: false },
-          { label: 'Runs from', value: 'Your site folder', mono: false },
+          { label: 'Runs from', value: 'The folder with your designs', mono: false },
           { label: 'Help', value: 'ae plan --help', mono: true },
         ],
       },

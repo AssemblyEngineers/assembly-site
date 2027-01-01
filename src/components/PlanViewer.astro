@@ -1,6 +1,6 @@
 ---
 /**
- * An example site from examples/: its plan in 3D beside its design files.
+ * An example from examples/: its plan in 3D beside its design files.
  * Pointing at an element in the source lights its blocks, and pointing at a
  * block lights its source. src/scripts/plan-viewer.ts brings it to life; until
  * then, and without scripts or WebGL, it is a picture with the source beside it.
@@ -8,9 +8,9 @@
  * `node scripts/examples.mjs --export` makes the plan and the picture.
  */
 import { Code } from 'astro:components';
-import catalog from '../docs/latest/engine/findings.json';
 import { elementsOf } from '../lib/ae-elements';
 import { exampleFiles, exampleSettings, exampleSource } from '../lib/example-files.mjs';
+import { versionAt } from '../lib/glossary';
 import { classes, langs, theme } from '../lib/shiki.mjs';
 import type { PlanData } from '../scripts/plan-viewer-scene';
 import File from './File.astro';
@@ -26,23 +26,29 @@ interface Props {
 }
 
 const { name, alt, open } = Astro.props;
-const files = exampleFiles(name)
+const version = versionAt(Astro.url.pathname).id;
+/** An older version keeps its examples, their plans, and its findings. */
+const plansAt = version === 'latest' ? '../data/plans' : `../docs/${version}/plans`;
+const HEADERS = /(^|\/)(site|world|assembly)\.ae$/;
+const files = exampleFiles(name, version)
   .filter(({ path }) => path.endsWith('.ae'))
   .map(({ path, content }) => ({ path, code: content.toString('utf8').trimEnd() }))
-  .sort((a, b) => Number(a.path === 'site.ae') - Number(b.path === 'site.ae'));
+  .sort((a, b) => Number(HEADERS.test(a.path)) - Number(HEADERS.test(b.path)));
 
-const plans = import.meta.glob<PlanData>('../data/plans/*.json', { eager: true, import: 'default' });
-const planUrls = import.meta.glob<string>('../data/plans/*.json', { eager: true, import: 'default', query: '?url' });
-const pictures = import.meta.glob<string>('../data/plans/*.webp', { eager: true, import: 'default', query: '?url' });
-const plan = plans[`../data/plans/${name}.json`];
+const plans = import.meta.glob<PlanData>(['../data/plans/*.json', '../docs/*/plans/*.json'], { eager: true, import: 'default' });
+const planUrls = import.meta.glob<string>(['../data/plans/*.json', '../docs/*/plans/*.json'], { eager: true, import: 'default', query: '?url' });
+const pictures = import.meta.glob<string>(['../data/plans/*.webp', '../docs/*/plans/*.webp'], { eager: true, import: 'default', query: '?url' });
+const plan = plans[`${plansAt}/${name}.json`];
 const again = `Run: node scripts/examples.mjs --export ${name}`;
 if (!plan) throw new Error(`The example ${name} has no exported plan. ${again}`);
-if (plan.source !== exampleSource(name)) throw new Error(`The example ${name} has changed since its plan was exported. ${again}`);
+if (plan.source !== exampleSource(name, version)) throw new Error(`The example ${name} has changed since its plan was exported. ${again}`);
 
+const catalogs = import.meta.glob<{ code: string; severity: string }[]>('../docs/*/engine/findings.json', { eager: true, import: 'default' });
+const catalog = catalogs[`../docs/${version}/engine/findings.json`];
 const { counts, findings } = plan;
 const blocked = catalog.some(({ code, severity }) => severity === 'error' && findings.includes(code));
 const owned = new Set(plan.owners.flat());
-const { title } = exampleSettings(name);
+const { title } = exampleSettings(name, version);
 const amount = (count: number) => `${count.toLocaleString('en-US')} block${count === 1 ? '' : 's'}`;
 const facts = [
   counts.placed && `places ${amount(counts.placed)}`,
@@ -92,7 +98,7 @@ const elements = (code: string) => ({
 const ae = langs.find(({ name }) => name === 'ae');
 ---
 
-<figure class="plan" data-plan={planUrls[`../data/plans/${name}.json`]} data-view={first} data-blocked={blocked ? '' : undefined}>
+<figure class="plan" data-plan={planUrls[`${plansAt}/${name}.json`]} data-view={first} data-blocked={blocked ? '' : undefined}>
   <div class="plan-parts">
     <div class="plan-scene">
       <div class="plan-bar needs-js" data-pagefind-ignore>
@@ -107,14 +113,14 @@ const ae = langs.find(({ name }) => name === 'ae');
         </div>
       </div>
       <div class="plan-stage drafting">
-        <img src={pictures[`../data/plans/${name}.webp`]} alt={alt} width="1200" height="900" loading="lazy" />
+        <img src={pictures[`${plansAt}/${name}.webp`]} alt={alt} width="1200" height="900" loading="lazy" />
         <canvas hidden tabindex="0" role="application" aria-roledescription="3D view" aria-label={`${alt} Arrow keys turn it, plus and minus zoom, and 0 resets it.`}></canvas>
       </div>
       <div class="plan-note needs-js" aria-hidden="true" data-pagefind-ignore><span data-note></span><span class="plan-help" data-help></span></div>
       <div class="visually-hidden" aria-live="polite" data-said data-pagefind-ignore></div>
     </div>
     <div class="plan-source">
-      <Files open={Math.max(0, files.findIndex(({ path }) => path === open))}>
+      <Files open={Math.max(0, files.findIndex(({ path }) => path === open || path.endsWith(`/${open}`)))}>
         {files.map(({ path, code }) => <File name={path}><Code code={code} lang={ae as any} theme={theme as any} transformers={[classes, elements(code)] as any} /></File>)}
       </Files>
     </div>
@@ -137,7 +143,7 @@ const ae = langs.find(({ name }) => name === 'ae');
         )
       }
     </span>
-    <a href={`/examples/${name}.zip`} download data-pagefind-ignore>Download the files</a>
+    <a href={version === 'latest' ? `/examples/${name}.zip` : `/examples/${version}/${name}.zip`} download data-pagefind-ignore>Download the files</a>
   </figcaption>
 </figure>
 

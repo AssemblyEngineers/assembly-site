@@ -1,7 +1,7 @@
 ---
 title: Paths and sections
-description: Draw something once in cross-section, and the engine runs it along a route, around corners, with lamps at even distances.
-summary: Roads, walls, and anything that follows a route
+description: Define a cross-section once and extrude it along a route with rounded corners, varying profiles, braces, and evenly spaced attachments.
+summary: Extruding cross-sections along routes with corners, slots, and braces
 section: extensions
 group: Engine part
 order: 3
@@ -15,13 +15,14 @@ import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
 import Since from '../../../../components/Since.astro';
 
-Roads, walls, and hedges are the same shape repeated along a route. You describe that shape once, as seen looking along the route, and a `Sweep` does the rest.
+Roads, walls, and hedges repeat a cross-section along a route. Describe that profile once looking forward along the route, and `Form.Sweep` extrudes it across straight segments and curves.
 
 ## An example
 
-A `walk` has three blocks of bricks between two curbs, and rounds its corners. A separate `lamp` element puts lamps along it.
+This `walk` element places three blocks of bricks between two curbs with rounded corners, and a separate `lamp` part kind places lanterns along the outer curb.
 
 <Files>
 <File name="garden.ae">
@@ -183,44 +184,36 @@ public final class Entry implements Component {
   rows={['xooooooo    ', '+++++++xoo  ', '+++++++++oo ', '++++++++++o ', 'ooooooo+++xo', '      oo+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++x', '       o+++o', '       o+++o']}
   names={{ '+': 'Bricks', o: 'Curb', x: 'Lamp' }}
 >
-Seen from above. The engine rounds the corner and fills the gaps that a curve would leave.
+Top-down view: the engine rounds the corner and fills the gaps introduced by the turn.
 </BlockPicture>
 
 ## Sections
 
-A `Section` is one strip of the shape. It has a distance across, a height, and a part:
+A `Section` defines one longitudinal strip of the profile with a lateral offset, a vertical height, and a part:
 
-- Across counts to the right of the route, looking the way it runs. Left is negative.
-- Height counts up from the route. `Section.run` covers a range of heights, for a wall.
-- A name lets slots and braces find the strip.
+- Lateral offset increases to the right when looking along the route; left is negative.
+- Height increases upward from the route. Use `Section.run` to span a vertical range, such as a wall.
+- An optional name allows slots and braces to attach to the strip.
 
-Where strips overlap, the [same rules](/docs/latest/extensions/shapes/#when-forms-overlap) apply as for any other form.
+Overlapping strips follow the [same precedence rules](/docs/latest/extensions/shapes/#when-forms-overlap) as other forms.
 
 ## Corners
 
-Give each point of the route a radius. The first and last are always 0.
+Provide a corner radius for each route point, with `0` at the first and last points.
 
-With any radius above 0, the engine walks the route so that each block shares a side with the next. With none, it draws straight lines, and on a diagonal the blocks only touch at their edges. Pass `Path.Laying.WALKED` if you want sharp corners without those gaps.
+When any radius is greater than 0, the engine walks the path so consecutive blocks share a face. When all radii are 0, the engine draws straight segments whose diagonal blocks only touch at edges; pass `Path.Laying.WALKED` if you want sharp corners with face-adjacent diagonals.
 
-A walked route has to be level, and each curve needs enough room. If not, the builder gets this:
+Walked routes must be level, and each curve requires enough space to fit its radius. Otherwise, planning fails with:
 
-<Files>
-<File name="Output">
+<Output name="Output" text={"error[AE3003]: yard.lane cannot be lowered: unfit path.\n --> yard/garden.ae:1:6\n  |\n1 | walk lane {\n  |      ^\n  = note: Element yard.lane\n  = note: Kind walk\n  = note: Component walks\n  = help: Keep consecutive corners distinct, level and inside the world. Avoid sharp reversals and reduce radii or offsets where turns cannot fit."} />
 
-```text
-AE3003 unfit_path at garden.ae:1:6: lane cannot be lowered: unfit_path.
-```
-
-</File>
-</Files>
-
-That doesn’t say much, so check the route yourself and refuse it with a better message. `Path` is the same code the engine uses. `fitsAt` tells you whether a strip fits, and `cells` gives you its blocks.
+Because this generic error does not pinpoint the failing turn, validate the route in your lowerer and throw a descriptive `LoweringRefusal`. You can call `Path` directly (the same implementation the engine uses): `fitsAt` checks whether a strip fits, and `cells` returns its block positions.
 
 ## Slots and part kinds
 
-A `Slot` is a row of points along the route where other elements can put things. A part kind is the element that goes there. You register it with `partKind`, and its lowerer returns a few blocks around one point.
+A `Slot` defines evenly spaced attachment points along a route. A part kind (registered with `partKind`) is an element that attaches to a slot, and its `PartLowerer` returns blocks relative to a single attachment point.
 
-The engine adds two members to every part kind. `on` names the element, and `slot` names the row:
+The engine automatically adds two members to every part kind: `on` (the target element) and `slot` (the slot name):
 
 <Files>
 <File name="garden.ae">
@@ -235,22 +228,22 @@ lamp lane_lamps {
 </File>
 </Files>
 
-Draw the part facing east. The engine turns it to face along the route at each point.
+Author the part facing east; the engine rotates it to align with the route direction at each attachment point.
 
-<Callout title="Follow the outer curb.">
-  A slot’s spacing counts blocks of the route. On the inside of a curve, the points move closer together, and two lamps can end up side by side.
+<Callout title="Place slots on the outer edge of curves">
+  Slot spacing is measured along the centerline of the route. On the inside of a tight curve, attachment points compress together, which can place adjacent fixtures side by side.
 </Callout>
 
 ## Change the shape along the way
 
-Instead of one profile, give the sweep keys. A `Key` has a place on the route and its own sections. Between two keys, sections with the same name and part move smoothly from one to the other:
+To vary a profile along the route, pass a list of `Key` objects instead of a single section list. Each `Key` pairs a position along the route with its own sections; between consecutive keys, sections with matching names and parts interpolate smoothly:
 
 <BlockPicture
   alt="Side view of a wall that is two blocks high at both ends and rises to six blocks in the middle."
   rows={['      o      ', '    ooooo    ', '   ooooooo   ', ' ooooooooooo ', 'ooooooooooooo', 'ooooooooooooo', '#############']}
   names={{ o: 'Wall', '#': 'Ground' }}
 >
-Side view. Three keys: 2 blocks high at the start, 6 in the middle, and 2 at the end.
+Side view: three keys set the wall height to 2 blocks at the start, 6 in the middle, and 2 at the end.
 </BlockPicture>
 
 <Files>
@@ -268,14 +261,14 @@ List<Key> keys = List.of(
 
 ## Braces
 
-A `Brace` draws slanted lines between two named sections, for a truss or a railing. You choose how far each line reaches along the route, and how often one starts.
+A `Brace` generates diagonal struts between two named sections, such as for a truss or railing. You specify the span of each diagonal along the route and the repeat interval.
 
 <BlockPicture
   alt="Side view of a truss. Two beams with slanted lines between them. Extra blocks fill the steps of each line."
   rows={['oooooooooooooooo', '   +x+     +x   ', '  x+ +x   x+    ', ' x+   +x x+     ', 'oooooooooooooooo', '################']}
   names={{ o: 'Beam', x: 'Brace', '+': 'Joint', '#': 'Ground' }}
 >
-Side view. Without the joints, the blocks of a brace only touch at their edges.
+Side view: without joint blocks, consecutive blocks in a diagonal brace only touch at their edges.
 </BlockPicture>
 
 <Files>
@@ -292,6 +285,6 @@ Brace up = new Brace(
 </File>
 </Files>
 
-Leave the joints out, and the plan counts the slanted blocks and the top beam as floating, with [AE4091](/docs/latest/reference/findings/ae4091/). <Since api="extension" version="0.5.25" />
+If you omit the joint blocks, the diagonal struts only touch at edges and the plan flags the brace and upper beam as floating with [AE4091](/docs/latest/reference/findings/ae4091/). <Since api="extension" version="0.5.25" />
 
-`Brace.Parts` can also take four parts, for level, gentle, diagonal, and steep lines. Keys and braces both go in the longest `Sweep` constructor.
+`Brace.Parts` also accepts four separate parts for level, gentle, diagonal, and steep slopes. Both keys and braces are passed to the full `Form.Sweep` constructor.

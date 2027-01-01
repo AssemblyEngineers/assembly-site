@@ -1,0 +1,4 @@
+assembly owned_floor {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [15, -45, 15] }
+}

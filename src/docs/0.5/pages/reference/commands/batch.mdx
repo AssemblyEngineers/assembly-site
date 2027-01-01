@@ -1,0 +1,155 @@
+---
+title: ae batch
+description: Stays open and runs one solve, plan, or check after another, for programs that send many.
+summary: Requests, replies, and how to cancel a solve
+section: reference
+group: Commands
+order: 32
+mono: true
+facts:
+  - { label: Reads, value: The site each request names }
+  - { label: Writes, value: '.ae/jobs/, .ae/plans/', mono: true }
+  - { label: Contacts a server, value: 'No' }
+  - { label: Runs, value: 'solve, plan, check' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Table from '../../../../../components/Table.astro';
+
+## Usage
+
+<Files>
+<File name="Synopsis">
+
+```console
+ae batch
+```
+
+</File>
+</Files>
+
+This command is for scripts and tools, not for typing. Each `ae` you start takes a moment to get going. `ae batch` starts once, then reads requests from standard input and writes replies to standard output for as long as you keep it open.
+
+On one of our small road sites, a plan took about 2 seconds as a command of its own. In an open batch, the second plan of that site took less than half a second.
+
+## Send a request
+
+Write one JSON object on one line, in UTF-8, and end it with a line feed:
+
+<Files>
+<File name="Request">
+
+```json
+{"id":"plan-1","site":"/work/market","args":["--json","plan","--snapshot","e7a24b","--registry","00bcae"]}
+```
+
+</File>
+</Files>
+
+<Table label="Members of a request" cols="20-80" first="option">
+
+| Member | What goes in it |
+| --- | --- |
+| `id` | A name for the request, which can’t be empty. Use a new one each time, so you can tell the replies apart. |
+| `site` | The full path of the site folder. Each request can name a different site. |
+| `args` | What you would type after `ae`, as a list of strings. |
+
+</Table>
+
+All three are required, and nothing else is allowed. The commands you can run are [`solve`](/docs/latest/reference/commands/solve/), [`plan`](/docs/latest/reference/commands/plan/) without `--time-limit`, and [`check`](/docs/latest/reference/commands/check/).
+
+Every request reads the site’s files again, so you can edit a design between two of them.
+
+## Read the reply
+
+Each request gets one line back, with the same `id`:
+
+<Files>
+<File name="Reply">
+
+```json
+{"id":"plan-1","status":0,"stderr":"","stdout":"{\"command\":\"plan\",\"event\":\"started\",\"registry\":\"00bcae\",\"snapshot\":\"e7a24b\"}\n{\"event\":\"finished\",\"findings\":[],\"path\":\".ae/plans/p-1a12517ef0981b70\",\"plan_id\":\"p-1a12517ef0981b70\"}\n"}
+```
+
+</File>
+</Files>
+
+`status` is the exit status the command would have had, and `stdout` and `stderr` hold everything it printed. As with the command itself, a plan with status 0 can still have findings.
+
+A request that can’t run gets an `error` instead of a status, and the batch carries on with the next line:
+
+<Table label="Errors in a reply" cols="36-64">
+
+| Reply | What to do |
+| --- | --- |
+| `{"error":"invalid request"}` | Check the line. It isn’t valid JSON, a member is missing or extra, or `site` isn’t a full path. There’s no `id` in this reply. |
+| `{"error":"unsupported command","id":"plan-1"}` | Run this one as a command of its own. A plan with `--time-limit` gets this reply too. |
+
+</Table>
+
+## Keep it open until the last reply
+
+This Python script plans two sites:
+
+<Files>
+<File name="plan_all.py">
+
+```python
+import json
+import subprocess
+
+sites = ["/work/market", "/work/harbor"]
+args = ["--json", "plan", "--snapshot", "e7a24b", "--registry", "00bcae"]
+
+batch = subprocess.Popen(["ae", "batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+for site in sites:
+    request = {"id": site, "site": site, "args": args}
+    batch.stdin.write(json.dumps(request).encode() + b"\n")
+    batch.stdin.flush()
+    reply = json.loads(batch.stdout.readline())
+    print(site, reply.get("status", reply.get("error")))
+
+batch.stdin.close()
+batch.wait()
+```
+
+</File>
+</Files>
+
+<Callout tone="careful" title="Closing the input stops the work.">
+  When standard input closes, `ae batch` drops the requests that are still waiting and exits with status 0. That’s why `echo '…' | ae batch` prints nothing. Read every reply you want before you close it.
+</Callout>
+
+Commands run one at a time, in the order you send them. To run several at once, start several batches.
+
+## Cancel a solve
+
+Send the `id` of the solve that’s running:
+
+<Files>
+<File name="Request">
+
+```json
+{"cancel":"solve-1"}
+```
+
+</File>
+</Files>
+
+This line has no reply of its own. The solve answers instead, with status 1 and [AE8026](/docs/latest/reference/findings/ae8026/) `cancelled`, and the batch is ready for the next request. If the solve has already finished, nothing happens. A plan, a check, or a request that’s still waiting can’t be cancelled.
+
+## Large sites
+
+A batch gets the same 6 GiB Java heap as `ae plan`. Set `AE_PLAN_MAX_HEAP` when you start it to change that:
+
+<Files>
+<File name="Terminal">
+
+```console
+AE_PLAN_MAX_HEAP=8g ae batch
+```
+
+</File>
+</Files>

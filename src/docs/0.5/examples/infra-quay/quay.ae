@@ -1,0 +1,16 @@
+wall quay {
+  path = [[12, 70, 110], [34, 70, 110]]
+  type = std_quay
+}
+
+water_body harbor {
+  shape = lake
+  points = [[10, 0, 111], [36, 0, 111], [36, 0, 126], [10, 0, 126]]
+  level = 69
+  depth = 4
+}
+
+earthwork shore {
+  areas = [{ box = { min = [2, 50, 104] max = [44, 90, 134] } }]
+  fits = [quay, harbor]
+}

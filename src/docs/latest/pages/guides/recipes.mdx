@@ -1,45 +1,45 @@
 ---
 title: Recipes
-description: Short answers to “how do I”, with designs to turn around and copy, or the commands to run.
-summary: Short answers to “how do I”
+description: Task-oriented recipes with reusable designs and CLI commands.
+summary: Task-oriented designs and commands
 section: guides
 group: Write designs
 order: 2
 facts:
   - { label: Recipes, value: '14' }
-  - { label: Each one has, value: A design or the commands }
+  - { label: Includes, value: Designs and CLI commands }
 ---
 
 import Table from '../../../../components/Table.astro';
 
-Find what you want to do and take what you need. The examples are small, and most use a flat world, so you can try them on the [test server from the first guide](/docs/latest/guides/connect-a-server/).
+Use these recipes as starting points for common design patterns and CLI workflows. Most examples target a flat Minecraft world so you can run them on the [test server from the first guide](/docs/latest/guides/connect-a-server/).
 
 ## Shape a build
 
 <Table label="Recipes for writing designs" cols="34-66">
 
-| I want to | The short answer |
+| Task | Approach |
 | --- | --- |
-| [Cut a doorway or a window](/docs/latest/guides/recipes/doorways-and-windows/) | Write a box of air or glass after the wall. |
-| [Repeat a shape](/docs/latest/guides/recipes/repeat/) | Draw one long box and cut gaps in it. |
-| [Build stairs and railings](/docs/latest/guides/recipes/stairs-and-railings/) | One row for each step, on a solid fill. |
-| [Make a roof](/docs/latest/guides/recipes/roofs/) | Stack boxes that get smaller. |
-| [Make something round](/docs/latest/guides/recipes/round-shapes/) | Cross boxes that share a middle. |
-| [Split a site into files](/docs/latest/guides/recipes/split-into-files/) | Keep parts that overlap in one file. |
-| [Protect an area](/docs/latest/guides/recipes/protect-an-area/) | Put a protection around it. |
+| [Cut a doorway or a window](/docs/latest/guides/recipes/doorways-and-windows/) | Write a box of air or glass after the wall in the same file. |
+| [Repeat a shape](/docs/latest/guides/recipes/repeat/) | Draw one long box and cut gaps out of it with air. |
+| [Build stairs and railings](/docs/latest/guides/recipes/stairs-and-railings/) | Stack one row of stairs per step on a solid fill. |
+| [Make a roof](/docs/latest/guides/recipes/roofs/) | Stack nested boxes that narrow toward the top. |
+| [Make something round](/docs/latest/guides/recipes/round-shapes/) | Overlap boxes that share a center point. |
+| [Split an assembly into files](/docs/latest/guides/recipes/split-into-files/) | Keep overlapping parts in the same file; split independent parts across files. |
+| [Protect an area](/docs/latest/guides/recipes/protect-an-area/) | Place a protection box around the area. |
 
 </Table>
 
 ## Work with what’s there
 
-<Table label="Recipes for working with a world" cols="34-66">
+<Table label="Recipes for working with what’s there" cols="34-66">
 
-| I want to | The short answer |
+| Task | Approach |
 | --- | --- |
-| [Clear an area](/docs/latest/guides/recipes/clear-an-area/) | Fill it with air, and take whole trees. |
-| [Change what something is made of](/docs/latest/guides/recipes/change-the-material/) | Edit the block and keep the name. |
-| [Move a build](/docs/latest/guides/recipes/move-a-build/) | Roll it back, then change the coordinates. |
-| [Remove part of a build](/docs/latest/guides/recipes/remove-part-of-a-build/) | Turn it into air. Deleting it from the design leaves the blocks. |
+| [Clear an area](/docs/latest/guides/recipes/clear-an-area/) | Fill the area with air, covering entire trees. |
+| [Change what something is made of](/docs/latest/guides/recipes/change-the-material/) | Edit the block type while keeping the element name unchanged. |
+| [Move a build](/docs/latest/guides/recipes/move-a-build/) | Roll back the existing build, then update the coordinates. |
+| [Remove part of a build](/docs/latest/guides/recipes/remove-part-of-a-build/) | Replace the blocks with air (deleting the element leaves the blocks in place). |
 
 </Table>
 
@@ -47,12 +47,12 @@ Find what you want to do and take what you need. The examples are small, and mos
 
 <Table label="Recipes for previewing and applying" cols="34-66">
 
-| I want to | The short answer |
+| Task | Approach |
 | --- | --- |
-| [Draw a picture of a plan](/docs/latest/guides/recipes/preview-with-pictures/) | `ae render`, with no server or game running. |
-| [Apply a big build in stages](/docs/latest/guides/recipes/apply-in-stages/) | Add `--stage` to `ae plan`. |
-| [See what players changed](/docs/latest/guides/recipes/see-what-changed/) | Fetch the world again and run `ae index diff`. |
+| [Draw a picture of a plan](/docs/latest/guides/recipes/preview-with-pictures/) | Run `ae render` without a server or Minecraft client running. |
+| [Apply a big build in stages](/docs/latest/guides/recipes/apply-in-stages/) | Pass `--stage` to `ae plan`. |
+| [See what players changed](/docs/latest/guides/recipes/see-what-changed/) | Fetch a new snapshot and run `ae index diff`. |
 
 </Table>
 
-For bigger designs to learn from, look around the [gallery](/docs/latest/guides/gallery/).
+For larger example designs, see the [gallery](/docs/latest/guides/gallery/).

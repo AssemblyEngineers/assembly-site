@@ -1,0 +1,71 @@
+---
+title: Make something round
+description: 'Cross a few boxes with the same middle to make circles, towers, and domes.'
+summary: Circles, towers, and domes
+section: guides
+group: Write designs
+order: 15
+facts:
+  - { label: Use, value: 'Two to five boxes' }
+  - { label: Works best, value: 'With an odd width' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+There’s no circle in the language. You make one by laying boxes over each other that share the same middle, from long and thin to short and wide.
+
+<PlanViewer name="recipe-round" alt="A round sandstone pavilion with a stepped dome and an opening on either side" open="pavilion.ae" />
+
+## How it works
+
+The wall is nine blocks across. It takes three boxes: 9 by 5, 7 by 7, and 5 by 9. Together they cover a circle.
+
+<Files>
+<File name="pavilion.ae">
+
+```ae
+cells wall_1 {
+  box = { min = [6, -60, 8] max = [14, -57, 12] }
+  block = "minecraft:cut_sandstone"
+}
+
+cells wall_2 {
+  box = { min = [7, -60, 7] max = [13, -57, 13] }
+  block = "minecraft:cut_sandstone"
+}
+
+cells wall_3 {
+  box = { min = [8, -60, 6] max = [12, -57, 14] }
+  block = "minecraft:cut_sandstone"
+}
+```
+
+</File>
+</Files>
+
+A smaller circle of air, seven across, hollows it out. The air has `adopt = in_place`, because most of it was air before, and the plan would [warn you](/docs/latest/reference/findings/ae5007/) that it changes nothing. The dome is three circles on top of each other, nine, seven, and then five across.
+
+## Sizes that look round
+
+<Table label="Boxes for circles" cols="22-78">
+
+| Across | Boxes, west to east by north to south |
+| --- | --- |
+| 5 | 5 by 3, 3 by 5 |
+| 7 | 7 by 3, 5 by 5, 3 by 7 |
+| 9 | 9 by 5, 7 by 7, 5 by 9 |
+| 11 | 11 by 5, 9 by 7, 7 by 9, 5 by 11 |
+| 13 | 13 by 5, 11 by 9, 9 by 11, 5 by 13 |
+| 15 | 15 by 5, 13 by 9, 11 by 11, 9 by 13, 5 by 15 |
+| 17 | 17 by 5, 15 by 9, 13 by 13, 9 by 15, 5 by 17 |
+
+</Table>
+
+These are odd so that there’s a block in the exact middle. To find a box, take half its size, round down, and count that far from the middle in both directions. For 9 by 5 around `x = 10, z = 10`, that’s 4 and 2: from `[6, 8]` to `[14, 12]`.
+
+For a thin ring, cut out the same boxes again, each two blocks smaller in both directions. For 11 across, that’s 9 by 3, 7 by 5, 5 by 7, and 3 by 9. The ring’s blocks touch side to side all the way around, so you can make it of fences or stone walls, which don’t join across a corner.
+
+For a tower that gets narrower, use a smaller circle higher up, as the [lighthouse](/docs/latest/guides/gallery/#lighthouse-on-a-rock) does.

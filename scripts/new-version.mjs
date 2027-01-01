@@ -4,7 +4,8 @@
  *   node scripts/new-version.mjs 0.7
  *
  * The latest documentation becomes 0.7. If it described an earlier version, a
- * copy of it stays behind as that version, under /docs/<version>/.
+ * copy of it stays behind as that version, under /docs/<version>/, with the
+ * examples it shows and their plans.
  */
 import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -25,6 +26,10 @@ if (version && existsSync(folder(version))) {
   console.error(`src/docs/${version} exists already.`);
   process.exit(1);
 }
-if (version) cpSync(folder('latest'), folder(version), { recursive: true });
+if (version) {
+  cpSync(folder('latest'), folder(version), { recursive: true });
+  cpSync(new URL('../examples', import.meta.url), new URL(`../src/docs/${version}/examples`, import.meta.url), { recursive: true });
+  cpSync(new URL('../src/data/plans', import.meta.url), new URL(`../src/docs/${version}/plans`, import.meta.url), { recursive: true });
+}
 writeFileSync(file, `${JSON.stringify({ version: next, release: `${next}.0` })}\n`);
 console.log(version ? `Kept ${version} in src/docs/${version}. The latest is now ${next}.` : `The latest is now ${next}.`);

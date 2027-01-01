@@ -1,0 +1,46 @@
+---
+title: Protect an area
+description: 'Put a protection around something you want to keep, and no plan of your site will touch it.'
+summary: Keep your designs away from something
+section: guides
+group: Write designs
+order: 17
+facts:
+  - { label: Use, value: 'protection', mono: true }
+  - { label: Exceptions, value: 'allows', mono: true }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Term from '../../../../../components/Term.astro';
+
+A <Term>protection</Term> is a box your site won’t build in. Use it around an old build, a farm, or anything else you’d hate to overwrite by accident.
+
+<PlanViewer name="recipe-protect" alt="A square stone courtyard that goes around a small area in the middle, which has a wooden cover on it" open="courtyard.ae" />
+
+## How it works
+
+The box covers the well from the bottom of the world to a few blocks above ground. Give it room on every side, since it only protects the blocks inside it.
+
+`allows` lists elements that may build there anyway. Leave it out to keep everything out.
+
+If any other element reaches into the box, the plan stops you. This is what you see when `paving_west` is one block too wide:
+
+<Files>
+<File name="Terminal">
+
+```text
+AE5001 protected at courtyard.ae:22:7: The cells of paving_west cannot be planned: protected.
+```
+
+</File>
+</Files>
+
+The whole element is held back, and the plan can’t be applied until you change it.
+
+## What it doesn’t do
+
+It doesn’t stop players. They can still build and break blocks there.
+
+A protection without `allows` is also sent to the server when you apply a plan, so other sites on that server are refused there too. One with `allows` only guards your own site. The [protection reference](/docs/latest/reference/language/protection/) has the details.

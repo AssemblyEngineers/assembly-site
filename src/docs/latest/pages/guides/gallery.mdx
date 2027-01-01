@@ -17,19 +17,19 @@ import Files from '../../../../components/Files.astro';
 import PlanViewer from '../../../../components/PlanViewer.astro';
 import Term from '../../../../components/Term.astro';
 
-Everything here is made of boxes. Each build is a list of <Term>cells</Term> blocks, and where two boxes in a file overlap, the later one wins. That one rule does most of the work on this page.
+Every build on this page is constructed from overlapping <Term>cells</Term> boxes. Within a single file, later boxes override earlier ones, which is the core technique behind each example below.
 
-Turn each build around, then read its files from the top.
+Inspect each build in the 3D viewer, then read its design files from top to bottom.
 
 ## Torii gate and stone path
 
-A red gate stands over a stone path, with lanterns on both sides and a small shrine at the end. The gate’s dark cap lifts toward its tips, which is what makes a torii look like one.
+A red torii gate with an upturned dark cap spans a stone path lined with lanterns, leading to a small shrine.
 
 <PlanViewer name="gallery-torii" alt="A red torii gate with a dark, upturned cap over a stone path. Four pairs of lanterns line the path, which leads to a small shrine between two cherry trees." open="gate.ae" />
 
 ### Steal this: draw pairs as one box
 
-None of the lanterns are placed one at a time. Each pair is a bar drawn straight across the path, and so are the gate’s posts. Then a single box of air clears the path and leaves both ends of every bar standing.
+Instead of placing each lantern individually, each pair is defined as a single bar spanning the path, and the gate posts are defined the same way. A single box of air then clears the center of the path, leaving both ends of every bar in place.
 
 <Files>
 <File name="gate.ae">
@@ -52,17 +52,17 @@ cells walkway {
 </File>
 </Files>
 
-Both sides always match, and to widen the path you change one box. The beams come after `walkway` in the file, so it doesn’t cut them. [Repeat a shape](/docs/latest/guides/recipes/repeat/) takes this further.
+This guarantees symmetry on both sides and lets you widen the path by editing a single box. Because the overhead beams appear after `walkway` in the file, the air box does not cut through them. See [Repeat a shape](/docs/latest/guides/recipes/repeat/) for more on this pattern.
 
 ## Arched bridge
 
-This bridge crosses the cove in the valley where many of our examples are set. It’s five blocks wide, with a stone wall on each side and a deck of spruce that follows the curve.
+This five-block-wide bridge crosses the cove in the example valley, with stone walls on each side and a curved spruce deck.
 
 <PlanViewer name="gallery-bridge" alt="A stone bridge that rises in a shallow arch over a cove, with a spruce deck, low walls, and lanterns at both ends and in the middle. Cherry trees grow on the shore." open="bridge.ae" />
 
 ### Steal this: a curve from slabs
 
-Every box in the arch has the same middle, and each is shorter than the one under it. The slab layer sticks out past the full layer that shares its height, so the surface climbs half a block at a time instead of a whole one.
+Each box in the arch shares the same center and is shorter than the one beneath it. Extending each slab layer past the full-block layer at the same height lets the profile rise in half-block steps.
 
 <Files>
 <File name="bridge.ae">
@@ -87,17 +87,17 @@ cells side_3 {
 </File>
 </Files>
 
-How much shorter each box gets sets the curve. Here the ends move in by 1, 2, 1, 2, 1, 2, and 2 blocks, so the bridge starts steep and flattens at the top. The opening underneath is a second stack, made of air.
+The shortening step between boxes controls the curvature. Here the ends step inward by 1, 2, 1, 2, 1, 2, and 2 blocks, producing a steeper rise at the ends that flattens near the crown. A second stacked set of air boxes carves out the opening underneath.
 
 ## Lighthouse on a rock
 
-The rock starts on the lake bed and the tower rises 29 blocks from the top of it, counting the spike. A footbridge runs back to the shore. The build is split over four files, one for each part you’d want to work on by itself.
+The foundation rock starts on the lake bed, with the tower rising 29 blocks from its top (including the spire) and a wooden footbridge connecting back to shore. The design is split across four files, one per structural component.
 
 <PlanViewer name="gallery-lighthouse" alt="A white lighthouse with red bands on a rock in a lake, with a glass lamp room under a dark red roof and a wooden footbridge to the shore" open="tower.ae" />
 
 ### Steal this: windows that go all the way through
 
-A window here is one bar of glass that pokes through the whole tower. The inside is cut out afterwards, and takes the middle of the bar with it. What’s left is a window in each wall, exactly opposite each other.
+Each window is defined as a single glass bar spanning the full width of the tower. Hollowing out the interior afterward removes the middle of the bar, leaving two opposing windows aligned across the walls.
 
 <Files>
 <File name="tower.ae">
@@ -118,17 +118,17 @@ cells inside {
 </File>
 </Files>
 
-The tower is round because its boxes cross each other. [Make something round](/docs/latest/guides/recipes/round-shapes/) has the sizes for that.
+The tower's circular profile comes from overlapping rectangular boxes; see [Make something round](/docs/latest/guides/recipes/round-shapes/) for the dimensions.
 
 ## Hillside watchtower
 
-A stone tower carries a wooden lookout that’s wider than it is. It stands on a slope, high enough to see the lake over the trees, and there’s a ladder inside.
+A square stone tower supports an overhanging timber lookout on a slope, high enough to overlook the lake above the trees, with an interior ladder.
 
 <PlanViewer name="gallery-watchtower" alt="A square stone tower on a wooded hillside with a timber lookout on top, a green copper roof, and stone steps up to its door" open="tower.ae" />
 
 ### Steal this: paint the corners in backwards
 
-The stone corners and the wooden posts would be four separate boxes each. Instead, the file fills the whole square with the corner block. Then it draws the walls over it as two boxes, one that stops short of the corners from west to east and one from north to south.
+Instead of defining four separate corner columns, the file fills the full square with the corner block and then overwrites the walls with two overlapping boxes: one spanning west to east inside the corners, and one spanning north to south.
 
 <Files>
 <File name="tower.ae">
@@ -153,17 +153,17 @@ cells walls_along {
 </File>
 </Files>
 
-The foundation has a trick of its own. It goes down to `y = 69`, well below the grass. On uneven ground you don’t have to work out where each side meets the slope, because the extra stone is out of sight.
+The foundation extends down to `y = 69`, well below the grass surface. Extending foundations underground avoids calculating where each wall intersects an uneven slope, because the extra stone stays buried.
 
 ## Walled garden
 
-Four flower beds sit around a round pool, inside a low brick wall. There’s a gate on the south side and a clipped hedge around every bed.
+Four hedged flower beds surround a round pool inside a low brick wall, with a gate on the south side.
 
 <PlanViewer name="gallery-garden" alt="A square brick-walled garden seen from above: four hedged flower beds with a clipped bush in each, stone paths between them, and a round pool with a lamp in the middle" open="garden.ae" />
 
 ### Steal this: plant one bed, then divide it
 
-The file never describes four beds. It plants one big square in rings, with a hedge on the outside and flowers inside it. Then it lays hedges across the whole garden in a cross, and runs the paths down the middle of those.
+Rather than defining four separate beds, the file lays out one large square in concentric rings (a hedge around the perimeter and flowers inside), then overlays cross-shaped hedges and cuts the stone paths down their centers.
 
 <Files>
 <File name="garden.ae">
@@ -187,14 +187,14 @@ cells open_paths_across {
 </File>
 </Files>
 
-A hedge seven blocks wide with a path of five cut out of it leaves one block of hedge on each side. All four beds get their borders from that.
+Cutting a five-block-wide path through a seven-block-wide hedge leaves a one-block hedge border on each side, giving all four beds their inner borders automatically.
 
 ## Build one yourself
 
-Every build comes with its `site.ae` and design files. The garden and the torii gate are made for a flat world. To put one in a [test server like the one from the first guide](/docs/latest/guides/connect-a-server/), fetch enough chunks to cover its bounds: `--cx 0 --cz 0 --count-x 4 --count-z 4`.
+Each build includes its `world.ae`, `assembly.ae`, and design files. The garden and torii gate are designed for a flat world. To place one on a [test server like the one from the first guide](/docs/latest/guides/connect-a-server/), [set up a world](/docs/latest/guides/connect-a-server/#test-the-connection) with those files and fetch enough chunks to cover its bounds: `--cx 0 --cz 0 --count-x 4 --count-z 4`.
 
-The other three fit the shape of our example valley. In your own world, the coordinates will be somewhere else and the ground will have another shape, so use them to read and borrow from.
+The bridge, lighthouse, and watchtower are tailored to the example valley terrain. Because your server will have different coordinates and terrain heights, use those three as references to adapt for your own designs.
 
-<Callout title="Short on ideas for the next one?">
-  Open [Recipes](/docs/latest/guides/recipes/) for doorways, roofs, railings, and what to do when you change your mind.
+<Callout title="More design patterns">
+  See [Recipes](/docs/latest/guides/recipes/) for doorways, roofs, railings, and editing existing builds.
 </Callout>

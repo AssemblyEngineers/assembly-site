@@ -1,27 +1,28 @@
 ---
 title: Shapes and parts
-description: Turn an element into boxes, columns, and single blocks, and say which one wins where they overlap.
-summary: Boxes, columns, and which block wins
+description: Lower elements into boxes, columns, and cells, and control block priority when forms or elements overlap.
+summary: Forms, roles, and overlap resolution
 section: extensions
 group: Engine part
 order: 2
 facts:
   - { label: You return, value: 'A list of forms' }
   - { label: Kinds of form, value: '13' }
-  - { label: Coordinates, value: 'The world’s own' }
+  - { label: Coordinates, value: 'The same as in the game' }
 ---
 
 import BlockPicture from '../../../../components/reference/BlockPicture.astro';
 import Callout from '../../../../components/Callout.astro';
 import File from '../../../../components/File.astro';
 import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
 import Table from '../../../../components/Table.astro';
 
-Your lowerer returns forms. A form says where blocks go, and a part says which block and what it’s for. The engine works out the rest.
+Your lowerer returns a list of forms. Each form defines where blocks are placed, and each part specifies the block state and its role. The engine resolves overlaps and generates the final block list.
 
 ## An example
 
-This `terrace` is a stone floor with a curb on two sides. Four posts hold it up, and they reach the ground wherever it is.
+This `terrace` element builds a stone floor with a curb along two edges, supported by four corner posts that extend down to the ground.
 
 <Files>
 <File name="garden.ae">
@@ -141,57 +142,57 @@ public final class Entry implements Component {
   rows={['+++++++++', 'o       o', 'o       o', 'o       o', '#########']}
   names={{ '+': 'Curb', o: 'Post', '#': 'Ground' }}
 >
-Seen from the south. The element gives the height of the floor, and the engine works out how long the posts are.
+South-facing elevation: the element specifies the floor height, and the engine computes the post lengths down to the ground.
 </BlockPicture>
 
 ## Forms
 
 <Table label="Forms that place blocks" cols="22-78">
 
-| Form | What it does |
+| Form | Behavior |
 | --- | --- |
 | `Solid` | Fills a box. |
-| `Cells` | Places blocks one by one, each with its own part. |
-| `Columns` | Fills down from the top of a box until it meets the ground. |
-| `Stamp` | Places a small group of blocks at a point, turned to face a side. |
-| `Sweep` | Runs a cross-section [along a path](/docs/latest/extensions/paths-and-sections/). |
-| `Clear` | Empties a box. |
-| `Removal` | Empties only the blocks you list, such as plants. |
-| `GuardedSolid` | Fills a box, but only where the world has a block you list. |
+| `Cells` | Places individual blocks, each with its own part. |
+| `Columns` | Fills downward from the top of a box until it reaches the ground. |
+| `Stamp` | Places a small group of blocks at a point, rotated to face a direction. |
+| `Sweep` | Extrudes a cross-section [along a path](/docs/latest/extensions/paths-and-sections/). |
+| `Clear` | Empties a box to air. |
+| `Removal` | Clears only the block types you list, such as plants. |
+| `GuardedSolid` | Fills a box only where one of the listed block types currently stands. |
 
 </Table>
 
-The others place nothing. `Feature`, `Mark`, `Terminal`, `Span`, and `Carrier` tell [other elements](/docs/latest/extensions/rules-and-reports/) about yours.
+The remaining five forms do not place blocks: `Feature`, `Mark`, `Terminal`, `Span`, and `Carrier` expose geometry and structural metadata to [other elements](/docs/latest/extensions/rules-and-reports/).
 
-Your lowerer never sees the world. When something depends on the ground, use a form that asks the engine, such as `Columns`, or [write a solver](/docs/latest/extensions/write-a-solver/).
+A lowerer cannot read server blocks directly. When placement depends on terrain, use an engine-resolved form such as `Columns`, or [write a solver](/docs/latest/extensions/write-a-solver/).
 
-<Callout tone="careful" title="The whole box has to fit in the site.">
-  A `Columns` box that reaches past the site’s `bounds` is refused with `AE5001 outside_bounds`, even if the ground is much higher. And if the box ends above the ground, the columns stop in the air. Pick a depth that suits your element.
+<Callout tone="careful" title="Keep the entire box inside assembly bounds">
+  A `Columns` box that extends outside the assembly's `bounds` fails with `AE5001 outside_bounds`, even if the ground is well above the bottom of the box. Conversely, if the box ends above the ground, the columns stop in midair. Choose a vertical range that fits the assembly and reaches the expected terrain.
 </Callout>
 
 ## Parts and roles
 
-A part is a block, a role, and a tag. You register the roles in your `Entry` class.
+A `Part` combines a block state, a role, and a tag string. Register roles in your `Entry` class.
 
-A role says what the block is for. Plans show it as `terraces:curb`, and builders can take over single roles with [`owns`](/docs/latest/reference/language/owns/). Each role has a class, from weakest to strongest:
+A role identifies a block's structural purpose (shown in plans as `terraces:curb`) and lets builders override individual roles with [`owns`](/docs/latest/reference/language/owns/). Each role belongs to a `SpatialClass`, ordered from lowest to highest priority:
 
 <Table label="Classes of a role" cols="22-78">
 
-| Class | For |
+| SpatialClass | Purpose |
 | --- | --- |
-| `EARTH` | Ground. These parts also say whether they’re `FIRM` or `YIELDING`, so use `Part.earth`. |
-| `ENVELOPE` | Space that has to stay free around a structure. |
-| `BODY` | The bulk of a structure. |
-| `SURFACE` | What you walk or drive on. |
-| `OVERLAY` | Something thin on top of a surface. |
-| `EDGE` | A curb or border. |
-| `FIXTURE` | A lamp, sign, or plant. |
+| `EARTH` | Terrain. Use `Part.earth` to mark whether the block is `FIRM` or `YIELDING`. |
+| `ENVELOPE` | Clearance volume that must remain free around a structure. |
+| `BODY` | Primary structural mass. |
+| `SURFACE` | Walkable or drivable surface. |
+| `OVERLAY` | Thin layer placed on top of a surface. |
+| `EDGE` | Curb or border. |
+| `FIXTURE` | Lamp, sign, plant, or similar detail. |
 
 </Table>
 
 ### Let water run through
 
-A weir or an open canal sets `minecraft:air` where water should run. Once it’s built and the water comes in, those blocks aren’t air anymore, so each plan would clear them again. From [extension API 0.5.27](/docs/latest/extensions/what-changed/#extension-api-0527) on, you can give those blocks a role that lets water in:
+Structures such as weirs or open canals place `minecraft:air` where water is expected to flow. Once built, water fills those cells, which would normally cause subsequent plans to clear the water back to air. Starting in [extension API 0.5.27](/docs/latest/extensions/what-changed/#extension-api-0527), you can register a role that permits flowing water:
 
 <Files>
 <File name="Entry.java">
@@ -204,27 +205,27 @@ Role flow = registry.role(
 </File>
 </Files>
 
-Running and falling water then count as air for `ae plan`, `ae check`, and Studio’s editor. A source block still counts as a change, and so does anything else. Use a role of its own for this, so that the rest of your air stays dry.
+With this flag enabled, flowing and falling water count as air during `ae plan`, `ae check`, and Studio editing, while water source blocks and all other blocks still count as differences. Use a dedicated role for water channels so other air clearances are unaffected.
 
-A structure that was applied before its role had this can’t be [rolled back](/docs/latest/reference/commands/rollback/) while water runs through it. A rollback can also fail if the water drains while it runs, which is likely with more than about 4,000 blocks. Take a look at the world, then try again, or take the structure out through the design.
+Structures applied before their role enabled this flag cannot be [rolled back](/docs/latest/reference/commands/rollback/) while water occupies those cells. A rollback can also fail if water drains mid-operation (common in structures over roughly 4,000 blocks). Inspect the in-game state and retry, or remove the structure through the design instead.
 
 ## When forms overlap
 
-The curb lies on top of the floor in the example, and the curb wins. Inside one element, the engine compares two parts like this:
+In the terrace example, the curb overlaps the floor and takes precedence. Within a single element, the engine resolves overlapping parts in this order:
 
-1. The stronger class wins. `EDGE` beats `SURFACE`.
-2. In the same class, the tag that comes later in the alphabet wins.
-3. With the same tag too, the form you returned later wins.
+1. Higher `SpatialClass` wins (for example, `EDGE` overrides `SURFACE`).
+2. Within the same class, the tag that sorts later alphabetically wins.
+3. If both class and tag match, the form returned later in the list wins.
 
-<Callout tone="careful" title="Clear never cuts into your own blocks.">
-  Any part of the same element beats a `Clear`, wherever it is in the list. To cut a hole in your own floor, place `minecraft:air` as a part with a stronger class or a later tag.
+<Callout tone="careful" title="Clear does not override your own parts">
+  Any part produced by the same element overrides a `Clear` form, regardless of list order. To cut an opening in your own floor, place `minecraft:air` as a `Part` with a higher class or a later tag.
 </Callout>
 
 ### Between two elements
 
-Between elements, class only sorts blocks into four levels. A structure’s blocks beat an envelope, then comes firm earth, then air, then yielding earth. A curb doesn’t beat another element’s floor.
+Across different elements, blocks are ordered by tier: structure blocks override envelopes, which override firm earth, then air, then yielding earth. Within structure blocks, individual classes do not outrank each other, so one element's curb does not override another element's floor.
 
-If both blocks are part of a structure, the element written later in the design file takes the block. (An `OVERLAY` on another element’s `SURFACE` always gets to stay.)
+When two elements place structure blocks in the same cell, the element declared later in the same design file wins. (An `OVERLAY` placed on another element's `SURFACE` is preserved.)
 
 <BlockPicture
   alt="Seen from above. Two planters overlap. The second one is complete, and the first one is missing the corner under it."
@@ -234,40 +235,23 @@ If both blocks are part of a structure, the element written later in the design 
 Two planters in one file. The second one cuts into the first.
 </BlockPicture>
 
-In different files, neither goes first, so the plan stops at both:
+When the conflicting elements are in different files, neither takes precedence and planning fails on both:
 
-<Files>
-<File name="Output">
-
-```text
-AE3004 structure at b.ae:1:9: The element b and another element set one cell, and they conflict: structure.
-AE3004 structure at garden.ae:5:9: The element flowers and another element set one cell, and they conflict: structure.
-```
-
-</File>
-</Files>
+<Output name="Output" text={"error[AE3004]: `yard.b` and another element conflict because they both put a structure part in the same cell.\n --> yard/b.ae:1:9\n  |\n1 | terrace b {\n  |         ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `yard.flowers` and another element conflict because they both put a structure part in the same cell.\n --> yard/garden.ae:5:9\n  |\n5 | terrace flowers {\n  |         ^"} />
 
 ## Refuse what you can’t build
 
-Throw a `LoweringRefusal` and say what to change. The builder sees your words after the code:
+Throw `LoweringRefusal` with a message explaining how to fix the input. The engine includes your message in the error output:
 
-<Files>
-<File name="Output">
+<Output name="Output" text={"error[AE3003]: yard.lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks\n --> yard/garden.ae:1:9\n  |\n1 | terrace lookout {\n  |         ^\n  = note: Element yard.lookout\n  = note: Kind terrace\n  = note: Component terraces\n  = note: Members `at = { min = [3, -57, 3] max = [6, -57, 8] }`\n  = help: Change the members to values `terrace` accepts. The component decides what it accepts; its documentation for `terrace` is the place to check."} />
 
-```text
-AE3003 refused at garden.ae:1:9: lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks
-```
+The refusal message must be a single line of at most 200 characters. The refused element produces no blocks, remaining elements are still checked, and the plan cannot be applied until the error is resolved.
 
-</File>
-</Files>
-
-The message is one line of up to 200 characters. The element builds nothing, the others still get checked, and the plan can’t be applied until it’s fixed.
-
-`missing_solution` and `stale_solution` are special. They mean the element is [waiting for a solve](/docs/latest/extensions/write-a-solver/).
+The messages `missing_solution` and `stale_solution` are reserved: they signal that the element [requires a solver run](/docs/latest/extensions/write-a-solver/).
 
 ## Place things by a mark
 
-A `Mark` gives a point in your element a name. A `Stamp`, `Sweep`, or other `Mark` can start from it with `Anchor.Named`, also from another element. `Anchor.GroundBelow` finds the ground under a point. It gives the ground block itself, so start your stamp one block higher:
+A `Mark` assigns a name to a point in your element so that a `Stamp`, `Sweep`, or another `Mark` can reference it via `Anchor.Named`, including from other elements. `Anchor.GroundBelow` resolves to the top ground block beneath a point; because it returns the ground block itself, offset your stamp by `+1` in Y:
 
 <Files>
 <File name="Lamp.java">
@@ -282,4 +266,4 @@ return List.of(
 </File>
 </Files>
 
-The list names blocks to look through, such as grass.
+The block list specifies non-solid blocks to ignore when searching downward, such as grass.

@@ -1,0 +1,18 @@
+road green_lane {
+  line = [[44, 66, 145], [86, 66, 145]]
+  width = 7
+  type = std_lane
+}
+
+road mill_lane {
+  line = [[65, 66, 124], [65, 66, 145]]
+  width = 7
+  type = std_lane
+}
+
+junction village_green {
+  roads = [green_lane, mill_lane]
+  at = [65, 66, 145]
+  type = green
+  kit = "kits/village.aekit"
+}

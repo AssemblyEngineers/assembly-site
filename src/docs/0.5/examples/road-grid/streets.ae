@@ -1,0 +1,35 @@
+road town_x_1 {
+  line = [[44, 67, 127], [86, 67, 127]]
+  type = std_lane
+  width = 7
+}
+
+road town_x_2 {
+  line = [[44, 67, 145], [86, 67, 145]]
+  type = std_street
+  width = 13
+}
+
+road town_x_3 {
+  line = [[44, 67, 163], [86, 67, 163]]
+  type = std_lane
+  width = 7
+}
+
+road town_z_1 {
+  line = [[47, 67, 124], [47, 67, 166]]
+  type = std_lane
+  width = 7
+}
+
+road town_z_2 {
+  line = [[65, 67, 124], [65, 67, 166]]
+  type = std_street
+  width = 13
+}
+
+road town_z_3 {
+  line = [[83, 67, 124], [83, 67, 166]]
+  type = std_lane
+  width = 7
+}

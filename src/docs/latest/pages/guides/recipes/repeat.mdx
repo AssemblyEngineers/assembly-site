@@ -1,6 +1,6 @@
 ---
 title: Repeat a shape
-description: 'The language has no loops or copies. Draw one long box and cut gaps in it to get a row of anything.'
+description: 'The language has no loops or copy constructs. Draw one continuous box and cut gaps in it with air to create rows and grids.'
 summary: Rows, pairs, and grids
 section: guides
 group: Write designs
@@ -12,20 +12,20 @@ facts:
 
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 
-There’s no way to say “do this eight times”, and no way to copy an element. You can often get there by drawing one big box and cutting the gaps.
+The Assembly Engine language does not include loops or element duplication. For regular rows, pairs, and grids, you can often draw a single continuous box and cut gaps out of it with air.
 
 <PlanViewer name="recipe-repeat" alt="A flat white roof standing on twelve quartz pillars, in three rows of four" open="colonnade.ae" />
 
 ## How it works
 
-`pillars` starts as one solid block of quartz. Two boxes of air cut it into three rows, and three more cut each row into four. That’s twelve pillars from six boxes, and they always line up.
+`pillars` starts as a single solid box of quartz. Two air boxes divide it into three rows, and three perpendicular air boxes divide each row into four pillars, producing twelve aligned pillars from six boxes.
 
-Everything you want to keep goes after the cuts. If `roof` shared any blocks with the gaps, it would have to come last.
+Place elements that should remain solid after the air cuts. If `roof` overlapped any of the gap boxes, it would need to appear after them in the file.
 
-A pair is the same idea with one gap. Draw a bar from one side to the other, then clear the middle. The [torii gate in the gallery](/docs/latest/guides/gallery/#torii-gate-and-stone-path) places its lanterns this way.
+The same pattern works for a pair of elements: draw a bar spanning both positions, then cut out the middle with air. The [torii gate in the gallery](/docs/latest/guides/gallery/#torii-gate-and-stone-path) places its lanterns this way.
 
-`adopt = in_place` is there because the gaps are already air. Without it you’d get a harmless [AE5007](/docs/latest/reference/findings/ae5007/) warning for each one.
+`adopt = in_place` is set on the air boxes because those cells are already air on the server; without it, planning emits a harmless [AE5007](/docs/latest/reference/findings/ae5007/) warning for each gap.
 
 ## When cutting isn’t enough
 
-For a shape that doesn’t line up in rows, write each copy out with its own name and coordinates. A small script or a [coding agent](/docs/latest/guides/agents/) can write them for you, since design files are plain text. [Extensions](/docs/latest/extensions/inside-an-extension/) can add element kinds that repeat things by themselves.
+For shapes that do not align on a regular grid, define each copy with its own name and coordinates. Because design files are plain text, you can generate repetitive definitions with a script or a [coding agent](/docs/latest/guides/agents/). You can also use [extensions](/docs/latest/extensions/inside-an-extension/) to define custom element kinds that handle repetition programmatically.

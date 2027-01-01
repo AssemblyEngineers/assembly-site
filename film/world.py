@@ -181,6 +181,7 @@ if __name__ == "__main__":
     site, source = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_bytes())
     registry = {"game": "1.20.1", "mods": {"minecraft": "1.20.1"},
                 "blocks": {k: v for k, v in source["blocks"].items() if v["mod"] == "minecraft"}, "biomes": source["biomes"]}
-    print("registry", save(site / ".ae/registry", registry)); print("snapshot", save(site / ".ae/snapshots", snapshot()))
+    store = site / (".ae-world" if (site / "world.ae").exists() else ".ae")
+    print("registry", save(store / "registry", registry)); print("snapshot", save(store / "snapshots", snapshot()))
     print("top", T.min(), T.max(), "teahouse ground", np.unique(T[106:126, 82:114]), "trees", len(trunks))
     np.save(site.parent / "top.npy", T)

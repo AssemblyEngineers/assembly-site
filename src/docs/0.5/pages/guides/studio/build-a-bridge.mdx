@@ -1,0 +1,203 @@
+---
+title: Build a bridge in Studio
+description: Draw a bridge, a wall, or a tunnel in Studio, solve it, fix what stops it, and light it with lamps.
+summary: Draw a bridge, solve it, and add lamps
+section: guides
+group: Use Studio
+order: 5
+facts:
+  - { label: Requires, value: Urban Infrastructure 0.2.0 and the CLI }
+  - { label: Changes, value: Your design files }
+---
+
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Table from '../../../../../components/Table.astro';
+
+You click two points, one on each bank. Urban Infrastructure works out the piers, and Studio shows you where each one stands.
+
+## Get ready
+
+Studio can’t add an extension to a site by itself. That takes the `ae` command, which is a separate download:
+
+1. [Install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
+2. In your site’s folder, [add Urban Infrastructure](/docs/latest/guides/infrastructure/#add-it-to-your-site). You only need the part before `site.ae`. The one for this page comes next.
+3. The bridge on this page crosses the [practice lake](/docs/latest/guides/infrastructure/#get-a-lake-to-try-it-on) from the other guide. Make the lake in a flat test world, and use the `site.ae` that’s there. On a site of your own, add `urban_infrastructure` to `uses` instead.
+4. Save `site.ae`. If the site is open in Studio, the tools and **Solve** follow the new `uses` line without closing it.
+5. Choose **Fetch world…** from the **Server** menu, so that Studio knows about the lake.
+
+If the tools don’t show up, or **Solve** says that the engine offers no solver, close the site and open it once more.
+
+You also need a design file to draw in. If the site only has `site.ae`, press **New file** in the Site pane first.
+
+Studio asks whether to load the module for Urban Infrastructure, and for Earthworks if it hasn’t before. Choose **Load module** for each. The new tools are at the left of the preview, below the Earthworks ones. Scroll the toolbar if you can’t see them.
+
+<Steps>
+<Step>
+
+## Draw the bridge
+
+Choose **Bridge** and click the ground on one bank, then on the other. Add more points if the bridge should bend. Press Enter, or **Save edit**, to finish.
+
+Studio adds the bridge to your file:
+
+```ae
+bridge bridge_1 {
+  path = [[73, -44, 122], [85, -44, 56]]
+  width = 5
+}
+```
+
+The path is the deck, one block above the ground you clicked. To raise an end, change its Y in the **Inspector**.
+
+</Step>
+<Step>
+
+## Solve
+
+Press **Solve bridge_1** at the top of the window. Studio shows the command it’s about to run. Press **Solve** again to start it.
+
+</Step>
+<Step>
+
+## Fix what stops it
+
+This bridge stops twice. First, it’s too low over the water:
+
+```text
+The bridge bridge_1 has no layout: at station 72,
+the bridge leaves 4 blocks clear over water, which needs 6.
+```
+
+**Show in view** takes you to the place. You could raise the Y of both points by 2 in the Inspector, but then its ends stand above the banks. This is a low footbridge, so ask for less room instead. Press **New file** in the Site pane, name it `settings.ae`, and save this in it:
+
+```ae
+settings urban_infrastructure {
+  clear_over_water = 3
+}
+```
+
+Click `bridge_1` in the Site pane and solve again. Now it’s the piers:
+
+```text
+The bridge bridge_1 has no layout: at station 18,
+a support would stand in water, and in_water is not yes.
+```
+
+**Go to setting** opens the setting to change in the Inspector, here **Supports in water**. Press **Add with starting value**, switch it to **Yes**, and solve once more.
+
+</Step>
+<Step>
+
+## Accept it
+
+The **Review** pane lists the files that the solve wants to save. Open **Details** to read how many spans there are and how long they get. Press **Accept** to save them, or **Reject** to drop them. The world doesn’t change either way.
+
+The bridge appears in the preview once you accept.
+
+</Step>
+<Step>
+
+## Look it over
+
+Select the bridge. The preview marks every support and shows how much room there is over the water. The key turns each layer on and off.
+
+Open the **Profile** tab to see the deck, the ground, and the water from the side, all along the bridge. In the Inspector, **Structure** says whether a support had to be moved or left out.
+
+When you like it, [make a plan](/docs/latest/guides/studio/plan-and-apply/).
+
+</Step>
+</Steps>
+
+## Add lamps
+
+Solve and accept the bridge first, because the lamps stand on its parapet. If you’ve applied it since, Studio [asks you to solve it once more](/docs/latest/guides/studio/plan-and-apply/#apply-it), so do that first.
+
+Open the file with your bridge first, because Studio adds the lamps to the file in front. Then choose **Fixtures**, but don’t click the bridge yet. A click places a point, and you’d be drawing a row of lamps on the ground. Tell Studio to pick an element instead:
+
+1. Press ⌥⇧P (Alt+Shift+P on Windows and Linux). You can also choose **Pick elements…** in **Find action…** (⇧⌘A).
+2. Leave **Element selection** on `structure`. Click the bridge in the Site pane, then press **Add selected element**.
+3. Press **Preview selection**, then **Save edit**.
+
+To light only part of the bridge, click the two ends of that part before you press **Save edit**.
+
+You get a lamp every 8 blocks on both sides, with its arm toward the deck:
+
+```ae
+fixtures fixtures_1 {
+  carries = bridge_1
+  every = 8
+  faces = road
+  part = lamp_single
+  slot = parapet
+}
+```
+
+Studio picks a slot that the bridge really has, so on a bridge with `type = std_truss` it writes `slot = chord`. To use another one, select the lamps and choose it in the Inspector, which lists every slot of the bridge.
+
+Solve and accept the lamps like the bridge. If the bridge’s type gives the slot a `spacing` of its own, delete `every`.
+
+## Draw a wall or a tunnel
+
+**Wall** and **Tunnel** work like **Bridge**. Click the points, press Enter, and solve. **Culvert** and **Weir** do too, for [water under a road or over an edge](/docs/latest/guides/culverts-and-weirs/). So does **Conduit**, for [a sewer](/docs/latest/guides/sewers/). Your clicks land on top of the ground there too, so lower the Y of its points before you solve.
+
+Draw a wall along the foot of the slope it holds back, and stop where the slope stops. One block too far, and the top would have to drop all at once:
+
+```text
+The top of wall_1 would step 10 blocks down
+from station 69 to station 70, and max_step is 1.
+```
+
+A tunnel’s path is its floor, but your clicks land on top of the ground. On open ground the solve stops, because there’s nothing overhead:
+
+```text
+The tunnel tunnel_1 runs through a void for 43 stations,
+from station 0 to 42, and max_void of std_bored is 32.
+Move the line or raise max_void.
+```
+
+Lower the Y of each point in the Inspector until there’s ground above the roof. This one solved with its floor 13 blocks down, and still stopped at 9. Leave `max_void` alone, since it’s for caves on the way. [Walls and tunnels](/docs/latest/guides/walls-and-tunnels/) has the other settings.
+
+## See what a solve did
+
+Select a solved element, and Studio draws its last solve over the preview. The key turns each layer on and off:
+
+<Table label="What Studio draws for a solved element" cols="20-48-32">
+
+| Layer | What it shows | Drawn for |
+| --- | --- | --- |
+| Clearance | The room over each road and water below | Bridges |
+| Supports | A box on each leg, with moved and left out ones marked | Bridges |
+| Faces | A dashed line that the earthwork slopes away from | Everything except fixtures |
+| Openings | The outline of the space the earthwork keeps empty | Tunnels, conduits, culverts |
+| Cover | A line as high as the ground that counts as cover, with a figure where there’s least | Tunnels, conduits |
+| Protection | The box that would keep other builds out | Tunnels with `guard = bore` |
+| Fixtures | A diamond around each part that stands | Fixtures |
+
+</Table>
+
+The **Profile** tab shows the same element from the side. For a tunnel or a conduit you see the floor, the lining, and the ground above, and thin places are marked. For a wall it’s the top, the footing, and the ground on both sides. Culverts, locks, and weirs show their floor and the water along the line.
+
+A tunnel is hard to see in the preview, because it’s underground. Select it and choose **See into tunnel** in the toolbar. That opens its profile and lets you see through the ground to it.
+
+If you’ve changed an element since its solve, the drawing is muted until you solve again.
+
+## Solve several at once
+
+**Solve stale**, near the bottom of the preview’s toolbar, solves everything that’s new or changed. Save your files first with ⌘S, or it won’t start.
+
+You accept or reject the results together. If **Accept** is gray, Review names a design file with unsaved changes. Save or discard them. Results that were made before you changed the design have to be solved again. If one element stops, you get none of them, even the ones that worked. Open **Details** at the bottom of the window to see which one stopped and why. When a block is in the way, the message gives its position, and **Show in view** outlines it. Fix it, or solve the others one at a time.
+
+## The other tools
+
+<Table label="More Urban Infrastructure tools in Studio" cols="22-78">
+
+| Tool | What it does |
+| --- | --- |
+| Kit | Opens the kit of the selected element. The kits that come with the extension are read-only, so press **Copy kit…** to make your own. |
+| Copy style | Makes a kit and a type from [a bridge, wall, or tunnel that’s already built](/docs/latest/guides/studio/copy-a-style/). |
+| Section | Adds a section to that kit. It’s gray while the kit is read-only. |
+
+</Table>
+
+If every tool is gray, your site has no design file to draw in, or Studio is still checking the design. If only the Earthworks tools are gray, your site doesn’t have `earthworks` in `uses`.

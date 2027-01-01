@@ -1,0 +1,79 @@
+---
+title: A solved file has no element
+description: A solver’s result is left over from an element that was renamed or removed. Before you delete it, make sure the element isn’t built.
+summary: A solved file has no element
+section: reference
+group: Findings
+order: 2342
+finding: { code: AE2342, family: AE2xxx, familyName: Names and values }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: 'ae plan, ae solve', mono: true }
+  - { label: The plan, value: Isn’t made }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Table from '../../../../../components/Table.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+
+## What you see
+
+Here a bridge named `lake_bridge` was deleted from the design, and its two files are still in `data/solved`:
+
+<Files>
+<File name="Terminal">
+
+```text
+AE2342 not_accepted at site.ae: Nothing declares the solved file
+data/solved/lake_bridge.formation. If its element may already be
+built, put the declaration back before you delete anything.
+AE2342 not_accepted at site.ae: Nothing declares the solved file
+data/solved/lake_bridge.solved. If its element may already be
+built, put the declaration back before you delete anything.
+```
+
+</File>
+</Files>
+
+There’s no plan until every file in `data/solved` belongs to an element again.
+
+<Callout tone="careful" title="Don’t delete the files of something that’s built.">
+
+A bridge, for example, needs them to give back the ground and water that were there before it. Without them it can’t be taken out with `remove = yes` anymore.
+
+</Callout>
+
+## How to fix it
+
+<Table label="How to choose a fix" cols="34-66">
+
+| What happened | What to do |
+| --- | --- |
+| You renamed the element | Give it its old name back. To rename something that’s built, take it out first, and then add it under the new name. |
+| You deleted it, and it’s built | Put it back as it was and take it out, as described below. |
+| You deleted it, and it was never built | Delete the files that the finding names. |
+| You deleted an earthwork, and want to keep its ground | Follow [Let go of the earthwork](/docs/latest/guides/earthworks/#let-go-of-the-earthwork). |
+
+</Table>
+
+### Take out something that’s built
+
+1. Write the element into your design again as it was, with the same name. Leave its files where they are.
+2. Add `remove = yes` to it. Solve, accept the result, plan, and apply.
+3. Follow the rest of the steps in [Take it out again](/docs/latest/guides/infrastructure/#take-it-out-again). They say when it’s gone, and which files you can delete then.
+
+### If you’ve already deleted the files
+
+If the element is built, `ae plan` now reports [AE5009](/docs/latest/reference/findings/ae5009/), and `ae apply` refuses the plan. Get the files back, for example from Git, together with the element’s folder in `data/stores`, and go through the steps above. Without the files, the solve stops with `The Saved solution is missing`. [If you’ve already deleted it](/docs/latest/guides/infrastructure/#if-youve-already-deleted-it) says what to do then.
+
+## What each cause means
+
+<Causes>
+<Cause name="not_accepted">A file in `data/solved` doesn’t belong to any element in the design.</Cause>
+</Causes>
+
+You can also read the engine’s own text in your terminal with `ae explain AE2342`.

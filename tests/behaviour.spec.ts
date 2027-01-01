@@ -25,16 +25,16 @@ test('one agent step is open at a time', async ({ page }) => {
 test('files switch from the keyboard, and Copy copies the one that shows', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/docs/latest/guides/first-plan/');
-  const box = page.locator('[data-files]').filter({ has: page.getByRole('button', { name: 'site.ae' }) });
-  await box.getByRole('button', { name: 'platform.ae' }).focus();
+  const box = page.locator('[data-files]').filter({ has: page.getByRole('button', { name: 'platform/assembly.ae' }) });
+  await box.getByRole('button', { name: 'platform/platform.ae' }).focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await expect(box.locator('pre:visible')).toContainText('site first_plan');
+  await expect(box.locator('pre:visible')).toContainText('assembly platform');
   await box.getByRole('button', { name: 'Copy' }).click();
   await expect(box.getByRole('button', { name: 'Copied' })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(
-    'site first_plan {\n  language = 1\n  dimension = "minecraft:overworld"\n  bounds = { min = [0, -64, 0] max = [15, -45, 15] }\n}',
+    'assembly platform {\n  dimension = "minecraft:overworld"\n  bounds = { min = [0, -64, 0] max = [15, -45, 15] }\n}',
   );
 });
 
@@ -47,7 +47,7 @@ test('Copy hides over a drawing and leaves out a command’s output', async ({ p
   await tools.locator('[data-copy]').click();
   await expect(tools.locator('[data-copy]')).toHaveText('Copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'ae --json plan --snapshot bda553 --registry 0fd2c7',
+    'ae --json plan --assembly garden --snapshot bda553 --registry 0fd2c7',
   );
 });
 
@@ -68,7 +68,7 @@ test('extensions filter by kind and by words', async ({ page }) => {
 test('smart punctuation leaves option names alone', async ({ page }) => {
   await page.goto('/docs/latest/reference/commands/plan/');
   const options = page.getByRole('region', { name: 'Options' }).locator('td:first-child code');
-  await expect(options).toHaveText(['--snapshot', '--registry', '--time-limit', '--stage']);
+  await expect(options).toHaveText(['--assembly', '--snapshot', '--registry', '--time-limit', '--stage']);
 });
 
 test('the hand-written command page lists what the engine has', async ({ page }) => {
@@ -126,7 +126,7 @@ test.describe('without scripts', () => {
 
   test('every file is readable and dead controls are gone', async ({ page }) => {
     await page.goto('/docs/latest/guides/first-plan/');
-    await expect(page.getByText('site first_plan {')).toBeVisible();
+    await expect(page.getByText('assembly platform {')).toBeVisible();
     await expect(page.getByText('cells platform {')).toBeVisible();
     await expect(page.getByRole('button')).toHaveCount(0);
     await page.goto('/extensions/');

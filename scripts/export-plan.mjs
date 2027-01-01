@@ -201,7 +201,8 @@ function describe({ name, example, findings, cells, snapshot }) {
   const counts = { placed: 0, cleared: 0, kept: 0, conflicts: 0 };
   const kinds = { write: 'placed', clear: 'cleared', confirm: 'kept', conflict: 'conflicts' };
   for (const cell of cells) {
-    const names = cell.elements ?? (cell.owner ? [cell.owner.element, ...(cell.co_owners ?? [])] : []);
+    // The plan has full names, such as teahouse.roof. The source beside it has the short ones.
+    const names = (cell.elements ?? (cell.owner ? [cell.owner.element, ...(cell.co_owners ?? [])] : [])).map((name) => name.split('.').at(-1));
     let owner = names.length ? owners.findIndex((other) => String(other) === String(names)) + 1 : 0;
     if (names.length && !owner) owner = owners.push(names);
     const state = cell.kind === 'write' ? palette.number(cell.to) : { clear: 0, confirm: KEPT, conflict: CONTESTED }[cell.kind];

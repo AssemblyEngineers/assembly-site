@@ -1,0 +1,20 @@
+# Stakes around the ground that will change.
+cells north_west_stake {
+  box = { min = [4, -60, 4] max = [4, -59, 4] }
+  block = "minecraft:oak_fence"
+}
+
+cells north_east_stake {
+  box = { min = [12, -60, 4] max = [12, -59, 4] }
+  block = "minecraft:oak_fence"
+}
+
+cells south_west_stake {
+  box = { min = [4, -60, 12] max = [4, -59, 12] }
+  block = "minecraft:oak_fence"
+}
+
+cells south_east_stake {
+  box = { min = [12, -60, 12] max = [12, -59, 12] }
+  block = "minecraft:oak_fence"
+}

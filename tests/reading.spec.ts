@@ -174,7 +174,7 @@ test.describe('glossary', () => {
 
   test('every group of the glossary is on the page', async ({ page }) => {
     await page.goto(glossary);
-    for (const id of ['site', 'snapshot', 'plan', 'receipt', 'solver', 'pad', 'studio']) await expect(page.locator(`#${id} dt`)).toBeVisible();
+    for (const id of ['world', 'assembly', 'snapshot', 'plan', 'receipt', 'solver', 'pad', 'studio']) await expect(page.locator(`#${id} dt`)).toBeVisible();
   });
 
   test.describe('by touch', () => {
@@ -201,18 +201,18 @@ test.describe('your values', () => {
   test('fill every matching command and what Copy copies', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(firstPlan);
-    const plan = command(page, 'ae plan');
+    const plan = command(page, 'ae plan').filter({ has: page.locator('.fill-form') });
     // The dry run and the real apply have a box each.
     const apply = command(page, 'ae apply').first();
-    await plan.getByRole('textbox', { name: 'Snapshot' }).fill('/Users/me/first_plan/.ae/snapshots/bda553aa.json');
+    await plan.getByRole('textbox', { name: 'Snapshot' }).fill('/Users/me/first_plan/.ae-world/snapshots/bda553aa.json');
     await plan.getByRole('textbox', { name: 'Registry' }).fill('sha256:0fd2c7');
-    await apply.getByRole('textbox', { name: 'Plan' }).fill('.ae/plans/p-fa33de085ac59a25');
+    await apply.getByRole('textbox', { name: 'Plan' }).fill('.ae-world/plans/p-fa33de085ac59a25');
     await apply.getByRole('textbox', { name: 'Server name' }).fill('my-server');
 
     await plan.getByRole('button', { name: 'Copy' }).click();
     await expect(plan.getByRole('button', { name: 'Copied' })).toBeVisible();
     const copied = () => page.evaluate(() => navigator.clipboard.readText());
-    expect(await copied()).toBe('ae plan --snapshot bda553aa --registry 0fd2c7');
+    expect(await copied()).toBe('ae plan --assembly platform --snapshot bda553aa --registry 0fd2c7');
     await apply.getByRole('button', { name: 'Copy' }).click();
     await expect(apply.getByRole('button', { name: 'Copied' })).toBeVisible();
     const run = 'ae apply p-fa33de085ac59a25 --servers ../servers.json --server my-server';
@@ -234,7 +234,7 @@ test.describe('your values', () => {
 
   test('refuse anything that isn’t a plain value', async ({ page }) => {
     await page.goto(firstPlan);
-    const plan = command(page, 'ae plan');
+    const plan = command(page, 'ae plan').filter({ has: page.locator('.fill-form') });
     const snapshot = plan.getByRole('textbox', { name: 'Snapshot' });
     const server = command(page, 'ae rollback').getByRole('textbox', { name: 'Server name' });
     for (const bad of ['$(id)', 'abc; id', 'abc`id`', '../x y.json', '-rf', 'ABC', 'abc\u2028']) {

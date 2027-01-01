@@ -1,5 +1,0 @@
-site cherry_shore {
-  language = 1
-  dimension = "minecraft:overworld"
-  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
-}

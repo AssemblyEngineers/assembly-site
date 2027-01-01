@@ -1,0 +1,177 @@
+---
+title: Earthworks elements
+description: Every setting of the earthwork, landform, water_body, and terrace_edge elements, with types and defaults.
+summary: Every setting and its default
+section: guides
+group: Shape the ground
+order: 3
+facts:
+  - { label: Elements, value: Four }
+  - { label: Extension, value: Earthworks }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+These are the settings of the four elements that Earthworks adds. For what they’re like to use, start with [Shape ground with Earthworks](/docs/latest/guides/earthworks/).
+
+A box is `{ min = [x, y, z] max = [x, y, z] }`. A slope is a number such as `1/3` or `1`: blocks up for each block across. A level is the Y of a top layer.
+
+## earthwork
+
+Moves ground. It’s the only one of the four that changes blocks. The areas of two earthworks can’t overlap.
+
+<Table label="Settings of earthwork" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `areas` | Boxes where ground may move. Each is `{ box = … }`. | Required |
+| `pads` | Flat ground. Each is `{ box = … level = … }`, where `level` is the top layer of ground. | None |
+| `terraces` | Slopes to cut into steps. See below. | None |
+| `fits` | Names of landforms and water bodies to shape. | None |
+| `edges` | Names of `terrace_edge` elements to use in place of the edges it would find itself. They need `terraces`. | None |
+| `keep` | Boxes of ground that must not move. | None |
+| `repair` | Boxes around holes and damage. It rebuilds the ground from the good ground on opposite sides. | None |
+| `smooth` | Boxes to even out. Each is `{ box = … radius = … }`. A bigger radius smooths bigger bumps. | None |
+| `max_change` | The most blocks any column may go up or down. | No limit |
+| `cut_slope` | The steepest bank where ground is dug away. | The site’s, `1/3` |
+| `fill_slope` | The steepest bank where ground is added. | The site’s, `1/3` |
+| `bench_every` | Adds a level step to a bank each time it climbs this many blocks. `0` is off. | The site’s, `0` |
+| `bench_width` | How wide those steps are. | The site’s, `3` |
+| `shoreline` | `hold` keeps existing shores. `change` lets them move. | `hold` |
+| `clear` | `changed` clears plants where ground moves. `all` clears the whole area. | The site’s, `changed` |
+| `replant` | `match` plants what grows nearby. `none` leaves the ground bare. | The site’s, `match` |
+| `replant_slope` | The steepest ground to replant. | `1` |
+| `replant_from` | A box to copy plants from. | Nearby ground |
+
+</Table>
+
+With `clear = all`, nothing is replanted unless this earthwork sets `replant = match`.
+
+Once it’s solved, an earthwork also has a `solved` value. Earthworks looks after that. Don’t write it yourself.
+
+### Each terrace
+
+<Table label="Settings of each terrace" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `box` | The ground to cut into steps. | Required |
+| `step` | The height from one flat to the next, at least 1. | Required |
+| `min_width` | The narrowest flat to accept, at least 1. | Required |
+| `shape` | `contour` follows the hill. `axis` makes straight flats. | `contour` |
+| `axis` | `x` or `z`. Only with `shape = axis`. | None |
+| `edge_smooth` | How widely to average the ground before it traces the edges, in blocks. `0` is off. | The site’s, `8` |
+| `edge_slope` | How steep the drop between flats is. | The gentler of `cut_slope` and `fill_slope` |
+
+</Table>
+
+## landform
+
+A hill, ridge, bowl, or valley. It does nothing until an earthwork lists it in `fits`.
+
+<Table label="Settings of landform" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `shape` | `hill`, `ridge`, `bowl`, or `valley`. | Required |
+| `points` | An outline of at least 3 points for a hill or bowl. A line of at least 2 for a ridge or valley. Only X and Z are used. | Required |
+| `height` | How far it rises or sinks, at least 1. | Required |
+| `width` | How far from the center line the ridge or valley reaches, on each side. | Required for those two |
+| `radius` | How much to round each corner between the first and last points: a list such as `[4, 0, 4]`. Ridges and valleys only. | Sharp corners |
+| `floor` | The lowest Y a bowl may dig to. Bowls only. | None |
+
+</Table>
+
+## water_body
+
+A lake or a channel, with its bed and shore. It does nothing until an earthwork lists it in `fits`.
+
+<Table label="Settings of water_body" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `shape` | `lake` or `channel`. | Required |
+| `points` | An outline for a lake, or a line for a channel. Only X and Z are used. | Required |
+| `level` | The Y of the top layer of water. | Required |
+| `depth` | How deep it gets, at least 1. | Required |
+| `width` | The full width of a channel. A lake can’t have one. | Required for a channel |
+| `radius` | How much to round each corner between the first and last points. Channels only. | Sharp corners |
+| `shore` | The natural block for the bed and the banks. | `minecraft:clay` |
+
+</Table>
+
+## terrace_edge
+
+A line where a level drops off. Use it when you want to choose where the edge of a terrace runs. It does nothing until an earthwork lists it in `edges`, and its first point must be inside a `terraces` box.
+
+<Table label="Settings of terrace_edge" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `points` | The line the edge follows. Only X and Z are used. | Required |
+| `level` | The Y of the top layer of ground along it. | Required |
+| `radius` | How much to round each corner between the first and last points. | Sharp corners |
+| `face` | The name of an element that holds the edge up, such as a wall. The drop stays sheer. Earthworks doesn’t build the wall. | None |
+
+</Table>
+
+<Files>
+<File name="ground.ae">
+
+```ae
+terrace_edge crest {
+  points = [[38, 0, 132], [40, 0, 143], [38, 0, 154]]
+  level = 69
+}
+
+earthwork slope {
+  areas = [
+    { box = { min = [12, 58, 128] max = [58, 86, 158] } }
+  ]
+  terraces = [
+    { box = { min = [18, 58, 132] max = [50, 86, 154] } step = 3 min_width = 4 edge_slope = 1 }
+  ]
+  edges = [crest]
+  cut_slope = 1
+  fill_slope = 1
+}
+```
+
+</File>
+</Files>
+
+## Site settings
+
+Put these in `site.ae` or `settings.ae` to change a default for every earthwork in the site.
+
+<Files>
+<File name="settings.ae">
+
+```ae
+settings earthworks {
+  cut_slope = 1/2
+  fill_slope = 1/2
+}
+```
+
+</File>
+</Files>
+
+<Table label="Site settings of Earthworks" cols="24-44-32" first="option">
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `cut_slope` | The steepest bank where ground is dug away. | `1/3` |
+| `fill_slope` | The steepest bank where ground is added. | `1/3` |
+| `bench_every` | Blocks of climb between level steps in a bank. `0` is off. | `0` |
+| `bench_width` | How wide those steps are. | `3` |
+| `shore_hold` | How far from existing water the ground is held still, in blocks. | `12` |
+| `shore_blend` | How far the ground takes to blend back after that. | `20` |
+| `clear` | `changed` or `all`. | `changed` |
+| `replant` | `match` or `none`. | `match` |
+| `edge_smooth` | How widely to average the ground before tracing terrace edges, in blocks. `0` is off. | `8` |
+| `extra_natural` | More blocks to treat as natural ground. Each is `{ block = "…" }`. | None |
+
+</Table>

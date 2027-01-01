@@ -1,7 +1,7 @@
 ---
 title: The file isn’t valid .ae
-description: The engine stopped reading your file because of a typo, such as a missing brace or a stray character.
-summary: The file isn’t valid .ae
+description: The parser could not read a design file due to a syntax error, such as a missing brace or invalid character.
+summary: Syntax error in a .ae file
 section: reference
 group: Findings
 order: 1001
@@ -9,7 +9,7 @@ finding: { code: AE1001, family: AE1xxx, familyName: Reading files }
 facts:
   - { label: Severity, value: Error }
   - { label: Reported by, value: ae plan, mono: true }
-  - { label: The plan, value: Isn’t made }
+  - { label: Plan output, value: Not written }
   - { label: Can be downgraded, value: 'No' }
 ---
 
@@ -23,13 +23,13 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"AE1001 unexpected_end at floor.ae:5:1: Expected `}` to close `floor`."} />
+<Output text={"error[AE1001]: Expected `}` to close `floor`.\n --> cabin/floor.ae:5:1\n  |\n5 | \n  | ^\n --> cabin/floor.ae:1:13: This `{` is never closed.\n  |\n1 | cells floor {\n  |             -\n  = note: Open line 1\n  = note: Unclosed 1\n  = help: Add the missing `}` where `cells floor` should end. Only you know where that is, so no edit is offered."} />
 
-The numbers after the file name are the line and column where the engine got stuck: line 5, column 1. The mistake is there or a little before it. Until it’s fixed, no plan is made.
+The numbers after the filename (`5:1`) are the line and column where parsing failed. Because a missing delimiter often isn’t detected until later in the file, the actual typo may be on an earlier line. Planning aborts without writing a plan until the error is fixed.
 
 ## An example
 
-One closing brace is missing from this file. Can you see where?
+In this file, the closing brace for `box` is missing on line 2:
 
 <Files>
 <File name="floor.ae">
@@ -44,7 +44,7 @@ cells floor {
 </File>
 </Files>
 <Files>
-<File name="How the engine reads it">
+<File name="How the parser reads it">
 
 ```text
 cells floor {     opens floor
@@ -57,42 +57,40 @@ cells floor {     opens floor
 </File>
 </Files>
 
-The brace that should close `box` is missing at the end of line 2. The engine uses the last brace for `box` instead, reaches the end of the file, and finds `floor` still open. That’s why the finding points at line 5 when the mistake is on line 2.
+The parser matches the final `}` to `box`, reaches end-of-file with `floor` still open, and reports the error at line 5 even though the missing brace belongs on line 2.
 
 ## How to fix it
 
-Go to the line and column in the finding, then read backwards until something looks wrong.
+Inspect the reported line and column, then scan backward if needed for an unclosed block, list, or string.
 
-If the message says what it expected, such as a closing brace or a double quote, look for the block, list, or name that was never closed.
+When the cause is `unexpected_character`, the problem is usually at the exact reported location:
 
-If it only says `unexpected_character`, look at the character in that exact place. It’s usually one of these:
+<Table label="Common syntax mistakes" cols="34-66">
 
-<Table label="Common typing mistakes" cols="34-66">
-
-| What’s in the file | What to write |
+| Invalid syntax | Valid syntax |
 | --- | --- |
-| `block: "minecraft:stone"` | An equals sign: `block = "minecraft:stone"` |
-| `'minecraft:stone'` or `“minecraft:stone”` | Straight double quotes, not single or curly ones: `"minecraft:stone"` |
-| `min = [3, -60, 4],` | No comma or semicolon after a member. Commas only go between the items of a list. |
-| `[3 -60, 4]` | A comma between every two numbers: `[3, -60, 4]` |
-| `cells Oak-Floor` | Lowercase letters, digits, and underscores: `cells oak_floor` |
+| `block: "minecraft:stone"` | Use `=` for assignment: `block = "minecraft:stone"` |
+| `'minecraft:stone'` or `“minecraft:stone”` | Use straight double quotes: `"minecraft:stone"` |
+| `min = [3, -60, 4],` | Remove trailing commas or semicolons after members; commas are only used inside lists. |
+| `[3 -60, 4]` | Separate every list item with a comma: `[3, -60, 4]` |
+| `cells Oak-Floor` | Use lowercase letters, digits, and underscores in names: `cells oak_floor` |
 
 </Table>
 
-Here’s the floor with its brace back.
+Restoring the closing brace fixes the file:
 
 <PlanViewer name="finding-ae1001-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
 
-Plan again. When the file can be read, the finding is gone and you get either a plan or the next finding. Once it can be read, `ae fmt` also tidies the layout, which makes a missing brace easier to spot next time.
+Re-run `ae plan` to confirm the error is cleared. Once the file parses, you can run `ae fmt` to normalize indentation, which makes missing braces easier to spot.
 
 ## What each cause means
 
 <Causes>
-<Cause name="unexpected_character">There’s a character the language doesn’t allow in that place, like the ones in the table above.</Cause>
-<Cause name="unexpected_end">The file ends while a block, list, or member is still open. Usually a closing brace or bracket is missing.</Cause>
-<Cause name="integer_out_of_range">A whole number is far too large to store. Look for a digit that was typed or pasted too many times.</Cause>
-<Cause name="invalid_encoding">The file isn’t saved as UTF-8 text. Choose UTF-8 in your editor and save it again.</Cause>
-<Cause name="nested_too_deep">Lists and braces sit inside one another more than 64 levels deep. You’re only likely to see this in a file that a program wrote.</Cause>
+<Cause name="unexpected_character">The parser encountered a character that is not valid in that position (see the table above).</Cause>
+<Cause name="unexpected_end">The file ended while a block, list, or string was still open, usually due to a missing `}` or `]`.</Cause>
+<Cause name="integer_out_of_range">An integer literal exceeds the supported range, typically from an accidental extra digit.</Cause>
+<Cause name="invalid_encoding">The file is not valid UTF-8. Re-save it with UTF-8 encoding in your editor.</Cause>
+<Cause name="nested_too_deep">Lists and blocks are nested more than 64 levels deep (typically only seen in generated files).</Cause>
 </Causes>
 
-You can also read the engine’s own text in your terminal with `ae explain AE1001`.
+You can also view the engine’s built-in explanation offline with `ae explain AE1001`.

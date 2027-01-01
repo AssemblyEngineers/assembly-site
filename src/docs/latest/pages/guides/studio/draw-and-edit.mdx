@@ -1,12 +1,12 @@
 ---
 title: Draw and edit a design
-description: Add an element in Studio, drag it into shape in the 3D view, and fix the findings that come up.
+description: Add an element in Studio, resize it in the 3D view, and resolve validation findings.
 summary: Type an element, then drag it into shape
 section: guides
 group: Use Studio
 order: 2
 facts:
-  - { label: You need, value: A trusted site with a world }
+  - { label: You need, value: A trusted world with a snapshot }
   - { label: Changes, value: Your design files }
 ---
 
@@ -17,25 +17,25 @@ import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
 import Table from '../../../../../components/Table.astro';
 
-In Studio you can type a rough box and then pull it into place in the 3D view. Here a jetty is added to a teahouse that way:
+In Studio you can write a rough box in code and drag it into position in the 3D view. In this example, a jetty is added to a teahouse:
 
 <MediaSlot label="A jetty is typed into a design file, then its end is dragged across the water in the 3D view until it passes under the gate" brief="16:9, about 20 seconds" shape="wide" name="teahouse" />
 
-You need a site that’s open and trusted, with a world to build in. [Install Studio](/docs/latest/guides/install-studio/) covers both.
+You need an open, trusted world with a terrain snapshot. See [Install Studio](/docs/latest/guides/install-studio/) to set up both.
 
 <Steps>
 <Step>
 
 ## Open a design file
 
-Press ⌘T and type the name of an element to go straight to it, or open a file from the **Site** pane. To start a new file, choose **New design file…** (⌘N).
+Press ⌘T and type an element name to jump directly to it, or open a file from the **World** pane. To create a new file, choose **New design file…** (⌘N).
 
 </Step>
 <Step>
 
 ## Type a rough box
 
-You don’t need exact numbers. Point at the ground in the preview and read the X, Y, and Z beside the pointer, or press ⌥⌘C to copy a position.
+Exact coordinates are not required upfront. Hover over the ground in the preview to read the X, Y, and Z coordinates beside the pointer, or press ⌥⌘C to copy a coordinate.
 
 <Files>
 <File name="teahouse.ae">
@@ -50,25 +50,25 @@ cells jetty {
 </File>
 </Files>
 
-Press ⌃Space for suggestions as you type. The blocks appear in the preview once the engine has checked the file.
+Press ⌃Space for autocomplete suggestions as you type. The blocks appear in the preview once the engine validates the file.
 
 </Step>
 <Step>
 
 ## Pull it into shape
 
-Click the jetty in the preview. Small square grips appear on its edges. Drag one, and the numbers in the file change with it.
+Click the jetty in the preview to display square drag handles along its edges. Dragging a handle updates the coordinates in the design file automatically.
 
-To use the keyboard instead, press Tab to step through the grips and the arrow keys to nudge. Escape puts it back.
+To adjust handles from the keyboard, press Tab to cycle through them and use the arrow keys to nudge. Press Escape to restore the previous position.
 
 <Table label="Shortcuts for the selected shape" cols="22-78">
 
-| Key | What it does |
+| Key | Action |
 | --- | --- |
-| R | **Redraw** it from scratch. |
+| R | **Redraw** the shape from scratch. |
 | H | **Change height**. |
 | L | **Pick level** by clicking the ground. |
-| P | **Add point**, for shapes made of points. |
+| P | **Add point** (for point-based shapes). |
 | ⌘Z | Undo. |
 
 </Table>
@@ -78,18 +78,18 @@ To use the keyboard instead, press Tab to step through the grips and the arrow k
 
 ## Change its settings
 
-The **Inspector** (⌘2) lists the settings of the selected element. Change the block there, or press **Add setting** for one that isn’t in the file yet. Studio writes it into your design file, and you can carry on typing there.
+The **Inspector** (⌘2) lists the settings for the selected element. Edit the block type there, or click **Add setting** to insert a setting not yet present in the file. Studio writes the change directly into your design file so you can continue editing in either place.
 
 </Step>
 <Step>
 
 ## Fix what it finds
 
-Studio checks as you go. A problem gets a mark beside its line, and the count is at the bottom of the window. Press F8 to go to the next one.
+Studio validates your design as you edit. Issues are marked beside their line in the editor, and the total finding count appears at the bottom of the window. Press F8 to jump to the next finding.
 
-Some findings come with a fix. Press ⌥⇧F8 for **Review fixes** and look before you accept. [Findings](/docs/latest/reference/findings/ae4090/) explains each code.
+Some findings include an automated fix. Press ⌥⇧F8 to open **Review fixes** and inspect each proposed change before accepting it. See [Findings](/docs/latest/reference/findings/ae4090/) for details on each code.
 
-When it’s clean, press ⌘S to save.
+Once all findings are resolved, press ⌘S to save.
 
 </Step>
 </Steps>
