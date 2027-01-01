@@ -12,12 +12,19 @@ facts:
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
 import Step from '../../../../../components/Step.astro';
 import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
 
 A plan is the exact list of block changes your design will make. In Studio, you generate a plan, compare it against the existing terrain, and apply it to the server.
 
 The top right of the window shows the next available action. If the expected button is not visible, save your files and resolve any validation findings.
+
+<Callout tone="careful" title="Studio 0.6.0 cannot apply or roll back a plan in a world.">
+  It answers `The selected plan or applied change could not be read. Choose another and review the command again.` Create and review the plan in Studio, then [apply it or roll it back from a terminal](#apply-or-roll-back-from-a-terminal).
+</Callout>
 
 <Steps>
 <Step>
@@ -80,3 +87,48 @@ Open **History** in the **Plan** pane, select the applied change, and click **Ro
 
   If the re-solve fails, a block may be obstructing the build. The message reports its coordinates and provides **Show in view** to highlight it. Clear the block in-game or adjust your design, then run **Fetch world…** again.
 </Callout>
+
+## Apply or roll back from a terminal
+
+Studio 0.6.0 cannot apply a plan, run an apply dry run, or roll back an applied change in a world. `ae apply` and `ae rollback` are not affected, and they work with the plans that Studio creates.
+
+Open a terminal in your world folder. Each plan is a folder in `.ae-world/plans`, named after its plan ID. List them with the newest first:
+
+<Files>
+<File name="Terminal">
+
+```console
+ls -t .ae-world/plans
+```
+
+</File>
+</Files>
+
+Run the dry run, then apply the plan. For `<plan>`, use the ID that starts with `p-`. For `<server>`, use the server name you entered in Studio. If you chose your own `servers.json`, pass its path instead:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ~/.config/assembly-studio/servers.json --server <server> --dry-run
+ae apply <plan> --servers ~/.config/assembly-studio/servers.json --server <server>
+```
+
+</File>
+</Files>
+
+The second command prints the path of a <Term>receipt</Term>. To undo the apply, pass the receipt ID, which is the last part of that path and starts with `r-`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback <receipt> --servers ~/.config/assembly-studio/servers.json --server <server>
+```
+
+</File>
+</Files>
+
+Servers that are not marked as sandboxes still require the [sign-off](#sign-off-if-its-a-real-server) before an apply, and [a rollback review](/docs/latest/reference/commands/receipt-note/) before a rollback.
+
+After an apply or a rollback, choose **Fetch world…** from the **Server** menu in Studio before you create the next plan.
