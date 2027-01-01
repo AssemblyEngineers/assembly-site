@@ -232,8 +232,8 @@ export const commandNotes: CommandNotes[] = [
     reads: 'The world, and servers.json if an apply or rollback is open',
     writes: 'The record of the unfinished work',
     contacts: 'If an apply or rollback is open',
-    example: 'ae world settle',
-    notes: ['Never initiates a new apply or rollback. While work remains unsettled, you can edit designs and run solves, but cannot plan, apply, or roll back.'],
+    example: 'ae world settle --servers ../servers.json',
+    notes: ['Without `--servers`, the command looks for `servers.json` inside the world folder.', 'Never initiates a new apply or rollback. While work remains unsettled, you can edit designs and run solves, but cannot plan, apply, or roll back.'],
   },
   {
     name: 'ae world inspect',

@@ -223,8 +223,10 @@ All other steps remain the same, and you do not need to open port 28741 in the s
 | Error or symptom | How to fix it |
 | --- | --- |
 | The server fails to start with `Assembly sync refuses to start` | Read the rest of the log message, which names the missing file or invalid setting. |
+| `NoSuchFileException` | `ae` did not find `servers.json` at the path after `--servers`. A relative path starts at the world folder, so `../servers.json` is a file next to it. If you have not written the file yet, `ae` prints an example to copy, with the path of your world filled in. |
+| `AE8001` | `servers.json` has a mistake. The line `What is wrong:` names it, and a correct example follows. |
 | `ConnectException` | Verify that the server is running, that both configuration files use the same port, and that any SSH port-forwarding tunnel is still active. If the server log reports that the mod listens on `[0:0:0:0:0:0:0:1]`, you are running mod 0.5.0: stop the server, replace the jar in `mods` with [the current version](#add-the-mod), and restart. Your existing settings are preserved. |
 | `AE6001 unauthorized` | Re-copy the key from `assembly-sync.properties` into `servers.json`. |
-| `AE8002 site_not_listed` | Add the absolute path of your world folder to `sites` in `servers.json`. |
+| `AE8002 site_not_listed` | Add the path that `ae` prints to `sites` in `servers.json`. |
 
 </Table>

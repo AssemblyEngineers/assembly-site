@@ -26,7 +26,7 @@ import Output from '../../../../../components/reference/Output.astro';
 
 Or, when the server name is valid but the world directory is not listed:
 
-<Output text={"AE8002 site_not_listed at ../servers.json: The server sandbox cannot be used: site_not_listed."} />
+<Output text={"AE8002 site_not_listed at ../servers.json: The server sandbox cannot be used: site_not_listed.\nAdd the folder of this world to the `sites` of that server: \"/Users/you/assembly/first_plan\""} />
 
 `ae` aborts before making any network request, so the server is never contacted.
 
@@ -72,20 +72,7 @@ The command passes `sandbx` instead of `sandbox`, and the world is in `/Users/yo
 
 If the cause is `unknown`, compare the name in the error message against the keys in `servers.json`, and verify that `--servers` points to the intended file.
 
-If the cause is `site_not_listed`, print the canonical path of your world directory:
-
-<Files>
-<File name="Terminal">
-
-```console
-cd ~/assembly/first_plan
-pwd -P
-```
-
-</File>
-</Files>
-
-Add the printed path to `sites`. Use `pwd -P` rather than `pwd` so symlinks are resolved to the real directory path.
+If the cause is `site_not_listed`, copy the path that `ae` prints, with its quotes, into the `sites` list of that server. The path must match exactly. If the world folder is reached through a symbolic link, `ae` prints the real path, and that is the one to use.
 
 With both entries corrected, `servers.json` and the command match:
 
