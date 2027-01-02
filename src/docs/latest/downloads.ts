@@ -2,7 +2,7 @@
 import { github } from '../../data/site';
 import { release as engine } from './version.json';
 
-const studio = '0.7.0';
+const studio = '0.7.1';
 
 const engineFiles = `${github}/assembly-engine/releases/download/ae-${engine}`;
 
