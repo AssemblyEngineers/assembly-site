@@ -26,20 +26,20 @@ Not released yet.
 
 To open a folder in Finder, choose **Go > Go to Folder…** and paste the path. On Linux, `ae` uses `$XDG_STATE_HOME/assembly-engine/logs` if you have set that variable.
 
-Files are named by program and date, such as `ae-2027-01-31.1.log` or `studio-2027-01-31.1.log`. If a day has more than one file, the highest number is the latest.
+Files are named by program and date, such as `ae-2027-01-31.1.log` or `studio-2027-01-31.1.log`. If a day has more than one file, the highest number is the latest. The dates and the times in the files are in UTC, so depending on your time zone, something you did today can be in the file of the day before or after.
 
 ## What ae records
 
 Every run of `ae` adds its version, the command, and the exit status. This run of `ae plan` failed because an element had no `block`:
 
 <Files>
-<File name="ae-2027-01-01.1.log">
+<File name="ae-2027-01-02.1.log">
 
 ```text
-2027-01-01T17:19:56.246-08:00 INFO [10209 main] org.assemblyengine.cli.RunLog: ae 0.6.1 started (Java 25.0.5+8-LTS, Mac OS X 27.3 aarch64)
-2027-01-01T17:19:56.426-08:00 INFO [10209 main] org.assemblyengine.cli.CommandLog: command: ae plan
-2027-01-01T17:19:57.236-08:00 WARN [10209 main] org.assemblyengine.cli.CommandLog: refused: AE2003 missing at streets/lamps.ae:1:1
-2027-01-01T17:19:57.347-08:00 INFO [10209 main] org.assemblyengine.cli.RunLog: ended with status 1 (REFUSED) after 1099 ms
+2027-01-02T03:32:05.787+00:00 INFO [60867 main] org.assemblyengine.cli.RunLog: ae 0.6.1 started (Java 25.0.5+8-LTS, Mac OS X 27.3 aarch64)
+2027-01-02T03:32:05.912+00:00 INFO [60867 main] org.assemblyengine.cli.CommandLog: command: ae plan
+2027-01-02T03:32:06.350+00:00 WARN [60867 main] org.assemblyengine.cli.CommandLog: refused: AE2003 missing at streets/lamps.ae:1:1
+2027-01-02T03:32:06.432+00:00 INFO [60867 main] org.assemblyengine.cli.RunLog: ended with status 1 (REFUSED) after 643 ms
 ```
 
 </File>
@@ -47,17 +47,17 @@ Every run of `ae` adds its version, the command, and the exit status. This run o
 
 The log names the command without its options. It gives the code and the place of an error, here [`AE2003`](/docs/latest/reference/findings/ae2003/) in `streets/lamps.ae`, and leaves out the text of your design.
 
-Studio runs its own copy of `ae`, which writes to the same folder. The times and the date in the file name are then in UTC, so depending on your time zone, a command you ran in Studio can be in the file of the day before or after.
+Studio runs its own copy of `ae`, which writes to the same files.
 
 ## What Studio records
 
 Studio's log records each start of Studio, with its Java and macOS versions, commands that did not complete, and unexpected errors:
 
 <Files>
-<File name="studio-2027-01-01.1.log">
+<File name="studio-2027-01-02.1.log">
 
 ```text
-2027-01-01T06:23:24.872-08:00 INFO [52659 main] org.assemblyengine.studio.diagnostics.StudioLog: Studio started with Java 27+35 on Mac OS X 27.3 aarch64
+2027-01-02T03:32:03.748+00:00 INFO [60743 main] org.assemblyengine.studio.diagnostics.StudioLog: Studio started with Java 27+35 on Mac OS X 27.3 aarch64
 ```
 
 </File>
@@ -67,7 +67,7 @@ If Studio does not start or quits by itself, the newest file whose name starts w
 
 ## Attach a log to a report
 
-1. Find the file from the day the problem happened. For a problem in Studio, take the files of both programs.
+1. Find the file from the day the problem happened, in UTC. For a problem in Studio, take the files of both programs.
 2. Read it before you attach it to a public issue. Both programs replace your home folder with `~`, server addresses with `[server]`, and passwords and keys that they recognize with `[removed]`. Names of worlds, files, and folders outside your home folder remain. Nothing is replaced in a `runtime` file.
 3. Open an issue for [`ae`](https://github.com/AssemblyEngineers/assembly-engine/issues/new) or for [Studio](https://github.com/AssemblyEngineers/assembly-studio/issues/new). Describe what you did, what you expected, and what happened, include the version, and attach the file.
 
@@ -91,4 +91,4 @@ AE_LOG=off ae --version
 </File>
 </Files>
 
-Other values leave the log on. The setting does not apply to commands that Studio runs, and Studio's own log cannot be turned off.
+Other values leave the log on. The setting also applies to the commands that Studio runs, but only if it is in the environment that Studio was started with. An app opened from the Dock or Finder does not see a variable that you set only in your shell's startup file. Studio's own log cannot be turned off.
