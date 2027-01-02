@@ -15,10 +15,11 @@ test('the index says how to start and lists the pages in reading order', async (
 
 test('a copy leads to the index and to other copies', async ({ request }) => {
   const text = await (await request.get(`${page}.md`)).text();
-  expect(text.slice(0, 600)).toContain('https://assemblyengine.org/llms.txt');
+  // The container's copies lead to other copies on the same server.
+  expect(text.slice(0, 600)).toMatch(/All pages: (https:\/\/assemblyengine\.org)?\/llms\.txt/);
   expect(text).toContain(`Page: https://assemblyengine.org${page}/`);
-  expect(text).toMatch(/\]\(https:\/\/assemblyengine\.org\/docs\/latest\/[^)]+\.md/);
-  expect(text).not.toMatch(/\]\(https:\/\/assemblyengine\.org\/docs\/[^)]+\/\)/);
+  expect(text).toMatch(/\]\((https:\/\/assemblyengine\.org)?\/docs\/latest\/[^)]+\.md/);
+  expect(text).not.toMatch(/\]\((https:\/\/assemblyengine\.org)?\/docs\/[^)]+\/\)/);
 });
 
 test('a page leads to its copy', async ({ page: tab }) => {
@@ -80,7 +81,7 @@ test.describe('from the server', () => {
       const answer = await request.get(address, options);
       expect(answer.status()).toBe(404);
       expect(answer.headers()['content-type']).toContain('text/markdown');
-      expect(await answer.text()).toContain('https://assemblyengine.org/llms.txt');
+      expect(await answer.text()).toContain('/llms.txt');
     }
     const answer = await request.get('/docs/latest/guides/nothing/');
     expect(answer.status()).toBe(404);

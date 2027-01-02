@@ -44,7 +44,7 @@ docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 assembly-site
 SITE_URL=http://127.0.0.1:8080 pnpm test
 ```
 
-Testing the container also tests `nginx/default.conf`, which QA uses. Its content security policy refuses inline styles and scripts, so don't use `style` attributes.
+Testing the container also tests `nginx/default.conf`, which QA uses. In the container, the links of the Markdown copies stay on the server, so that QA doesn't lead to the public site. Its content security policy refuses inline styles and scripts, so don't use `style` attributes.
 
 ## Run the Worker
 

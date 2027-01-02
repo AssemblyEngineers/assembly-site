@@ -24,7 +24,7 @@ From version 0.7.0 on, `ae` and Studio each write log files on your computer. Th
 
 To open a folder in Finder, choose **Go > Go to Folder…** and paste the path. On Linux, `ae` uses `$XDG_STATE_HOME/assembly-engine/logs` if you have set that variable.
 
-Files are named by program and date, such as `ae-2027-01-31.1.log` or `studio-2027-01-31.1.log`. If a day has more than one file, the highest number is the latest. The dates and the times in the files are in UTC, so depending on your time zone, something you did today can be in the file of the day before or after.
+Files are named by program and date, such as `ae-2027-01-31.1.log` or `studio-2027-01-31.1.log`. All runs of a day share a file until it reaches 4 MB, and then a new one starts. The highest number is the latest. The dates and the times in the files are in UTC, so depending on your time zone, something you did today can be in the file of the day before or after.
 
 ## What ae records
 
@@ -34,10 +34,10 @@ Every run of `ae` adds its version, the command, and the exit status. This run o
 <File name="ae-2027-01-02.1.log">
 
 ```text
-2027-01-02T03:32:05.787+00:00 INFO [60867 main] org.assemblyengine.cli.RunLog: ae 0.6.1 started (Java 25.0.5+8-LTS, Mac OS X 27.3 aarch64)
-2027-01-02T03:32:05.912+00:00 INFO [60867 main] org.assemblyengine.cli.CommandLog: command: ae plan
-2027-01-02T03:32:06.350+00:00 WARN [60867 main] org.assemblyengine.cli.CommandLog: refused: AE2003 missing at streets/lamps.ae:1:1
-2027-01-02T03:32:06.432+00:00 INFO [60867 main] org.assemblyengine.cli.RunLog: ended with status 1 (REFUSED) after 643 ms
+2027-01-02T04:38:50.122+00:00 INFO [72478 main] org.assemblyengine.cli.RunLog: ae 0.7.0 started (Java 25.0.5+8-LTS, Mac OS X 27.3 aarch64)
+2027-01-02T04:38:50.438+00:00 INFO [72478 main] org.assemblyengine.cli.CommandLog: command: ae plan
+2027-01-02T04:38:51.730+00:00 WARN [72478 main] org.assemblyengine.cli.CommandLog: refused: AE2003 missing at streets/lamps.ae:1:1
+2027-01-02T04:38:51.994+00:00 INFO [72478 main] org.assemblyengine.cli.RunLog: ended with status 1 (REFUSED) after 1870 ms
 ```
 
 </File>

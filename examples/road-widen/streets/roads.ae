@@ -1,0 +1,20 @@
+road_type lane_with_exit {
+  taper = 6
+  strips = [
+    { name = left use = edge width = 1 paint = edge },
+    { name = through use = drive paint = asphalt },
+    { name = exit use = drive auxiliary = yes paint = asphalt },
+    { name = right use = edge width = 1 paint = edge }
+  ]
+  lines = [
+    { on_strip = through at = 1/2 paint = line on = 3 off = 3 }
+  ]
+}
+
+road field_lane {
+  line = [[48, 66, 142], [104, 66, 142]]
+  width = 7
+  type = lane_with_exit
+  widen_by = 3
+  widen = [{ side = right from = 12 to = 44 }]
+}

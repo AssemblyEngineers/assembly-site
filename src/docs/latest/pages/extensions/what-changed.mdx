@@ -143,7 +143,7 @@ Included in `ae` 0.7.0.
 
 - `Problem.ownBlocks()` without arguments returns [every block that the solved element has in the world](/docs/latest/extensions/write-a-solver/#find-all-blocks-of-your-element), or the reason why the engine cannot tell.
 
-Existing solvers remain compatible.
+Existing solvers remain compatible. `ae` 0.6.0 accepts an extension that declares authoring API 0.2.21, but then no solver runs in that world, including those of other extensions. Solving stops with [`AE8029`](/docs/latest/reference/findings/ae8029/) or [`AE8026`](/docs/latest/reference/findings/ae8026/). Ask people to update `ae` and Studio before they add your extension.
 
 ## Authoring API 0.2.20
 

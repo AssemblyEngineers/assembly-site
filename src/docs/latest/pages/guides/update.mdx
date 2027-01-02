@@ -32,7 +32,7 @@ Back up both your world folder and your Minecraft world. Do not continue working
 
 ## Update the programs
 
-Update Studio and `ae` together. Studio has its own copy of `ae`, and the two should have the same version when they work on the same world. Studio 0.6.0 and 0.6.1 can lose messages when they work with `ae` 0.7.0, which can report an error over several lines.
+Close Studio, your editor, and other programs that use the world. Then update Studio and `ae` together. Studio has its own copy of `ae`, and the two should have the same version when they work on the same world. Studio 0.6.0 and 0.6.1 can lose messages when they work with `ae` 0.7.0, which can report an error over several lines.
 
 1. Update Studio by [downloading the new version](/docs/latest/guides/install-studio/) and replacing the app in Applications.
 2. Update `ae` with the install command. `ae` 0.6.0 cannot update itself, so run the same script that installed it:
@@ -56,7 +56,7 @@ brew upgrade ae assembly-studio
 </File>
 </Files>
 
-3. Update the sync mod. This step is optional if the server already runs mod 0.5.2 or 0.6.0. The new mod talks to `ae` in the same way, and only the code that writes to the server's log has changed. Stop your server, replace the jar in its `mods` folder with the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod), and restart the server.
+3. Update the sync mod. You can do this at another time: `ae` 0.7.0 also works with mod 0.6.0, and `ae` 0.6.0 with mod 0.7.0. Both pairs were tested on a Minecraft 1.20.1 server. Mod 0.5.2 was not tested with 0.7.0, but its code is the same as that of mod 0.6.0. Stop your server, replace the jar in its `mods` folder with the new [sync mod](/docs/latest/guides/connect-a-server/#add-the-mod), and restart the server.
 
 Run `ae --version` in a new terminal and verify that it prints `ae 0.7.0`.
 
@@ -146,7 +146,7 @@ If you previously installed Studio from the disk image, move it to the Trash bef
 
 ## If you use extensions
 
-Earthworks 0.1.9 and Urban Infrastructure 0.2.0 work with 0.7.0 without changes, and what they solved with 0.6.0 stays valid. If you have an older version of Urban Infrastructure, [update it](/docs/latest/guides/infrastructure/#update-from-010).
+Earthworks 0.1.9 and Urban Infrastructure 0.2.1 work with 0.7.0 without changes, and what they solved with 0.6.0 stays valid. So does Urban Infrastructure 0.2.0. If you have an older version, [update it](/docs/latest/guides/infrastructure/#update-from-010).
 
 A world keeps the block pack that it has locked. You do not have to replace it with the one that comes with `ae` 0.7.0.
 
