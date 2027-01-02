@@ -36,7 +36,7 @@ export const extensions: Extension[] = [
     id: 'urban_infrastructure',
     name: 'Urban Infrastructure',
     publisher: 'Assembly Engineers',
-    version: '0.2.0',
+    version: '0.2.1',
     kinds: ['elements', 'kits'],
     adds: 'Bridge, wall, tunnel, lock, culvert, weir, and conduit types, 2 block kits',
     text: 'Configurable bridges, retaining walls, tunnels, canal locks, culverts, weirs, and sewers. Builds on Earthworks.',
