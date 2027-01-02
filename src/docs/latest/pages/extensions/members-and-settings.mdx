@@ -215,7 +215,7 @@ If a builder specifies an unrecognized wood value, the engine reports a finding 
 | `CHOICE` | One of your declared keywords, such as `spruce` | `choice`, as its 0-based index in your list |
 | `RESOURCE_ID` | `"minecraft:poppy"` | `resourceId` |
 | `RECORDS` | A list of small records, as in `rows` | `count` and `record` |
-| `ELEMENT` | The name of another element | `element` |
+| `ELEMENT` | [The name of another element](#names-of-other-elements) | `element` |
 | `ELEMENTS` | A list of element names | `count` and `element` |
 | `DATA_FILE` | A file in the assembly's `data` folder | `dataFile`, or `kit` for a kit |
 | `NAME` | A name scoped to this element | `name` |
@@ -468,3 +468,54 @@ If a rail references an undefined post name, the engine reports [AE2520](/docs/l
 <Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: See ae explain AE2520 for the next step."} />
 
 Scoped names are local to a single element, so two separate `fence` elements can both define a post named `a`.
+
+## Names of other elements
+
+Not released yet. Requires extension API 0.5.33.
+
+By default, the engine does not check whether the element named in an `ELEMENT` or `ELEMENTS` member exists. Your extension finds out only when it looks the element up. Ask for the check in the member's declaration, so that the engine refuses a wrong name before a solver starts:
+
+<Files>
+<File name="fence.ae">
+
+```ae
+gate entrance {
+  fence = front
+  post = a
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+new Member(new Name("fence"), Member.Type.ELEMENT).acceptingKinds(new Name("fence"));
+Member.openName(new Name("post"), posts).warningOnUnmatchedName();
+```
+
+</File>
+</Files>
+
+- `acceptingKinds` accepts only existing elements of the kinds you list. A kind can belong to another extension, which does not have to be installed.
+- `requiringElement` accepts an existing element of any kind. A member takes one of the two, not both.
+- `warningOnUnmatchedName` is for a `Member.openName`, which can use a name that another element or a kit defines. It reports a name that nothing in the scope defines.
+
+Each method returns a changed copy of the member. They also work on the fields of a record. An optional member that the builder leaves out is not checked.
+
+For a misspelled name, the engine reports [AE2530](/docs/latest/reference/findings/ae2530/) at the word:
+
+<Output name="Output" text={"error[AE2530]: The field `fence` requires an element of kind `fence`, but no element is named `frnt`.\n --> yard/fence.ae:7:11\n  |\n7 |   fence = frnt\n  |           ^^^^\n  = help: Write `front`."} />
+
+An element of another kind is refused the same way:
+
+<Output name="Output" text={"error[AE2530]: The field `fence` requires an element of kind `fence`, but `seat` has kind `bench`.\n --> yard/fence.ae:11:11\n   |\n11 |   fence = seat\n   |           ^^^^\n  = help: Choose one of `front`."} />
+
+An open name without a match is only a warning, [AE2540](/docs/latest/reference/findings/ae2540/), and the plan is still written:
+
+<Output name="Output" text={"warning[AE2540]: Nothing in the scope `posts` defines `c`.\n --> yard/fence.ae:8:10\n  |\n8 |   post = c\n  |          ^\n  = help: Choose one of `a`, `b`."} />
+
+Leave the warning out if your extension skips unknown names on purpose, for example so that one design fits several shapes.
+
+Editors offer the same elements and names as completions. For a member without `acceptingKinds`, they list every element and put the kind that matches the member's name first.
+
+Adding one of these checks to an existing member can turn a design that used to work into an error. Mention it in your release notes.

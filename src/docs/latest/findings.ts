@@ -72,6 +72,8 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE2500: ['Invalid keyword value', 'This member only accepts a fixed set of keyword values.'],
   AE2510: ['Invalid settings block', 'Extension settings must appear in at most one block per group inside the assembly design files.'],
   AE2520: ['Invalid internal identifier', 'An element references an undefined local name or defines the same name twice.'],
+  AE2530: ['Wrong element reference', 'A setting names an element that does not exist or has a kind the setting does not accept.'],
+  AE2540: ['Open name without a match', 'A setting uses a name that no element or kit in the assembly defines.'],
   AE2600: ['Invalid kit entry', 'A kit file must contain exactly one kit entry and only supported companion entries with unique names.'],
   AE2601: ['Invalid block in kit', 'A kit references an unknown block ID or an invalid block state.'],
   AE2602: ['Undeclared name in kit', 'Every legend letter, role, and part referenced in a kit must be declared in the same file.'],

@@ -163,6 +163,12 @@ If you convert an existing list to blocks, its entries get joined names. Element
 
 A misplaced or misspelled inner block type is reported as [AE2003](/docs/latest/reference/findings/ae2003/), and a name that is used twice or not defined as [AE2520](/docs/latest/reference/findings/ae2520/).
 
+## Names of other elements
+
+Some settings take the name of another element, without quotes. That element can be in any design file of the assembly and can come later in the file.
+
+Not released yet: an extension can have these names checked before anything is solved. A name that does not exist, or an element of a kind that does not fit, is then the error [AE2530](/docs/latest/reference/findings/ae2530/). It marks the exact word and lists what fits, and completions in an editor offer the same elements. [AE2540](/docs/latest/reference/findings/ae2540/) is a warning about a name that nothing defines. It does not stop a plan.
+
 ## When elements overlap
 
 Elements frequently overlap, such as a window or door placed inside a wall.
