@@ -100,6 +100,13 @@ If your design still matches what you previously applied, the new plan contains 
 
 Drift detection only tracks blocks placed by `ae`. New blocks placed by players next to your build are not reported, and `ae` does not record which player made a change or when it occurred.
 
+## Changes the game makes itself
+
+Minecraft changes some blocks on its own, and `ae` 0.7.0 counts them as differences. In a build with leaves, or one that stands on grass, `ae check` and `ae index diff` can report many differences although nothing is wrong:
+
+- The game recalculates the `distance` of leaves after they are placed.
+- Grass under a new block turns to dirt. Beside a build that you rolled back, dirt and grass can also turn into each other for a while.
+
 ## Decide what to keep
 
 To revert the server to your design, apply the plan you just generated.

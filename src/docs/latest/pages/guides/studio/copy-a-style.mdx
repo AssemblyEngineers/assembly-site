@@ -42,7 +42,7 @@ Click **Copy style**.
 
 ## Put a box around the bridge
 
-Click two opposite corners on the ground, then drag vertically to set the height. Extend the box to the ground at both ends of the bridge; intermediate piers can extend below the box because Studio traces them downward automatically. To enter exact bounds, type the first corner (X, Y, Z) followed by the width, length, and height. The box starts 4 blocks below the Y you type, or at the bottom of the assembly’s bounds if that is higher, so type a Y 4 blocks above the lowest layer you want. The height counts up from the bottom of the box.
+Click two opposite corners on the ground, then drag vertically to set the height. Extend the box to the ground at both ends of the bridge; intermediate piers can extend below the box because Studio traces them downward automatically. To enter exact bounds, type the first corner (X, Y, Z) followed by the width, length, and height. The Y you type is the lowest layer of the box, and the height counts up from there. If you click the first corner instead, the box starts 4 blocks below the ground there, or at the bottom of the assembly’s bounds if that is higher. Studio 0.6.1 and older lower a typed Y by 4 blocks too.
 
 Keep neighboring structures outside the box. If a wall stands immediately next to the bridge, Copy style copies one structure and mentions the other in its notes. Because Studio reads from the world snapshot shown at the top of the window, the bridge must be present in that snapshot.
 

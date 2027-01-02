@@ -115,7 +115,7 @@ export const commandNotes: CommandNotes[] = [
     example: `ae apply <plan> ${servers} --dry-run`,
     notes: [
       'Any unambiguous prefix of the plan ID is accepted.',
-      'Servers not marked as a sandbox in `servers.json` require a recorded review first via `ae receipt note`.',
+      'Servers not marked as a sandbox in `servers.json` require a recorded review first via `ae receipt note`. In `ae` 0.7.0 a dry run on such a server needs it too, although `ae apply --help` says that it does not.',
       'If a player or process modified a block that the plan depends on since your snapshot, apply fails with `AE6007` (`expectation_failed`) and reverts any partial changes. Fetch a fresh snapshot, re-plan, and apply the new plan. Plans with blocking errors or stale state are rejected with `AE5002` before contacting the server.',
       'On snowy ground, `AE6007` can recur when a plan removes snow from grass because the underlying grass block state changes; no blocks are written. Engine builds with extension API 0.5.26 fix this in the vanilla block pack (add the updated pack with `ae component add --file <jar> --replace`). On older builds, clear the snow in-game, fetch a new snapshot, and re-plan.',
     ],
@@ -128,7 +128,10 @@ export const commandNotes: CommandNotes[] = [
     writes: 'Nothing',
     contacts: 'No',
     example: 'ae check <receipt> --snapshot <hash>',
-    notes: ['Fetch the snapshot after applying the plan. Every verdict exits with status `0`, so inspect the output to see the result.'],
+    notes: [
+      'Fetch the snapshot after applying the plan. Every verdict exits with status `0`, so inspect the output to see the result.',
+      'Leaves and grass can count as differing cells although the build is right, because [the game changes them itself](/docs/latest/guides/recipes/see-what-changed/#changes-the-game-makes-itself).',
+    ],
   },
   {
     name: 'ae rollback',

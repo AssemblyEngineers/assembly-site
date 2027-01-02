@@ -25,6 +25,8 @@ import Output from '../../../../../components/reference/Output.astro';
 
 Your plan is valid, and `ae` has not contacted the server. By default, `ae` treats every server as live unless `servers.json` marks it as a sandbox, and requires a recorded visual review before applying changes to a live server.
 
+In `ae` 0.7.0, a dry run on a live server stops with this finding too, although `ae apply --help` says that a dry run needs no receipt note. Record the review first, then run the dry run.
+
 ## An example
 
 In this example, `main` has `sandbox` set to `false`, so applying a plan requires a review record:

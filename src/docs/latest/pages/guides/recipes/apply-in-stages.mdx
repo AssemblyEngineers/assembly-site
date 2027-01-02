@@ -42,7 +42,7 @@ The engine determines the stage ordering automatically and keeps coupled blocks,
 
 ## Apply it
 
-Run `ae apply` once as usual. It applies the stages in order and writes a receipt for each stage.
+Run `ae apply` once as usual. It applies all stages in order, without stopping between them, and writes a receipt for each. The dry run does not list the stages. To look at one part before you build the next, [use separate plans](#decide-the-order-yourself).
 
 <Files>
 <File name="Terminal">
