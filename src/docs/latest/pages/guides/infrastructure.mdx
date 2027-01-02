@@ -69,21 +69,30 @@ world valley {
 
 Place the design files on this page, such as `bridge.ae`, inside `crossing/` as well.
 
-Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both extensions require the Minecraft 1.20.1 vanilla block pack. Download [Urban Infrastructure 0.2.1](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.2.1/urban-infrastructure-0.2.1.jar) and [Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder. Copy the block pack included with `ae` into the same folder, then add all three jars. This guide requires `ae` 0.6.0 or newer, and Studio 0.6.1 or newer if you use Studio. If your world already uses an older version, update it [from 0.2.0](#update-from-020) or [from 0.1.0](#update-from-010) instead. If you have a different version of `ae`, update the version number in the first command:
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both extensions require the Minecraft 1.20.1 vanilla block pack. Download [Urban Infrastructure 0.2.1](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.2.1/urban-infrastructure-0.2.1.jar) and [Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder. Then run one command there, depending on how you installed `ae`. It adds both extensions and the block pack, which comes with `ae`. This guide requires `ae` 0.6.0 or newer, and Studio 0.6.1 or newer if you use Studio. If your world already uses an older version, update it [from 0.2.0](#update-from-020) or [from 0.1.0](#update-from-010) instead. If you used the installer and have a different version of `ae`, change the version number in the command:
 
-<Files>
-<File name="Terminal">
+<Files label="Choose how you installed ae">
+<File name="With Homebrew">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
-ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.9.jar --file urban-infrastructure-0.2.1.jar
+ae component add \
+  --file "$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar" \
+  --file earthworks-0.1.9.jar \
+  --file urban-infrastructure-0.2.1.jar
+```
+
+</File>
+<File name="With the installer">
+
+```console
+ae component add \
+  --file ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar \
+  --file earthworks-0.1.9.jar \
+  --file urban-infrastructure-0.2.1.jar
 ```
 
 </File>
 </Files>
-
-If you installed `ae` with Homebrew, copy the block pack from `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
 
 If you omit Earthworks or the block pack, `ae component add` fails with `AE8006 unknown_requirement` and names the missing dependency.
 

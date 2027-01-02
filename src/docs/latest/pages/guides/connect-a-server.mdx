@@ -65,19 +65,41 @@ Stop the server, download the sync mod, and place the jar file in the server's `
 
 ## Configure the mod
 
-The sync mod requires an authentication key. Generate a long random key:
+The sync mod and `ae` share a secret key. Each has a file with it: `config/assembly-sync.properties` in the server's folder, and `servers.json` on the computer where you run `ae`.
+
+If the server runs on the same computer, open a terminal in the server's folder and paste this. It makes a random key and writes both files without showing the key. It also creates `~/assembly/first_plan`, the folder for your <Term>world</Term> (the local project folder for everything you build on this server). If one of the files already exists, it changes nothing.
 
 <Files>
 <File name="Terminal">
 
-```console
-openssl rand -hex 32
+```bash
+mkdir -p ~/assembly/first_plan
+(
+  umask 077
+  mod=config/assembly-sync.properties
+  servers=~/assembly/servers.json
+  if [ ! -e server.properties ]; then
+    echo "Run this in the folder of your Minecraft server."
+  elif [ -e "$mod" ] || [ -e "$servers" ]; then
+    echo "Nothing changed: $mod or $servers already exists."
+  else
+    mkdir -p config
+    key=$(openssl rand -hex 32)
+    printf 'key=%s\nport=28741\n' "$key" > "$mod"
+    echo 'backup_schedule=none, this is a test server' >> "$mod"
+    printf '{\n  "sandbox": {\n    "port": 28741,\n    "key": "%s",\n' \
+      "$key" > "$servers"
+    printf '    "sites": ["%s"],\n    "sandbox": true\n  }\n}\n' \
+      ~/assembly/first_plan >> "$servers"
+    echo "Wrote $mod and $servers."
+  fi
+)
 ```
 
 </File>
 </Files>
 
-Create `assembly-sync.properties` in the server's `config` folder (creating the folder if needed) and paste your key into it. The server refuses to start without this file.
+To write the files yourself, for example because the server is on another computer, make a key with `openssl rand -hex 32` and put it in both files in place of `your-key`. The server refuses to start without this one:
 
 <Files>
 <File name="assembly-sync.properties">
@@ -109,16 +131,9 @@ Start the server and confirm the log prints `Assembly sync listens on /127.0.0.1
 
 ## List the server
 
-`ae` locates servers using a `servers.json` file. Create a folder for your <Term>world</Term> (the local project folder for everything you build on this server) and place `servers.json` beside it. Because `servers.json` contains your authentication key, do not share it or commit it to version control.
+`ae` locates servers using a `servers.json` file, which stands beside your world folder. If you used the command in the previous step, it is already in `~/assembly`, and you only need to know what it says. Otherwise, create the folder `~/assembly/first_plan` and write the file next to it. Because `servers.json` contains your key, do not share it or commit it to version control.
 
-<Files open={1}>
-<File name="Terminal">
-
-```console
-mkdir -p ~/assembly/first_plan
-```
-
-</File>
+<Files>
 <File name="servers.json">
 
 ```json
@@ -194,7 +209,7 @@ Complete the remaining steps in the same window:
 4. Add Minecraft’s textures, or continue without them.
 5. Click **Fetch world**. Once the fetch completes, click **Open the world**.
 
-If you want a starter design to inspect, click **Add example design** before opening the world. This creates a small stone post with a glass roof in `main/plots/post.ae` and `main/plots/east.ae` without modifying your server.
+If Studio created the world folder in this window, the last page also has **Add example design**. Click it before you open the world to get a small stone post with a glass roof in `main/plots/post.ae` and `main/plots/east.ae`. Studio does not show this button when you chose a folder that already existed. In that case, open the world and choose **File > Add example design…**, which writes a small stone floor to a new design file. Neither changes your server.
 
 Studio initializes the world when you click **Fetch world**. If you cancel before that step, only the empty folder and its entry in `servers.json` remain.
 

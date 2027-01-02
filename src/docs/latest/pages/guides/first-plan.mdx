@@ -8,7 +8,7 @@ order: 3
 picture: { src: /art/platform-draw.svg, size: large }
 facts:
   - { label: Requires, value: macOS or Linux }
-  - { label: Server, value: Flat test world with the sync mod }
+  - { label: Server, value: Minecraft 1.20.1 with Fabric and the sync mod }
   - { label: Changes, value: 80 blocks in one chunk }
   - { label: Rollback, value: One command }
 ---
@@ -22,16 +22,61 @@ import Step from '../../../../components/Step.astro';
 import Steps from '../../../../components/Steps.astro';
 import Stills from '../../../../components/Stills.astro';
 import Term from '../../../../components/Term.astro';
-import { installEngine } from '../../downloads';
+import Way from '../../../../components/Way.astro';
+import Ways from '../../../../components/Ways.astro';
+import { installEngine, studioForMac } from '../../downloads';
 
-This guide requires a Minecraft server with the sync mod installed. `ae` reads the world and changes blocks only through that mod. If you do not have such a server, the second step links to the setup guide.
+You can look at a finished design without a server, or write a small design and build it on a test server.
+
+## Two ways to start
+
+<Ways>
+<Way>
+
+### Look at a design
+
+Needs a Mac with Apple silicon, and no server or Minecraft.
+
+1. Install Assembly Studio. With [Homebrew](https://brew.sh), run this in a terminal:
+
+<Files>
+<File name="Terminal">
+
+```console
+brew install --cask \
+  AssemblyEngineers/tap/assembly-studio
+```
+
+</File>
+</Files>
+
+Without Homebrew, <a href={studioForMac}>download Studio</a>, open the file, and drag the app to Applications.
+
+2. Open **Assembly Studio** and click **Open sample**. A small pavilion opens in 3D, next to the files that describe it.
+3. Click `ridge` in the list on the left. Studio shows its text and highlights the top of the roof.
+
+[More to try in the sample](/docs/latest/guides/install-studio/#explore-the-sample)
+
+</Way>
+<Way>
+
+### Build on a test server
+
+Needs macOS or Linux, and a server for Minecraft 1.20.1 with Fabric. The guide below uses the terminal and takes you through these steps:
+
+1. Install `ae`.
+2. Set up a test server, if you have none. `ae` reads and changes blocks through a mod on the server.
+3. Write a stone platform in a text file.
+4. Plan it, and see every block it would change.
+5. Build it on the server, then undo it.
+
+[Start with the first step](#install-the-cli)
+
+</Way>
+</Ways>
 
 <Callout tone="careful" title="Use a disposable world">
   Assembly Engine is under active development. Test this guide on a disposable server first.
-</Callout>
-
-<Callout title="On a Mac with Apple silicon?">
-  You can [explore a sample project in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first without setting up a server, then return here when you are ready to build on your own server.
 </Callout>
 
 <Steps>
@@ -39,15 +84,7 @@ This guide requires a Minecraft server with the sync mod installed. `ae` reads t
 
 ## Install the CLI
 
-The engine CLI is a command named `ae`. Run the installer below to install it for your user account (no Java installation or administrator password required):
-
-<Files>
-<File name="Terminal">
-<CodeBlock lang="console" code={installEngine} />
-</File>
-</Files>
-
-If you use [Homebrew](https://brew.sh), you can install it from the tap instead:
+The engine CLI is a command named `ae`. On a Mac with [Homebrew](https://brew.sh), install it with:
 
 <Files>
 <File name="Terminal">
@@ -56,6 +93,14 @@ If you use [Homebrew](https://brew.sh), you can install it from the tap instead:
 brew install AssemblyEngineers/tap/ae
 ```
 
+</File>
+</Files>
+
+On Linux, or without Homebrew, run the installer. It installs `ae` for your user account and needs no Java or administrator password:
+
+<Files>
+<File name="Terminal">
+<CodeBlock lang="console" code={installEngine} />
 </File>
 </Files>
 
@@ -81,6 +126,8 @@ Verify the installation by running `ae --version`.
 ## Connect a test server
 
 Follow [Connect a server](/docs/latest/guides/connect-a-server/) to configure a flat test world with the sync mod. When finished, you will have a `servers.json` file alongside an empty `first_plan` folder.
+
+Some things have two names in `ae` and Studio, such as the registry, which Studio calls the block list. The glossary has [a short list of them](/docs/latest/concepts/glossary/#two-names-for-one-thing).
 
 </Step>
 <Step>
@@ -134,7 +181,7 @@ This guide takes the design through three stages:
 
 Open a terminal inside `first_plan` and run the remaining commands from there. Outside this folder, `ae` says `There is no world in this folder or above it.` If you lose track of the next step, run `ae` on its own: it names the world and suggests a command.
 
-First, fetch the server’s block <Term>registry</Term> so the engine knows which blocks and block states the server supports:
+First, fetch the server’s block <Term>registry</Term> (the block list in Studio) so the engine knows which blocks and block states the server supports:
 
 <Files>
 <File name="Terminal">

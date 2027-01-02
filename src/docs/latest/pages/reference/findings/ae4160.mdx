@@ -64,20 +64,26 @@ Adding a wooden beam beneath the gravel supports the span:
 
 A block pack defines Minecraft block properties and behavior. `ae` ships with the Minecraft 1.20.1 pack; add it from your world directory:
 
-<Files>
-<File name="Terminal">
+<Files label="Choose how you installed ae">
+<File name="With Homebrew">
 
 ```console
-ae component add --file \
-  ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar
+ae component add \
+  --file "$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar"
+```
+
+</File>
+<File name="With the installer">
+
+```console
+ae component add \
+  --file ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar
 ```
 
 </File>
 </Files>
 
-If you installed `ae` with Homebrew, use `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
-
-The default installer places the pack at the first path unless you chose a custom location. On success, `ae` prints a line starting with `added: vanilla_1_20_1`; re-run `ae plan` to enable the check.
+If you gave the installer another location, look for the pack there. On success, `ae` prints a line starting with `added: vanilla_1_20_1`; re-run `ae plan` to enable the check.
 
 ## What the cause means
 
