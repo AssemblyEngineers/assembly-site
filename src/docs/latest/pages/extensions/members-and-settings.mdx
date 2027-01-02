@@ -497,7 +497,8 @@ Member.openName(new Name("post"), posts).warningOnUnmatchedName();
 </Files>
 
 - `acceptingKinds` accepts only existing elements of the kinds you list. A kind can belong to another extension, which does not have to be installed.
-- `requiringElement` accepts an existing element of any kind. A member takes one of the two, not both.
+- `requiringElement` accepts an existing element of any kind.
+- `needing` accepts existing elements of every kind that [has an aspect](#ask-for-an-aspect). A member takes only one of these three.
 - `warningOnUnmatchedName` is for a `Member.openName`, which can use a name that another element or a kit defines. It reports a name that nothing in the scope defines.
 
 Each method returns a changed copy of the member. They also work on the fields of a record. An optional member that the builder leaves out is not checked.
@@ -516,6 +517,34 @@ An open name without a match is only a warning, [AE2540](/docs/latest/reference/
 
 Leave the warning out if your extension skips unknown names on purpose, for example so that one design fits several shapes.
 
-Editors offer the same elements and names as completions. For a member without `acceptingKinds`, they list every element and put the kind that matches the member's name first.
+Editors offer the same elements and names as completions. For a member without `acceptingKinds` or `needing`, they list every element and put the kind that matches the member's name first.
+
+### Ask for an aspect
+
+Not released yet. Requires extension API 0.5.34.
+
+`acceptingKinds` needs the names of the kinds. To also accept kinds from extensions you do not know, ask for an [aspect](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect), a named set of settings that a kind declares to have:
+
+<Files>
+<File name="Entry.java">
+
+```java
+public static final Aspect.Id WIDE = new Aspect.Id("fences", new Name("wide"));
+
+new Member(new Name("along"), Member.Type.ELEMENT).needing(WIDE);
+```
+
+</File>
+</Files>
+
+The aspect must be defined by your extension or by one that you list in `requires`. You can pass several aspects, and a kind that has any one of them is accepted.
+
+A kind that has the same settings but does not declare the aspect is refused. In this design, `seat` is a `bench` with a `width`, and `front` is a `lawn` that declares the aspect:
+
+<Output name="Output" text={"error[AE2530]: `along` needs `fences:wide`. `seat` lacks it.\n --> yard/garden.ae:10:11\n   |\n10 |   along = seat\n   |           ^^^^\n  = help: Choose one of `front`."} />
+
+The engine checks only what the kind declares. An optional setting may still be missing on the element, so check the values in your solver or lowerer.
+
+### Add a check to an existing member
 
 Adding one of these checks to an existing member can turn a design that used to work into an error. Mention it in your release notes.
