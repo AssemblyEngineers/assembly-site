@@ -73,6 +73,7 @@ When the engine is released:
 3. Run `git fetch && node scripts/check-branches.mjs`. Then merge `main` into `release`, and delete those pages there when they are new.
 4. Run `pnpm build && pnpm check:site && node scripts/check-release.mjs` and the tests on `release`, and push it.
 5. Run `SITE_URL=https://assemblyengine.org pnpm test` with the tests of `release`.
+6. When the downloads are public, run `node scripts/set-release.mjs ae 0.7.0` with the product (`ae` or `studio`) and its new version on `release`, commit it, and bring it to `main` like any live fix. It changes `public/releases.json`, where `ae` looks for a newer version of itself. Afterwards, check the public file with `ae` too.
 
 Cloudflare Web Analytics counts the visits to the public site. Cloudflare adds its script to the pages, and the security policy in `worker/headers.mjs` allows it. The tests load the script but send nothing, so they don't count as visits. The policy blocks the other scripts that Cloudflare can add, so keep email obfuscation and Rocket Loader off for the zone.
 
