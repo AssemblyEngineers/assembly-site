@@ -182,7 +182,7 @@ settings urban_infrastructure {
 </File>
 </Files>
 
-Each point in `path` is on the centerline of the deck, and its Y coordinate is the surface block you walk on. This bridge climbs 3 blocks from the shore, runs level across the lake, and descends to the opposite bank.
+Each point in `path` is on the centerline of the deck, and its Y coordinate is the surface block you walk on. This bridge climbs 3 blocks from the shore, runs level across the lake, and descends to the opposite bank. Each of those rises is one full block high, so a player has to jump at every one. A deck that is level with both banks has no rises.
 
 The built-in kits support `width` values of 5, 7, or 9. Setting `in_water = yes` allows piers to stand in the lake; without it, the solve fails and reports the water collision.
 
@@ -409,7 +409,7 @@ bridge hill_turn {
 </File>
 </Files>
 
-A bridge can climb and curve simultaneously. The default maximum grade is `1/6`, which you can override with `max_grade` (for example, `max_grade = 1/4` is steeper while still walkable).
+A bridge can climb and curve simultaneously. The default maximum grade is `1/6`, which you can override with `max_grade`. For example, `max_grade = 1/4` allows a rise of one block every 4 blocks instead of every 6. At any grade, each rise is a full block that a player has to jump.
 
 Supports keep their configured dimensions in bends and on diagonals, remaining aligned to the block grid rather than rotating with the bridge. Where there is not enough room for an axis-aligned support (such as a pier as wide as a diagonal deck), the support follows the deck angle with a stepped outline.
 
