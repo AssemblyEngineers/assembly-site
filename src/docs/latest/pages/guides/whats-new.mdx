@@ -21,7 +21,16 @@ Your worlds from 0.6 work in 0.7.0 without a conversion and without new solves. 
 - If you mistype a command, `ae` suggests the right one. Errors in a design mark the words they are about, for example a list without its closing bracket.
 - `ae --help` groups the commands by what you want to do, and the help of most commands has an example.
 - [`ae world inspect`](/docs/latest/reference/commands/world-inspect/) prints a readable answer. Scripts get JSON with `--json`, as before.
+- `ae solve --stale` no longer stops with [`AE3005`](/docs/latest/reference/findings/ae3005/) when one solve makes another one stale in the same step.
+- `ae check` accepts the receipt path that `ae apply` prints.
+- An editor can open a world through another path to the same folder, such as a link further up.
 - Each run is recorded in [a log file](/docs/latest/guides/log-files/) on your computer, which you can attach to a problem report. The log is not sent anywhere.
+
+### If you use ae in scripts
+
+- With `--json`, the `explanation` of a finding has a new member, `primary`, with the exact place.
+- A name that is used twice gives one finding with both places instead of several findings.
+- `ae` refuses an option whose value is itself an option, such as `--assembly --snapshot`.
 
 ## Studio
 
