@@ -70,7 +70,7 @@ The last case is easy to miss during local development on a newer engine. Verify
 
 ## Extension API 0.5.34
 
-Included in `ae` 0.7.0.
+January 1, 2027. Included in `ae` 0.7.0.
 
 - `Member.needing` accepts only elements whose kind [has one of the aspects you name](/docs/latest/extensions/members-and-settings/#ask-for-an-aspect). Other elements are reported as [AE2530](/docs/latest/reference/findings/ae2530/).
 
@@ -78,7 +78,7 @@ Existing extensions remain compatible.
 
 ## Extension API 0.5.33
 
-Included in `ae` 0.7.0.
+January 1, 2027. Included in `ae` 0.7.0.
 
 - `Member.acceptingKinds` and `Member.requiringElement` check [the names of other elements](/docs/latest/extensions/members-and-settings/#names-of-other-elements) before a solver starts. A wrong name is reported as [AE2530](/docs/latest/reference/findings/ae2530/).
 - `Member.warningOnUnmatchedName` reports an open name that nothing defines as the warning [AE2540](/docs/latest/reference/findings/ae2540/).
@@ -87,7 +87,7 @@ Existing extensions remain compatible, and their members stay unchecked until th
 
 ## Extension API 0.5.32
 
-Included in `ae` 0.7.0.
+January 1, 2027. Included in `ae` 0.7.0.
 
 - `Registry.aspect` and `Aspect` name a set of settings with their types, such as a `width` that is an integer. `ElementKind.withAspects` declares that an element kind has them. `ae plan` reports [AE8008](/docs/latest/reference/findings/ae8008/) if a setting is missing or has another type.
 
@@ -97,7 +97,7 @@ Existing extensions remain compatible.
 
 ## Extension API 0.5.31
 
-Included in `ae` 0.7.0.
+January 1, 2027. Included in `ae` 0.7.0.
 
 - `Registry.nestedBlock` and `NestedBlock` let builders write a list of records as [blocks inside an element](/docs/latest/extensions/members-and-settings/#accept-blocks-inside-an-element).
 
@@ -139,7 +139,7 @@ Existing extensions remain compatible. The block pack bundled with `ae` 0.5.2 de
 
 ## Authoring API 0.2.21
 
-Included in `ae` 0.7.0.
+January 1, 2027. Included in `ae` 0.7.0.
 
 - `Problem.ownBlocks()` without arguments returns [every block that the solved element has in the world](/docs/latest/extensions/write-a-solver/#find-all-blocks-of-your-element), or the reason why the engine cannot tell.
 
@@ -147,7 +147,7 @@ Existing solvers remain compatible. `ae` 0.6.0 accepts an extension that declare
 
 ## Authoring API 0.2.20
 
-Included in `ae` 0.7.0. Aspects require extension API 0.5.32.
+January 1, 2027. Included in `ae` 0.7.0. Aspects require extension API 0.5.32.
 
 - `Pick` accepts an aspect, so a drawing tool can [accept element kinds it does not know by name](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect).
 
