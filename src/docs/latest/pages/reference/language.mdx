@@ -51,6 +51,7 @@ Each design is stored as an assembly folder inside a world folder. The engine lo
 | [`protection`](/docs/latest/reference/language/protection/) | Prevents plans from writing inside a box. | Design files |
 | [`view`](/docs/latest/reference/language/view/) | Defines a named camera frame for `ae render`. | Design files |
 | [`owns`](/docs/latest/reference/language/owns/) | Selects which roles of an extension element are built. | Design files |
+| [`template`](/docs/latest/reference/language/templates/) | Describes an element once, so that several can be made from it. | Design files |
 | [`downgrade`](/docs/latest/reference/language/downgrade/) | Downgrades a specific error finding to a warning with a recorded reason. | Design files |
 | [`settings`](/docs/latest/reference/language/settings/) | Configures an extension's assembly-wide options. | Design files |
 
@@ -93,12 +94,15 @@ Identifiers must start with a lowercase letter and contain only lowercase letter
 | Position | `[4, -60, 4]` | Coordinates in `[x, y, z]` order (east, up, south). |
 | List | `[north_pile, south_pile]` | Comma-separated items with no trailing comma. |
 | Box | `{ min = [4, -60, 4] max = [10, -57, 4] }` | Inclusive of both corners. |
+| Box by size | `{ at = [4, -60, 4] size = [7, 4, 1] }` | The lowest corner and the number of blocks along each axis. |
 
 </Table>
 
 Block IDs are strings and must include their namespace, such as `"minecraft:stone"` rather than `"stone"`.
 
 Boxes are measured in whole blocks and include both endpoints, so a range from 4 to 10 spans 7 blocks (`10 - 4 + 1`). A box with equal `min` and `max` coordinates selects a single block. Each coordinate in `min` must be less than or equal to the corresponding coordinate in `max`.
+
+You can also write a box with its lowest corner in `at` and its `size` in blocks. Both boxes in the table cover the same blocks. Each number in `size` must be at least 1, and a box uses either `min` and `max` or `at` and `size`.
 
 ## Blocks inside blocks
 
@@ -182,14 +186,14 @@ Extensions can also emit lower-priority materials, such as graded earth or excav
 
 ## What the language leaves out
 
-The `.ae` language has no loops, variables, functions, or imports. Every coordinate is written explicitly where it is used so each box can be read directly without evaluating expressions.
+The `.ae` language has no loops, calculations, or imports. To write a block once and use it in several places, make a [template](/docs/latest/reference/language/templates/).
 
 <Table label="Alternatives" cols="34-66">
 
 | Goal | Approach |
 | --- | --- |
 | A row of identical blocks | Use a single longer box. |
-| Repeated posts in multiple locations | Duplicate the block with a unique name and updated coordinates. |
+| Repeated posts in multiple locations | Write a [template](/docs/latest/reference/language/templates/) and give each post its position. |
 | Connected stairs, roofs, and fences | Set the orientation and let the planner [compute connections](/docs/latest/reference/language/block-states/). |
 | Curves, slopes, or large repetitive structures | Use an extension that provides the shape, or generate the plain-text `.ae` files with a script or [an agent](/docs/latest/guides/agents/). |
 

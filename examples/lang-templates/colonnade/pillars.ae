@@ -1,0 +1,9 @@
+template cells pillar(at, height = 5) {
+  box = { at = $at size = [1, $height, 1] }
+  block = "minecraft:quartz_block"
+}
+
+cells north_west = pillar(at = [4, -60, 4])
+cells north_east = pillar(at = [10, -60, 4])
+cells south_west = pillar(at = [4, -60, 10], height = 3)
+cells south_east = pillar(at = [10, -60, 10], height = 3)

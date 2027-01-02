@@ -1,6 +1,6 @@
 ---
 title: Repeat a shape
-description: 'The language has no loops or copy constructs. Draw one continuous box and cut gaps in it with air to create rows and grids.'
+description: 'The language has no loops. Draw one continuous box and cut gaps in it with air to create rows and grids.'
 summary: Rows, pairs, and grids
 section: guides
 group: Write designs
@@ -12,7 +12,7 @@ facts:
 
 import PlanViewer from '../../../../../components/PlanViewer.astro';
 
-The Assembly Engine language does not include loops or element duplication. For regular rows, pairs, and grids, you can often draw a single continuous box and cut gaps out of it with air.
+The Assembly Engine language does not include loops. For regular rows, pairs, and grids, you can often draw a single continuous box and cut gaps out of it with air.
 
 <PlanViewer name="recipe-repeat" alt="A flat white roof standing on twelve quartz pillars, in three rows of four" open="colonnade.ae" />
 
@@ -28,4 +28,4 @@ The same pattern works for a pair of elements: draw a bar spanning both position
 
 ## When cutting isn’t enough
 
-For shapes that do not align on a regular grid, define each copy with its own name and coordinates. Because design files are plain text, you can generate repetitive definitions with a script or a [coding agent](/docs/latest/guides/agents/). You can also use [extensions](/docs/latest/extensions/inside-an-extension/) to define custom element kinds that handle repetition programmatically.
+For shapes that do not align on a regular grid, write a [template](/docs/latest/reference/language/templates/) and give each copy its own name and position. Because design files are plain text, you can generate repetitive definitions with a script or a [coding agent](/docs/latest/guides/agents/). You can also use [extensions](/docs/latest/extensions/inside-an-extension/) to define custom element kinds that handle repetition programmatically.

@@ -6,8 +6,8 @@ section: extensions
 group: Share it
 order: 2
 facts:
-  - { label: Authoring API, value: 0.2.21 }
-  - { label: Extension API, value: 0.5.34 }
+  - { label: Authoring API, value: 0.2.22 }
+  - { label: Extension API, value: 0.5.36 }
   - { label: Studio API, value: 2.3.0 }
   - { label: Published on, value: GitHub Packages }
 ---
@@ -67,6 +67,18 @@ The last case is easy to miss during local development on a newer engine. Verify
 <Callout tone="careful" title="ae --version does not print API versions">
   `ae` 0.7.0 includes extension API 0.5.34 and authoring API 0.2.21, and Studio 0.7.0 includes Studio API 2.3.0. `ae` 0.6.0 includes extension API 0.5.30 and authoring API 0.2.19, and Studio 0.6.0 includes Studio API 2.3.0. `ae` 0.5.2 includes extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 includes Studio API 2.3.0. Public releases of `ae` 0.5.0 and 0.5.1 include extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 bundle `ae` 0.5.0 and include Studio API 2.2.1. Earlier source builds also report `0.5.0`, so if an extension fails to load for a user, have them install an official release.
 </Callout>
+
+## Extension API 0.5.36
+
+Not released yet.
+
+- The library of an extension can contain [templates](/docs/latest/reference/language/templates/). Declare `"api": "0.5.36"` in `component.json` if yours does. Engines with an older extension API refuse the extension with [AE8006](/docs/latest/reference/findings/ae8006/), and so does this engine if the extension declares a lower version.
+
+Existing extensions remain compatible.
+
+## Extension API 0.5.35
+
+Not released yet. This version adds only parts that the engine uses internally so far.
 
 ## Extension API 0.5.34
 
@@ -136,6 +148,10 @@ December 29, 2026. Included in `ae` 0.5.2.
 - `Read.OfDigest` can [wait for another element's solve](/docs/latest/extensions/rules-and-reports/#read-another-element).
 
 Existing extensions remain compatible. The block pack bundled with `ae` 0.5.2 declares 0.5.28 but is otherwise unchanged; existing worlds can keep their current locked block pack.
+
+## Authoring API 0.2.22
+
+Not released yet. This version adds only parts that the engine uses internally so far.
 
 ## Authoring API 0.2.21
 

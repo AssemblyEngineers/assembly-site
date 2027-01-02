@@ -26,7 +26,7 @@ export async function agentIndex(version: Version, site: URL): Promise<string> {
 
 ${version.release ? `This documentation is for ${version.unreleased ? 'the unreleased version after' : 'version'} ${version.release}. ` : ''}These links lead to Markdown. Any documentation page is also Markdown when you add \`.md\` to its address, or ask for it with \`Accept: text/markdown\`.
 
-- To write a design, read [The .ae language](${at(`${version.base}reference/language.md`)}), [cells](${at(`${version.base}reference/language/cells.md`)}), and [Block states](${at(`${version.base}reference/language/block-states.md`)}) first. The language has no variables, loops, or functions.
+- To write a design, read [The .ae language](${at(`${version.base}reference/language.md`)}), [cells](${at(`${version.base}reference/language/cells.md`)}), and [Block states](${at(`${version.base}reference/language/block-states.md`)}) first. ${docs.some(({ id }) => id === 'reference/language/templates') ? `Elements that repeat can share a [template](${at(`${version.base}reference/language/templates.md`)}). The language has no loops or calculations.` : 'The language has no variables, loops, or functions.'}
 - To work with someone’s designs, follow [Work with an agent](${at(`${version.base}guides/agents.md`)}). Make plans, and leave \`ae apply\` and \`ae rollback\` to a person unless they told you to run them.
 - To look up a finding such as AE4091, run \`ae explain AE4091\`, or read ${at(`${version.base}reference/findings/ae4091.md`)}. Every code has a page at that address, in lower case.
 - To write an extension, start with [What you can build](${at(`${version.base}extensions/overview.md`)}). A complete project to copy is at ${at('/samples/paths.zip')}.

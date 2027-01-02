@@ -1,0 +1,132 @@
+---
+title: 'template'
+description: 'Describes an element once, with inputs, so that several elements can be made from it.'
+summary: 'Make several elements from one description'
+section: reference
+group: Language
+order: 12
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Makes, value: 'Elements of one type' }
+  - { label: Inputs, value: 'One value each' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+<Callout tone="careful" title="Not released yet.">`ae` 0.7.0 and older refuse designs that contain templates.</Callout>
+
+A template describes an element with some values left open. Each element made from it fills in those values. To change all of the elements, you edit the template.
+
+<PlanViewer name="lang-templates" alt="Four white quartz pillars on grass, two with five blocks at the back and two with three blocks at the front" open="pillars.ae" />
+
+A template does not build anything itself. The plan for this example has four elements, `north_west` to `south_east`, and is the same as if you had written each of them out.
+
+## Write a template
+
+Start with `template`, the type of element it makes, and a name. The inputs follow in parentheses, and the body has the members of the element:
+
+- Use an input in the body by writing `$` and its name, such as `$at`.
+- Give an input a default with `=`, such as `height = 5`. Inputs without a default have to be filled in.
+- Every input must be used in the body.
+
+The engine infers the type of an input from where it is used. In the example, `at` is a position because it is the corner of a box, and `height` is a whole number. An input stands for one whole value: a number, a word, a string, or a position. It cannot be a list, part of a string, or part of a calculation such as `$x + 2`.
+
+You can also use an input for a single coordinate, as in `at = [$x, -60, $z]`.
+
+Writing a box with `at` and `size` is often easier in a template than writing both corners, because only `at` changes from one element to the next. See [Values](/docs/latest/reference/language/#values).
+
+## Make an element from it
+
+Write the type and the name of the element, then `=`, the name of the template, and the inputs by name:
+
+<Files>
+<File name="pillars.ae">
+
+```ae
+cells north_west = pillar(at = [4, -60, 4])
+cells south_west = pillar(at = [4, -60, 10], height = 3)
+```
+
+</File>
+</Files>
+
+The template can be in any design file of the assembly, or in the library of an extension that the world uses. It can come before or after the elements made from it.
+
+Each element stands where you wrote it, not where the template is. When two of them overlap in one file, [the later one wins](/docs/latest/reference/language/#when-elements-overlap), as with any other element.
+
+### Add members
+
+An element can add members that the template does not set. This template leaves the block open:
+
+<Files>
+<File name="posts.ae">
+
+```ae
+template cells post(at) {
+  box = { at = $at size = [1, 4, 1] }
+}
+
+cells gate_post = post(at = [4, -60, 5]) {
+  block = "minecraft:stone"
+}
+```
+
+</File>
+</Files>
+
+An element cannot replace a member that its template sets. To let elements choose a value, make it an input with a default.
+
+### Build on another template
+
+A template can use another template of the same type and fill in some of its inputs:
+
+<Files>
+<File name="pillars.ae">
+
+```ae
+template cells tall_pillar(at) = pillar(at = $at, height = 9)
+
+cells tower_corner = tall_pillar(at = [4, -60, 5])
+```
+
+</File>
+</Files>
+
+## Names
+
+A template shares its namespace with the elements of the assembly, so an element and a template cannot have the same name.
+
+If a template refers to another element by name, that name has to exist where the template is written. To let each element refer to something else, make the name an input.
+
+## Limits
+
+- An element made from a template can have up to 10,000 rows, and a template can be nested up to 64 levels deep.
+- Studio tools cannot change an element that is made from a template yet. Edit the text instead.
+- There is no way yet to write several elements made from a template as a list. The word `each` is reserved for it and is refused with [AE2709](/docs/latest/reference/findings/ae2709/).
+
+## When something doesn’t fit
+
+Messages about a template show both the element and the line of the template they belong to. Here, `north_post` leaves out its position:
+
+<Output text={"error[AE2704]: The instance `north_post` is made from `post` and needs `at`.\n --> garden/posts.ae:6:20: Call\n  |\n6 | cells north_post = post()\n  |                    ^^^^\n --> garden/posts.ae:1:21: Input\n  |\n1 | template cells post(at, material = \"minecraft:spruce_log\") {\n  |                     --\n  = help: Give `at` a position in this call."} />
+
+<Table label="Findings about templates" cols="30-70">
+
+| Finding | Cause |
+| --- | --- |
+| [AE2700](/docs/latest/reference/findings/ae2700/) | The template uses an input it does not declare, or never uses one. |
+| [AE2701](/docs/latest/reference/findings/ae2701/) | One input is used for two types of value, or its default has the wrong type. |
+| [AE2702](/docs/latest/reference/findings/ae2702/) | The template uses itself. |
+| [AE2703](/docs/latest/reference/findings/ae2703/) | There is no template with this name, or it makes another type of element. |
+| [AE2704](/docs/latest/reference/findings/ae2704/) | An input is missing, unknown, or filled in twice. |
+| [AE2705](/docs/latest/reference/findings/ae2705/) | An input gets a value of the wrong type. |
+| [AE2706](/docs/latest/reference/findings/ae2706/) | The element sets a member that the template already sets. |
+| [AE2708](/docs/latest/reference/findings/ae2708/) | The templates together exceed a limit. |
+
+</Table>

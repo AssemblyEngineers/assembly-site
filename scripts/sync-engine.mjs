@@ -29,7 +29,10 @@ const write = (name, value) =>
   writeFileSync(new URL(`../src/docs/latest/engine/${name}.json`, import.meta.url), `${JSON.stringify(value, null, 2)}\n`);
 
 const { commands } = read('engine/cli/build/command-reference/commands.json');
+/** Findings of several assemblies in one world (ASS-736), which no command turns on yet. */
+const internal = /^AE44\d\d$/;
 const findings = Object.entries(read('contracts/findings.json'))
+  .filter(([code]) => !internal.test(code))
   .map(([code, finding]) => ({ code, ...finding }))
   .sort((a, b) => a.code.localeCompare(b.code));
 const commit = git('rev-parse', 'HEAD');
