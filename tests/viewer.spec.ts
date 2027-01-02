@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from './site';
 /** The first page with a viewer whose open file has two elements or more to choose from. */
 async function findPage(page: Page): Promise<string> {
   const index = await (await page.request.get('/llms.txt')).text();
-  for (const [, path] of index.matchAll(/assemblyengine\.org(\/docs\/[^)]*)\.md\)/g)) {
+  for (const [, path] of index.matchAll(/\]\((?:https:\/\/assemblyengine\.org)?(\/docs\/[^)]*)\.md\)/g)) {
     const html = await (await page.request.get(`${path}/`)).text();
     const viewer = html.split('data-plan=')[1]?.split('</figure>')[0] ?? '';
     const shown = viewer.split('data-file="').find((file, i) => i > 0 && !/^[^"]*" hidden/.test(file));
