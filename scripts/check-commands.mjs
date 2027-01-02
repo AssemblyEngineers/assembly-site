@@ -124,7 +124,7 @@ const linesOf = (code) =>
     .replace(/\\\n\s*/g, ' ')
     .split('\n')
     .map((line) => line.trim().replace(/^\$ /, ''))
-    .filter((line) => /^ae (?!\d)/.test(line));
+    .filter((line) => /^ae (?!\d|was )/.test(line));
 const quotedIn = (text) =>
   [...text.matchAll(/`(ae [^`]+)`/g)].map(([, line]) => line.replace(/\\?\n\s*/g, ' ')).filter((line) => !/^ae \d|\$\{/.test(line));
 
@@ -146,7 +146,7 @@ async function shown(root) {
     }
     for (const node of selectAll(':not(pre) > code', tree)) {
       const line = toText(node).trim();
-      if (/^ae (?!\d)/.test(line)) add(line, true);
+      if (/^ae (?!\d|was )/.test(line)) add(line, true);
     }
   }
   for (const file of await Array.fromAsync(glob(['src/skills/**/*.md', 'src/docs/*/*.ts', 'README.md']))) {
@@ -186,7 +186,7 @@ export async function checkCommands(root = 'dist') {
   return { count: found.length, problems: [...new Set(problems)], found, known };
 }
 
-/** Gives the commands for the latest version to a real ae. Nothing can happen: each runs in an empty folder without a server. */
+/** Gives the commands for the latest version to a real ae. Nothing can happen: each runs in an empty folder without a server, and `ae update` finds no newer version. */
 async function compare(ae, { found, known }) {
   const lines = [...new Set(found.filter(({ version, line, mention }) => version === 'latest' && line && !mention).map(({ line }) => line))];
   const samples = { hash: '00bcae6d', code: 'AE1003', plan: 'p-0119754bd6bcf718', receipt: 'r-000000000001', fingerprint: 'a'.repeat(64), path: '.ae-world/plans/p-0119754bd6bcf718/renders/iso.after.png' };
@@ -200,7 +200,7 @@ async function compare(ae, { found, known }) {
       const cwd = join(base, String(i), 'world');
       mkdirSync(cwd, { recursive: true });
       const answer = await new Promise((done) => {
-        const child = execFile(ae, words(line).slice(1).map(sample), { cwd, timeout: 60_000, env: { ...process.env, HOME: join(base, String(i)) } }, (_, out, err) => done(out + err));
+        const child = execFile(ae, words(line).slice(1).map(sample), { cwd, timeout: 60_000, env: { ...process.env, HOME: join(base, String(i)), AE_LOG: 'off', AE_RELEASES: 'http://127.0.0.1:9/' } }, (_, out, err) => done(out + err));
         child.stdin.end();
       });
       const refused = answer.match(/^.*AE1003.*$/m)?.[0];

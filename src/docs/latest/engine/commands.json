@@ -49,6 +49,7 @@
       "ae rollback",
       "ae index",
       "ae prune",
+      "ae update",
       "ae batch",
       "ae lsp",
       "ae serve",
@@ -149,7 +150,7 @@
         "description": "Write one canonical JSON object.",
         "name": "--json",
         "repeatable": false,
-        "required": true
+        "required": false
       },
       {
         "description": "Print this help, and run nothing. Not with --json.",
@@ -160,7 +161,7 @@
     ],
     "subcommands": [],
     "usage": [
-      "ae world inspect --json [--help]"
+      "ae world inspect [--json] [--help]"
     ]
   },
   {
@@ -1326,6 +1327,29 @@
     "subcommands": [],
     "usage": [
       "ae prune scene [--keep <digest>]... [--dry-run] [--help]"
+    ]
+  },
+  {
+    "arguments": [],
+    "description": "Installs the newest version of ae, after asking.",
+    "name": "ae update",
+    "options": [
+      {
+        "description": "Install without asking.",
+        "name": "--yes",
+        "repeatable": false,
+        "required": false
+      },
+      {
+        "description": "Print this help, and run nothing. Not with --json.",
+        "name": "--help",
+        "repeatable": false,
+        "required": false
+      }
+    ],
+    "subcommands": [],
+    "usage": [
+      "ae update [--yes] [--help]"
     ]
   },
   {

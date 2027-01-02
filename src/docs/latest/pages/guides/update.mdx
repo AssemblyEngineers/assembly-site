@@ -60,6 +60,37 @@ brew upgrade ae assembly-studio
 
 Run `ae --version` in a new terminal and verify that it prints `ae 0.6.0`.
 
+### Update ae with one command
+
+Not released yet. `ae` 0.6.0 does not have this command.
+
+If you installed `ae` with the install script, later versions can update themselves:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae update
+```
+
+</File>
+<File name="Answer">
+
+```text
+ae 0.6.1 -> 0.7.0
+Release notes: https://github.com/AssemblyEngineers/assembly-engine/releases/tag/ae-0.7.0
+Install it? [y/N]
+```
+
+</File>
+</Files>
+
+Type `y` to install the new version. Any other answer changes nothing. If you already have the newest version, the command says so. The old version stays installed, and the output ends with the command that switches back to it.
+
+Update Studio at the same time, and check the release notes for a new sync mod, because `ae update` changes neither. If Homebrew installed your copy, `ae update` refuses with [`AE8031`](/docs/latest/reference/findings/ae8031/): run `brew upgrade ae` instead. In a script, use `ae update --yes`, which does not ask.
+
+To find the newest version, `ae update` reads one public file, `https://assemblyengine.org/releases.json`. The request names the program as `ae` and contains nothing about you, your computer, your version, or your worlds. As with any request, the server sees your network address. If you install the new version, it is downloaded from GitHub.
+
 ### Switch to Homebrew
 
 To migrate from the standalone installer to Homebrew, install `ae` [with Homebrew](/docs/latest/guides/first-plan/#install-the-cli) and remove the installer's symlink so your shell does not keep resolving the old binary:

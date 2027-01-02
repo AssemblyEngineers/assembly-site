@@ -242,8 +242,12 @@ export const commandNotes: CommandNotes[] = [
     reads: 'The headers and the world’s format',
     writes: 'Nothing',
     contacts: 'No',
-    example: 'ae world inspect --json',
-    notes: ['Designed for scripts and tools, so `--json` is required. The `kind` field is `world`, `convertible` (for a 0.5 site), `interrupted`, or `invalid`.'],
+    example: 'ae world inspect',
+    notes: [
+      'Prints the world’s name and each assembly with its dimension and bounds. If `ae` cannot open the world, the answer says why.',
+      'For scripts, `--json` writes one JSON object. Its `kind` field is `world`, `convertible` (for a 0.5 site), `interrupted`, or `invalid`.',
+      '`ae` 0.6.0 requires `--json`.',
+    ],
   },
   {
     name: 'ae component add',
@@ -359,6 +363,19 @@ export const commandNotes: CommandNotes[] = [
     contacts: 'No',
     example: 'ae prune scene --dry-run',
     notes: ['Deletes every preview file except those listed with `--keep`, so close active previews before running it.'],
+  },
+  {
+    name: 'ae update',
+    description: 'Installs the newest version of `ae` after asking you.',
+    summary: 'Update ae',
+    reads: 'assemblyengine.org/releases.json',
+    writes: 'The folder where the install script keeps its versions',
+    contacts: 'assemblyengine.org, and GitHub to download',
+    example: 'ae update',
+    notes: [
+      'Works only for a copy that the install script put in place. For any other copy, the command fails with [AE8031](/docs/latest/reference/findings/ae8031/) and changes nothing.',
+      'Updates neither Studio nor the sync mod. [Update to a new version](/docs/latest/guides/update/#update-ae-with-one-command) covers all three.',
+    ],
   },
   {
     name: 'ae lsp',
