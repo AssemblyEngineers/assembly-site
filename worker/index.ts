@@ -58,6 +58,8 @@ export default {
 function versionedPage(pathname: string): string | undefined {
   const [, version, patch, rest = '/'] = pathname.match(/^\/docs\/(\d+\.\d+)(\.\d+)?(\/[\w./-]*)?$/) ?? [];
   if (version === latest.version) return `/docs/latest${rest}`;
+  // ae 0.7.0 prints addresses with its own version, and it is out a little before its pages are.
+  if (version === '0.7') return `/docs/latest${rest}`;
   return patch && `/docs/${version}${rest}`;
 }
 
