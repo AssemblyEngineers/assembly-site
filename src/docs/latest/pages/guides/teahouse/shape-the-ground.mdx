@@ -99,20 +99,29 @@ The slope rises from `y = 67` to `y = 73`. Placing the pad at the midpoint (`y =
 
 ## Add Earthworks
 
-Earthworks is distributed as a separate jar and depends on the vanilla block pack. [Download Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder, copy the bundled vanilla pack from `ae`, and register both jars:
+Earthworks is distributed as a separate jar and depends on the vanilla block pack. [Download Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder. Then run one command there, depending on how you installed `ae`. It adds Earthworks and the block pack that comes with `ae`:
 
-<Files>
-<File name="Terminal">
+<Files label="Choose how you installed ae">
+<File name="With Homebrew">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add \
-  --file vanilla-1.20.1.jar \
+  --file "$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar" \
+  --file earthworks-0.1.9.jar
+```
+
+</File>
+<File name="With the installer">
+
+```console
+ae component add \
+  --file ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar \
   --file earthworks-0.1.9.jar
 ```
 
 </File>
 </Files>
+
 <Files>
 <File name="Answer">
 
@@ -123,8 +132,6 @@ added: earthworks sha256:3cdcebe6d1c9761f20464b21b3c9a8631e1f73e4b1531b8f0e6535a
 
 </File>
 </Files>
-
-If you installed `ae` with Homebrew, copy the pack from `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
 
 `ae component add` creates `world.lock` to record the extensions and checksums used by this world; keep it alongside your design files. Your SHA-256 hashes may differ depending on the versions you downloaded.
 

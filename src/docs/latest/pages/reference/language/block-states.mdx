@@ -40,8 +40,16 @@ Property values are unquoted keywords or integers. A single `cells` block applie
 
 The core engine does not hardcode connection rules for fences or corner stairs. Those rules are provided by the vanilla block pack distributed with `ae`, which must be locked to your world once from the world folder. Locking writes the pack entry to `world.lock` (check for `vanilla_1_20_1` to see if it is already present).
 
-<Files>
-<File name="Terminal">
+<Files label="Choose how you installed ae">
+<File name="With Homebrew">
+
+```console
+ae component add \
+  --file "$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar"
+```
+
+</File>
+<File name="With the installer">
 
 ```console
 ae component add \
@@ -50,8 +58,6 @@ ae component add \
 
 </File>
 </Files>
-
-If you installed `ae` with Homebrew, use `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
 
 Stairs, fences, panes, bars, and walls require the block pack, while slabs, logs, and doors do not. Planning a fence without the pack produces an error:
 

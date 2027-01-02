@@ -27,20 +27,28 @@ Earthworks is an extension that adds four element types to your design files. An
 
 ## Add it to your world
 
-[Download Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) (no sign-in required). Earthworks also requires the Minecraft 1.20.1 vanilla block pack bundled with `ae`. Place Earthworks in your world folder, copy the block pack there, and add both jars:
+[Download Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) (no sign-in required). Put it in your world folder and run one command there, depending on how you installed `ae`. It adds Earthworks and the Minecraft 1.20.1 block pack, which comes with `ae` and which Earthworks requires. `ae` calls extensions <Term name="extension">components</Term>:
 
-<Files>
-<File name="Terminal">
+<Files label="Choose how you installed ae">
+<File name="With Homebrew">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
-ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.9.jar
+ae component add \
+  --file "$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar" \
+  --file earthworks-0.1.9.jar
+```
+
+</File>
+<File name="With the installer">
+
+```console
+ae component add \
+  --file ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar \
+  --file earthworks-0.1.9.jar
 ```
 
 </File>
 </Files>
-
-If you installed `ae` with Homebrew, copy the block pack from `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
 
 Next, enable the extension in `world.ae` and define an assembly:
 

@@ -99,15 +99,16 @@ export const glossary: Term[] = [
   // What the engine reads
   {
     name: 'snapshot',
+    aka: ['world snapshot'],
     group: 'inputs',
     text: 'A local copy of chunks fetched from a Minecraft server. The engine plans against snapshots so planning never contacts the live server.',
     pages: ['reference/commands/fetch-snapshot', 'concepts/how-plans-work'],
   },
   {
     name: 'registry',
-    aka: ['block registry', 'registries'],
+    aka: ['block registry', 'registries', 'block list'],
     group: 'inputs',
-    text: 'The list of blocks and valid block states supported by a server. Re-fetch it whenever server mods change.',
+    text: 'The list of blocks and valid block states supported by a server. Studio calls it the block list. Re-fetch it whenever server mods change.',
     pages: ['reference/commands/fetch-registry', 'concepts/how-plans-work'],
   },
   {

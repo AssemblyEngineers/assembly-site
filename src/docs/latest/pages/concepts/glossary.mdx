@@ -9,9 +9,27 @@ facts: []
 ---
 
 import Glossary from '../../../../components/Glossary.astro';
+import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 
 In brief: you write a <Term>design</Term>, the engine generates a <Term>plan</Term>, and you <Term>apply</Term> the plan to a server.
+
+## Two names for one thing
+
+`ae`, Studio, and older versions do not always use the same word. These mean the same:
+
+<Table label="Two names for one thing" cols="22-26-52">
+
+| In these guides | Also called | Where you meet the other name |
+| --- | --- | --- |
+| extension | component | In `ae component add`, in `component.json`, and in messages of `ae` |
+| registry | block list | In Studio, such as **Fetch block list** |
+| snapshot | world snapshot | In Studio |
+| receipt | record of an apply | In explanations. Its ID starts with `r-` |
+| lock file | `world.lock` | In your world folder |
+| world | site | In messages of Studio, and in `ae` 0.5 and older |
+
+</Table>
 
 ## In a design
 

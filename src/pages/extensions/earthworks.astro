@@ -1,5 +1,7 @@
 ---
 import CodeBlock from '../../components/CodeBlock.astro';
+import File from '../../components/File.astro';
+import Files from '../../components/Files.astro';
 import MediaSlot from '../../components/MediaSlot.astro';
 import StageControls from '../../components/StageControls.astro';
 import StageImages from '../../components/StageImages.astro';
@@ -10,6 +12,13 @@ import Base from '../../layouts/Base.astro';
 
 const earthworks = extensions.find((item) => item.id === 'earthworks')!;
 const source = `${github}/assembly-earthworks`;
+
+/** One command for each way to install `ae`: download the jar, then add it with the block pack that came with `ae`. */
+const jar = `earthworks-${earthworks.version}.jar`;
+const add = (pack: string) =>
+  `curl -fsSLO ${source}/releases/download/v${earthworks.version}/${jar}\nae component add \\\n  --file ${pack} \\\n  --file ${jar}`;
+const withHomebrew = add('"$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar"');
+const withInstaller = add('~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar');
 
 const stages: Stage[] = [
   { name: 'Before', color: 'grass', caption: 'The existing hillside.', image: '/art/earth-before.svg', alt: 'The hillside before grading' },
@@ -115,6 +124,23 @@ const facts = [
       </div>
     </section>
 
+    <section id="add" class="panel box">
+      <h2>Add to your world</h2>
+      <p>
+        Open a terminal in your world’s folder, the one with <code>world.ae</code>, and run the command for the way you
+        installed <code>ae</code>. It downloads Earthworks and adds it together with the Minecraft 1.20.1 block pack that
+        came with <code>ae</code>.
+      </p>
+      <Files label="Choose how you installed ae">
+        <File name="With Homebrew"><CodeBlock lang="console" code={withHomebrew} /></File>
+        <File name="With the installer"><CodeBlock lang="console" code={withInstaller} /></File>
+      </Files>
+      <p>
+        Then write <code>uses = ["earthworks"]</code> in <code>world.ae</code>. <a href="/docs/latest/guides/earthworks/">The Earthworks guide</a> continues from there.
+        You can also download <a href={`${source}/releases/download/v${earthworks.version}/${jar}`}>the jar</a> by hand.
+      </p>
+    </section>
+
     <div class="row">
       <div class="column main-column">
         <section class="panel box">
@@ -138,14 +164,6 @@ const facts = [
         </section>
       </div>
       <aside class="column side-column">
-        <section id="add" class="panel box">
-          <h2>Add to your world</h2>
-          <p>
-            Download <a href={`${source}/releases/download/v${earthworks.version}/earthworks-${earthworks.version}.jar`}>the Earthworks jar</a> into your world’s folder. The
-            Vanilla 1.20.1 block pack came with <code>ae</code>, and the first line copies it. With Homebrew, it’s in <code>$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1</code>.
-          </p>
-          <CodeBlock lang="console" code={`cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .\nae component add \\\n  --file vanilla-1.20.1.jar \\\n  --file earthworks-${earthworks.version}.jar`} />
-        </section>
         <div class="panel box details">
           <dl>
             {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
@@ -258,9 +276,6 @@ const facts = [
   }
   .side-column {
     flex: 1 1 380px;
-  }
-  .side-column :global(.code) {
-    font-size: 13px;
   }
   .main-column dl div {
     display: flex;
