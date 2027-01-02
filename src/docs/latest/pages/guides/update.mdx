@@ -24,7 +24,7 @@ This guide covers upgrading from 0.5.2 to 0.6.0. The main change in 0.6.0 is rep
   Finish any in-progress operation first. If an <Term>apply</Term> or rollback was interrupted, complete it with 0.5.2 before upgrading.
 </Callout>
 
-If you use Homebrew, `brew upgrade` updates `ae` and Studio to 0.6.0 automatically. If you have already upgraded via Homebrew, proceed directly to [converting your sites](#convert-your-sites).
+If you use Homebrew, `brew upgrade` updates `ae` to 0.6.0 and Studio to 0.6.1 automatically. If you have already upgraded via Homebrew, proceed directly to [converting your sites](#convert-your-sites).
 
 ## Make a copy first
 
@@ -201,7 +201,7 @@ The next plan you apply does not remove the blocks. It only gives up the record 
 ## Known limits in 0.6.0
 
 - `ae` 0.6.0 and Studio 0.6.0 do not open a site from 0.5 until you [convert it](/docs/latest/guides/convert-a-site/).
-- Studio 0.6.0 cannot apply or roll back a plan in a world. [Use `ae apply` and `ae rollback` in a terminal](/docs/latest/guides/studio/plan-and-apply/#apply-or-roll-back-from-a-terminal) instead.
+- Studio 0.6.0 cannot apply or roll back a plan in a world. Studio 0.6.1 fixes this. If you cannot update yet, [use `ae apply` and `ae rollback` in a terminal](/docs/latest/guides/studio/plan-and-apply/#apply-or-roll-back-from-a-terminal).
 - You can [undo a conversion](/docs/latest/guides/convert-a-site/#change-your-mind) only until the first change to the world’s files. Opening the world does not count. After you edit a design file, for example, the undo is refused and names that file.
 - **Rename element** is unavailable in a world in Studio. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
 - Studio cannot open a world when `world.ae` or `assembly.ae` contains a block that does not belong there. The error names the file, for example `Expected exactly one assembly block.` for `assembly.ae`. Move the other block to a design file in a text editor, then open the world again. `ae plan` reports the line with [`AE2002`](/docs/latest/reference/findings/ae2002/).

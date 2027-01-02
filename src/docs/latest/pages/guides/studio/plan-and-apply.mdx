@@ -23,7 +23,7 @@ A plan is the exact list of block changes your design will make. In Studio, you 
 The top right of the window shows the next available action. If the expected button is not visible, save your files and resolve any validation findings.
 
 <Callout tone="careful" title="Studio 0.6.0 cannot apply or roll back a plan in a world.">
-  It answers `The selected plan or applied change could not be read. Choose another and review the command again.` Create and review the plan in Studio, then [apply it or roll it back from a terminal](#apply-or-roll-back-from-a-terminal).
+  Studio 0.6.1 fixes this, so [update Studio](/docs/latest/guides/update/#update-the-programs) first. In 0.6.0, Studio answers `The selected plan or applied change could not be read. Choose another and review the command again.` Until you update, [apply and roll back from a terminal](#apply-or-roll-back-from-a-terminal).
 </Callout>
 
 <Steps>
@@ -90,7 +90,7 @@ Open **History** in the **Plan** pane, select the applied change, and click **Ro
 
 ## Apply or roll back from a terminal
 
-Studio 0.6.0 cannot apply a plan, run an apply dry run, or roll back an applied change in a world. `ae apply` and `ae rollback` are not affected, and they work with the plans that Studio creates.
+`ae apply` and `ae rollback` work with the plans that Studio creates. You need them in Studio 0.6.0, which cannot apply a plan, run an apply dry run, or roll back an applied change in a world. Studio 0.6.1 can do all three.
 
 Open a terminal in your world folder. Each plan is a folder in `.ae-world/plans`, named after its plan ID. List them with the newest first:
 
