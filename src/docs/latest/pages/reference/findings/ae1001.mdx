@@ -23,9 +23,9 @@ import Table from '../../../../../components/Table.astro';
 
 ## What you see
 
-<Output text={"error[AE1001]: Expected `}` to close `floor`.\n --> cabin/floor.ae:5:1\n  |\n5 | \n  | ^\n --> cabin/floor.ae:1:13: This `{` is never closed.\n  |\n1 | cells floor {\n  |             -\n  = note: Open line 1\n  = note: Unclosed 1\n  = help: Add the missing `}` where `cells floor` should end. Only you know where that is, so no edit is offered."} />
+<Output text={"error[AE1001]: This block needs a closing brace.\n --> cabin/floor.ae:1:13\n  |\n1 | cells floor {\n  |             ^\n --> cabin/floor.ae:5:1: End of file\n  |\n5 | \n  | -\n  = help: Add a closing `}` before the place shown."} />
 
-The numbers after the filename (`5:1`) are the line and column where parsing failed. Because a missing delimiter often isn’t detected until later in the file, the actual typo may be on an earlier line. Planning aborts without writing a plan until the error is fixed.
+The numbers after the filename (`1:13`) are a line and a column. For a missing brace, the first place is the `{` that is still open, and the second is where the block should have ended by. For other mistakes, it is the place where reading failed, and the typo can be just before it. No plan is written until every syntax error is fixed.
 
 ## An example
 
@@ -57,7 +57,7 @@ cells floor {     opens floor
 </File>
 </Files>
 
-The parser matches the final `}` to `box`, reaches end-of-file with `floor` still open, and reports the error at line 5 even though the missing brace belongs on line 2.
+The parser matches the final `}` to `box`, reaches the end of the file with `floor` still open, and reports `floor` even though the missing brace belongs on line 2. A `}` at the end of the file would close `floor` but leave `block` inside `box`, which gives [AE2003](/docs/latest/reference/findings/ae2003/). Check the lines inside the reported block before you add the brace.
 
 ## How to fix it
 
@@ -83,6 +83,25 @@ Restoring the closing brace fixes the file:
 <PlanViewer name="finding-ae1001-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
 
 Re-run `ae plan` to confirm the error is cleared. Once the file parses, you can run `ae fmt` to normalize indentation, which makes missing braces easier to spot.
+
+## Several mistakes at once
+
+After a mistake, `ae` continues at the next block that it can clearly recognize. One run can therefore report mistakes in several blocks and files, including wrong members in the blocks that it could read. Within a block that it can't read, it reports only the first mistake, so another one can appear after you fix it.
+
+Here, two blocks have a syntax error and a third has a member that doesn't exist. With `--short`, each finding takes one line:
+
+<Output text={"error[AE1001] at garden/hall.ae:2:6: Members are written with `=`, so `box:` should be `box =`.\nerror[AE1001] at garden/hall.ae:7:39: List items need a comma between them.\nerror[AE2003] at garden/hall.ae:14:3: `cells lamp` has no member `colour`; the available members are `adopt` (ADOPTION), `properties` (PROPERTIES)."} />
+
+## Which fixes you can trust
+
+`ae` suggests an edit only after trying it on the block and reading the result. The help line says how sure it is:
+
+- “Certain fix” means that only one correction makes sense, such as `=` in place of `:` after a member name.
+- “Likely fix. Check before applying.” means that the corrected block can be read, but another correction is possible.
+
+Without either, the line is advice, and `ae` has no tested edit for it. A missing value is one example, because only you know what it should be.
+
+[`ae fix`](/docs/latest/reference/commands/fix/) replaces `:` with `=` for you. It never adds or removes commas and brackets, and it changes nothing if any other syntax error remains.
 
 ## What each cause means
 

@@ -29,7 +29,10 @@ export const commandNotes: CommandNotes[] = [
     writes: 'Design files',
     contacts: 'No',
     example: 'ae fix',
-    notes: ['Only local design files are modified; locked libraries are left untouched, and `ae fmt` formats kits.'],
+    notes: [
+      'Only local design files are modified; locked libraries are left untouched, and `ae fmt` formats kits.',
+      'The only syntax error it repairs is a `:` in place of `=` after a member name. If any other [syntax error](/docs/latest/reference/findings/ae1001/) remains, no file is modified.',
+    ],
   },
   {
     name: 'ae kit heights',
