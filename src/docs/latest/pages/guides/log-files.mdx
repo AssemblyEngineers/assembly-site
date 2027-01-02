@@ -24,7 +24,7 @@ From version 0.7.0 on, `ae` and Studio each write log files on your computer. Th
 
 To open a folder in Finder, choose **Go > Go to Folder…** and paste the path. On Linux, `ae` uses `$XDG_STATE_HOME/assembly-engine/logs` if you have set that variable.
 
-Files are named by program and date, such as `ae-2027-01-31.1.log` or `studio-2027-01-31.1.log`. If a day has more than one file, the highest number is the latest. The dates and the times in the files are in UTC, so depending on your time zone, something you did today can be in the file of the day before or after.
+Files are named by program and date, such as `ae-2027-01-31.1.log` or `studio-2027-01-31.1.log`. All runs of a day share a file until it reaches 4 MB, and then a new one starts. The highest number is the latest. The dates and the times in the files are in UTC, so depending on your time zone, something you did today can be in the file of the day before or after.
 
 ## What ae records
 
