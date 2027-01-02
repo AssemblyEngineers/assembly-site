@@ -37,6 +37,12 @@ export const answers: Answer[] = [
     pages: ['guides/recipes/stairs-and-railings', 'reference/language/cells', 'guides/recipes', 'reference/findings/ae5271', 'reference/commands/component-add'],
   },
   {
+    words: ['logs', 'logfile', 'crash', 'bug', 'troubleshoot'],
+    title: 'Look in the log files',
+    text: '`ae` and Studio write log files that record failed commands and errors. Attach the one from that day when you report a problem.',
+    pages: ['guides/log-files', 'guides/install-studio#report-a-problem'],
+  },
+  {
     words: ['undo', 'revert', 'restore', 'rollback', 'reverse'],
     title: 'Roll back the receipt',
     text: '`ae rollback` reverts an applied build in-game using the receipt ID printed by `ae apply`.',

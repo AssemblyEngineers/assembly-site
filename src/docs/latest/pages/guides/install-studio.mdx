@@ -129,25 +129,9 @@ Studio uses its bundled `ae` binary by default. To point Studio at a different b
 
 To report a problem with Studio, [open an issue](https://github.com/AssemblyEngineers/assembly-studio/issues/new) and describe what you did, what you expected, and what happened. Include the Studio version and attach the log from that day.
 
-Studio writes its log to `~/Library/Logs/Assembly Studio`. To open the folder in Finder, choose **Go > Go to Folder…** and paste the path. Files are named by date, such as `studio-2027-01-31.1.log`. If a day has more than one file, the highest number is the latest.
+The log is in `~/Library/Logs/Assembly Studio`. [Find the log files](/docs/latest/guides/log-files/) explains which file to take, what to check before you attach it to a public issue, and how long files are kept.
 
-The log records each start of Studio, with its Java and macOS versions, and unexpected errors:
-
-<Files>
-<File name="studio-2027-01-01.1.log">
-
-```text
-2027-01-01T06:23:24.872-08:00 INFO [52659 main] org.assemblyengine.studio.diagnostics.StudioLog: Studio started with Java 27+35 on Mac OS X 27.3 aarch64
-```
-
-</File>
-</Files>
-
-Studio replaces your home folder with `~`, server addresses with `[server]`, and passwords and keys that it recognizes with `[removed]`. Names of worlds and files remain, so read the log before you attach it to a public issue.
-
-If Studio does not start or quits by itself, also attach the newest file whose name starts with `runtime`, and do so before you open Studio again. It is in the same folder and holds messages that do not reach the log. Nothing in it is masked, so read it first.
-
-Studio keeps its logs for 14 days and deletes the oldest ones first when they exceed 50 MB. The same limits apply separately to the `runtime` files, of which only those of the last 10 finished launches remain.
+If Studio does not start or quits by itself, also attach the newest file in that folder whose name starts with `runtime`, and copy it before you open Studio again.
 
 ## Update or remove Studio
 
