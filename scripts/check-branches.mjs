@@ -17,13 +17,25 @@ const onlyOnRelease = [
 ];
 
 const picked = new Set([...git('log', '--format=%B', main).matchAll(/\(cherry picked from commit ([0-9a-f]{40})\)/g)].map(([, hash]) => hash));
+const title = (hash) => git('show', '-s', '--format=%s', hash).trim();
+const change = (hash) => execFileSync('git', ['patch-id', '--stable'], { encoding: 'utf8', input: git('diff-tree', '-p', hash) }).split(' ')[0];
+/**
+ * Whether main has a commit with the same title and the same change. After a
+ * release has merged main into `release`, `git cherry` no longer looks at the
+ * commits from before that merge.
+ */
+const sameOnMain = (hash) =>
+  git('log', '--no-merges', '--fixed-strings', `--grep=${title(hash)}`, '--format=%H', main)
+    .split('\n')
+    .some((other) => other && title(other) === title(hash) && change(other) === change(hash));
 // `git cherry` leaves out merges, and marks a commit with + when no commit on main makes the same change.
 const missing = git('cherry', main, release)
   .split('\n')
   .filter((line) => line.startsWith('+ '))
   .map((line) => line.slice(2))
   .filter((hash) => !picked.has(hash) && !onlyOnRelease.includes(hash))
-  .filter((hash) => !/^Only on release: \S/m.test(git('show', '-s', '--format=%B', hash)));
+  .filter((hash) => !/^Only on release: \S/m.test(git('show', '-s', '--format=%B', hash)))
+  .filter((hash) => !sameOnMain(hash));
 
 if (missing.length) {
   console.error(`${release} has changes that ${main} doesn't:`);
