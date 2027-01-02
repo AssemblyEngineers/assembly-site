@@ -388,7 +388,7 @@
   },
   {
     "arguments": [],
-    "description": "Lists the dimensions of a server, with the game, mod and protocol it reports. It sends one request, and writes nothing. Before creation, run it in the final world folder. The server must list it. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.0/guides/connect-a-server/",
+    "description": "Lists the dimensions of a server, with the game, mod and protocol it reports. It sends one request, and writes nothing. Before creation, run it in the final world folder. The server must list it. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.1/guides/connect-a-server/",
     "name": "ae info",
     "options": [
       {
@@ -419,7 +419,7 @@
   },
   {
     "arguments": [],
-    "description": "Fetches a file from a server and stores it in the world, named by its hash. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.0/guides/connect-a-server/",
+    "description": "Fetches a file from a server and stores it in the world, named by its hash. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.1/guides/connect-a-server/",
     "name": "ae fetch",
     "options": [
       {
@@ -439,7 +439,7 @@
   },
   {
     "arguments": [],
-    "description": "Fetches the registry dump of a server. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.0/guides/connect-a-server/",
+    "description": "Fetches the registry dump of a server. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.1/guides/connect-a-server/",
     "name": "ae fetch registry",
     "options": [
       {
@@ -470,7 +470,7 @@
   },
   {
     "arguments": [],
-    "description": "Fetches a snapshot of a box of chunks, or tiles of regions, from a server. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.0/guides/connect-a-server/",
+    "description": "Fetches a snapshot of a box of chunks, or tiles of regions, from a server. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.1/guides/connect-a-server/",
     "name": "ae fetch snapshot",
     "options": [
       {
@@ -1053,7 +1053,7 @@
         "required": true
       }
     ],
-    "description": "Applies a plan of the world to a server and keeps a receipt of the transaction in the world. A live apply needs a receipt note of the plan, which ae receipt note writes. A dry run needs none. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.0/guides/connect-a-server/",
+    "description": "Applies a plan of the world to a server and keeps a receipt of the transaction in the world. A live apply needs a receipt note of the plan, which ae receipt note writes. A dry run needs none. The server needs the sync mod, a Fabric mod through which ae reads and changes a Minecraft world. How to set it up: https://assemblyengine.org/docs/0.7.1/guides/connect-a-server/",
     "name": "ae apply",
     "options": [
       {

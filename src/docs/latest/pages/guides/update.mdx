@@ -198,6 +198,22 @@ In both cases, `world.lock` stays unchanged.
 
 After an update, run `ae plan` to see whether any blocks change. An extension’s release notes say if its elements need a new solve.
 
+### Put back a damaged extension
+
+If the jar of an extension is missing from `.ae-world/components/` or damaged, `ae plan` fails with [`AE8006`](/docs/latest/reference/findings/ae8006/). Add the same jar again, without `--replace`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file earthworks-0.1.9.jar
+```
+
+</File>
+</Files>
+
+It has to be the exact version that `world.lock` names. `ae` refuses any other jar with [`AE8020`](/docs/latest/reference/findings/ae8020/) (`locked`).
+
 ### Remove an extension
 
 If you no longer need an extension, remove it from the world while it can still restore the ground under its builds:

@@ -64,7 +64,7 @@ dependencies {
   "studioCompileOnly"("org.assemblyengine:studio-api:2.2.1")
 }
 
-// The engine refuses the compressed folder entries that Gradle writes by default.
+// ae 0.7.0 and older cannot read the compressed folder entries that Gradle writes by default.
 tasks.withType<Jar>().configureEach { entryCompression = ZipEntryCompression.STORED }
 
 // The authoring and Studio parts are jars of their own inside the extension's jar.
@@ -116,8 +116,8 @@ rootProject.name = "paths"
 
 To omit a part, remove its section from `component.json` and remove its source set from `listOf(authoring, studio)`. Both files must match, or the engine rejects the jar with [AE8021](/docs/latest/reference/findings/ae8021/).
 
-<Callout tone="careful" title="Keep entryCompression set to STORED">
-  Without `ZipEntryCompression.STORED`, the engine rejects the jar with `AE8020 not_a_component` even when your files are valid.
+<Callout tone="careful" title="Keep entryCompression for ae 0.7.0 and older">
+  Without `ZipEntryCompression.STORED`, `ae` 0.7.0 and older reject the jar with `AE8020 not_a_component` even when your files are valid. Newer versions read jars built with Gradle’s default settings, so you can remove the line when nobody uses your extension with an older `ae`.
 </Callout>
 
 ## Get the APIs

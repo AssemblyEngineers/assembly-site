@@ -279,6 +279,8 @@ review set: accept or refuse these proposals together, in a client
 
 After you [accept both proposals](/docs/latest/guides/earthworks/#accept-it), `ae plan` succeeds. If you later move one path, `ae plan` marks both paths stale because each solver queried the other as a peer.
 
+If your `Library` class or its `register` method throws an exception, `ae component add` still accepts the jar, but `ae solve` fails with [AE8022](/docs/latest/reference/findings/ae8022/) (`invalid_entry`). The finding names the extension and the type of the exception, without its message. Until you replace the jar, no other extension in the world can solve either. `ae` 0.7.0 and older report AE8026 or AE8029 instead and do not name the extension.
+
 ## What a solver can ask
 
 `problem.world()` provides block states from the snapshot. The methods below inspect ownership, history, and related elements:
