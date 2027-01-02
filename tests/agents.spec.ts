@@ -101,6 +101,18 @@ test.describe('from the server', () => {
     expect((await request.get(film, { headers: { Range: `bytes=${whole.length}-` } })).status()).toBe(416);
   });
 
+  test('ae can read the newest versions', async ({ request }) => {
+    const answer = await request.get('/releases.json', { maxRedirects: 0 });
+    expect(answer.status()).toBe(200);
+    expect(answer.headers()['content-type']).toContain('application/json');
+    const text = await answer.text();
+    // `ae` reads no more than this. See contracts/new-versions.md in the Engine.
+    expect(text.length).toBeLessThanOrEqual(4096);
+    const { format, releases } = JSON.parse(text);
+    expect(format).toBe('releases-1');
+    for (const product of ['ae', 'studio']) expect(releases[product]).toMatch(/^(0|[1-9]\d{0,5})(\.(0|[1-9]\d{0,5})){2}$/);
+  });
+
   test('tools can find the skill', async ({ request }) => {
     const answer = await request.get('/.well-known/agent-skills/index.json');
     expect(answer.headers()['content-type']).toContain('application/json');
