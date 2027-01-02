@@ -62,6 +62,12 @@ export const answers: Answer[] = [
     pages: ['guides/recipes/repeat', 'guides/recipes/move-a-build', 'reference/language', 'reference/language/cells', 'guides/first-plan#write-a-design'],
   },
   {
+    words: ['style', 'copy', 'restyle'],
+    title: 'Copy the style of a bridge, wall, or tunnel',
+    text: 'Copy style in Studio reads a built bridge, wall, or tunnel, and makes a kit and a type from it. A new one can then look the same.',
+    pages: ['guides/studio/copy-a-style', 'guides/design-a-bridge', 'reference/language/kits'],
+  },
+  {
     words: ['worldedit', 'wand', 'selection', 'fawe', 'axiom'],
     missing: true,
     title: 'Assembly Engine doesn’t work with WorldEdit',

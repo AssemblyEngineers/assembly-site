@@ -118,6 +118,8 @@ test.describe('search', () => {
     ['how do I undo a build', 'Roll back the receipt'],
     ['delete', 'Roll it back, or fill it with air'],
     ['copy and paste', 'Assembly Engine can’t copy, mirror, or rotate a build'],
+    ['copy the style', 'Copy the style of a bridge, wall, or tunnel'],
+    ['copy', 'Assembly Engine can’t copy, mirror, or rotate a build'],
     ['WorldEdit', 'Assembly Engine doesn’t work with WorldEdit'],
     ['schematic', 'Assembly Engine can’t open or save schematics'],
     ['agents', 'Agents run the same commands you do'],

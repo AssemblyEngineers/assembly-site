@@ -165,7 +165,7 @@ export const glossary: Term[] = [
   {
     name: 'stage',
     group: 'outputs',
-    text: 'A bounded chunk of a large plan created with `--stage`. Each stage is applied independently and receives its own receipt.',
+    text: 'A bounded chunk of a large plan created with `--stage`. `ae apply` writes all stages one after another, and each gets its own receipt.',
     pages: ['reference/commands/plan', 'reference/commands/rollback'],
   },
 
