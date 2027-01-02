@@ -1,0 +1,83 @@
+---
+title: A member is missing, repeated, or unknown
+description: A block in your design is missing a setting it needs, or has one it doesn’t know.
+summary: A member is missing, repeated, or unknown
+section: reference
+group: Findings
+order: 2003
+finding: { code: AE2003, family: AE2xxx, familyName: Names and values }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Plan output, value: Not written }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"error[AE2003]: `cells bench` is missing `block`, and `blocks` on line 3 looks like `block` misspelled.\n --> garden/bench.ae:1:1\n  |\n1 | cells bench {\n  | ^\n  = note: Member block\n  = note: Block cells bench\n  = note: Declared members `box` (BOX), `block` (RESOURCE_ID), `adopt` (ADOPTION), `properties` (PROPERTIES)\n  = note: Expected type RESOURCE_ID\n  = note: Misspelled as blocks\n  = help: Rename `blocks` to `block`; that clears this finding and the one on `blocks`.\nerror[AE2003]: `cells bench` has no member `blocks`. Did you mean `block`, a resource id in quotes, such as `\"minecraft:stone\"`?\n --> garden/bench.ae:3:3\n  |\n3 |   blocks = \"minecraft:spruce_slab\"\n  |   ^\n  = note: Member blocks\n  = note: Block cells bench\n  = note: Declared members `box` (BOX), `block` (RESOURCE_ID), `adopt` (ADOPTION), `properties` (PROPERTIES)\n  = help: Rename `blocks` to `block`."} />
+
+A member is a `name = value` assignment inside a block. Missing members are reported on the enclosing block header, while unknown members are reported on the assignment line itself.
+
+## An example
+
+Both findings above stem from a single typo: `blocks` instead of `block`.
+
+<Files>
+<File name="bench.ae">
+
+```ae
+cells bench {
+  box = { min = [4, -60, 6] max = [11, -60, 6] }
+  blocks = "minecraft:spruce_slab"
+}
+```
+
+</File>
+</Files>
+
+Because `blocks` is not a recognized member of `cells`, the parser reports an `unknown` member on line 3 and a `missing` `block` member on line 1.
+
+## How to fix it
+
+When `missing` and `unknown` appear on the same block, resolve `unknown` first; fixing a misspelled member name typically clears both findings.
+
+Otherwise, check your declaration against the supported members for each built-in block type. Each required member must appear exactly once, and no unlisted members are permitted.
+
+<Table label="The members of each block" cols="22-36-42">
+
+| Block | Required | Optional |
+| --- | --- | --- |
+| `world` | `format`, `language` | `uses` |
+| `assembly` | `dimension`, `bounds` | |
+| `cells` | `box`, `block` | `properties`, `adopt` |
+| `protection` | `box` | `allows` |
+| `view` | `look`, `box` | |
+| `owns` | `roles` | |
+| `downgrade` | `code`, `reason` | |
+
+</Table>
+
+Every box value, including `bounds`, requires both `min` and `max`. Extension-provided block types define their own members; check the extension’s documentation for their schemas.
+
+Renaming `blocks` to `block` resolves both findings:
+
+<PlanViewer name="finding-ae2003-fixed" alt="A row of eight spruce slabs on grass, forming a bench." open="bench.ae" />
+
+## What each cause means
+
+<Causes>
+<Cause name="missing">The block is missing a required member. Add it, or fix a misspelled member name.</Cause>
+<Cause name="unknown">The block does not accept a member with this name. Fix the spelling or remove the line.</Cause>
+<Cause name="duplicate">The same member appears more than once in the block. Each occurrence is reported; keep one assignment and remove the duplicates.</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE2003`.

@@ -5,7 +5,7 @@
  */
 import type { CommandNotes } from '../../lib/reference';
 
-const servers = '--servers servers.json --server sandbox';
+const servers = '--servers ../servers.json --server sandbox';
 
 export const commandNotes: CommandNotes[] = [
   {
@@ -117,7 +117,7 @@ export const commandNotes: CommandNotes[] = [
       'Any unambiguous prefix of the plan ID is accepted.',
       'Servers not marked as a sandbox in `servers.json` require a recorded review first via `ae receipt note`.',
       'If a player or process modified a block that the plan depends on since your snapshot, apply fails with `AE6007` (`expectation_failed`) and reverts any partial changes. Fetch a fresh snapshot, re-plan, and apply the new plan. Plans with blocking errors or stale state are rejected with `AE5002` before contacting the server.',
-      'On snowy ground, `AE6007` can recur when a plan removes snow from grass because the underlying grass block state changes; no blocks are written. Engine builds with extension API 0.5.26 fix this in the vanilla block pack (delete the `vanilla_1_20_1` line from `world.lock` and re-add the updated pack with `ae component add`). On older builds, clear the snow in-game, fetch a new snapshot, and re-plan.',
+      'On snowy ground, `AE6007` can recur when a plan removes snow from grass because the underlying grass block state changes; no blocks are written. Engine builds with extension API 0.5.26 fix this in the vanilla block pack (add the updated pack with `ae component add --file <jar> --replace`). On older builds, clear the snow in-game, fetch a new snapshot, and re-plan.',
     ],
   },
   {
@@ -232,8 +232,8 @@ export const commandNotes: CommandNotes[] = [
     reads: 'The world, and servers.json if an apply or rollback is open',
     writes: 'The record of the unfinished work',
     contacts: 'If an apply or rollback is open',
-    example: 'ae world settle',
-    notes: ['Never initiates a new apply or rollback. While work remains unsettled, you can edit designs and run solves, but cannot plan, apply, or roll back.'],
+    example: 'ae world settle --servers ../servers.json',
+    notes: ['Without `--servers`, the command looks for `servers.json` inside the world folder.', 'Never initiates a new apply or rollback. While work remains unsettled, you can edit designs and run solves, but cannot plan, apply, or roll back.'],
   },
   {
     name: 'ae world inspect',
@@ -242,8 +242,12 @@ export const commandNotes: CommandNotes[] = [
     reads: 'The headers and the world’s format',
     writes: 'Nothing',
     contacts: 'No',
-    example: 'ae world inspect --json',
-    notes: ['Designed for scripts and tools, so `--json` is required. The `kind` field is `world`, `convertible` (for a 0.5 site), `interrupted`, or `invalid`.'],
+    example: 'ae world inspect',
+    notes: [
+      'Prints the world’s name and each assembly with its dimension and bounds. If `ae` cannot open the world, the answer says why.',
+      'For scripts, `--json` writes one JSON object. Its `kind` field is `world`, `convertible` (for a 0.5 site), `interrupted`, or `invalid`.',
+      '`ae` 0.6.0 requires `--json`.',
+    ],
   },
   {
     name: 'ae component add',
@@ -255,6 +259,20 @@ export const commandNotes: CommandNotes[] = [
     example: 'ae component add --file <jar>',
     notes: [
       'Use `--file` for a local JAR, or pass a component ID with `--distribution` to download from a signed index along with its required dependencies.',
+      'An extension that is already locked keeps its version unless you pass `--replace`, which changes only the extensions you name. [Update an extension](/docs/latest/guides/update/#update-an-extension) covers several extensions at once and extensions that include a library.',
+    ],
+  },
+  {
+    name: 'ae component remove',
+    description: 'Removes extensions, block packs, or library components from your world.',
+    summary: 'Remove an extension',
+    reads: 'world.ae, world.lock, .ae-world/',
+    writes: 'world.lock',
+    contacts: 'No',
+    example: 'ae component remove urban_infrastructure',
+    notes: [
+      'Take the extension’s elements out of the server and its ID out of `uses` first. Otherwise the command fails with [AE8030](/docs/latest/reference/findings/ae8030/). [Remove an extension](/docs/latest/guides/update/#remove-an-extension) has the steps.',
+      'Deletes no files. Jars stay in `.ae-world/components/`, and the output lists the solved data that you can delete.',
     ],
   },
   {
@@ -345,6 +363,20 @@ export const commandNotes: CommandNotes[] = [
     contacts: 'No',
     example: 'ae prune scene --dry-run',
     notes: ['Deletes every preview file except those listed with `--keep`, so close active previews before running it.'],
+  },
+  {
+    name: 'ae update',
+    description: 'Installs the newest version of `ae` after asking you.',
+    summary: 'Update ae',
+    reads: 'assemblyengine.org/releases.json',
+    writes: 'The folder where the install script keeps its versions, or settings.json with `--notice`',
+    contacts: 'assemblyengine.org, and GitHub to download',
+    example: 'ae update',
+    notes: [
+      'Works only for a copy that the install script put in place. For any other copy, the command fails with [AE8031](/docs/latest/reference/findings/ae8031/) and changes nothing.',
+      '`--notice off` turns off the daily line about a newer version, and `--notice on` turns it on again. Neither installs anything. See [Turn the daily notice off](/docs/latest/guides/update/#turn-the-daily-notice-off).',
+      'Updates neither Studio nor the sync mod. [Update to a new version](/docs/latest/guides/update/#update-ae-with-one-command) covers all three.',
+    ],
   },
   {
     name: 'ae lsp',

@@ -1,0 +1,67 @@
+---
+title: The element’s blocks can’t be planned
+description: The plan can’t safely set one or more of the blocks this element asks for.
+summary: The element’s blocks can’t be planned
+section: reference
+group: Findings
+order: 5001
+finding: { code: AE5001, family: AE5xxx, familyName: Planning }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Plan output, value: 'Written, cannot be applied' }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Term from '../../../../../components/Term.astro';
+
+## What you see
+
+<Output text={"error[AE5001]: The cells of cabin.door cannot be planned: lone half.\n --> cabin/cabin.ae:7:7\n  |\n7 | cells door {\n  |       ^\n  = help: Use an even height for a two-cell block and replace both halves of any existing pair. If the registry lists no partner state, choose another block.\nplanned: .ae-world/plans/p-91d413cd89a4fb26"} />
+
+This finding covers multiple planning errors; check the cause at the end of the message (`lone half` for `door` in the example above). The plan omits all blocks from the failing element, and `ae apply` refuses to apply it.
+
+## An example
+
+A Minecraft door requires two vertical blocks, but this declaration only allocates one:
+
+<PlanViewer name="finding-ae5001-broken" alt="A wall of spruce planks with a gap one block tall where the door should be." open="cabin.ae" />
+
+<BlockPicture
+  alt="Side view of a wall four blocks tall. The door’s space is a single block at the bottom, with wall right above it."
+  rows={['oooooooooo', 'oooooooooo', 'oooooooooo', 'ooooxooooo', '##########']}
+  names={{ x: 'Space for the door', o: 'Wall', '#': 'Ground' }}
+>
+Side view. The upper half of the door has no space in the box.
+</BlockPicture>
+
+## How to fix it
+
+Match the cause at the end of the error message to the list below (formatted with the `--json` cause identifiers, such as `lone_half` for “lone half”). Most common issues fall under the first five causes.
+
+Expanding the door’s `box` to two blocks tall resolves the error; because `door` appears after the wall in the same file, it overrides both wall cells:
+
+<PlanViewer name="finding-ae5001-fixed" alt="The same wall with a full oak door in it, two blocks tall." open="cabin.ae" />
+
+## What each cause means
+
+<Causes>
+<Cause name="unlisted_block">The server registry does not contain a block with this ID. Check the spelling (for example, `oak_planks` rather than `oak_plank`), or fetch a registry dump from a server that has the required mod installed.</Cause>
+<Cause name="lone_half">A two-block structure such as a door or tall flower would be missing one of its halves. Make the element’s height an even number of blocks, and if your design replaces an existing two-block structure, replace both halves or neither.</Cause>
+<Cause name="invalid_state">A property name or value in `properties` is invalid for this block (for example, stairs do not accept `facing = up`). Check the property’s name and its value.</Cause>
+<Cause name="protected">The element would modify cells inside a `protection` box. Move one of the boxes, or allow the element explicitly in the protection (for example, `allows = [floor]`).</Cause>
+<Cause name="unknown_content">The <Term>snapshot</Term> does not cover this region, so the engine cannot inspect the existing blocks. [Fetch a snapshot](/docs/latest/reference/commands/fetch-snapshot/) that includes the area.</Cause>
+<Cause name="block_entity">The block stores block-entity data (such as a chest), and no installed block pack defines how to populate it. Because the vanilla pack does not cover chests, place those manually after applying the plan.</Cause>
+<Cause name="claimed">Another element already holds an exclusive claim on these cells. Move your element, or roll back the apply that created the claim.</Cause>
+<Cause name="outside_bounds">An extension element places a block outside the assembly’s `bounds`. Adjust the element’s parameters or widen `bounds`. (For a `cells` element, this is reported as [AE3001](/docs/latest/reference/findings/ae3001/).)</Cause>
+<Cause name="no_block_entity">A block pack or extension supplied block-entity data for a block that does not support it. Verify that the block pack matches your Minecraft version, or report the issue to the extension author.</Cause>
+<Cause name="undeclared_field">An extension set a block-entity field that is not declared by the block pack. Report the issue to the extension author.</Cause>
+<Cause name="field_type">An extension wrote a block-entity field with an incompatible type. Report the issue to the extension author.</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE5001`.

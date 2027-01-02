@@ -1,0 +1,29 @@
+cells west_side {
+  box = { min = [3, -60, 7] max = [6, -54, 7] }
+  block = "minecraft:white_concrete"
+}
+
+cells east_side {
+  box = { min = [12, -60, 7] max = [15, -54, 7] }
+  block = "minecraft:white_concrete"
+}
+
+cells sill {
+  box = { min = [7, -60, 7] max = [11, -60, 7] }
+  block = "minecraft:white_concrete"
+}
+
+cells head {
+  box = { min = [7, -55, 7] max = [11, -54, 7] }
+  block = "minecraft:white_concrete"
+}
+
+cells path {
+  box = { min = [9, -61, 2] max = [9, -61, 13] }
+  block = "minecraft:smooth_stone"
+}
+
+cells coping {
+  box = { min = [2, -53, 6] max = [16, -53, 8] }
+  block = "minecraft:deepslate_tile_slab"
+}

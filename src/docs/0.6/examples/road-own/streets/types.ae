@@ -1,0 +1,11 @@
+road_type garden_walk {
+  max_grade = 1/4
+  strips = [
+    { name = path use = walk width = 5 paint = paving },
+    { name = bed use = edge width = 1 up = 1 paint = hedge },
+    { name = track use = walk paint = gravel }
+  ]
+  lines = [
+    { on_strip = path at = 1/2 paint = inlay on = 1 off = 3 }
+  ]
+}

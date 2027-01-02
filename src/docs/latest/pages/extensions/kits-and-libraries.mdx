@@ -409,7 +409,7 @@ META-INF/assembly/library/data/kits/cobbled.aekit
 </File>
 </Files>
 
-`library.json` lists the extensions required by the library's own files. `ae component add` installs the bundled library alongside the extension and records both checksums in `world.lock`.
+`library.json` lists the extensions required by the library's own files. `ae component add` installs the bundled library alongside the extension and records both checksums in `world.lock`. When users [update the extension](/docs/latest/guides/update/#update-an-extension), the command replaces the library too.
 
 Builders can reference bundled files using the `<library>:<path>` prefix:
 

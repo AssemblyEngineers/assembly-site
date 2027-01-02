@@ -33,7 +33,11 @@ const links = await Promise.all(
     </details>
   )
 }
-{version.release && <section class="release" aria-label="Version" data-release={version.release}>For version {version.release}</section>}
+{version.release && (
+  <section class="release" aria-label="Version" data-release={version.release} data-unreleased={version.unreleased}>
+    {version.unreleased ? `Unreleased, after ${version.release}` : `For version ${version.release}`}
+  </section>
+)}
 
 <style>
   .release {

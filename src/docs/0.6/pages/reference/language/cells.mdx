@@ -1,0 +1,79 @@
+---
+title: 'cells'
+description: 'Fills an inclusive bounding box with a single block type.'
+summary: 'Fill a box with a block'
+section: reference
+group: Language
+order: 4
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: Required members, value: '2' }
+  - { label: Overlaps, value: 'Later in the file wins' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+A `cells` block fills an axis-aligned box with one block type. Walls, floors, windows, and doors are all defined with `cells`.
+
+<PlanViewer name="lang-cells" alt="A cottage front with a cobblestone base, pale walls, two glass windows, a spruce door, and a log beam along the top" open="front.ae" />
+
+Elements in the same file apply in top-to-bottom order. Here, the wall is placed first, and the base, windows, and door then override their respective regions.
+
+## Members
+
+<Table label="Members of cells" cols="22-78" first="option">
+
+| Member | Default | Value | Description |
+| --- | --- | --- | --- |
+| `box` | Required | Box | Region to fill, inclusive of both corners. |
+| `block` | Required | String | Namespaced block ID to place (for example, `"minecraft:stone"`). |
+| `properties` | Block defaults | Record | Block state properties, such as `{ facing = north }`. See [Block states](/docs/latest/reference/language/block-states/). |
+| `adopt` | Off | `in_place` | Claims ownership of existing in-game blocks that already match the element. |
+
+</Table>
+
+## Cut an opening
+
+Fill a region with `"minecraft:air"` after the enclosing element to cut an opening.
+
+<PlanViewer name="lang-opening" alt="A stone brick wall with a wide opening in the middle and a slab coping along the top" open="wall.ae" />
+
+Planning this example emits a warning:
+
+<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
+
+Because those coordinates were already air in the snapshot, `opening` writes no new blocks while still overriding `wall`. This warning does not block `ae apply`. For doors or windows, you do not need an air block because the door or glass block overrides the wall directly.
+
+## Take over what’s already there
+
+Plans skip coordinates where the snapshot already matches the target block. Add `adopt = in_place` when you want the element to claim ownership of those matching blocks.
+
+<PlanViewer name="lang-adopt" alt="A dirt path across a flat lawn" open="walk.ae" />
+
+In this example, `lawn` consists entirely of existing grass blocks. With `adopt = in_place`, the plan marks those blocks as confirmed and records `lawn` as their owner when applied, avoiding the `AE5007` warning. Any block that does not yet match is written normally.
+
+## Blocks you can’t place yet
+
+`cells` cannot place block entities that store extra NBT data, including chests, barrels, furnaces, signs, banners, beds, skulls, campfires, and lecterns. Attempting to do so reports [AE5001](/docs/latest/reference/findings/ae5001/) with the cause `block_entity`. Leave space for these blocks and place them in-game after applying the plan.
+
+## Rules to know
+
+<Table label="Findings about cells" cols="22-78" first="cause">
+
+| Finding | Cause |
+| --- | --- |
+| [AE3001](/docs/latest/reference/findings/ae3001/) | The box extends outside the assembly's bounds. |
+| [AE3004](/docs/latest/reference/findings/ae3004/) | The box overlaps an element defined in another file. |
+| [AE4090](/docs/latest/reference/findings/ae4090/) | The box removes support under existing blocks outside the design, such as part of a tree. |
+| [AE4091](/docs/latest/reference/findings/ae4091/) | Part of the build floats (warning only). Support requires face-to-face contact rather than edge contact. |
+| [AE4160](/docs/latest/reference/findings/ae4160/) | Sand, gravel, or another gravity-affected block lacks support underneath. |
+| [AE5001](/docs/latest/reference/findings/ae5001/) | The block ID does not exist, has an invalid property, is a block entity, or intersects a protected box. |
+
+</Table>
+
+`AE4160` requires the vanilla block pack; see [Lock the vanilla block pack](/docs/latest/reference/language/block-states/#lock-the-vanilla-block-pack).

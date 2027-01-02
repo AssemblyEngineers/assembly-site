@@ -1,0 +1,194 @@
+---
+title: Write a Studio module
+description: Build a Studio module to add custom panes, actions, viewport overlays, and profile charts to Assembly Studio.
+summary: Add custom tools and UI to Assembly Studio
+section: extensions
+group: Studio part
+order: 1
+facts:
+  - { label: Language, value: Java 25 and Swing }
+  - { label: Studio API, value: 2.2.1 }
+  - { label: Runs in, value: The Studio app }
+  - { label: Permissions, value: The same as Studio’s }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+## What you can add
+
+Your extension’s elements work in Studio without a Studio module. Add a module when users need custom views, workflows, or interactive controls beyond Studio’s built-in tools.
+
+<Table label="What a Studio module can add" cols="34-66">
+
+| Goal | Guide |
+| --- | --- |
+| Add a pane, toolbar button, or Inspector field | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
+| Draw lines, boxes, and labels over the 3D preview | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
+| Display a cross-section or elevation profile | [Profiles](/docs/latest/extensions/studio-viewport/#show-a-section) |
+| Start a solver, launch a survey, or propose design edits | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
+
+</Table>
+
+Studio modules cannot modify blocks on the Minecraft server or read server credentials through the API. Planning, applying, and rollbacks remain controlled by Studio.
+
+## A complete module
+
+This module adds a pane that displays the names of currently selected elements. The remaining Studio guides extend this example for the `path` element from [Write a solver](/docs/latest/extensions/write-a-solver/). [Download the complete project](/samples/paths.zip) to inspect the full source.
+
+<Files>
+<File name="PathsStudio.java">
+
+```java
+package paths.studio;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import org.assemblyengine.studio.api.*;
+
+public final class PathsStudio implements StudioModule {
+  private final List<Registration> registrations = new ArrayList<>();
+  private final JLabel text = new JLabel();
+  private StudioContext context;
+
+  @Override
+  public void start(StudioContext context) {
+    this.context = context;
+    text.setVerticalAlignment(SwingConstants.TOP);
+
+    // Listeners only hear about changes, so show what is there now as well.
+    show(context.selection().current());
+    useTheme();
+
+    registrations.add(context.selection().listen(this::show));
+    registrations.add(context.tokens().listen(this::useTheme));
+    registrations.add(
+        context.pane(new Contributions.Pane("paths", "Paths", "right", () -> text)));
+  }
+
+  private void show(Workspace.Selected selected) {
+    String names =
+        selected.elements().stream().map(Workspace.Element::id).collect(Collectors.joining(", "));
+    text.setText(names.isEmpty() ? "Select a path to see it here." : "Selected: " + names);
+  }
+
+  private void useTheme() {
+    Tokens tokens = context.tokens();
+    int space = tokens.size("space-12");
+    text.setBorder(BorderFactory.createEmptyBorder(space, space, space, space));
+    text.setForeground(tokens.color("text-primary"));
+    text.setFont(tokens.type("ui-body"));
+  }
+
+  @Override
+  public void close() {
+    registrations.reversed().forEach(Registration::close);
+    registrations.clear();
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "paths",
+  "api": "0.5.25",
+  "entry": "paths.Entry",
+  "requires": [],
+  "exports": [],
+  "authoring": {
+    "api": "0.2.9",
+    "entry": "paths.authoring.Library",
+    "exports": []
+  },
+  "studio": {
+    "api": "2.2.1",
+    "entry": "paths.studio.PathsStudio"
+  }
+}
+```
+
+</File>
+</Files>
+
+The entry class must be `public` and declare a public no-argument constructor. Studio instantiates one module instance per open world.
+
+### Start
+
+Studio passes a `StudioContext` to `start`. Every UI element, listener, or tool you register goes through this context and returns a `Registration` handle.
+
+Listeners only fire on subsequent changes, so `start` calls `show` and `useTheme` once immediately to populate the initial UI state.
+
+### Close
+
+Closing a `Registration` removes that contribution from Studio. Store all registrations in a list and close them in reverse order inside `close`.
+
+Studio may call `close` even if `start` failed partway through, so do not assume initialization completed. Studio also cleans up any registrations you forgot to close, though you are still responsible for closing files, threads, or other resources you opened directly.
+
+## Build and pack it
+
+[Set up a project](/docs/latest/extensions/set-up-a-project/) provides a Gradle build that compiles and packages the Studio module. Studio supplies the Studio API at runtime, so declare it as `compileOnly` and exclude it from your jar.
+
+Package the Studio module as a nested jar at `META-INF/assembly/studio.jar` inside your extension jar:
+
+<Files>
+<File name="paths.jar">
+
+```text
+component.json
+paths/Entry.class
+paths/Path.class
+META-INF/assembly/authoring.jar
+META-INF/assembly/studio.jar
+```
+
+</File>
+</Files>
+
+The Studio module has access to standard Java classes, the Studio API, and classes packaged inside `studio.jar`. It cannot access classes from your engine or authoring parts, nor any external library omitted from `studio.jar`.
+
+If the jar layout and `component.json` do not match, `ae component add` rejects the extension with [AE8021](/docs/latest/reference/findings/ae8021/): `undeclared_part` when `studio` is missing from `component.json`, or `missing_part` when `studio.jar` is absent from the jar.
+
+## People decide whether to load it
+
+The first time a user opens a world containing your Studio module, Studio prompts for approval before loading the module code. The prompt displays the extension’s name and fingerprint and warns that the module can access local files. Studio remembers the decision for that exact jar digest, so updating the jar prompts again.
+
+<Callout tone="careful" title="Studio modules are not sandboxed">
+  A Studio module runs inside the Studio process with the current user’s OS permissions. Keep the module lightweight and perform heavy computation in your solver.
+</Callout>
+
+## Don’t block the window
+
+Studio invokes your module on the Swing Event Dispatch Thread (EDT), which also paints the UI. Any blocking work on the EDT freezes the entire Studio window.
+
+Follow two threading rules:
+
+- Call `StudioContext` methods only on the EDT; calling them from another thread throws an `IllegalStateException`.
+- Perform file I/O on a background thread; calling file-reading methods on the EDT also throws an `IllegalStateException`.
+
+Use `context.background()` to run I/O off the EDT and deliver results back on the EDT:
+
+```java
+SiteFiles files = context.siteFiles();
+registrations.add(
+    context.background().submit(
+        () -> files.readDesignText("garden.ae"),
+        text -> show(text),
+        failure -> showProblem(failure)));
+```
+
+Capture `context.siteFiles()` on the EDT before submitting the background task, as shown above. Close the returned registration if the result is no longer needed. Always handle the failure callback, because Studio does not display background errors automatically.
+
+`files.list("data")` returns both files and subdirectories in that folder. To distinguish a file from a directory, call `list` on the path: a file throws `NotDirectoryException`. Declare Studio API `2.2.1` or newer if you rely on this behavior, as listing a file in earlier Studio versions could interfere with unrelated save operations.
+
+## Next
+
+Verify your module without launching Studio in [Test a Studio module](/docs/latest/extensions/test-a-studio-module/).

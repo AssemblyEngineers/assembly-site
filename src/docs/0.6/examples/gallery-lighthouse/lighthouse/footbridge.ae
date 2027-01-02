@@ -1,0 +1,32 @@
+# A footbridge from the rock to the shore. The posts are drawn across it, then
+# the headroom cuts them down the middle.
+cells posts_1 {
+  box = { min = [138, 60, 76] max = [138, 65, 80] }
+  block = "minecraft:spruce_log"
+}
+
+cells posts_2 {
+  box = { min = [143, 60, 76] max = [143, 65, 80] }
+  block = "minecraft:spruce_log"
+}
+
+cells lanterns_1 {
+  box = { min = [138, 66, 76] max = [138, 66, 80] }
+  block = "minecraft:lantern"
+}
+
+cells lanterns_2 {
+  box = { min = [143, 66, 76] max = [143, 66, 80] }
+  block = "minecraft:lantern"
+}
+
+cells headroom {
+  box = { min = [136, 65, 77] max = [146, 66, 79] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells deck {
+  box = { min = [136, 64, 77] max = [146, 64, 79] }
+  block = "minecraft:spruce_planks"
+}

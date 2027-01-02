@@ -1,0 +1,6 @@
+settings earthworks {
+  cut_slope = 1/2
+  fill_slope = 1/2
+  clear = all
+  replant = none
+}

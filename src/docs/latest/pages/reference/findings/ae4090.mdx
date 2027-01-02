@@ -25,7 +25,7 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"error[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n  |\n1 | cells clearing {\n  |       ^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2"} />
+<Output text={"error[AE4090]: The cells of cabin.clearing leave a component of blocks with no support.\n --> cabin/clearing.ae:1:7\n  |\n1 | cells clearing {\n  |       ^^^^^^^^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason.\nplanned: .ae-world/plans/p-c64a2f538d70c5f2"} />
 
 A “component” is a connected group of blocks that share faces. In this error, the component already existed on the server and does not belong to your design; after `clearing` is applied, no face-connected path of blocks would link it to the ground. `ae plan` still writes a plan so you can inspect or render it, but `ae apply` refuses to apply it.
 

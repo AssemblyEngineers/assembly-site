@@ -195,7 +195,7 @@ ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash
 
 </File>
 </Files>
-<Output name="Answer" text={"error[AE5004]: The cells of teahouse.terrace_edge change the support of a block the plan does not write.\n --> teahouse/teahouse.ae:2:7\n  |\n2 | cells terrace_edge {\n  |       ^\n  = help: Remove the block that stands on, hangs from or is attached to the cell in the same plan, by giving it a cells element that sets air, or by widening the element's box over it, and place it again in a later plan. Leaving the cell that supports it out of the element also clears the finding.\nplanned: .ae-world/plans/p-6f159ab623e67296"} />
+<Output name="Answer" text={"error[AE5004]: The cells of teahouse.terrace_edge change the support of a block the plan does not write.\n --> teahouse/teahouse.ae:2:7\n  |\n2 | cells terrace_edge {\n  |       ^^^^^^^^^^^^\n  = help: Remove the block that stands on, hangs from or is attached to the cell in the same plan, by giving it a cells element that sets air, or by widening the element's box over it, and place it again in a later plan. Leaving the cell that supports it out of the element also clears the finding.\nplanned: .ae-world/plans/p-6f159ab623e67296"} />
 
 This error occurs because a plant adjacent to or on the terrace would lose its supporting block without being explicitly cleared by the plan. Add a box of air at the top of `teahouse.ae` to clear plants in the footprint:
 

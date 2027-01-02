@@ -273,7 +273,7 @@ A `bridge` emits `Form.Span` to mark blocks that require external support, and a
 
 Omitting the east pier produces:
 
-<Output name="Output" text={"error[AE4173]: No element carries this span of yard.crossing: the deck needs a pier every 8 blocks\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: See ae explain AE4173 for the next step."} />
+<Output name="Output" text={"error[AE4173]: No element carries this span of yard.crossing: the deck needs a pier every 8 blocks\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^^^^^^^^\n  = help: See ae explain AE4173 for the next step."} />
 
 Span and carrier checks evaluate the current design, not existing server blocks. A removed pier no longer satisfies a span even if its blocks still stand in-game.
 
@@ -281,7 +281,7 @@ Span and carrier checks evaluate the current design, not existing server blocks.
 
 A rule inspects the composed blocks right before the plan is written, with read access to your element and its surroundings, and returns any violations. In the example, `Headroom` requires two blocks of air above the deck; placing a beam there fails the plan:
 
-<Output name="Output" text={"error[AE4360]: bridges/headroom: nobody can walk here, leave 2 blocks of air\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: Change the design as the rule's text says, or change the element so the rule passes. The text is the component's own, and the message begins with the component's id and the rule's name, so the component's documentation says what the rule checks."} />
+<Output name="Output" text={"error[AE4360]: bridges/headroom: nobody can walk here, leave 2 blocks of air\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^^^^^^^^\n  = help: Change the design as the rule's text says, or change the element so the rule passes. The text is the component's own, and the message begins with the component's id and the rule's name, so the component's documentation says what the rule checks."} />
 
 - Implement `PositionedRule` to attach block coordinates to each problem; plain `Rule` returns text only.
 - The numeric radius in `RuleDeclaration` sets how far beyond the element's own blocks the rule may inspect (1 to 16 blocks). Reading outside that radius fails the plan.
@@ -304,7 +304,7 @@ registry.finishedRule(
 
 Finished rules implement the same `Rule` or `PositionedRule` interface. If a roof is placed six blocks above the deck, `ae plan` reports:
 
-<Output name="Output" text={"error[AE4361]: bridges/open_sky: the deck needs open sky, 20 blocks up\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^\n  = help: See ae explain AE4361 for the next step."} />
+<Output name="Output" text={"error[AE4361]: bridges/open_sky: the deck needs open sky, 20 blocks up\n --> yard/river.ae:1:8\n  |\n1 | bridge crossing {\n  |        ^^^^^^^^\n  = help: See ae explain AE4361 for the next step."} />
 
 A finished rule failure blocks `ae apply`, but it does not block `ae solve`, because a solver (such as an earthwork excavating terrain) may be what clears the obstruction.
 

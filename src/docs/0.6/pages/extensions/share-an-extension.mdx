@@ -1,0 +1,158 @@
+---
+title: Share an extension
+description: Distribute an extension as a standalone jar or through a signed HTTP index verified by SHA-256 checksums.
+summary: Distribute a jar directly or host a signed index
+section: extensions
+group: Share it
+order: 1
+facts:
+  - { label: Simplest way, value: Send the jar }
+  - { label: Checked by, value: 'SHA-256, in world.lock' }
+  - { label: Index signed with, value: Ed25519 }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+## Before you share it
+
+- Choose a unique extension ID, such as `yourname.paths`. Because the ID appears in every world's `uses` list, renaming it later breaks existing designs.
+- Declare the minimum [API versions you need](/docs/latest/extensions/what-changed/#declare-the-version-you-need) and document which `ae` and Studio releases they require.
+- Test the jar in a clean world, not only in your development workspace.
+- Include a license file so users know the terms of use.
+
+`component.json` does not include a version field; put the release version in the jar filename instead (for example, `paths-1.0.0.jar`).
+
+## Send the jar
+
+Attach the jar to a release or share it directly. Users install it with:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file paths-1.0.0.jar
+```
+
+</File>
+</Files>
+
+This copies the jar into `.ae-world/components/` and records its SHA-256 checksum in `world.lock`. Collaborators working on the same world run the same command with the same jar; any jar with a different checksum for that ID is rejected.
+
+## Host an index
+
+Hosting a signed index lets users install your extension by name and automatically fetches its dependencies. An index is a directory on any web server:
+
+<Files>
+<File name="Folders">
+
+```text
+index.json
+index.json.sig
+components/
+  7c1c6f94380ce6e6c3e6ffee34d40c0567e42ba733ea3ec903a4f2f082dc6e56.jar
+```
+
+</File>
+<File name="index.json">
+
+```json
+{
+  "format": 1,
+  "components": {
+    "paths": {
+      "1.0.0": {
+        "fingerprint": "sha256:7c1c6f94380ce6e6c3e6ffee34d40c0567e42ba733ea3ec903a4f2f082dc6e56",
+        "size": 6060
+      }
+    }
+  }
+}
+```
+
+</File>
+</Files>
+
+Name each jar file by its SHA-256 hex digest and set `size` to its exact byte length. Serve the files directly without HTTP redirects, because the engine does not follow redirects.
+
+### Sign it
+
+Generate an Ed25519 key pair once, keep `key.pem` private, and re-sign `index.json` after every update. These commands require OpenSSL 3:
+
+<Files>
+<File name="Make a key">
+
+```console
+openssl genpkey -algorithm ed25519 -out key.pem
+openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | xxd -p -c 64
+```
+
+</File>
+<File name="Sign the index">
+
+```console
+openssl pkeyutl -sign -inkey key.pem -rawin -in index.json | xxd -p -c 128 > index.json.sig
+```
+
+</File>
+</Files>
+
+The second command prints the hex-encoded public key. Distribute it with your index URL in a `distribution.json` file:
+
+<Files>
+<File name="distribution.json">
+
+```json
+{
+  "index": "https://example.com/extensions/",
+  "keys": ["<your public key>"]
+}
+```
+
+</File>
+<File name="Terminal">
+
+```console
+ae component add paths --distribution distribution.json
+```
+
+</File>
+</Files>
+
+By default, `ae component add` installs the highest version in the index; users can pin a specific version with `--version`.
+
+If `index.json` does not match `index.json.sig`, the engine rejects it with [AE8019](/docs/latest/reference/findings/ae8019/) (`bad_signature`).
+
+<Callout tone="careful" title="Signatures verify origin, not safety">
+  Extensions execute Java code on the user's machine. Link to your source repository so users can audit the code before installing.
+</Callout>
+
+## Build on another extension
+
+Use `requires` in `component.json` to list extensions yours depends on, and `exports` to list Java packages that other extensions may import from yours. An index resolves dependencies automatically; when installing with `--file`, pass every required jar:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.9.jar
+```
+
+</File>
+</Files>
+
+## Publish an update
+
+<Table label="What an update can break" cols="34-66">
+
+| Change | Impact |
+| --- | --- |
+| Renaming or changing a member's type | Existing designs fail to compile. Add a new member instead. |
+| Changing generated blocks | The next plan modifies already-built blocks on the server. Document this in your release notes. |
+| Changing solver output format | Existing solved files may no longer parse. Reject them with `stale_solution` so `ae` prompts for a new solve. |
+
+</Table>
+
+To upgrade, users remove the extension entry from `world.lock` and add the new jar. The next `ae plan` shows any resulting block differences.

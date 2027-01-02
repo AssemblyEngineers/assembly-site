@@ -288,6 +288,7 @@ After you [accept both proposals](/docs/latest/guides/earthworks/#accept-it), `a
 | Call | Returns | Available |
 | --- | --- | --- |
 | `ownBlocks` | Which of the requested blocks were built by this element | <Since version="0.2.9" /> |
+| `ownBlocks` without arguments | [All blocks that this element has in the world](#find-all-blocks-of-your-element), or why the engine cannot tell | <Since version="0.2.21" /> |
 | `builders` | Which of the requested blocks were built by another element, and which element | <Since version="0.2.8" /> |
 | `firstBlocks` | What block stood at each position before the design built there | <Since version="0.2.12" /> |
 | `originalBlocks` | Same as `firstBlocks`, including positions cleared by earlier plans | <Since version="0.2.14" /> |
@@ -340,6 +341,38 @@ Ownership lookup does not grant permission to overwrite a block; standard overla
 <Callout title="One extra solve after an apply">
   If a solver queries a block that its own plan subsequently modifies, the result becomes stale once after that apply. Running one additional solve settles it.
 </Callout>
+
+### Find all blocks of your element
+
+`ownBlocks` with a list answers only for the blocks you ask about. After a move is rolled back, your element's saved data names only the new place, while its blocks stand at the old one. To repair the element, call `ownBlocks` without arguments (<Since version="0.2.21" />):
+
+<Files>
+<File name="Solver.java">
+
+```java
+switch (problem.ownBlocks()) {
+  case OwnBlocksComplete all -> {
+    List<Position> standing = all.positions();
+    // Every block the element has in the world. The list is empty if it has none.
+  }
+  case OwnBlocksUnavailable none -> {
+    OwnBlocksReason reason = none.reason();
+    // The engine cannot tell. Don't treat this as an empty list.
+  }
+}
+```
+
+</File>
+</Files>
+
+The answer is always complete or missing, never a part of the list. The same rules decide which blocks count, so adopted blocks and blocks that a player changed are not in it. The reasons are:
+
+- `NO_SNAPSHOT`: The solve has no snapshot.
+- `STORE`: The world's records cannot be used, for example because a file cannot be read.
+- `OUTSIDE_CAPTURE`: The snapshot does not cover one of the blocks. `none.cell()` names it.
+- `EVIDENCE`: The record of one of the blocks is missing or cannot be read. `none.cell()` names it.
+
+Use `firstBlocks` with the returned positions to find out what stood there before.
 
 ### Find out what was there before
 

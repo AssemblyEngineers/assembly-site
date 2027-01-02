@@ -1,0 +1,177 @@
+---
+title: Earthworks elements
+description: Every setting of the earthwork, landform, water_body, and terrace_edge elements, with types and defaults.
+summary: Every setting and its default
+section: guides
+group: Shape the ground
+order: 3
+facts:
+  - { label: Elements, value: Four }
+  - { label: Extension, value: Earthworks }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+This reference lists all settings for the four elements provided by Earthworks. For a walkthrough and examples, start with [Shape ground with Earthworks](/docs/latest/guides/earthworks/).
+
+A box is written as `{ min = [x, y, z] max = [x, y, z] }`. A slope is a ratio such as `1/3` or `1`, representing vertical blocks per horizontal block. A `level` is the Y coordinate of the top layer of blocks.
+
+## earthwork
+
+Modifies terrain blocks. Among the four Earthworks elements, only `earthwork` writes blocks to the plan. The `areas` of two earthworks cannot overlap.
+
+<Table label="Settings of earthwork" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `areas` | Boxes where ground may change. Each entry is `{ box = … }`. | Required |
+| `pads` | Level platforms. Each entry is `{ box = … level = … }`, where `level` is the top ground layer. | None |
+| `terraces` | Sloped regions to cut into stepped flats. See below. | None |
+| `fits` | Names of `landform` and `water_body` elements to shape. You can also list roads, and the earthwork grades the terrain to match them. | None |
+| `edges` | Names of `terrace_edge` elements that override automatically traced terrace edges. Requires `terraces`. | None |
+| `keep` | Boxes of terrain that must not change. | None |
+| `repair` | Boxes around holes or terrain damage to reconstruct from intact ground on opposite sides. | None |
+| `smooth` | Boxes to smooth. Each entry is `{ box = … radius = … }`; larger radii average out wider bumps. | None |
+| `max_change` | Maximum vertical change allowed for any column, in blocks. | No limit |
+| `cut_slope` | Maximum bank slope where terrain is excavated. | Assembly setting (`1/3`) |
+| `fill_slope` | Maximum bank slope where terrain is filled. | Assembly setting (`1/3`) |
+| `bench_every` | Vertical interval in blocks between level benches on a bank. `0` disables benches. | Assembly setting (`0`) |
+| `bench_width` | Width of each bench in blocks. | Assembly setting (`3`) |
+| `shoreline` | `hold` preserves existing shorelines; `change` allows them to shift. | `hold` |
+| `clear` | `changed` clears vegetation only where terrain moves; `all` clears the entire area. | Assembly setting (`changed`) |
+| `replant` | `match` replants species from nearby terrain; `none` leaves graded ground bare. | Assembly setting (`match`) |
+| `replant_slope` | Steepest slope that receives replanted vegetation. | `1` |
+| `replant_from` | Box from which to sample vegetation types when replanting. | Nearby ground |
+
+</Table>
+
+When `clear = all` is set, nothing is replanted unless the same earthwork explicitly sets `replant = match`.
+
+After a solve, Earthworks populates a `solved` field on the element automatically. Do not write `solved` manually.
+
+### Each terrace
+
+<Table label="Settings of each terrace" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `box` | Bounds of the terrain to cut into terraces. | Required |
+| `step` | Vertical height between consecutive flats, at least `1`. | Required |
+| `min_width` | Minimum accepted width of each flat, at least `1`. | Required |
+| `shape` | `contour` follows the natural hill shape; `axis` produces straight terraces. | `contour` |
+| `axis` | `x` or `z`. Valid only when `shape = axis`. | None |
+| `edge_smooth` | Width in blocks of the area averaged before tracing terrace edges. `0` disables smoothing. | Assembly setting (`8`) |
+| `edge_slope` | Slope of the drop between flats. | Gentler of `cut_slope` and `fill_slope` |
+
+</Table>
+
+## landform
+
+Defines a hill, ridge, bowl, or valley. A `landform` has no effect until an `earthwork` references it in `fits`.
+
+<Table label="Settings of landform" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `shape` | `hill`, `ridge`, `bowl`, or `valley`. | Required |
+| `points` | Closed outline of at least 3 points for `hill` or `bowl`, or centerline of at least 2 points for `ridge` or `valley`. Only X and Z are used. | Required |
+| `height` | Vertical rise or depth in blocks, at least `1`. | Required |
+| `width` | Half-width measured from the centerline on each side. | Required for `ridge` and `valley` |
+| `radius` | Corner rounding radii for interior points, such as `[4, 0, 4]`. Valid for `ridge` and `valley` only. | Sharp corners |
+| `floor` | Minimum Y elevation a `bowl` may excavate to. Valid for `bowl` only. | None |
+
+</Table>
+
+## water_body
+
+Defines a lake or channel with its bed and shore. A `water_body` has no effect until an `earthwork` references it in `fits`.
+
+<Table label="Settings of water_body" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `shape` | `lake` or `channel`. | Required |
+| `points` | Closed outline for `lake`, or centerline for `channel`. Only X and Z are used. | Required |
+| `level` | Y coordinate of the top layer of water. | Required |
+| `depth` | Maximum water depth in blocks, at least `1`. | Required |
+| `width` | Full width of a channel in blocks. Not valid for `lake`. | Required for `channel` |
+| `radius` | Corner rounding radii for interior points. Valid for `channel` only. | Sharp corners |
+| `shore` | Natural block used for the bed and banks. | `minecraft:clay` |
+
+</Table>
+
+## terrace_edge
+
+Defines an explicit line where a terrace level drops off. A `terrace_edge` has no effect until an `earthwork` lists it in `edges`, and its first point must lie inside a `terraces` box.
+
+<Table label="Settings of terrace_edge" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `points` | Centerline the edge follows. Only X and Z are used. | Required |
+| `level` | Y coordinate of the top layer of ground along the edge. | Required |
+| `radius` | Corner rounding radii for interior points. | Sharp corners |
+| `face` | Name of a retaining element (such as a wall) supporting the drop. Keeps the drop sheer; Earthworks does not build the wall itself. | None |
+
+</Table>
+
+<Files>
+<File name="ground.ae">
+
+```ae
+terrace_edge crest {
+  points = [[38, 0, 132], [40, 0, 143], [38, 0, 154]]
+  level = 69
+}
+
+earthwork slope {
+  areas = [
+    { box = { min = [12, 58, 128] max = [58, 86, 158] } }
+  ]
+  terraces = [
+    { box = { min = [18, 58, 132] max = [50, 86, 154] } step = 3 min_width = 4 edge_slope = 1 }
+  ]
+  edges = [crest]
+  cut_slope = 1
+  fill_slope = 1
+}
+```
+
+</File>
+</Files>
+
+## Assembly settings
+
+Add a `settings earthworks` block to `settings.ae` (or any other design file) to override defaults for all earthworks in the assembly.
+
+<Files>
+<File name="settings.ae">
+
+```ae
+settings earthworks {
+  cut_slope = 1/2
+  fill_slope = 1/2
+}
+```
+
+</File>
+</Files>
+
+<Table label="Assembly settings of Earthworks" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `cut_slope` | Maximum bank slope where terrain is excavated. | `1/3` |
+| `fill_slope` | Maximum bank slope where terrain is filled. | `1/3` |
+| `bench_every` | Vertical interval in blocks between level benches on a bank. `0` disables benches. | `0` |
+| `bench_width` | Width of each bench in blocks. | `3` |
+| `shore_hold` | Distance in blocks from existing water where ground is held unchanged. | `12` |
+| `shore_blend` | Distance in blocks over which terrain blends back after `shore_hold`. | `20` |
+| `clear` | Vegetation clearing mode: `changed` or `all`. | `changed` |
+| `replant` | Replanting mode: `match` or `none`. | `match` |
+| `edge_smooth` | Width in blocks of the area averaged before tracing terrace edges. `0` disables smoothing. | `8` |
+| `extra_natural` | Additional blocks treated as natural terrain. Each entry is `{ block = "…" }`. | None |
+
+</Table>

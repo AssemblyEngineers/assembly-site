@@ -1,0 +1,12 @@
+bridge_type lake_arches {
+  floating = yes
+  abutments = none
+  guides = [
+    { name = girder side = both across = 1 part = beam },
+    { name = arch side = both across = 1 up = 1 share_middle = 1/5 deep = 2 part = rib }
+  ]
+  braces = [
+    { brace = hanger from = arch to = girder every = 4 },
+    { brace = crossbeam joint = crossbeam_joint from = arch to = arch to_side = opposite every = 8 clear_over_deck = 4 }
+  ]
+}

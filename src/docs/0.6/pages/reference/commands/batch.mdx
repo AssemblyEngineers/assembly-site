@@ -1,0 +1,155 @@
+---
+title: ae batch
+description: Keeps one engine process open to run sequential solve, plan, and check requests from scripts and tools.
+summary: Requests, replies, and how to cancel a solve
+section: reference
+group: Commands
+order: 32
+mono: true
+facts:
+  - { label: Reads, value: The world named in each request }
+  - { label: Writes, value: '.ae-world/jobs/, .ae-world/plans/', mono: true }
+  - { label: Contacts a server, value: 'No' }
+  - { label: Runs, value: 'solve, plan, check' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Table from '../../../../../components/Table.astro';
+
+## Usage
+
+<Files>
+<File name="Synopsis">
+
+```console
+ae batch
+```
+
+</File>
+</Files>
+
+`ae batch` is intended for scripts and automation rather than interactive terminal use. Instead of paying JVM startup overhead on every command, `ae batch` starts once, reads newline-delimited JSON requests from standard input, and writes corresponding JSON replies to standard output until stdin closes.
+
+On a small road network, a standalone `ae plan` invocation took about 2 seconds, whereas a subsequent plan in an open `ae batch` process completed in under 0.5 seconds.
+
+## Send a request
+
+Write one UTF-8 JSON object per line, terminated with a newline (`\n`):
+
+<Files>
+<File name="Request">
+
+```json
+{"id":"plan-1","site":"/work/north","args":["--json","plan","--assembly","market","--snapshot","e7a24b","--registry","00bcae"]}
+```
+
+</File>
+</Files>
+
+<Table label="Members of a request" cols="20-80" first="option">
+
+| Member | Description |
+| --- | --- |
+| `id` | Non-empty request identifier echoed in the reply. Use a unique ID per request to correlate responses. |
+| `site` | Absolute path to the world folder. Each request may target a different world. |
+| `args` | Argument list that would follow `ae` on the command line. |
+
+</Table>
+
+All three fields are required, and unknown fields are rejected. Supported subcommands are [`solve`](/docs/latest/reference/commands/solve/), [`plan`](/docs/latest/reference/commands/plan/) (without `--time-limit`), and [`check`](/docs/latest/reference/commands/check/).
+
+Each request reloads design files from disk, so you can modify `.ae` files between requests.
+
+## Read the reply
+
+Each request produces one JSON line carrying the matching `id`:
+
+<Files>
+<File name="Reply">
+
+```json
+{"id":"plan-1","status":0,"stderr":"","stdout":"{\"command\":\"plan\",\"event\":\"started\",\"registry\":\"00bcae\",\"snapshot\":\"e7a24b\"}\n{\"event\":\"finished\",\"findings\":[],\"path\":\".ae-world/plans/p-1a12517ef0981b70\",\"plan_id\":\"p-1a12517ef0981b70\"}\n"}
+```
+
+</File>
+</Files>
+
+`status` is the exit code the standalone command would have returned, and `stdout` and `stderr` capture its output. As with `ae plan`, a plan exiting with status `0` can still contain findings.
+
+If a request cannot be executed, the reply contains an `error` field instead of `status`, and the batch process continues reading subsequent lines:
+
+<Table label="Errors in a reply" cols="36-64">
+
+| Reply | Cause and fix |
+| --- | --- |
+| `{"error":"invalid request"}` | The input line is not valid JSON, is missing a required field, includes an extra field, or `site` is not an absolute path. This reply omits `id`. |
+| `{"error":"unsupported command","id":"plan-1"}` | The subcommand is not supported in batch mode (including `plan --time-limit`). Run it as a standalone `ae` command instead. |
+
+</Table>
+
+## Keep it open until the last reply
+
+This Python script plans two worlds through a single batch process:
+
+<Files>
+<File name="plan_all.py">
+
+```python
+import json
+import subprocess
+
+worlds = {"/work/north": "market", "/work/south": "harbor"}
+args = ["--snapshot", "e7a24b", "--registry", "00bcae"]
+
+batch = subprocess.Popen(["ae", "batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+for world, assembly in worlds.items():
+    request = {"id": world, "site": world, "args": ["--json", "plan", "--assembly", assembly, *args]}
+    batch.stdin.write(json.dumps(request).encode() + b"\n")
+    batch.stdin.flush()
+    reply = json.loads(batch.stdout.readline())
+    print(world, reply.get("status", reply.get("error")))
+
+batch.stdin.close()
+batch.wait()
+```
+
+</File>
+</Files>
+
+<Callout tone="careful" title="Closing the input stops the work.">
+  When standard input closes, `ae batch` discards queued requests and exits with status `0`, which is why piping with `echo '…' | ae batch` produces no output. Read all expected replies before closing stdin.
+</Callout>
+
+Requests execute sequentially in the order received. To run multiple commands concurrently, spawn multiple `ae batch` processes.
+
+## Cancel a solve
+
+Send a cancel message with the `id` of the currently running solve:
+
+<Files>
+<File name="Request">
+
+```json
+{"cancel":"solve-1"}
+```
+
+</File>
+</Files>
+
+The cancel line produces no reply of its own; instead, the running solve replies with status `1` and [AE8026](/docs/latest/reference/findings/ae8026/) (`cancelled`), and the batch process moves on to the next request. If the solve has already completed, the cancel message is ignored. `plan`, `check`, and queued requests cannot be cancelled.
+
+## Large assemblies
+
+`ae batch` uses the same 6 GiB default Java heap as `ae plan`. Override it with `AE_PLAN_MAX_HEAP` at startup:
+
+<Files>
+<File name="Terminal">
+
+```console
+AE_PLAN_MAX_HEAP=8g ae batch
+```
+
+</File>
+</Files>

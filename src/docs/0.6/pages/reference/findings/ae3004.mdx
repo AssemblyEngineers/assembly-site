@@ -1,0 +1,128 @@
+---
+title: Two elements claim the same block
+description: Two elements in different files set the same block, and the engine won’t guess which one should win.
+summary: Two elements claim the same block
+section: reference
+group: Findings
+order: 3004
+finding: { code: AE3004, family: AE3xxx, familyName: Composing }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Blocks apply, value: 'Yes' }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Diagram from '../../../../../components/Diagram.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import SharedRow from '../../../../../components/SharedRow.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+## What you see
+
+<Output text={"error[AE3004]: `garden.floor` and another element conflict because they both put a structure part in the same cell.\n --> garden/floor.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `garden.path` and another element conflict because they both put a structure part in the same cell.\n --> garden/path.ae:1:7\n  |\n1 | cells path {\n  |       ^"} />
+
+## An example
+
+Here, `floor` covers every block at Y 64. In a separate file, `path` claims one row of those same blocks.
+
+<div class="pair">
+<Files>
+<File name="floor.ae">
+
+```ae
+cells floor {
+  box = {
+    min = [0, 64, 0]
+    max = [15, 64, 15]
+  }
+  block = "minecraft:stone"
+}
+```
+
+</File>
+<File name="path.ae">
+
+```ae
+cells path {
+  box = {
+    min = [0, 64, 4]
+    max = [15, 64, 4]
+  }
+  block = "minecraft:gravel"
+}
+```
+
+</File>
+</Files>
+<figure>
+<SharedRow />
+<figcaption>Top-down view. Both files claim the red row.</figcaption>
+</figure>
+</div>
+
+## How to fix it
+
+The right fix depends on whether the overlap is intentional.
+
+<Diagram
+  name="conflict"
+  phone
+  width={736}
+  alt="Flowchart. If the elements shouldn’t overlap, move or shrink one. If they should and one should win, put both in one file with the winner last. If neither should win, change what one of them sets."
+>
+
+```mermaid
+flowchart LR
+  A{"Should they<br>overlap?"}:::ask
+  A -->|no| B["Move or<br>shrink one"]:::file
+  A -->|yes| C{"Which one<br>should win?"}:::ask
+  C -->|one of them| D["Put both in one file,<br>winner last"]:::file
+  C -->|neither| E["Change what<br>one of them sets"]:::file
+```
+
+<Fragment slot="caption">For a path crossing a floor, you usually want the middle option.</Fragment>
+</Diagram>
+
+Here are both elements combined into one file. Because `path` comes second, it overrides the shared row.
+
+<Files>
+<File name="ground.ae">
+
+```ae
+# ground.ae
+cells floor {
+  box = {
+    min = [0, 64, 0]
+    max = [15, 64, 15]
+  }
+  block = "minecraft:stone"
+}
+
+# Written later, so it takes the row they share.
+cells path {
+  box = {
+    min = [0, 64, 4]
+    max = [15, 64, 4]
+  }
+  block = "minecraft:gravel"
+}
+```
+
+</File>
+</Files>
+
+## What the cause means
+
+<Causes>
+<Cause name="structure">Two structural elements claim the same block, like overlapping floors.</Cause>
+<Cause name="envelope">Two envelopes assign different contents to the same block.</Cause>
+<Cause name="earth">Two solid fills assign different terrain blocks to the same position.</Cause>
+</Causes>
+
+If you are authoring an extension, [Shapes and parts](/docs/latest/extensions/shapes/#when-forms-overlap) explains how to specify form precedence.
+
+You can also view the engine’s built-in explanation offline with `ae explain AE3004`.

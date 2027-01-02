@@ -1,0 +1,106 @@
+---
+title: The live apply needs a review
+description: Before a plan can be applied to a non-sandbox server, a reviewer must inspect rendered images of the change and record an approval.
+summary: The live apply needs a review
+section: reference
+group: Findings
+order: 6011
+finding: { code: AE6011, family: AE6xxx, familyName: Applying }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae apply, mono: true }
+  - { label: Server state, value: Unchanged }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+## What you see
+
+<Output text={"AE6011 no_record at .ae-world/reviews/p-bd998353b5126db3.json: The live apply of p-bd998353b5126db3 is refused: no_record."} />
+
+Your plan is valid, and `ae` has not contacted the server. By default, `ae` treats every server as live unless `servers.json` marks it as a sandbox, and requires a recorded visual review before applying changes to a live server.
+
+## An example
+
+In this example, `main` has `sandbox` set to `false`, so applying a plan requires a review record:
+
+<div class="pair">
+<Files>
+<File name="servers.json">
+
+```json
+{
+  "main": {
+    "port": 28741,
+    "key": "your-key",
+    "sites": ["/Users/you/assembly/cabin"],
+    "sandbox": false
+  }
+}
+```
+
+</File>
+</Files>
+<Files>
+<File name="Terminal">
+
+```console
+ae apply p-bd998353b5126db3 \
+  --servers ../servers.json \
+  --server main
+```
+
+</File>
+</Files>
+</div>
+
+## How to fix it
+
+If this server is only for testing, set `sandbox` to `true` in `servers.json` and re-run `ae apply`. Do not mark a production server as a sandbox to bypass review.
+
+For a live server, render the plan first. Block textures come from a Minecraft client JAR (such as `versions/1.20.1/1.20.1.jar` in your Minecraft directory):
+
+<Files>
+<File name="Terminal">
+
+```console
+ae render p-bd998353b5126db3 --assets <client-jar> \
+  --view iso --image change
+```
+
+</File>
+</Files>
+
+<Output text={"rendered: .ae-world/plans/p-bd998353b5126db3/renders/iso.change.png"} />
+
+Open the rendered image and verify that the planned changes match what you intend. Then record the reviewer’s name (lowercase only) and the rendered image path:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae receipt note p-bd998353b5126db3 --by alex \
+  --render .ae-world/plans/p-bd998353b5126db3/renders/iso.change.png
+```
+
+</File>
+</Files>
+
+<Output text={"noted: .ae-world/reviews/p-bd998353b5126db3.json"} />
+
+Re-run the same `ae apply` command. Each review note applies only to a single plan ID; if you modify the design and create a new plan, record a new review for it.
+
+## What each cause means
+
+<Causes>
+<Cause name="no_record">No review has been recorded for this plan yet.</Cause>
+<Cause name="render_changed">A rendered image was modified, replaced, or deleted after the review was recorded. Re-render it if missing, inspect it, and record a new review note.</Cause>
+<Cause name="invalid_record">The review file is corrupted or belongs to a different plan. Record the review again with `ae receipt note`.</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE6011`.

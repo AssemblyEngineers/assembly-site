@@ -1,0 +1,71 @@
+---
+title: Make something round
+description: 'Overlap concentric boxes with the same center to build circles, towers, and domes.'
+summary: Circles, towers, and domes
+section: guides
+group: Write designs
+order: 15
+facts:
+  - { label: Use, value: 'Two to five boxes' }
+  - { label: Works best, value: 'With an odd width' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+The language does not have a built-in circle primitive. You can approximate a circle by overlapping concentric boxes that share the same center, ranging from wide and thin to narrow and deep.
+
+<PlanViewer name="recipe-round" alt="A round sandstone pavilion with a stepped dome and an opening on either side" open="pavilion.ae" />
+
+## How it works
+
+This nine-block-wide wall uses three overlapping boxes: 9 by 5, 7 by 7, and 5 by 9.
+
+<Files>
+<File name="pavilion.ae">
+
+```ae
+cells wall_1 {
+  box = { min = [6, -60, 8] max = [14, -57, 12] }
+  block = "minecraft:cut_sandstone"
+}
+
+cells wall_2 {
+  box = { min = [7, -60, 7] max = [13, -57, 13] }
+  block = "minecraft:cut_sandstone"
+}
+
+cells wall_3 {
+  box = { min = [8, -60, 6] max = [12, -57, 14] }
+  block = "minecraft:cut_sandstone"
+}
+```
+
+</File>
+</Files>
+
+A smaller seven-block-wide circle of air hollows out the interior. The air elements set `adopt = in_place` to avoid [AE5007](/docs/latest/reference/findings/ae5007/) warnings on cells that are already air. The dome stacks three decreasing circles of widths nine, seven, and five.
+
+## Sizes that look round
+
+<Table label="Boxes for circles" cols="22-78">
+
+| Diameter | Boxes (west-east by north-south) |
+| --- | --- |
+| 5 | 5 by 3, 3 by 5 |
+| 7 | 7 by 3, 5 by 5, 3 by 7 |
+| 9 | 9 by 5, 7 by 7, 5 by 9 |
+| 11 | 11 by 5, 9 by 7, 7 by 9, 5 by 11 |
+| 13 | 13 by 5, 11 by 9, 9 by 11, 5 by 13 |
+| 15 | 15 by 5, 13 by 9, 11 by 11, 9 by 13, 5 by 15 |
+| 17 | 17 by 5, 15 by 9, 13 by 13, 9 by 15, 5 by 17 |
+
+</Table>
+
+Odd diameters provide a single center block. To compute a box’s bounds, halve each dimension, round down, and extend that distance from the center in both directions. For a 9-by-5 box centered at `x = 10, z = 10`, the offsets are 4 and 2, giving `[6, 8]` to `[14, 12]`.
+
+To build a one-block-thick ring, cut out the same set of boxes shrunk by two blocks in both dimensions (for a diameter of 11, cut out 9 by 3, 7 by 5, 5 by 7, and 3 by 9). Every block in the ring shares a face with its neighbors rather than touching only at corners, which allows fences and stone walls to connect continuously around the perimeter.
+
+To taper a tower, stack progressively smaller circles as you go up, as shown in the [lighthouse](/docs/latest/guides/gallery/#lighthouse-on-a-rock).

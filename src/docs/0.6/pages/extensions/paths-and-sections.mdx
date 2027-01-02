@@ -1,0 +1,290 @@
+---
+title: Paths and sections
+description: Define a cross-section once and extrude it along a route with rounded corners, varying profiles, braces, and evenly spaced attachments.
+summary: Extruding cross-sections along routes with corners, slots, and braces
+section: extensions
+group: Engine part
+order: 3
+facts:
+  - { label: Form, value: Form.Sweep }
+  - { label: Good for, value: 'Roads, walls, and rails' }
+  - { label: Curves, value: 'On level ground' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
+import Since from '../../../../components/Since.astro';
+
+Roads, walls, and hedges repeat a cross-section along a route. Describe that profile once looking forward along the route, and `Form.Sweep` extrudes it across straight segments and curves.
+
+## An example
+
+This `walk` element places three blocks of bricks between two curbs with rounded corners, and a separate `lamp` part kind places lanterns along the outer curb.
+
+<Files>
+<File name="garden.ae">
+
+```ae
+walk lane {
+  route = [[2, -60, 3], [11, -60, 3], [11, -60, 14]]
+}
+
+lamp lane_lamps {
+  on = lane
+  slot = lamps
+}
+```
+
+</File>
+<File name="Walk.java">
+
+```java
+package walks;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Walk implements Lowerer {
+  static final Name ROUTE = new Name("route");
+  static final Member RADIUS = Member.optional(new Name("radius"), Member.Type.INTEGER);
+  private static final Name LEFT_CURB = new Name("left_curb");
+  private final Part paving;
+  private final Part curb;
+
+  Walk(Part paving, Part curb) {
+    this.paving = paving;
+    this.curb = curb;
+  }
+
+  @Override
+  public List<Form> lower(Element walk) throws LoweringRefusal {
+    List<Position> route = walk.positions(ROUTE);
+    if (route.size() < 2) throw new LoweringRefusal("a walk needs two points or more");
+
+    var anchors = new ArrayList<Anchor>();
+    var radii = new ArrayList<Long>();
+    for (int i = 0; i < route.size(); i++) {
+      boolean end = i == 0 || i == route.size() - 1;
+      anchors.add(new Anchor.At(route.get(i)));
+      radii.add(end ? 0 : walk.integerOrDefault(RADIUS));
+    }
+
+    // Looking along the route: a curb on each side, and three blocks of paving between them.
+    List<Section> profile =
+        List.of(
+            new Section(-2, 0, 0, curb, Optional.of(LEFT_CURB)),
+            new Section(-1, 0, paving),
+            new Section(0, 0, paving),
+            new Section(1, 0, paving),
+            new Section(2, 0, curb));
+
+    // Every 6 blocks, a place for a lamp on top of the left curb.
+    Slot lamps = new Slot(new Name("lamps"), 0, 1, 6, Optional.of(LEFT_CURB));
+    return List.of(new Form.Sweep(anchors, radii, profile, List.of(lamps)));
+  }
+}
+```
+
+</File>
+<File name="Lamp.java">
+
+```java
+package walks;
+
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Lamp implements PartLowerer {
+  private final Part post;
+  private final Part light;
+
+  Lamp(Part post, Part light) {
+    this.post = post;
+    this.light = light;
+  }
+
+  @Override
+  public Map<Position, Part> lower(Element lamp) {
+    return Map.of(new Position(0, 0, 0), post, new Position(0, 1, 0), light);
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package walks;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Part paving = part(registry, "paving", SpatialClass.SURFACE, "minecraft:bricks");
+    Part curb = part(registry, "curb", SpatialClass.EDGE, "minecraft:stone_bricks");
+    Part post = part(registry, "post", SpatialClass.FIXTURE, "minecraft:cobblestone_wall");
+    Part light = part(registry, "light", SpatialClass.FIXTURE, "minecraft:lantern");
+
+    registry.elementKind(
+        new ElementKind(
+                new Name("walk"),
+                List.of(new Member(Walk.ROUTE, Member.Type.POSITIONS), Walk.RADIUS),
+                List.of(),
+                List.of(),
+                new Walk(paving, curb))
+            .withPresentation(
+                new MemberPresentation.Kind(
+                    List.of(
+                        Walk.RADIUS.withPresentation(
+                            MemberPresentation.builder().defaultValue(4).minimum(1).build())),
+                    List.of())));
+
+    registry.partKind(new PartKind(new Name("lamp"), List.of(), new Lamp(post, light)));
+  }
+
+  private static Part part(Registry registry, String name, SpatialClass spatialClass, String block) {
+    Role role = registry.role(new RoleDeclaration(new Name(name), spatialClass, Scope.UNSCOPED));
+    return Part.of(role, name, new BlockState(block, Map.of()));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "walks",
+  "api": "0.5.25",
+  "entry": "walks.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Seen from above. A brick path runs east, turns south in a smooth curve and has a curb on both sides. Four lamps stand on the outer curb."
+  rows={['xooooooo    ', '+++++++xoo  ', '+++++++++oo ', '++++++++++o ', 'ooooooo+++xo', '      oo+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++o', '       o+++x', '       o+++o', '       o+++o']}
+  names={{ '+': 'Bricks', o: 'Curb', x: 'Lamp' }}
+>
+Top-down view: the engine rounds the corner and fills the gaps introduced by the turn.
+</BlockPicture>
+
+## Sections
+
+A `Section` defines one longitudinal strip of the profile with a lateral offset, a vertical height, and a part:
+
+- Lateral offset increases to the right when looking along the route; left is negative.
+- Height increases upward from the route. Use `Section.run` to span a vertical range, such as a wall.
+- An optional name allows slots and braces to attach to the strip.
+
+Overlapping strips follow the [same precedence rules](/docs/latest/extensions/shapes/#when-forms-overlap) as other forms.
+
+## Corners
+
+Provide a corner radius for each route point, with `0` at the first and last points.
+
+When any radius is greater than 0, the engine walks the path so consecutive blocks share a face. When all radii are 0, the engine draws straight segments whose diagonal blocks only touch at edges; pass `Path.Laying.WALKED` if you want sharp corners with face-adjacent diagonals.
+
+Walked routes must be level, and each curve requires enough space to fit its radius. Otherwise, planning fails with:
+
+<Output name="Output" text={"error[AE3003]: yard.lane cannot be lowered: unfit path.\n --> yard/garden.ae:1:6\n  |\n1 | walk lane {\n  |      ^\n  = note: Element yard.lane\n  = note: Kind walk\n  = note: Component walks\n  = help: Keep consecutive corners distinct, level and inside the world. Avoid sharp reversals and reduce radii or offsets where turns cannot fit."} />
+
+Because this generic error does not pinpoint the failing turn, validate the route in your lowerer and throw a descriptive `LoweringRefusal`. You can call `Path` directly (the same implementation the engine uses): `fitsAt` checks whether a strip fits, and `cells` returns its block positions.
+
+## Slots and part kinds
+
+A `Slot` defines evenly spaced attachment points along a route. A part kind (registered with `partKind`) is an element that attaches to a slot, and its `PartLowerer` returns blocks relative to a single attachment point.
+
+The engine automatically adds two members to every part kind: `on` (the target element) and `slot` (the slot name):
+
+<Files>
+<File name="garden.ae">
+
+```ae
+lamp lane_lamps {
+  on = lane
+  slot = lamps
+}
+```
+
+</File>
+</Files>
+
+Author the part facing east; the engine rotates it to align with the route direction at each attachment point.
+
+<Callout title="Place slots on the outer edge of curves">
+  Slot spacing is measured along the centerline of the route. On the inside of a tight curve, attachment points compress together, which can place adjacent fixtures side by side.
+</Callout>
+
+## Change the shape along the way
+
+To vary a profile along the route, pass a list of `Key` objects instead of a single section list. Each `Key` pairs a position along the route with its own sections; between consecutive keys, sections with matching names and parts interpolate smoothly:
+
+<BlockPicture
+  alt="Side view of a wall that is two blocks high at both ends and rises to six blocks in the middle."
+  rows={['      o      ', '    ooooo    ', '   ooooooo   ', ' ooooooooooo ', 'ooooooooooooo', 'ooooooooooooo', '#############']}
+  names={{ o: 'Wall', '#': 'Ground' }}
+>
+Side view: three keys set the wall height to 2 blocks at the start, 6 in the middle, and 2 at the end.
+</BlockPicture>
+
+<Files>
+<File name="Arch.java">
+
+```java
+List<Key> keys = List.of(
+    new Key(new Place.Fraction(new Rational(0, 1)), List.of(Section.run(0, 0, 1, wall))),
+    new Key(new Place.Fraction(new Rational(1, 2)), List.of(Section.run(0, 0, 5, wall))),
+    new Key(new Place.Fraction(new Rational(1, 1)), List.of(Section.run(0, 0, 1, wall))));
+```
+
+</File>
+</Files>
+
+## Braces
+
+A `Brace` generates diagonal struts between two named sections, such as for a truss or railing. You specify the span of each diagonal along the route and the repeat interval.
+
+<BlockPicture
+  alt="Side view of a truss. Two beams with slanted lines between them. Extra blocks fill the steps of each line."
+  rows={['oooooooooooooooo', '   +x+     +x   ', '  x+ +x   x+    ', ' x+   +x x+     ', 'oooooooooooooooo', '################']}
+  names={{ o: 'Beam', x: 'Brace', '+': 'Joint', '#': 'Ground' }}
+>
+Side view: without joint blocks, consecutive blocks in a diagonal brace only touch at their edges.
+</BlockPicture>
+
+<Files>
+<File name="Truss.java">
+
+```java
+Brace up = new Brace(
+    new Brace.End(bottom), new Brace.End(top),
+    4, 8, 0, // reaches 4 blocks along, every 8 blocks, starting at 0
+    new Brace.Parts(strut),
+    Optional.of(new Brace.Parts(joint)));
+```
+
+</File>
+</Files>
+
+If you omit the joint blocks, the diagonal struts only touch at edges and the plan flags the brace and upper beam as floating with [AE4091](/docs/latest/reference/findings/ae4091/). <Since api="extension" version="0.5.25" />
+
+`Brace.Parts` also accepts four separate parts for level, gentle, diagonal, and steep slopes. Both keys and braces are passed to the full `Form.Sweep` constructor.

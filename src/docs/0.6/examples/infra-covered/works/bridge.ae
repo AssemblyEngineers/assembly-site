@@ -1,0 +1,6 @@
+bridge mill_crossing {
+  path = [[54, 71, 174], [81, 71, 174]]
+  width = 7
+  type = covered_rafters
+  kit = "kits/timber.aekit"
+}

@@ -1,0 +1,26 @@
+road lane {
+  line = [[4, 74, 168], [44, 74, 168]]
+  width = 7
+  type = std_lane
+}
+
+culvert stream_pipe {
+  path = [[24, 68, 158], [24, 68, 178]]
+  channel = stream
+  crosses = [lane]
+}
+
+water_body stream {
+  shape = channel
+  points = [[24, 0, 153], [24, 0, 188]]
+  width = 5
+  level = 68
+  depth = 2
+}
+
+earthwork banks {
+  areas = [{ box = { min = [0, 50, 150] max = [48, 90, 191] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [lane, stream_pipe, stream]
+}

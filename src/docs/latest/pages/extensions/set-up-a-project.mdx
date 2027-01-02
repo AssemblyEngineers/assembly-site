@@ -204,29 +204,18 @@ added: paths sha256:4bdc1c72c14edc1266725216d78f08a001a9988f7dc99a86e5f63b006eb9
 
 ### Try a change
 
-Because a world locks each component jar by checksum, re-adding a rebuilt jar fails:
-
-<Files>
-<File name="Output">
-
-```text
-AE8020 locked: The component paths cannot be added: locked.
-```
-
-</File>
-</Files>
-
-To test a new build, remove the extension entry from `world.lock` and run `ae component add` again. In a test world with no other locked components, you can reset the lockfile directly:
+A world locks each component jar by checksum, so re-adding a rebuilt jar fails with [AE8020](/docs/latest/reference/findings/ae8020/) (`locked`). To test a new build, add it with `--replace`:
 
 <Files>
 <File name="Terminal">
 
 ```console
-echo '{"components": {}, "libraries": {}}' > world.lock
-ae component add --file ../paths/build/libs/paths.jar
+ae component add --file ../paths/build/libs/paths.jar --replace
 ```
 
 </File>
 </Files>
+
+`ae` prints a line that starts with `replaced: paths`. If it prints `unchanged: paths` instead, the jar is the same as before, so check that your build wrote a new one.
 
 If `ae component add` rejects the jar, the finding identifies which validation rule failed. See [AE8006](/docs/latest/reference/findings/ae8006/) for the complete list.

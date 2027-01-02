@@ -1,0 +1,10 @@
+wall terrace_wall {
+  path = [[20, 70, 86], [90, 70, 86], [90, 70, 62]]
+}
+
+wall yard_wall {
+  path = [[96, 70, 64], [128, 70, 64], [128, 70, 84]]
+  radius = [6]
+  type = std_barrier
+  kit = "urban_infrastructure:kits/modern_concrete.aekit"
+}

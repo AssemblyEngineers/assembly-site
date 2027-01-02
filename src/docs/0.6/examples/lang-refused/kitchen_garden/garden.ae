@@ -1,0 +1,31 @@
+protection garden {
+  box = { min = [6, -61, 5] max = [10, -58, 9] }
+}
+
+cells path {
+  box = { min = [2, -61, 7] max = [13, -61, 7] }
+  block = "minecraft:gravel"
+}
+
+cells north_hedge {
+  box = { min = [5, -60, 4] max = [11, -60, 4] }
+  block = "minecraft:azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells south_hedge {
+  box = { min = [5, -60, 10] max = [11, -60, 10] }
+  block = "minecraft:azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells arch {
+  box = { min = [3, -60, 6] max = [3, -58, 8] }
+  block = "minecraft:oak_planks"
+}
+
+cells archway {
+  box = { min = [3, -60, 7] max = [3, -59, 7] }
+  block = "minecraft:oak_fence_gate"
+  properties = { facing = east open = true }
+}

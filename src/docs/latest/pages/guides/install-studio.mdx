@@ -125,6 +125,14 @@ To add textures to an open world, run **Build textures** from **Explore** (⌘9)
 
 Studio uses its bundled `ae` binary by default. To point Studio at a different binary (such as a local build), configure it under **Settings > Engine**. Studio does not add `ae` to your shell `PATH`; to run `ae` from a terminal, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
 
+## Report a problem
+
+To report a problem with Studio, [open an issue](https://github.com/AssemblyEngineers/assembly-studio/issues/new) and describe what you did, what you expected, and what happened. Include the Studio version and attach the log from that day.
+
+The log is in `~/Library/Logs/Assembly Studio`. [Find the log files](/docs/latest/guides/log-files/) explains which file to take, what to check before you attach it to a public issue, and how long files are kept.
+
+If Studio does not start or quits by itself, also attach the newest file in that folder whose name starts with `runtime`, and copy it before you open Studio again.
+
 ## Update or remove Studio
 
 Studio does not auto-update. To upgrade, download the new release and replace the app in Applications; your worlds and settings are preserved. If you also use `ae` in a terminal, [update both together](/docs/latest/guides/update/) so they stay compatible on solved data.

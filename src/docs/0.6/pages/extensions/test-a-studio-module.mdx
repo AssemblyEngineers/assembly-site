@@ -1,0 +1,241 @@
+---
+title: Test a Studio module
+description: Test a Studio module in headless JUnit tests, simulate user interactions, and render preview images of overlays, profiles, and panes.
+summary: Test a module headlessly without opening Studio
+section: extensions
+group: Studio part
+order: 5
+facts:
+  - { label: Test kit, value: studio-testkit 2.2.1 }
+  - { label: Needs, value: JUnit and a JDK }
+  - { label: Opens a window, value: Never }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+The Studio test kit provides a headless stand-in for Studio. You supply design files, start your module, simulate selections and actions, and assert on the resulting state. Because it never opens a window, it runs in CI environments as well.
+
+<Files>
+<File name="PathsStudioTest.java">
+
+```java
+package paths.studio;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.awt.Container;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import org.assemblyengine.studio.api.*;
+import org.assemblyengine.studio.testkit.*;
+import org.junit.jupiter.api.*;
+
+class PathsStudioTest {
+  private static final String GARDEN =
+      """
+      path east_west {
+        at = { min = [1, -60, 6] max = [14, -60, 8] }
+      }
+
+      path north_south {
+        at = { min = [6, -60, 1] max = [8, -60, 14] }
+      }
+      """;
+
+  private final FakeStudioContext studio =
+      new FakeStudioContext("dark", Map.of("garden.ae", GARDEN));
+  private final PathsStudio module = new PathsStudio();
+
+  @BeforeEach
+  void start() throws Exception {
+    SwingUtilities.invokeAndWait(() -> module.start(studio));
+  }
+
+  @AfterEach
+  void close() throws Exception {
+    SwingUtilities.invokeAndWait(() -> {
+      module.close();
+      studio.close();
+    });
+  }
+
+  private static void select(FakeStudioContext studio, String name) throws Exception {
+    var path = new Workspace.Element(name, Optional.of("garden.ae"));
+    SwingUtilities.invokeAndWait(() -> studio.select(new Workspace.Selected(List.of(path))));
+    studio.runBackgroundTasks();
+  }
+
+  @Test
+  void showsTheCrossing() throws Exception {
+    select(studio, "east_west");
+    SwingUtilities.invokeAndWait(() -> {
+      assertEquals("Crossings of east_west", studio.readOverlay("crossings").caption());
+
+      studio.pickOverlayItem("crossings", "Show the crossing with north_south");
+      assertEquals(new Workspace.Point(7.5, -60, 7.5), studio.camera().current().target());
+    });
+  }
+
+  @Test
+  void solvesOnlyWithASelection() throws Exception {
+    SwingUtilities.invokeAndWait(() ->
+        assertEquals(Optional.of("Select one path first."), studio.runAction("solve")));
+    select(studio, "east_west");
+    SwingUtilities.invokeAndWait(() -> assertEquals(Optional.empty(), studio.runAction("solve")));
+  }
+
+  @Test
+  void asksForANameBeforeTheSurvey() throws Exception {
+    select(studio, "east_west");
+    SwingUtilities.invokeAndWait(() -> studio.runAction("find-path"));
+    SwingUtilities.invokeAndWait(() -> {
+      var question = studio.openQuestion().orElseThrow();
+      var name = nameField(question.content());
+
+      name.setText("north_south");
+      assertThrows(AssertionError.class, studio::confirmQuestion);
+
+      name.setText("old_road");
+      studio.confirmQuestion();
+      assertEquals(1, studio.startedSurveys().size());
+    });
+  }
+
+  private static JTextField nameField(Container content) {
+    for (var child : content.getComponents()) {
+      if (child instanceof JTextField field) return field;
+      if (child instanceof Container inner && nameField(inner) != null) return nameField(inner);
+    }
+    return null;
+  }
+
+  @Test
+  void closesCleanly() {
+    StudioModuleChecks.assertClosesCleanly(new PathsStudio());
+  }
+
+  @Test
+  void usesStudiosColors() throws Exception {
+    TokenLint.assertUsesTokens(Path.of("src/studio/java"));
+  }
+}
+```
+
+</File>
+<File name="build.gradle.kts">
+
+```kotlin
+dependencies {
+  testImplementation(studio.output)
+  testImplementation("org.assemblyengine:studio-testkit:2.2.1")
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+  useJUnitPlatform()
+  systemProperty("java.awt.headless", "true")
+}
+```
+
+</File>
+</Files>
+
+Add these dependencies and test configuration to the build from [Set up a project](/docs/latest/extensions/set-up-a-project/), and include `mavenCentral()` in its `repositories` block.
+
+This test suite exercises the module from the preceding Studio guides. [Download the complete project](/samples/paths.zip) and run `gradle test` to execute it locally.
+
+## Keep to the threads
+
+`FakeStudioContext` enforces the same EDT threading rules as Studio. Wrap UI calls in `SwingUtilities.invokeAndWait`, or the test throws:
+
+<Files>
+<File name="Output">
+
+```text
+java.lang.IllegalStateException: Studio UI calls require the EDT
+```
+
+</File>
+</Files>
+
+Background tasks submitted through `context.background()` are queued until you call `runBackgroundTasks()` from the test thread. If an overlay or pane remains empty after a selection, verify that `runBackgroundTasks()` was called.
+
+## Play the person
+
+<Table label="What a test can do" cols="34-66">
+
+| Method | Simulates |
+| --- | --- |
+| `select` | Selecting elements |
+| `setDesignBuffer` | Editing a design file in the editor |
+| `setFindings` | Receiving updated findings from the engine |
+| `runAction`, `actionUnavailableReason` | Triggering an action or checking why it is disabled |
+| `pickOverlayItem` | Clicking a `Pickable` overlay item |
+| `pickProfileMarker`, `pickProfileDistance` | Clicking a marker or distance on the profile chart |
+| `finishTool` | Completing a drawing tool gesture |
+| `openQuestion`, `confirmQuestion`, `cancelQuestion` | Inspecting, confirming, or cancelling a question dialog |
+| `startedSurveys` | Inspecting surveys started by the module, providing boxes, proposing files, and resolving reviews |
+| `proposedChanges` | Inspecting proposed design edits |
+| `useTheme` | Switching between `dark`, `light`, and `hc` themes |
+
+</Table>
+
+`confirmQuestion` fails the test if the question has a refusal message or a control has a validation error, matching the disabled confirm button in Studio. To enter text into a dialog, locate the field in `question.content()` and update its text.
+
+## Check that it cleans up
+
+`StudioModuleChecks.assertClosesCleanly` starts your module, closes it twice, and fails if any registrations remain unclosed:
+
+<Files>
+<File name="Output">
+
+```text
+Module close leaked: overlay crossings, selection listener
+```
+
+</File>
+</Files>
+
+## Look at what you drew
+
+These helpers render PNG images for each theme so you can inspect colors and layout:
+
+```java
+DrawingScreenshots.paintTop(studio, "crossings", -60, Path.of("shots"));
+DrawingScreenshots.paintProfile(studio, Path.of("shots"));
+PaneScreenshots.paint(new PathsStudio(), "paths", Path.of("shots"));
+```
+
+`DrawingScreenshots` also provides `paintSide` and `paintPicture` (for element thumbnails). `paintTop` and `paintProfile` render from your prepared `FakeStudioContext`, whereas `PaneScreenshots` instantiates your module with an empty design and no selection to capture the pane’s initial state.
+
+`TokenLint.assertUsesTokens` scans your source files for hard-coded colors or sizes and for unknown Studio token names:
+
+<Files>
+<File name="Output">
+
+```text
+Panel.java:1: literal color: use a color token
+Panel.java:1: unknown color token: red
+```
+
+</File>
+</Files>
+
+## What it can’t tell you
+
+- Solver jobs only start and cancel; they never complete or propose files, so solver previews cannot be tested (survey previews are supported).
+- `siteFiles().list(".")` lists files recursively in the test kit, whereas Studio lists only one directory level. Listing a missing folder returns an empty list in the test kit but throws an error in Studio.
+- The test kit accepts any icon name and does not check for shortcut collisions against Studio’s built-in shortcuts; Studio rejects invalid icon names and conflicting shortcuts at load time.
+- Inspector section components are not instantiated automatically; construct your section class directly to test its Swing component.
+- Rendered screenshots are generated by the test kit rather than Studio’s own renderer, so fonts and spacing differ slightly.
+
+Always verify your module inside Studio before distributing it.

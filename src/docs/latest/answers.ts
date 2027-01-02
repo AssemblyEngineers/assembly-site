@@ -10,11 +10,10 @@ const earthworksPage = ['/extensions/earthworks/', 'Earthworks'] as const;
 
 export const answers: Answer[] = [
   {
-    words: ['road', 'path', 'street', 'highway', 'pavement', 'sidewalk', 'lane', 'freeway', 'curb', 'junction', 'crosswalk', 'roundabout', 'traffic light', 'signal'],
-    missing: true,
-    title: 'Nothing lays roads yet',
-    text: 'An extension for roads, streets, and paths is in development. Until it is released, build straight road segments with `cells`.',
-    pages: ['reference/language/cells'],
+    words: ['road', 'path', 'street', 'highway', 'pavement', 'sidewalk', 'lane', 'freeway', 'curb', 'junction', 'interchange', 'ramp', 'crosswalk', 'roundabout', 'traffic light', 'signal'],
+    title: 'Roadways lays roads, streets, and paths',
+    text: 'Define the centerline waypoints, and the Roadways extension curves the road, grades slopes, and paints markings. It is not released yet, though the guide is available; until then, build straight road segments with `cells`.',
+    pages: ['guides/roads', 'guides/join-roads', 'guides/junctions', 'guides/interchanges', 'guides/studio/street-grid', 'guides/design-a-road', 'guides/roads-reference', 'reference/language/cells'],
   },
   {
     words: ['sphere', 'ball', 'dome', 'globe'],
@@ -36,6 +35,12 @@ export const answers: Answer[] = [
     title: 'Assembly Engine has no staircase element',
     text: 'Define one `cells` element per step and set `facing` in `properties`. Either specify `shape` explicitly or lock the vanilla block pack so the planner computes corner shapes automatically.',
     pages: ['guides/recipes/stairs-and-railings', 'reference/language/cells', 'guides/recipes', 'reference/findings/ae5271', 'reference/commands/component-add'],
+  },
+  {
+    words: ['logs', 'logfile', 'crash', 'bug', 'troubleshoot'],
+    title: 'Look in the log files',
+    text: '`ae` and Studio write log files that record failed commands and errors. Attach the one from that day when you report a problem.',
+    pages: ['guides/log-files', 'guides/install-studio#report-a-problem'],
   },
   {
     words: ['undo', 'revert', 'restore', 'rollback', 'reverse'],

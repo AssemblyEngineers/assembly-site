@@ -1,0 +1,317 @@
+---
+title: Your first plan
+description: Define a small stone platform in code, preview the block changes, apply it on a server, and roll it back.
+summary: Build a small platform, then roll it back
+section: guides
+group: Start here
+order: 3
+picture: { src: /art/platform-draw.svg, size: large }
+facts:
+  - { label: Requires, value: macOS or Linux }
+  - { label: Server, value: Flat test world with the sync mod }
+  - { label: Changes, value: 80 blocks in one chunk }
+  - { label: Rollback, value: One command }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import CodeBlock from '../../../../components/CodeBlock.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Stills from '../../../../components/Stills.astro';
+import Term from '../../../../components/Term.astro';
+import { installEngine } from '../../downloads';
+
+This guide requires a Minecraft server with the sync mod installed. `ae` reads the world and changes blocks only through that mod. If you do not have such a server, the second step links to the setup guide.
+
+<Callout tone="careful" title="Use a disposable world">
+  Assembly Engine is under active development. Test this guide on a disposable server first.
+</Callout>
+
+<Callout title="On a Mac with Apple silicon?">
+  You can [explore a sample project in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first without setting up a server, then return here when you are ready to build on your own server.
+</Callout>
+
+<Steps>
+<Step>
+
+## Install the CLI
+
+The engine CLI is a command named `ae`. Run the installer below to install it for your user account (no Java installation or administrator password required):
+
+<Files>
+<File name="Terminal">
+<CodeBlock lang="console" code={installEngine} />
+</File>
+</Files>
+
+If you use [Homebrew](https://brew.sh), you can install it from the tap instead:
+
+<Files>
+<File name="Terminal">
+
+```console
+brew install AssemblyEngineers/tap/ae
+```
+
+</File>
+</Files>
+
+If the installer asks you to add `~/.local/bin` to your `PATH`, add it to your shell startup file (`~/.zshrc` on macOS, or `~/.bashrc` for bash) and open a new terminal:
+
+<Files>
+<File name="Terminal">
+
+```console
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+</File>
+</Files>
+
+Verify the installation by running `ae --version`.
+
+`ae` supports macOS and most Linux distributions on Intel, AMD, and ARM processors. Windows is not supported yet.
+
+</Step>
+<Step>
+
+## Connect a test server
+
+Follow [Connect a server](/docs/latest/guides/connect-a-server/) to configure a flat test world with the sync mod. When finished, you will have a `servers.json` file alongside an empty `first_plan` folder.
+
+</Step>
+<Step>
+
+## Write a design
+
+The `first_plan` folder is your <Term>world</Term>, which holds all designs built on this server. Each design lives in a subfolder called an <Term>assembly</Term>; here, that assembly is named `platform`.
+
+Initialize the world inside the empty folder. `--min` and `--max` define opposite corners of the <Term>bounds</Term> that all block changes must stay within:
+
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+ae world create first_plan --assembly platform \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 15,-45,15
+```
+
+</File>
+<File name="Answer">
+
+```text
+Created world first_plan. Put designs in platform/, then run ae plan --assembly platform --snapshot <hash> --registry <hash>.
+```
+
+</File>
+</Files>
+
+This creates `world.ae` (the world definition) and `platform/assembly.ae` (the assembly bounds). Next, create `platform/platform.ae` to define the platform:
+
+<PlanViewer name="platform" alt="A low platform of polished andesite, ten blocks long and eight wide, on flat grass" open="platform.ae" />
+
+In a box, `min` and `max` are opposite corners using the `x`, `y`, and `z` coordinates shown in Minecraft’s F3 screen. Because grass in a flat world sits at `y = -61`, a platform at `y = -60` rests directly on top of it.
+
+This guide takes the design through three stages:
+
+<Stills
+  items={[
+    { src: '/art/platform-draw.svg', alt: 'The platform as a drawn outline', name: 'Designed', caption: 'Defined in .ae files.' },
+    { src: '/art/platform-plan.svg', alt: 'The platform in ochre, as planned blocks', name: 'Planned', caption: '80 blocks computed, not applied yet.' },
+    { src: '/art/platform-built.svg', alt: 'The platform built in stone', name: 'Applied', caption: 'Written to the server.' },
+  ]}
+/>
+
+</Step>
+<Step>
+
+## Fetch the list of blocks
+
+Open a terminal inside `first_plan` and run the remaining commands from there. First, fetch the server’s block <Term>registry</Term> so the engine knows which blocks and block states the server supports:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch registry --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+The command prints the saved file path:
+
+<Files>
+<File name="Answer">
+
+```text
+stored: .ae-world/registry/00bcae6dbd6c7b2ebfe949552eef60a9ac514c915b249d4ca8382d4c61f2548e.json
+```
+
+</File>
+</Files>
+
+The string between `registry/` and `.json` is the registry’s SHA-256 hash (yours may differ). Copy its first 8 characters (such as `00bcae6d`) to use as `<registry-hash>`.
+
+</Step>
+<Step>
+
+## Fetch the ground
+
+Planning runs against a local <Term>snapshot</Term> rather than querying the live server. Because this design fits inside a single chunk, fetch that chunk:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 1 --count-z 1
+```
+
+</File>
+</Files>
+
+<Files>
+<File name="Answer">
+
+```text
+stored: .ae-world/snapshots/f4ea2ceabd63a0c65f843dcc65abb285ea8975e43bfe9b4b162b4f2b13d1e6e9.json
+```
+
+</File>
+</Files>
+
+Copy the first 8 characters of this hash as well to use as `<snapshot-hash>`.
+
+</Step>
+<Step>
+
+## Make the plan
+
+A <Term>plan</Term> records the exact block changes required by your design. Run `ae plan` with your two hash prefixes:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly platform --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+<Files>
+<File name="Answer">
+
+```text
+planned: .ae-world/plans/p-0119754bd6bcf718
+```
+
+</File>
+</Files>
+
+Copy the full plan ID starting with `p-` as `<plan>`. Planning does not modify the server, so the game remains unchanged.
+
+Any line starting with `AE` before the `planned:` line is a <Term>finding</Term>, which reports the file and line number to inspect. In this walkthrough, the most common finding is [`AE4091`](/docs/latest/reference/findings/ae4091/), a warning that the platform would float in mid-air. Although warnings do not block `ae apply`, verify that your test world is flat or adjust the platform and assembly bounds to match your ground height before continuing.
+
+<Callout title="Inside a plan directory">
+  See [How plans work](/docs/latest/concepts/how-plans-work/) for a file-by-file breakdown of what `ae plan` generates.
+</Callout>
+
+</Step>
+<Step>
+
+## Rehearse it
+
+A dry run executes pre-apply checks without writing blocks to the server. It does not compare every target block against your snapshot; if blocks on the server changed since you fetched the snapshot, the real `ae apply` detects the mismatch, aborts with `AE6007 expectation_failed`, and leaves the server untouched. In that case, fetch a fresh snapshot and re-run `ae plan`.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ../servers.json --server sandbox --dry-run
+```
+
+</File>
+</Files>
+
+<Files>
+<File name="Answer">
+
+```text
+dry run passed: p-0119754bd6bcf718
+```
+
+</File>
+</Files>
+
+</Step>
+<Step>
+
+## Apply it
+
+If you want to watch the blocks appear in-game, join the server and stand near `x = 0, z = 0`. Run the same command without `--dry-run`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+<Files>
+<File name="Answer">
+
+```text
+applied: .ae-world/history/entries/r-000000000001
+```
+
+</File>
+</Files>
+
+The platform is now placed on the server, and the output prints the <Term>receipt</Term> recording the apply. Copy the full receipt ID starting with `r-` as `<receipt>`.
+
+</Step>
+<Step>
+
+## Roll it back
+
+Revert the build using the receipt ID:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback <receipt> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+<Files>
+<File name="Answer">
+
+```text
+rolled back: .ae-world/history/entries/r-000000000002
+```
+
+</File>
+</Files>
+
+The platform is removed and the original grass is restored. Because each rollback writes its own receipt, the returned receipt ID increments by one.
+
+</Step>
+</Steps>
+
+## Next: build a teahouse
+
+You now have the full plan-and-apply workflow. In [Walls and a roof](/docs/latest/guides/teahouse/walls-and-roof/), you will use the same flat world to build a multi-layer teahouse with cherry posts, round windows, and a copper roof.

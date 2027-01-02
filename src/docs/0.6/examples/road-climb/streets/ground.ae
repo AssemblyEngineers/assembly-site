@@ -1,0 +1,7 @@
+earthwork hill_street_ground {
+  areas = [{ box = { min = [4, 56, 126] max = [92, 95, 190] } }]
+  cut_slope = 1
+  fill_slope = 2
+  replant = none
+  fits = [hill_street]
+}

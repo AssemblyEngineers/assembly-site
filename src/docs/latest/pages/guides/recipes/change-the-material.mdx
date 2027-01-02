@@ -52,7 +52,7 @@ The resulting plan replaces all 80 andesite blocks with stone bricks.
 
 Plans skip blocks that already match the design. If an assembly has ten elements and you modify one, the plan writes only that element and emits a warning for each of the other nine:
 
-<Output text={"warning[AE5007]: platform.walls wrote nothing: all the cells are already in place.\n --> platform/walls.ae:1:7\n  |\n1 | cells walls {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
+<Output text={"warning[AE5007]: platform.walls wrote nothing: all the cells are already in place.\n --> platform/walls.ae:1:7\n  |\n1 | cells walls {\n  |       ^^^^^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
 
 This warning is expected and confirms that `walls` already matches the design.
 

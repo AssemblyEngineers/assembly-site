@@ -162,7 +162,7 @@ appears out of date, say so and stop.
 
 ## Leave these to the person
 - Do not run ae apply, ae rollback, ae fetch, ae info or ae receipt.
-- Do not run ae component add.
+- Do not run ae component add or ae component remove.
 - Do not change world.ae.
 - Do not read or edit servers.json or any key.
 - Do not loosen a protection or widen the bounds in assembly.ae to make a finding
@@ -262,7 +262,7 @@ With `--json`, the engine writes one JSON object per line. The final line contai
 </File>
 </Files>
 
-Each finding identifies the file, line, column, and element name, and `AE4091` also lists the floating block coordinates. Each entry also includes an `explanation` field containing the notes and help text printed in terminal output (omitted above for brevity).
+Each finding identifies the file, line, column, and element name, and `AE4091` also lists the floating block coordinates. Each entry also includes an `explanation` field containing the notes and help text printed in terminal output (omitted above for brevity). In `explanation`, `primary` gives the exact stretch of text that the finding is about, and `related` lists other places that belong to it, such as the second use of a name. Each has a `path`, a `start`, an `end`, and a `message`. The positions are pairs of line and column, and `end` is the column after the last character.
 
 Notice that the command still wrote a plan ID and exited with status `0`. However, `ae apply` rejects the plan because `AE5001` is a blocking error, and `AE4091` is a warning that would leave the lantern floating in mid-air if ignored. That is why `AGENTS.md` instructs the agent to inspect `findings` regardless of exit status.
 

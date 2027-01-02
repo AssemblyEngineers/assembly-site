@@ -1,0 +1,97 @@
+# The tower. Every round part is two boxes crossed over each other, one long
+# from west to east and one long from north to south, so the corners stay open.
+cells base_across {
+  box = { min = [126, 65, 73] max = [134, 66, 79] }
+  block = "minecraft:stone_bricks"
+}
+
+cells base_along {
+  box = { min = [127, 65, 72] max = [133, 66, 80] }
+  block = "minecraft:stone_bricks"
+}
+
+cells lower_across {
+  box = { min = [127, 67, 74] max = [133, 75, 78] }
+  block = "minecraft:white_concrete"
+}
+
+cells lower_along {
+  box = { min = [128, 67, 73] max = [132, 75, 79] }
+  block = "minecraft:white_concrete"
+}
+
+cells upper_across {
+  box = { min = [128, 76, 75] max = [132, 85, 77] }
+  block = "minecraft:white_concrete"
+}
+
+cells upper_along {
+  box = { min = [129, 76, 74] max = [131, 85, 78] }
+  block = "minecraft:white_concrete"
+}
+
+# Red bands, painted over the white.
+cells low_band_across {
+  box = { min = [127, 70, 74] max = [133, 72, 78] }
+  block = "minecraft:red_concrete"
+}
+
+cells low_band_along {
+  box = { min = [128, 70, 73] max = [132, 72, 79] }
+  block = "minecraft:red_concrete"
+}
+
+cells ledge_across {
+  box = { min = [127, 76, 74] max = [133, 76, 78] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells ledge_along {
+  box = { min = [128, 76, 73] max = [132, 76, 79] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells high_band_across {
+  box = { min = [128, 80, 75] max = [132, 82, 77] }
+  block = "minecraft:red_concrete"
+}
+
+cells high_band_along {
+  box = { min = [129, 80, 74] max = [131, 82, 78] }
+  block = "minecraft:red_concrete"
+}
+
+# Each window runs straight through the tower. Hollowing it out then takes the
+# middle away and leaves glass in the wall at both ends.
+cells low_windows {
+  box = { min = [130, 68, 73] max = [130, 69, 79] }
+  block = "minecraft:light_blue_stained_glass"
+}
+
+cells middle_windows {
+  box = { min = [127, 73, 76] max = [133, 74, 76] }
+  block = "minecraft:light_blue_stained_glass"
+}
+
+cells high_windows {
+  box = { min = [128, 78, 76] max = [132, 79, 76] }
+  block = "minecraft:light_blue_stained_glass"
+}
+
+cells inside {
+  box = { min = [129, 65, 75] max = [131, 85, 77] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells doorway {
+  box = { min = [130, 65, 78] max = [130, 66, 80] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells door {
+  box = { min = [130, 65, 79] max = [130, 66, 79] }
+  block = "minecraft:dark_oak_door"
+  properties = { facing = north }
+}

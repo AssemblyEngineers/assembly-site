@@ -22,7 +22,7 @@ import Term from '../../../../../components/Term.astro';
 
 ## What you see
 
-<Output text={"error[AE5001]: The cells of cabin.door cannot be planned: lone half.\n --> cabin/cabin.ae:7:7\n  |\n7 | cells door {\n  |       ^\n  = help: Use an even height for a two-cell block and replace both halves of any existing pair. If the registry lists no partner state, choose another block.\nplanned: .ae-world/plans/p-91d413cd89a4fb26"} />
+<Output text={"error[AE5001]: The cells of cabin.door cannot be planned: lone half.\n --> cabin/cabin.ae:7:7\n  |\n7 | cells door {\n  |       ^^^^\n  = help: Use an even height for a two-cell block and replace both halves of any existing pair. If the registry lists no partner state, choose another block.\nplanned: .ae-world/plans/p-91d413cd89a4fb26"} />
 
 This finding covers multiple planning errors; check the cause at the end of the message (`lone half` for `door` in the example above). The plan omits all blocks from the failing element, and `ae apply` refuses to apply it.
 

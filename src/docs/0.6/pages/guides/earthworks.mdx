@@ -1,0 +1,439 @@
+---
+title: Shape ground with Earthworks
+description: Level a pad on a hillside, cut terraces, raise hills, and dig a pond, then solve the ground and plan it with your build.
+summary: Pads, terraces, hills, and ponds
+section: guides
+group: Shape the ground
+order: 2
+facts:
+  - { label: Requires, value: The Earthworks extension }
+  - { label: Ground, value: 'Natural terrain with stone underneath' }
+  - { label: You write, value: Target shapes and constraints }
+  - { label: Generates, value: 'Graded slopes, soil layers, and vegetation' }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+import Output from '../../../../components/reference/Output.astro';
+
+When you need to place a build on sloped terrain, Earthworks lets you declare target elevations and protected areas instead of placing individual dirt and stone layers by hand. The solver computes the graded slopes, soil layers, and vegetation in between.
+
+Earthworks is an extension that adds four element types to your design files. An `earthwork` modifies terrain blocks; `landform`, `water_body`, and `terrace_edge` define shapes that an `earthwork` references and have no effect on their own.
+
+## Add it to your world
+
+[Download Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) (no sign-in required). Earthworks also requires the Minecraft 1.20.1 vanilla block pack bundled with `ae`. Place Earthworks in your world folder, copy the block pack there, and add both jars:
+
+<Files>
+<File name="Terminal">
+
+```console
+cp ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+ae component add --file vanilla-1.20.1.jar --file earthworks-0.1.9.jar
+```
+
+</File>
+</Files>
+
+If you installed `ae` with Homebrew, copy the block pack from `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
+
+Next, enable the extension in `world.ae` and define an assembly:
+
+<Files>
+<File name="world.ae">
+
+```ae
+world valley {
+  format = 2
+  language = 1
+  uses = ["earthworks"]
+}
+```
+
+</File>
+<File name="grounds/assembly.ae">
+
+```ae
+assembly grounds {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
+}
+```
+
+</File>
+</Files>
+
+The engine records the loaded component jars in `world.lock`. Keep `world.lock` with your world files.
+
+### Update it later
+
+`ae component add` does not replace a component version that is already locked in `world.lock`; it fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Remove the `earthworks` line from `world.lock`, then add the new jar:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file earthworks-<version>.jar
+```
+
+</File>
+</Files>
+
+If your world also uses Urban Infrastructure or Roadways, update all of them together. If you are upgrading from `ae` 0.5.1 or older, most earthworks require [one additional solve](/docs/latest/guides/update/#if-you-come-from-051-or-older).
+
+Upgrading from 0.1.4 or newer preserves previously accepted ground, and ground solved with 0.1.8 does not need a new solve. If you are upgrading from 0.1.7 or older and a road or building already stands on the ground, capture a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, and accept the result before planning. The next plan can then replace grass with dirt [under existing structures](#roll-back-after-the-grass-has-turned).
+
+Version 0.1.9 requires `ae` 0.5.2 or newer. `ae` 0.5.1 and older reject the jar with [`AE8006`](/docs/latest/reference/findings/ae8006/) and the cause `unsupported_api`.
+
+New in 0.1.9:
+
+- In Studio, a landform or water body that you draw while an earthwork is selected is always added to the earthwork’s `fits`. Older versions could leave it out if you finished the drawing before Studio had read the earthwork. If Studio cannot add it, the Inspector says so.
+- Studio no longer offers drawing tools for the designs of a locked library.
+
+New in 0.1.8:
+
+- Once a building made of `cells` stands on graded ground, the next solve [places dirt under it](#roll-back-after-the-grass-has-turned), matching the behavior under roads.
+
+New in 0.1.7:
+
+- You can re-solve an earthwork when [a building with stone or log blocks](#change-the-ground-after-youve-built-on-it) stands on raised ground.
+- An earthwork places dirt rather than grass directly under the roads, bridges, and walls listed in its `fits`, since Minecraft converts covered grass to dirt anyway.
+- A tree that may extend past [the edge of your snapshot](#leave-things-alone) no longer blocks the solve unless the tree must be removed.
+
+New in 0.1.6:
+
+- You can re-solve an earthwork [after building on it](#change-the-ground-after-youve-built-on-it).
+- Ponds and streams remove [tall plants](#dig-a-pond) whole.
+
+New in 0.1.5:
+
+- Diagonal trees such as acacias are removed whole. Re-solving older ground may therefore remove more trees than before.
+- Grass that converted to dirt [under a road](#grass-under-a-road) no longer blocks the earthwork.
+
+### Pick the right ground
+
+Use a Minecraft world with natural terrain. Superflat worlds lack stone beneath the soil for Earthworks to sample, so the solver rejects them.
+
+## Level a pad for a cabin
+
+Each solved terrain proposal must be accepted before `ae plan` uses it. Acceptance happens in Studio because the `ae` CLI does not yet have an accept command; without Studio, you can copy the job output files manually as shown in step 3.
+
+<Steps>
+<Step>
+
+### Write the earthwork
+
+This hillside climbs about ten blocks, and the goal is a flat pad at Y 69 for a cabin:
+
+<Files>
+<File name="ground.ae">
+
+```ae
+earthwork hillside {
+  areas = [
+    { box = { min = [16, 58, 126] max = [58, 84, 158] } }
+  ]
+  pads = [
+    { box = { min = [30, 58, 136] max = [42, 84, 148] } level = 69 }
+  ]
+  keep = [
+    { box = { min = [48, 58, 126] max = [58, 84, 158] } }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+}
+```
+
+</File>
+</Files>
+
+`areas` defines the bounds where terrain may change. Nothing outside `areas` is modified, and the graded surface blends back into existing terrain at the boundary.
+
+`pads` defines level platforms. `level` is the Y coordinate of the top ground block, so a floor that replaces the grass goes at Y 69 and a floor placed on top of the grass goes at Y 70.
+
+`keep` marks boxes of terrain to leave untouched, such as the strip along the east side in this example.
+
+`cut_slope` and `fill_slope` limit how steep excavated and filled banks can be. A value of `1` rises one block vertically per horizontal block; the default `1/3` rises one block for every three horizontal blocks.
+
+Leave room between the pad and the edge of the area so the graded banks have space to slope down.
+
+</Step>
+<Step>
+
+### Solve it
+
+Solving terrain takes longer than validating a design, so it runs as a separate step. Pass the same <Term>snapshot</Term> and registry hashes that you plan with, using the first 8 characters of each hash as in [Your first plan](/docs/latest/guides/first-plan/#fetch-the-list-of-blocks):
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve grounds.hillside --component earthworks --solver earthwork \
+  --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+The command outputs a single JSON line containing a summary of the proposed terrain changes:
+
+<Files>
+<File name="Output">
+
+```text
+Independent terrain checks passed for 1419 columns; cut 249, fill 203, vegetation removed 36, planted 13, retained trees 0.
+```
+
+</File>
+</Files>
+
+At this stage the result is only a proposal saved under `.ae-world/jobs`; your design still uses the previous ground until you accept it.
+
+</Step>
+<Step>
+
+### Accept it
+
+In Studio, inspect the proposal in **Review** and click **Accept** (see [Shape ground in Studio](/docs/latest/guides/studio/shape-ground/)).
+
+Because the CLI has no accept command yet, you can accept a job manually by copying its output files into your world using the `job` directory name from the solver output:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p grounds/data/solved grounds/data/stores/earthworks
+cp .ae-world/jobs/<job>/solution grounds/data/solved/hillside.solved
+cp -R .ae-world/jobs/<job>/store/hillside grounds/data/stores/earthworks/
+mkdir -p .ae-world/bindings
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/grounds.json
+```
+
+</File>
+</Files>
+
+Always copy all three paths from the same job and keep the `data` folder with your design. Without `bindings.json`, `ae plan` reports the solved data as stale.
+
+</Step>
+<Step>
+
+### Plan it
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly grounds --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+The graded terrain and the cabin are now combined in a single plan. Before applying the plan, review [what happens to the ground afterwards](#change-the-ground-after-youve-built-on-it).
+
+<PlanViewer name="tools-earth-cabin" alt="A small cabin on a level pad cut into a grassy hillside, with stepped banks around it." open="ground.ae" />
+
+</Step>
+</Steps>
+
+If you skip solving, planning fails because a new earthwork blocks the entire assembly until its solution is accepted:
+
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is absent.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+
+Editing an earthwork after accepting its solution produces a similar pending error until you re-solve:
+
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+
+Run `ae solve --assembly grounds --stale` to solve every new or modified element in the assembly. The command prints either a summary or [the failure reason](/docs/latest/guides/infrastructure/#read-the-result) for each element. Pass the same `--snapshot` and `--registry` hashes so the command can detect what is stale; you still accept each result individually.
+
+The solver can succeed even when floating or unsupported blocks remain (such as a treetop left over from clearing), but `ae plan` will continue reporting those findings until you fix them before applying.
+
+## Cut terraces
+
+While `pads` creates a single flat elevation, `terraces` steps a slope into a series of level benches.
+
+<PlanViewer name="tools-earth-terraces" alt="A hillside cut into wide grass terraces that follow the curve of the slope." open="ground.ae" />
+
+`step` sets the vertical height in blocks between consecutive flats, and `min_width` sets the narrowest flat the solver will accept. By default, terrace edges follow the contour of the hill; to create straight terraces, add `shape = axis` and `axis = x` or `axis = z`.
+
+On steep hills, narrow flats are the most common failure cause. Increase `step` to give each terrace enough horizontal room to meet `min_width`.
+
+## Raise a hill, sink a hollow
+
+A `landform` defines a named terrain shape using an outline or centerline of `points`, which takes effect when listed in an earthwork's `fits`.
+
+<PlanViewer name="tools-earth-hills" alt="A meadow with a rounded knoll beside a shallow round hollow." open="ground.ae" />
+
+`shape` can be `hill`, `bowl`, `ridge`, or `valley`. Hills and bowls take an outline of at least three points; ridges and valleys take a centerline of at least two points plus a `width`.
+
+Only the X and Z coordinates of each point are used. Set Y to `0` since points always require three coordinates.
+
+`height` sets how far a hill rises or a bowl sinks, subject to the earthwork's slope limits. At a slope of `1/2`, a hill requires two horizontal blocks for every vertical block on every side, which is why the shapes above are 20 blocks wide for a height of 5.
+
+## Dig a pond
+
+A `water_body` excavates a bed, lines it, and fills it with water when referenced in an earthwork's `fits`.
+
+<PlanViewer name="tools-earth-pond" alt="A garden pond with a coarse dirt shore, set into a meadow." open="ground.ae" />
+
+`level` sets the Y coordinate of the top layer of water, and `depth` sets the maximum water depth in blocks. Because the surrounding ground in this example is at Y 66, setting `level = 65` places the water surface one block below the grass.
+
+`shore` sets the block used for the bed and banks, defaulting to clay (`minecraft:clay`) when omitted.
+
+From version 0.1.6 onward, both halves of tall plants (such as large ferns, lilacs, or sunflowers) are removed automatically when water covers them. In 0.1.5 and earlier, the solve can fail with "The work would leave minecraft:tall_grass without support."; break the named plants in-game and capture a new snapshot, or move the pond.
+
+To create a stream instead of a pond, use `shape = channel` with a centerline of points and a `width`:
+
+<Files>
+<File name="ground.ae">
+
+```ae
+water_body pond {
+  shape = channel
+  points = [[56, 0, 130], [66, 0, 140], [78, 0, 140]]
+  width = 5
+  level = 65
+  depth = 3
+  shore = "minecraft:coarse_dirt"
+}
+```
+
+</File>
+</Files>
+
+## Leave things alone
+
+Earthworks provides three levels of terrain constraint:
+
+- `keep` marks boxes inside an earthwork where ground must not change.
+- `max_change` caps the maximum vertical change for any column, in blocks.
+- `shoreline = hold` (the default) preserves existing shorelines.
+
+To protect blocks from all elements in a design, not only Earthworks, use [protection](/docs/latest/reference/language/protection/).
+
+Earthworks clears vegetation where ground moves and replants species matching the surrounding area. Trees in the way are also removed whole. In dense woods, branches whose parent tree cannot be determined may be left behind and should be checked. Trees at the edge of your snapshot are also left untouched because part of the tree may lie outside the captured chunks; if such a tree blocks the earthwork, the solve fails and names the side (for example, "Capture more chunks to the east."). Capture a wider snapshot on that side or move the earthwork away from the tree. Because logs placed on or against a tree can be removed along with it, inspect the render before applying and put a `keep` box around any trees or logs you want to preserve.
+
+## Change the ground after you’ve built on it
+
+Finalize the ground before applying whenever possible. You can re-solve an earthwork freely while nothing stands on it, even after applying it. Once a structure stands on the graded ground, however, `ae plan` may report the earthwork as stale even if you have not edited it:
+
+<Output name="Output" text={"pending[AE3005]: The solved data for grounds.hillside is stale.\n --> grounds/ground.ae:1:11\n  |\n1 | earthwork hillside {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+
+Run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`. How the solver handles existing structures depends on your Earthworks version.
+
+### From 0.1.6 on
+
+Earthworks recognizes structures built from the current world (such as the cabin above or a road not listed in `fits`), allowing the solve to succeed so you can plan again. If an older version previously failed on your building, [update](#update-it-later) and re-solve. Keep the `.ae-world` folder intact, because Earthworks reads the record of applied builds from it.
+
+Blocks placed manually in-game on the graded ground still block the solve. Remove them or restore the blocks that the earthwork placed, then capture a new snapshot.
+
+Starting in 0.1.8, excavated cuts behave slightly differently: if you place a block of the original terrain (such as grass) back into a cut, the next solve may leave it in place. Break the block in-game to reopen the cut.
+
+Starting in 0.1.7, there is one exception: if a player fills a hole in excavated ground with the same block type that originally stood there (such as dirt over dirt), the solver cannot distinguish it from a designed floor and leaves it in place. Break the block in-game to remove it.
+
+You can still modify the ground around a building, but if the solve would move terrain underneath an existing structure, it fails:
+
+```text
+The work would change the ground where another element
+of this design stands, at X 32, Y 70, Z 138.
+```
+
+[Roll back](/docs/latest/reference/commands/rollback/) the plans that placed the building or adjust the earthwork so it avoids that footprint. Deleting the building from your design files alone is not enough because its blocks remain on the server.
+
+In 0.1.6, stone or log blocks in a building on raised ground can still cause the solve to fail with "The terrain change would fill part of an existing cave" or "A non-ground block (minecraft:oak_log) sits directly above the changed surface." [Update](#update-it-later) to a newer version and re-solve.
+
+### Up to 0.1.5
+
+Earlier versions fail with one of the following messages:
+
+<Table label="Reasons an earthwork stops after you’ve built on it" cols="46-54">
+
+| Solver message | Cause |
+| --- | --- |
+| The survey found a built or unknown block in Area 1: minecraft:dark_oak_planks. | A structure stands in the area (such as the cabin above or a road not listed in `fits`), and Earthworks 0.1.5 cannot identify it as belonging to this world. |
+| This block changed since the Saved solution was accepted. | The terrain no longer matches the accepted earthwork, either because it was edited in-game or because grass converted to dirt under a block that was later removed. |
+
+</Table>
+
+If the first message names a block from one of your roads, add that road to the earthwork's `fits`, even if the road only crosses the area and does not require terrain grading. Then run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and apply. The resulting plan may place new soil under the road.
+
+For the second message, restore the block that the earthwork originally placed (or remove the manually placed block) and capture a new snapshot.
+
+Because a building made of `cells` cannot be listed in `fits`, you must detach the earthwork if you are on 0.1.5 or older.
+
+### Let go of the earthwork
+
+To keep the existing graded terrain on the server while removing the earthwork from your design:
+
+1. Back up your entire world folder.
+2. Delete the earthwork from your design files and remove its solved file from `grounds/data/solved` (for the cabin example, `hillside.solved`). Leave `grounds/data/stores` untouched.
+3. If a road or bridge was listed in the earthwork's `fits`, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the result, then plan as usual.
+
+The terrain remains as built on the server, and it will no longer adapt automatically if you move the road later. Do not add the earthwork back without its original `.solved` file, or the solver will fail on the existing changes.
+
+For new builds, you can avoid this workflow altogether by separating the ground and the building into two worlds: apply the terrain world first, capture a fresh snapshot, and plan the building from its own world folder.
+
+### Grass under a road
+
+Minecraft converts grass blocks to dirt when a solid block covers them. When this happens under a road on raised ground, `ae plan` marks the earthwork as stale:
+
+- On 0.1.5 and later, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>` and accept the result. The dirt remains with no new blocks to build, and the earthwork restores grass if the road is later removed.
+- On 0.1.4, the solve fails with "This block changed since the Saved solution was accepted." [Let go of the earthwork](#let-go-of-the-earthwork) or upgrade Earthworks.
+
+Both behaviors were verified on copies of a Minecraft world where grass was manually converted to dirt rather than on a running server.
+
+### Roll back after the grass has turned
+
+When a plan places grass blocks and Minecraft later converts them to dirt under a solid structure, the server blocks no longer match the applied plan. Starting in `ae` 0.5.2, [`ae rollback`](/docs/latest/reference/commands/rollback/) handles this automatically, including for plans applied with older versions of `ae`: it treats grass, mycelium, and dirt as interchangeable when verifying state and restores whatever stood there before the plan.
+
+Natural grass that was not placed by a plan behaves differently: if it converted to dirt under your building, it stays dirt after rollback until grass spreads back naturally.
+
+An earthwork places dirt directly under roads, bridges, and walls listed in its `fits`. Under a building made of `cells`, it does so only after the building is already on the server. After applying a plan with a `cells` building, capture a new snapshot, run `ae solve --assembly grounds --stale --snapshot <snapshot-hash> --registry <registry-hash>`, accept, and plan. The second plan replaces any remaining grass under the building with dirt (skipping blocks that Minecraft already converted). To undo both plans, roll back the second plan first.
+
+On older versions of `ae`, rolling back across converted grass fails on a sandbox with [`AE6007`](/docs/latest/reference/findings/ae6007/) without changing any blocks. [Update](/docs/latest/guides/update/) `ae` and run the rollback again.
+
+## When it refuses
+
+Earthworks never proposes terrain that violates your slope, keep, or height constraints. Instead, the solve fails and reports the exact location. On the command line, this appears as finding `AE8026` with cause `stopped` and an explanation in `reason`:
+
+<Files>
+<File name="Output">
+
+```json
+"stops": [
+  {
+    "box": { "max": [27, 70, 126], "min": [27, 70, 126] },
+    "reason": "The slopes cannot meet here. At X 27, Z 126 the ground must be at least Y 75 to meet Area 1 but no higher than Y 70 to meet Area 1."
+  }
+]
+```
+
+</File>
+</Files>
+
+That error occurred on the cabin example with both slopes set to `1/3`, because the natural hillside is steeper than `1/3` and cannot connect smoothly at the area boundary. Common solver messages and fixes:
+
+<Table label="Reasons Earthworks refuses, and what to change" cols="34-66">
+
+| Solver message | How to fix it |
+| --- | --- |
+| The slopes cannot meet here. | Increase `cut_slope` and `fill_slope`, or expand the area box. |
+| The terrain exceeds the Fill slope of 1/3. | The existing hill is steeper than allowed; increase `fill_slope` to `1/2` or `1`. |
+| Pad 1’s level 69 would move ground in Keep area 1, which must stay at Y 67. | The pad overlaps a `keep` box; move the pad or shrink the `keep` box. |
+| Pad 1’s level of 69 is above what Keep area 1’s slopes can reach (highest 68). | Leave more distance between the pad and the `keep` box, or lower the pad. |
+| Pad 1’s level 69 would move ground at the edge of Area 1, which must stay at Y 73. | The pad touches the area boundary; expand the area box. |
+| The proposed ground would move 3 blocks, exceeding the Height change limit of 2 blocks. | Increase `max_change`, or choose a `level` closer to the existing terrain. |
+| The flat at Y 70 in Terrace 1 fits a square of at most 3 by 3 blocks. Minimum flat width is 4 blocks. | Increase `step`, or reduce `min_width`. |
+| Rise or depth 5 blocks for knoll with Landform shape Hill is too large for Fill slope 1/3 over 12 available columns. | Widen the landform outline, lower `height`, or increase the slope limit. |
+| The fitted height Y 66 of side conflicts with the fitted height Y 65 of lane. | Two elements in `fits` require different elevations at the same location; separate them or align their heights. |
+| There is a gap in bank containment for pond at Water level Y 67. The bank block here is minecraft:air. | The water would spill out; lower `level` below the lowest surrounding terrain. |
+| Pad 1’s level 68 would move ground near the shoreline (Existing shorelines is set to Keep the shore), which must stay at Y 65. | Move the pad away from the water, or set `shoreline = change`. |
+
+</Table>
+
+See [Earthworks elements](/docs/latest/guides/earthworks-reference/) for every setting and its default value.

@@ -58,9 +58,22 @@ SITE_URL=http://127.0.0.1:8787 pnpm test
 
 ## Publish it
 
-A push to `main` goes to QA. A push to `release` goes to assemblyengine.org: Cloudflare builds it and runs `pnpm worker:deploy`. Test on QA first, then merge `main` into `release`, push it, and run `SITE_URL=https://assemblyengine.org pnpm test`.
+`main` holds the pages for the next release, and a push to it goes to QA. `release` holds the pages for what people can download, and a push to it goes to assemblyengine.org: Cloudflare builds it and runs `pnpm worker:deploy`.
 
-`main` can hold pages about an extension that isn't released yet. They carry an `<Unreleased>` note. `release` has one commit that leaves those pages out, so find them with `grep -rl "<Unreleased" src/docs` before you publish.
+Write about unreleased features on `main`. While its pages are ahead of the release, `src/docs/latest/version.json` has `"unreleased": true`, and every page says so. `pnpm worker:deploy` stops when the build has that mark or a page that says "Not released yet".
+
+To fix a live page between releases, commit on `release`, bring the commit to `main` with `git cherry-pick -x`, and push both with `git push origin release main`. Don't merge `release` into `main`: it has a commit that leaves out the pages about extensions that aren't released.
+
+`scripts/check-branches.mjs` finds commits on `release` that `main` doesn't have. Run it after `git fetch` when you have pushed a live fix, and before a release. GitHub also runs it on pull requests and on every push to the two branches. Push a live fix to both branches in one command, or that run fails. A commit that belongs on `release` only says why in its message, in a line that starts with `Only on release:`. The script doesn't look into merge commits, so make no other changes in them.
+
+When the engine is released:
+
+1. On `main`, set `release` in `version.json` to the new number and remove `unreleased`. For a new version such as 0.7, run `scripts/new-version.mjs` instead. See [Versions](#versions).
+2. Search for "Not released yet" and replace it with the date. Pages about an extension that still isn't released have an `<Unreleased>` note and stay on `main`. Find them with `grep -rl "<Unreleased" src/docs`.
+3. Run `git fetch && node scripts/check-branches.mjs`. Then merge `main` into `release`, and delete those pages there when they are new.
+4. Run `pnpm build && pnpm check:site && node scripts/check-release.mjs` and the tests on `release`, and push it.
+5. Run `SITE_URL=https://assemblyengine.org pnpm test` with the tests of `release`.
+6. When the downloads are public, run `node scripts/set-release.mjs ae 0.7.0` with the product (`ae` or `studio`) and its new version on `release`, commit it, and bring it to `main` like any live fix. It changes `public/releases.json`, where `ae` looks for a newer version of itself. Afterwards, check the public file with `ae` too.
 
 Cloudflare Web Analytics counts the visits to the public site. Cloudflare adds its script to the pages, and the security policy in `worker/headers.mjs` allows it. The tests load the script but send nothing, so they don't count as visits. The policy blocks the other scripts that Cloudflare can add, so keep email obfuscation and Rocket Loader off for the zone.
 
@@ -155,7 +168,7 @@ node scripts/new-version.mjs 0.7
 node scripts/sync-engine.mjs ../assembly-engine
 ```
 
-The first command keeps a copy of the current pages as the version they described, such as `src/docs/0.6`, and names the latest 0.7. The menu to switch versions appears once there are two. The first release has no earlier version to keep, so it only gets its number.
+The first command keeps a copy of the public pages, from `origin/release`, as the version they described, such as `src/docs/0.6`, and names the latest 0.7. The menu to switch versions appears once there are two. The first release has no earlier version to keep, so it only gets its number.
 
 Older pages use the same components and pictures as the latest, so keep those working for them. To stop publishing a version, delete its folder. `scripts/try-versions.sh` tests all of this on a copy of the site with two sample versions.
 

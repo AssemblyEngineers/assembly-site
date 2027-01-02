@@ -1,0 +1,88 @@
+---
+title: Remove part of a build
+description: 'Deleting an element from a design leaves its blocks on the server. Replace them with air or roll back the apply.'
+summary: Remove applied blocks
+section: guides
+group: Work with a world
+order: 14
+facts:
+  - { label: Deleting an element, value: 'Leaves its blocks' }
+  - { label: To remove blocks, value: 'Air, or a rollback' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+
+Removing an applied element (such as `porch`) from your design files does not delete its blocks from the server. Instead, the next plan <Term name="release">releases</Term> the element, meaning `ae` stops tracking those blocks while leaving them in place.
+
+To remove the blocks from the server, use one of two approaches:
+
+## Turn it into air
+
+Use this approach to remove a single element while keeping the rest of the build intact.
+
+<Steps>
+<Step>
+
+### Change the block to air
+
+Keep the element’s name and box unchanged, and set `block` to `"minecraft:air"`:
+
+<Files>
+<File name="house.ae">
+
+```ae
+cells porch {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:air"
+}
+```
+
+</File>
+</Files>
+
+</Step>
+<Step>
+
+### Fetch, plan, and apply
+
+Fetch a fresh snapshot, then plan and apply. The plan clears every remaining block of the porch.
+
+</Step>
+<Step>
+
+### Delete the element
+
+Delete `porch` from the design file. The next applied plan releases the empty space.
+
+</Step>
+</Steps>
+
+If you already deleted the element from the design, re-add it with its original name and box and follow the steps above. A fresh snapshot lets the plan detect the blocks that remain on the server.
+
+If the element originally replaced terrain, fill its box with the original terrain block instead of air to avoid leaving a hole. If other blocks depended on the removed element for support, planning reports a warning ([AE4091](/docs/latest/reference/findings/ae4091/)) for blocks in your own design or an error ([AE4090](/docs/latest/reference/findings/ae4090/)) for blocks outside your design.
+
+To remove only part of an element, declare a box of air after it in the same file, as described in [Cut a doorway or a window](/docs/latest/guides/recipes/doorways-and-windows/). Keep that air element in the design; deleting it causes the next plan to refill the gap.
+
+## Roll it back
+
+A <Term>rollback</Term> reverts every block modified by a single apply, restoring the exact previous terrain and blocks. Because rollback applies to an entire receipt rather than individual elements, it works best when the unwanted piece was applied on its own. For partial removals, use air.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback <receipt> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+Servers that are not marked as sandboxes require [a rollback review](/docs/latest/reference/commands/receipt-note/) before running `ae rollback`.
+
+Delete the element from your design files after rolling back so the next plan does not rebuild it.
+
+Rollback fails with `AE6009` (cause `touched`) if a later apply modified any of the same blocks. Roll back the later apply first.

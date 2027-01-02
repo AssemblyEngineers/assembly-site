@@ -58,7 +58,7 @@ async function convert(html, site, path) {
   const facts = selectAll('dl.facts > div', tree).map((node) =>
     `- ${toText(select('dt', node))}: ${toText(select('dd', node))}`,
   );
-  const release = select('[data-release]', tree)?.properties.dataRelease;
+  const { dataRelease: release, dataUnreleased: unreleased } = select('[data-release]', tree)?.properties ?? {};
   const code = select('.finding-code', tree);
   const title = [code && toText(code), text('h1')].filter(Boolean).join(': ');
   const description = text('.doc-description');
@@ -70,7 +70,7 @@ async function convert(html, site, path) {
 
 ${description}
 
-> This is one page of the Assembly Engine documentation${release ? ` for version ${release}` : ''}, as Markdown. All pages: ${index}
+> This is one page of the Assembly Engine documentation${release ? ` for ${unreleased === undefined ? 'version' : 'the unreleased version after'} ${release}` : ''}, as Markdown. All pages: ${index}
 
 ${facts.length ? `${facts.join('\n')}\n\n` : ''}Page: ${new URL(path, site)}
 

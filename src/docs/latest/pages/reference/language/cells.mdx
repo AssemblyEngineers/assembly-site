@@ -45,7 +45,7 @@ Fill a region with `"minecraft:air"` after the enclosing element to cut an openi
 
 Planning this example emits a warning:
 
-<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
+<Output text={"warning[AE5007]: garden_wall.opening wrote nothing: all the cells are already in place.\n --> garden_wall/wall.ae:6:7\n  |\n6 | cells opening {\n  |       ^^^^^^^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
 
 Because those coordinates were already air in the snapshot, `opening` writes no new blocks while still overriding `wall`. This warning does not block `ae apply`. For doors or windows, you do not need an air block because the door or glass block overrides the wall directly.
 

@@ -105,7 +105,7 @@ Earthworks is distributed as a separate jar and depends on the vanilla block pac
 <File name="Terminal">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add \
   --file vanilla-1.20.1.jar \
   --file earthworks-0.1.9.jar
@@ -117,7 +117,7 @@ ae component add \
 <File name="Answer">
 
 ```text
-added: vanilla_1_20_1 sha256:13cba815070d0e49ad291c589443926e22effddcc48fddb26148b53ec60a5ae2
+added: vanilla_1_20_1 sha256:65e91612f7e385169cfa48fb2fcfd9f8131b1dcf76c4228b132e999ae33ffc48
 added: earthworks sha256:3cdcebe6d1c9761f20464b21b3c9a8631e1f73e4b1531b8f0e6535a94c5b6f3e
 ```
 
@@ -239,7 +239,7 @@ You can also run the entire workflow inside Studio: select `ground` in the **Wor
 
 The `teahouse` folder now contains a `data` directory holding the accepted terrain. Keep this directory with your design files. If you later edit `ground.ae`, the saved result no longer matches and `ae plan` prompts you to re-solve:
 
-<Output name="Answer" text={"pending[AE3005]: The solved data for teahouse.ground is stale.\n --> teahouse/ground.ae:2:11\n  |\n2 | earthwork ground {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+<Output name="Answer" text={"pending[AE3005]: The solved data for teahouse.ground is stale.\n --> teahouse/ground.ae:2:11\n  |\n2 | earthwork ground {\n  |           ^^^^^^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
 
 </Step>
 <Step>

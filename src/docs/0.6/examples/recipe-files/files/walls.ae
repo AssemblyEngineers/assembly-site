@@ -1,0 +1,16 @@
+cells walls {
+  box = { min = [6, -60, 6] max = [14, -57, 14] }
+  block = "minecraft:mud_bricks"
+}
+
+cells inside {
+  box = { min = [7, -60, 7] max = [13, -57, 13] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells doorway {
+  box = { min = [10, -60, 14] max = [10, -59, 14] }
+  block = "minecraft:air"
+  adopt = in_place
+}

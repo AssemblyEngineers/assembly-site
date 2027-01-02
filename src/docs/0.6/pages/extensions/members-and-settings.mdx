@@ -1,0 +1,385 @@
+---
+title: Members and settings
+description: Declare element members, default values, assembly-wide settings, and Studio presentation metadata.
+summary: Declaring element members, defaults, settings, and Studio presentation
+section: extensions
+group: Engine part
+order: 1
+facts:
+  - { label: Declared in, value: 'Your Entry class' }
+  - { label: Read with, value: 'Element, in your lowerer' }
+  - { label: Checked by, value: 'The engine, before your code runs' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+Members are the key-value fields inside an element block. You declare each member with a type, and the engine validates user input before invoking your lowerer.
+
+## An example
+
+This `planter` element accepts a bounding box, a wood choice, and a list of flower rows. Builders can also set the wood choice once for the entire assembly.
+
+<Files>
+<File name="garden.ae">
+
+```ae
+settings planters {
+  wood = spruce
+}
+
+planter flowers {
+  at = { min = [2, -60, 2] max = [10, -60, 5] }
+  rows = [
+    { plant = "minecraft:poppy" },
+    { plant = "minecraft:dandelion" every = 3 }
+  ]
+}
+```
+
+</File>
+<File name="Planter.java">
+
+```java
+package planters;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Planter implements Lowerer {
+  static final Name AT = new Name("at");
+  static final Name PLANT = new Name("plant");
+  static final Member WOOD = Member.optional(Member.choice(new Name("wood"), "oak", "spruce"));
+  static final Member EVERY = Member.optional(new Name("every"), Member.Type.INTEGER);
+  static final Member ROWS =
+      Member.records(new Name("rows"), new Member(PLANT, Member.Type.RESOURCE_ID), EVERY);
+
+  private final Role box;
+  private final Role plant;
+
+  Planter(Role box, Role plant) {
+    this.box = box;
+    this.plant = plant;
+  }
+
+  @Override
+  public List<Form> lower(Element planter) throws LoweringRefusal {
+    Box at = planter.box(AT);
+    Position min = at.min();
+    Position max = at.max();
+    int rows = planter.count(ROWS.name());
+    if (max.z() - min.z() - 1 < rows) {
+      throw new LoweringRefusal(rows + " rows need a box at least " + (rows + 2) + " blocks deep");
+    }
+
+    String wood = planter.choiceOrSetting(WOOD) == 0 ? "oak" : "spruce";
+    Part side = part(box, "side", "minecraft:" + wood + "_planks");
+    // Both parts have the same class, so the later tag wins: soil comes after side.
+    Part soil = part(box, "soil", "minecraft:dirt");
+
+    var forms = new ArrayList<Form>();
+    forms.add(new Form.Solid(at, side));
+    forms.add(
+        new Form.Solid(
+            new Box(
+                new Position(min.x() + 1, min.y(), min.z() + 1),
+                new Position(max.x() - 1, max.y(), max.z() - 1)),
+            soil));
+
+    var plants = new TreeMap<Position, Part>();
+    for (int i = 0; i < rows; i++) {
+      RecordValue row = planter.record(ROWS.name(), i);
+      Part flower = part(plant, "plant", row.resourceId(PLANT));
+      long every = row.integerOrDefault(EVERY);
+      if (every < 1) throw new LoweringRefusal("every must be 1 or more");
+      for (long x = min.x() + 1; x < max.x(); x += every) {
+        plants.put(new Position(x, max.y() + 1, min.z() + 1 + i), flower);
+      }
+    }
+    forms.add(new Form.Cells(plants));
+    return forms;
+  }
+
+  private static Part part(Role role, String tag, String block) {
+    return Part.of(role, tag, new BlockState(block, Map.of()));
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package planters;
+
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Role box = registry.role(new RoleDeclaration(new Name("box"), SpatialClass.BODY, Scope.UNSCOPED));
+    Role plant = registry.role(new RoleDeclaration(new Name("plant"), SpatialClass.FIXTURE, Scope.UNSCOPED));
+
+    registry.settings(
+        new SettingsDeclaration(new Name("planters"), List.of(Planter.WOOD))
+            .withPresentation(
+                new MemberPresentation.Kind(
+                    List.of(
+                        Planter.WOOD.withPresentation(
+                            MemberPresentation.builder().label("Wood").defaultValue("oak").build())),
+                    List.of())));
+
+    registry.elementKind(
+        new ElementKind(
+                new Name("planter"),
+                List.of(new Member(Planter.AT, Member.Type.BOX), Planter.WOOD, Planter.ROWS),
+                List.of(),
+                List.of(),
+                new Planter(box, plant))
+            .withPresentation(
+                new MemberPresentation.Kind(
+                    List.of(
+                        Planter.WOOD.withPresentation(
+                            MemberPresentation.builder()
+                                .label("Wood")
+                                .description("What the sides are made of.")
+                                .inherits(new Name("wood"))
+                                .build()),
+                        Planter.ROWS
+                            .withPresentation(
+                                MemberPresentation.builder().label("Rows").singular("Row").build())
+                            .withFields(
+                                Planter.EVERY.withPresentation(
+                                    MemberPresentation.builder()
+                                        .label("Spacing")
+                                        .unit("blocks")
+                                        .defaultValue(2)
+                                        .minimum(1)
+                                        .maximum(8)
+                                        .build()))),
+                    List.of())));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "planters",
+  "api": "0.5.25",
+  "entry": "planters.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Seen from above. A box of planks, nine blocks by four, filled with soil. Four poppies stand in the first row and three dandelions in the second, further apart."
+  rows={['ooooooooo', 'o+#+#+#+o', 'o+##+##+o', 'ooooooooo']}
+  names={{ o: 'Spruce planks', '#': 'Soil', '+': 'A flower above the soil' }}
+>
+Top-down view: the first row uses the default spacing of 2, and the second sets `every = 3`.
+</BlockPicture>
+
+If a builder specifies an unrecognized wood value, the engine reports a finding at the exact source location without running your lowerer:
+
+<Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
+
+## Types
+
+<Table label="Member types" cols="24-44-32">
+
+| Type | Syntax in `.ae` | Reader method |
+| --- | --- | --- |
+| `BOX` | `{ min = [2, -60, 2] max = [10, -60, 5] }` | `box` |
+| `POSITIONS` | `[[2, -60, 3], [11, -60, 3]]` | `positions` |
+| `INTEGER` | `4` | `integer` |
+| `INTEGERS` | `[4, 8, 12]` | `integers` |
+| `NUMBER` | `6.25` or `1/6` | `number`, as an exact `Rational` |
+| `CHOICE` | One of your declared keywords, such as `spruce` | `choice`, as its 0-based index in your list |
+| `RESOURCE_ID` | `"minecraft:poppy"` | `resourceId` |
+| `RECORDS` | A list of small records, as in `rows` | `count` and `record` |
+| `ELEMENT` | The name of another element | `element` |
+| `ELEMENTS` | A list of element names | `count` and `element` |
+| `DATA_FILE` | A file in the assembly's `data` folder | `dataFile`, or `kit` for a kit |
+| `NAME` | A name scoped to this element | `name` |
+
+</Table>
+
+Members are required unless wrapped in `Member.optional`. Record fields cannot be nested lists or data files.
+
+The engine validates syntax and types, not domain constraints. For example, a `RESOURCE_ID` is not checked against the block pack until the plan uses that block. Validate domain constraints in your lowerer and [refuse invalid inputs](/docs/latest/extensions/shapes/#refuse-what-you-cant-build).
+
+## Defaults
+
+Reading an omitted optional member with a direct getter such as `integer` throws an exception. Either check `has` first, or configure a default in the member's presentation and use the corresponding fallback getter:
+
+<Table label="Ways to fill in a missing member" cols="24-44-32">
+
+| Presentation method | Fallback value | Reader method |
+| --- | --- | --- |
+| `defaultValue` | Your integer, number, or choice | `integerOrDefault`, `numberOrDefault`, `choiceOrDefault` |
+| `inherits` | The assembly's setting, or that setting's default | `integerOrSetting`, `numberOrSetting`, `choiceOrSetting` |
+| `defaultElement` | The element with this name. <Since api="extension" version="0.5.24" /> | `elementOrDefault` |
+| `defaultDataFile` | A file from a library. <Since api="extension" version="0.5.24" /> | `dataFileOrDefault`, `kitOrDefault` |
+
+</Table>
+
+A member can either inherit from a setting or define its own default, not both.
+
+## Settings for the whole assembly
+
+An extension can declare one group of assembly-wide settings. Builders define them once in a [`settings` block](/docs/latest/reference/language/settings/), and any element in the assembly can read them.
+
+In the example above, `wood` is declared as both a setting and a member. `choiceOrSetting` resolves the value in this order:
+
+1. The planter's own `wood` member.
+2. The `wood` field in `settings planters`.
+3. The setting's default (`oak`).
+
+Settings cannot reference elements or data files.
+
+## How Studio shows them
+
+Presentation metadata controls how Studio renders labels, help text, and units in the Inspector. Aside from default values, presentation metadata does not affect planning.
+
+<Table label="Presentation" cols="22-78">
+
+| Method | Effect |
+| --- | --- |
+| `label`, `description`, `unit` | Sets the field label, help text, and measurement unit. |
+| `singular` | Sets the singular label for a list item, such as "Row". |
+| `minimum`, `maximum` | Suggests a numeric range in the UI. |
+| `choice` | Assigns a label and help text to a choice keyword. |
+| `group` | Places the member under a declared section heading. |
+| `appliesWhen` | Specifies which choice values make the member relevant. |
+| `footprint` | Allows editing a box or outline in 2D without changing its vertical bounds. |
+
+</Table>
+
+<Callout tone="careful" title="Minimum and maximum values are advisory">
+  The engine does not enforce `minimum` or `maximum` during planning. A planter with `every = 20` still plans even though `maximum` is 8. Always validate bounds in your lowerer (for example, the planter checks `every < 1` to prevent an infinite loop).
+</Callout>
+
+## Elements that build nothing
+
+Some elements only hold shared data or run validation checks without producing blocks. Declare them explicitly; otherwise the engine emits warning [AE5007](/docs/latest/reference/findings/ae5007/) because they place no blocks.
+
+Use `ElementKind.dataOnly` for pure data elements with no lowerer, and `ElementKind.noCells` for elements whose lowerer inspects other elements and can refuse the plan (<Since api="extension" version="0.5.28" />). The following example validates a bridge's deck width:
+
+<Files>
+<File name="Entry.java">
+
+```java
+registry.elementKind(
+    ElementKind.noCells(
+        new Name("walkable"),
+        List.of(new Member(new Name("of"), Member.Type.ELEMENT)),
+        List.of(new Read.OfFeature(new Name("of"), new Name("deck"))),
+        new Walkable()));
+```
+
+</File>
+<File name="Walkable.java">
+
+```java
+final class Walkable implements Lowerer {
+  @Override
+  public List<Form> lower(Element walkable) throws LoweringRefusal {
+    Box deck = ((Value.OfBox) walkable.feature(new Name("of"), new Name("deck"))).box();
+    if (deck.max().z() - deck.min().z() < 2) {
+      throw new LoweringRefusal("the deck has to be at least 3 blocks wide");
+    }
+    return List.of();
+  }
+}
+```
+
+</File>
+</Files>
+
+If the deck is two blocks wide, planning fails with the refusal message:
+
+<Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
+
+A `noCells` lowerer must return an empty list; returning any form causes the engine to reject the element.
+
+## Take an element out
+
+Deleting an element from a design file leaves its existing blocks on the server and stops tracking them. If your element supports controlled demolition, add a removal member and register it with `takeOut`: <Since api="extension" version="0.5.26" />
+
+<Files>
+<File name="Entry.java">
+
+```java
+Name remove = new Name("remove");
+
+Member.optional(Member.choice(remove, "no", "yes"));
+
+registry.takeOut(new TakeOutDeclaration(remove, "yes", List.of(body)));
+```
+
+</File>
+</Files>
+
+Here, `body` identifies the role whose blocks count as built. The engine detects when a built element is deleted or renamed; your lowerer is responsible for removing the blocks when `remove = yes`.
+
+With `takeOut` registered, deleting or renaming an element while its blocks remain on the server produces error [AE5009](/docs/latest/reference/findings/ae5009/), blocking `ae apply`. The builder must restore the element, set `remove = yes` to clear its blocks, and only then delete it from the design. To leave the blocks in place and stop tracking the element, the builder can [downgrade](/docs/latest/reference/language/downgrade/) the finding.
+
+- Include a role only if every element kind that writes to that role declares the removal member.
+- If the removal process intentionally leaves blocks behind (such as restored terrain), assign those blocks to a different role so [AE5009](/docs/latest/reference/findings/ae5009/) clears.
+
+## Names inside an element
+
+When one record inside an element references another (such as a rail connecting two posts), declare them as scoped names so the engine validates every reference: <Since api="extension" version="0.5.24" />
+
+<Files>
+<File name="fence.ae">
+
+```ae
+fence front {
+  posts = [{ id = a x = 2 }, { id = b x = 6 }]
+  rails = [{ from = a to = b }]
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+Name posts = new Name("posts");
+
+Member.records(
+    new Name("posts"),
+    Member.definesName(new Name("id"), posts),
+    new Member(new Name("x"), Member.Type.INTEGER));
+Member.records(
+    new Name("rails"),
+    Member.refersToName(new Name("from"), posts),
+    Member.refersToName(new Name("to"), posts));
+```
+
+</File>
+</Files>
+
+If a rail references an undefined post name, the engine reports [AE2520](/docs/latest/reference/findings/ae2520/):
+
+<Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: See ae explain AE2520 for the next step."} />
+
+Scoped names are local to a single element, so two separate `fence` elements can both define a post named `a`.

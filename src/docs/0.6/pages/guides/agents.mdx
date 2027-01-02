@@ -1,0 +1,425 @@
+---
+title: Work with an agent
+description: Set up a coding agent inside your world folder with clear instructions while keeping server credentials and apply commands under your control.
+summary: Let a coding agent write designs, and review them before applying
+section: guides
+group: Work with agents
+order: 1
+facts:
+  - { label: Agent role, value: Edits design files and generates plans }
+  - { label: Your role, value: Reviews renders and runs apply }
+  - { label: Works with, value: Any agent that edits files and runs shell commands }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import PlanViewer from '../../../../components/PlanViewer.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+
+Coding agents can quickly generate repetitive `.ae` geometry, and Assembly Engine provides a tight validation loop: every error returns a finding code with a file and line number, and every plan can be rendered to an image before anything is written to the server.
+
+This guide shows how to configure a world folder for any coding agent that can edit files and run commands, then walks through fixing a broken draft into a clean plan.
+
+## Set up the folder
+
+Complete these setup steps yourself so the agent never needs access to your server credentials.
+
+<Steps>
+<Step>
+
+### Fetch the ground
+
+Follow [Your first plan](/docs/latest/guides/first-plan/) through fetching the ground so you have the `ae` CLI installed, a <Term>world</Term> with an <Term>assembly</Term>, and a local <Term>snapshot</Term> and block registry stored in `.ae-world/`. Because planning runs against those local files, the agent can iterate while the server is offline.
+
+Add the vanilla block pack as well; without it, stairs, fences, and panes fail with `AE5271`. See [Block states](/docs/latest/reference/language/block-states/) for the command.
+
+</Step>
+<Step>
+
+### Keep the server file outside
+
+Keep `servers.json` and the key file it references outside the world folder. This only helps if the agent stays inside the world folder:
+
+<Files>
+<File name="Your folders">
+
+```text
+minecraft/
+  servers.json      yours
+  meadow/           the agent works in here
+    AGENTS.md
+    world.ae
+    market/         the assembly
+      assembly.ae
+      stall.ae
+    .ae-world/      the snapshot, the registry, the plans and the history
+```
+
+</File>
+</Files>
+
+If your agent supports sandboxing or restricting file access to a single workspace directory, enable it for the world folder.
+
+</Step>
+<Step>
+
+### Give it the documentation
+
+Agents that have not seen `.ae` files before will guess at the syntax unless you provide the reference. The `assembly-engine` skill bundles the language reference, recipes, and CLI commands as offline plain text for agents that support [Agent Skills](https://agentskills.io). Install it from the world folder:
+
+<Files>
+<File name="Codex and others">
+
+```console
+curl -O https://assemblyengine.org/.well-known/agent-skills/assembly-engine.zip
+mkdir -p .agents/skills
+unzip assembly-engine.zip -d .agents/skills/assembly-engine
+rm assembly-engine.zip
+```
+
+</File>
+<File name="Claude Code">
+
+```console
+curl -O https://assemblyengine.org/.well-known/agent-skills/assembly-engine.zip
+mkdir -p .claude/skills
+unzip assembly-engine.zip -d .claude/skills/assembly-engine
+rm assembly-engine.zip
+```
+
+</File>
+</Files>
+
+If your agent does not support Agent Skills, skip this step; the instructions below point it to the online Markdown documentation, and [What agents can read](#what-agents-can-read) lists the other machine-readable endpoints.
+
+</Step>
+<Step>
+
+### Add the instructions
+
+Save the following file in the world folder under the instruction filename your agent reads (typically `AGENTS.md`). Replace the two hash prefixes with the first 6 to 8 characters of your files in `.ae-world/snapshots/` and `.ae-world/registry/`, and update `market` if your assembly has a different name:
+
+<Files>
+<File name="AGENTS.md">
+
+```text
+# This folder is an Assembly Engine world
+
+The folder market is its assembly. The .ae files in it describe a Minecraft
+build. You write them and generate plans.
+A person reviews the plans and applies them.
+
+## Learn the language
+- Use the assembly-engine skill if you have it. It contains the language reference.
+- Documentation index: https://assemblyengine.org/llms.txt
+- Every documentation page has a Markdown copy at the same URL plus .md.
+- Look up any finding with: ae explain <code>
+
+## Fixed inputs
+- Snapshot: e7a24b
+- Registry: 00bcae
+Use these for every command, and run ae from this folder. If the snapshot
+appears out of date, say so and stop.
+
+## The loop
+1. Read market/assembly.ae. Build only inside its bounds.
+2. Check ground elevation before choosing heights:
+   ae query --snapshot e7a24b --min x,y,z --max x,y,z
+3. Edit the design files in market. Give every element a descriptive name.
+   Findings prefix the assembly name: market.counter refers to counter.
+4. Run: ae --json plan --assembly market --snapshot e7a24b --registry 00bcae
+5. Read the findings array on the last line. Exit status 0 does not guarantee
+   there are no findings. Run ae explain on any unfamiliar code, fix the design,
+   and plan again.
+6. When findings is empty, or contains only warnings you can justify, render the
+   plan and inspect the image:
+   ae render <plan> --assets ../assets.zip --view iso --image after
+7. Report the plan id, what it builds, any remaining warnings, and anything
+   you are unsure of.
+
+## Rules of the language that are easy to miss
+- Block state goes in properties, not in the block name:
+  block = "minecraft:lantern"
+  properties = { hanging = true }
+- Lists have no trailing comma.
+- cells can't place blocks that store data, such as chests, barrels, signs, beds
+  and banners. Leave a space and tell the person to add them by hand.
+- Stairs, fences, panes and walls need the vanilla block pack. If you see AE5271,
+  ask the person to add it.
+- Deleting an element does not remove its blocks from the server. If it was
+  already applied, keep the element, set its block to "minecraft:air", and plan
+  that. Delete the element only after a person has applied it. If there was
+  ground there before, put the ground block back instead of air.
+- A bridge, wall, tunnel or lock that was applied is taken out with
+  remove = yes. Never delete its files in data/solved to get rid of AE2342.
+  Put the element back as it was, add remove = yes, and tell the person.
+- Later elements in a file win over earlier ones where they overlap. Two files
+  may not claim the same block.
+
+## Leave these to the person
+- Do not run ae apply, ae rollback, ae fetch, ae info or ae receipt.
+- Do not run ae component add.
+- Do not change world.ae.
+- Do not read or edit servers.json or any key.
+- Do not loosen a protection or widen the bounds in assembly.ae to make a finding
+  go away. Ask. The same goes for adding a downgrade.
+- Do not edit or delete anything in .ae-world or in an assembly's data folder
+  by hand. .ae-world holds the record of what was built.
+```
+
+</File>
+</Files>
+
+Step 6 requires Minecraft textures. Place your copy of the game’s asset archive or client jar beside the world folder and reference its filename in the render command.
+
+</Step>
+</Steps>
+
+## Ask for something small
+
+Start with a small, well-scoped build on a flat test world. Giving explicit dimensions, orientation, coordinates, and constraints reduces unnecessary iterations:
+
+<Files>
+<File name="Prompt">
+
+```text
+Build a small market stall at about x 14, z 13. Oak and spruce, open to the
+south, with a counter along the front and a red and white striped awning.
+Hang a lantern under the awning. Follow AGENTS.md and stop at a clean plan.
+```
+
+</File>
+<File name="A change">
+
+```text
+The awning hides the counter. Raise it by one block, keep the stripes lined
+up, and plan again. Change nothing else.
+```
+
+</File>
+</Files>
+
+## What the loop looks like
+
+Below is a real example of planning a draft of that market stall with two mistakes and fixing them.
+
+### The draft
+
+In this draft, the counter uses barrels and the lantern hangs one block too low.
+
+<PlanViewer name="tools-agent-draft" alt="A market stall with a striped awning. Its barrel counter is missing and its lantern hangs in the air." open="stall.ae" />
+
+### The findings
+
+<Files>
+<File name="Terminal">
+
+```console
+ae --json plan --assembly market --snapshot e7a24b --registry 00bcae
+```
+
+</File>
+</Files>
+
+With `--json`, the engine writes one JSON object per line. The final line contains the result (formatted across multiple lines below for readability):
+
+<Files>
+<File name="Output">
+
+```json
+{
+  "event": "finished",
+  "findings": [
+    {
+      "cause": "block_entity",
+      "code": "AE5001",
+      "column": 7,
+      "line": 32,
+      "message": "The cells of market.counter cannot be planned: block_entity.",
+      "name": "market.counter",
+      "path": "market/stall.ae"
+    },
+    {
+      "cause": "built_in_air",
+      "cells": [[14, -58, 12]],
+      "code": "AE4091",
+      "column": 7,
+      "line": 80,
+      "message": "The cells of market.lantern leave a component of blocks in the air.",
+      "name": "market.lantern",
+      "path": "market/stall.ae"
+    }
+  ],
+  "path": ".ae-world/plans/p-295c1790207c29a0",
+  "plan_id": "p-295c1790207c29a0"
+}
+```
+
+</File>
+</Files>
+
+Each finding identifies the file, line, column, and element name, and `AE4091` also lists the floating block coordinates. Each entry also includes an `explanation` field containing the notes and help text printed in terminal output (omitted above for brevity).
+
+Notice that the command still wrote a plan ID and exited with status `0`. However, `ae apply` rejects the plan because `AE5001` is a blocking error, and `AE4091` is a warning that would leave the lantern floating in mid-air if ignored. That is why `AGENTS.md` instructs the agent to inspect `findings` regardless of exit status.
+
+The agent can look up any code offline using `ae explain`:
+
+<Files>
+<File name="Terminal">
+
+```console
+$ ae explain AE4091
+AE4091 physical.floating_build
+severity: warning
+…
+remedy: Nothing needs fixing when the component is meant to float, as the game lets most blocks do. Otherwise build a support under it, or join it to ground or to a block that stands on ground.
+```
+
+</File>
+</Files>
+
+### The fix
+
+Because barrels store inventory data, Minecraft treats them as block entities, which `cells` cannot place. Replacing the counter with spruce slabs and moving the lantern up one block to attach to the awning resolves both findings:
+
+<Files>
+<File name="stall.ae">
+
+```ae
+cells counter {
+  box = { min = [11, -60, 15] max = [17, -60, 15] }
+  block = "minecraft:spruce_slab"
+  properties = { type = top }
+}
+
+cells lantern {
+  box = { min = [14, -57, 12] max = [14, -57, 12] }
+  block = "minecraft:lantern"
+  properties = { hanging = true }
+}
+```
+
+</File>
+</Files>
+
+Re-running `ae --json plan` now returns an empty `findings` array:
+
+<Files>
+<File name="Output">
+
+```json
+{"event":"finished","findings":[],"path":".ae-world/plans/p-1a12517ef0981b70","plan_id":"p-1a12517ef0981b70"}
+```
+
+</File>
+</Files>
+
+<PlanViewer name="tools-agent-stall" alt="The finished market stall: a slab counter across the front, a lantern under a red and white awning." open="stall.ae" />
+
+### The picture
+
+An empty `findings` list only confirms that the plan passed validation; you still need to render and inspect it visually:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae render p-1a12517ef0981b70 --assets ../assets.zip --view iso --image after
+ae render p-1a12517ef0981b70 --assets ../assets.zip --view iso --image after --tilt -20 --distance 70
+```
+
+</File>
+</Files>
+
+Because the default isometric view looks down from above, the awning obscures most of the stall underneath. Lowering the camera with `--tilt -20 --distance 70` reveals the counter and posts. The command prints the path to each rendered PNG.
+
+If your agent can inspect images, have it check the renders before reporting back, then review them yourself.
+
+## When it gets stuck
+
+<Table label="Common ways an agent gets stuck" cols="34-66">
+
+| Symptom | How to redirect the agent |
+| --- | --- |
+| `AE2004 malformed_resource_id` | The agent put block state inside the block string (such as `minecraft:lantern[hanging=true]`). Tell it to move state into `properties`. |
+| `AE1001` | Syntax error in a `.ae` file, commonly a trailing comma in a list. |
+| `AE3001` | Geometry extends outside the assembly bounds. Have the agent move the build rather than editing `assembly.ae`. |
+| `AE3004` | Two `.ae` files claim the same block. Move both elements into one file or separate their boxes. |
+| `AE5271` | The world is missing a block pack. Add the pack yourself, then have the agent re-plan. |
+| An element was deleted and the plan is clean | Deleting an element leaves its applied blocks on the server. Have the agent restore the element with `block = "minecraft:air"`. |
+| `AE4091` | Part of the build floats. Tell the agent to check ground height with `ae query` instead of guessing. |
+| `AE4090` | The plan removed support under an existing structure (such as half a tree). Have it clear the entire structure or leave it intact. |
+| Repeating the same finding | Tell the agent to run `ae explain <code>` and summarize the cause before making another edit. |
+
+</Table>
+
+See the [findings reference](/docs/latest/reference/findings/) for full documentation of each code.
+
+## When it deletes something
+
+Removing a `cells` element from a design leaves its blocks on the server and drops ownership of them without emitting a finding. To remove an applied `cells` element, change its block to `"minecraft:air"`, apply that plan, and delete the element afterward. Because agents frequently skip straight to deleting the block definition, `AGENTS.md` calls this rule out explicitly.
+
+Urban Infrastructure elements (such as bridges) do guard against accidental deletion: if the element is deleted while its files remain in the assembly’s `data/solved/`, `ae plan` fails with [AE2342](/docs/latest/reference/findings/ae2342/). Do not let an agent delete files in `data/solved/` to clear that error, since those files are required to remove the structure cleanly.
+
+## What agents can read
+
+All documentation pages are also served in compact, machine-readable formats:
+
+<Table label="Addresses for agents" cols="40-60">
+
+| Address | Contents |
+| --- | --- |
+| [`/llms.txt`](https://assemblyengine.org/llms.txt) | Index of every documentation page with one-line summaries and core facts. |
+| Any page URL with `.md` replacing the trailing slash | Markdown source for that page (also linked in each page’s footer). |
+| [`findings.json`](https://assemblyengine.org/docs/latest/findings.json) | All finding codes, causes, and remedies in JSON. |
+| [`commands.json`](https://assemblyengine.org/docs/latest/commands.json) | All CLI commands, arguments, and options in JSON. |
+| [`/.well-known/agent-skills/index.json`](https://assemblyengine.org/.well-known/agent-skills/index.json) | Agent Skills discovery manifest. |
+
+</Table>
+
+If you are building a custom wrapper around an agent, [`ae batch`](/docs/latest/reference/commands/batch/) lets it run multiple solves and plans without JVM startup overhead on each command.
+
+Requests that send the `Accept: text/markdown` header receive Markdown at standard page URLs as well, so you can paste normal browser links directly into prompts.
+
+## What stays with you
+
+Some safeguards are enforced by the engine, while others rely solely on instructions in `AGENTS.md`.
+
+### What the engine checks
+
+- Plans cannot modify blocks outside the assembly’s `bounds`.
+- Blocks inside a [protection](/docs/latest/reference/language/protection/) box cannot be overwritten unless explicitly allowed.
+- `ae apply` rejects any plan that contains blocking errors.
+- `ae apply` aborts if target blocks on the server changed after the snapshot was taken.
+- Non-sandbox servers require a recorded review of the plan’s renders; if a render changes after review, it must be reviewed again.
+
+### What the engine doesn’t check
+
+- The engine cannot distinguish an agent from a human user, and `ae apply` does not prompt for confirmation.
+- Any process that can read `servers.json` and its key file can apply plans.
+- Review records store whatever name is passed to `--by` without verifying identity.
+- Sandbox servers do not require a review record.
+- An agent can edit `assembly.ae` (where `bounds` are defined) and any `protection` blocks in design files; always inspect diffs to those files.
+
+Because keeping `servers.json` unreadable to the agent is the only hard boundary preventing server changes, keep server credentials outside the agent’s workspace and run apply commands yourself:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ../servers.json --server sandbox --dry-run
+ae apply <plan> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+Inspect the rendered images and design diffs before applying. Tracking the world folder in Git makes it straightforward to review every change the agent made.
+
+<Callout title="Using Studio?">
+  Studio includes an **Agent** pane that asks for confirmation before planning, blocks commands that modify a server, and shows the agent's edits in **Review**, where you choose **Keep changes** or **Undo changes**. See [Find your way around Studio](/docs/latest/guides/studio/find-your-way/).
+</Callout>

@@ -1,0 +1,95 @@
+---
+title: Find your way around Studio
+description: Overview of the Studio panes, 3D viewport navigation, and essential keyboard shortcuts.
+summary: The panes, the 3D view, and shortcuts
+section: guides
+group: Use Studio
+order: 1
+facts:
+  - { label: App, value: Assembly Studio }
+  - { label: Open anything, value: ⇧⌘A }
+---
+
+import Table from '../../../../../components/Table.astro';
+
+Studio displays your design files alongside a live 3D preview of the build; edits in either view update the other.
+
+If you have not installed Studio yet, start with [Install Studio](/docs/latest/guides/install-studio/). The shortcuts below are for macOS, which is currently the only supported platform for Studio.
+
+## Trust the world
+
+When you open a world for the first time, click **Trust this world…**. Until a world is trusted, you can read and edit its files, but Studio does not start the engine, so validation and live preview remain disabled. Because worlds can bundle extensions that execute code on your machine, only trust worlds from sources you know.
+
+If a world uses an extension that provides Studio tools, Studio prompts you separately; choose **Load module** to enable those tools.
+
+Some messages in Studio still say “site” while a world is open. There, “site” means the open world or its assembly.
+
+The sample project in Studio’s welcome window is a recorded preview, so it does not update when you edit files and cannot be planned or applied.
+
+## The panes
+
+Click the icons along the left edge to open or close panes.
+
+<Table label="The panes in Studio" cols="24-44-32">
+
+| Pane | Purpose | Shortcut |
+| --- | --- | --- |
+| World | Project files and the elements defined in them. | ⌘1 |
+| Inspector | Settings for the currently selected element. | ⌘2 |
+| Review | Proposed changes from a solver or an agent, ready to accept or reject. | ⌘3 |
+| Plan | Changes in the current plan and history of previously applied plans. | ⌘4 |
+| Agent | Coding agent scoped to this world. | ⌘5 |
+| Notes | Comments pinned to locations in the build. | ⌘6 |
+| Preview | 3D and 2D views of the build. | ⌘7 |
+| Editor | Design file text editor. | ⌘8 |
+| Explore | Searchable browser for tools and extensions. | ⌘9 |
+
+</Table>
+
+At the bottom left, **Run** displays commands and their output, and **All findings** lists every validation issue in the assembly.
+
+### Keep an element in the Inspector
+
+By default, the Inspector follows your current selection, including the element under the cursor in the editor. To keep one element’s settings visible while editing another, choose **View > Pin Inspector on the right**.
+
+The header at the top then shows both the pinned element and the selected element. Moving the cursor in the editor does not change the pinned element, though clicking an element in the World pane or the preview updates it. Press **Follow selection** (⇧⌘2) to resume tracking, or select the menu item again to unpin.
+
+**Solve** always targets the selected element, even when a different element is pinned in the Inspector.
+
+## Leave notes
+
+A note marks a place in the build that needs attention. Notes are saved in the world folder for the assembly you have open, and do not change your design or the server.
+
+1. Select the element the note is about, or select nothing for a note about a location.
+2. Open **Find action…** (⇧⌘A) and choose **Add annotation at coordinates…**. Studio fills in the coordinates of the selected element.
+3. Type the note and click **Add annotation**.
+
+The **Notes** pane (⌘6) lists the notes, where you can edit them or mark them as done. Press ⌘Z to undo adding or editing a note.
+
+If Studio cannot tell which element a note belongs to, for example because the element was renamed in a text editor, the note says `Studio couldn’t verify the declaration and its design file.` or `Link it to an element again.` Select the element the note belongs to, then choose **Link to selected element** in **Find action…**.
+
+## Move the view
+
+<Table label="Moving the 3D view" cols="34-66">
+
+| Action | Result |
+| --- | --- |
+| Drag | Pan the view. |
+| Right-drag, or Option-drag | Orbit around the build. |
+| Scroll or pinch | Zoom in and out toward the pointer. |
+| Click a block | Select the element it belongs to. |
+| ⇧⌘F | Zoom to the selected element. |
+| ⌘0 | Fit the entire assembly in view. |
+| ⌥Z | Walk through the build at eye level (press Escape to exit). |
+
+</Table>
+
+The tabs above the preview switch view modes. **3D** is the default perspective view. **Top** shows a single horizontal layer from above, and **Side** shows a vertical slice looking north. Right-click in **Top** or **Side** to choose overlays such as **Blocks to clear** or **Blocks taken over from the world**. **Render** displays rendered images of a plan.
+
+Press ⌘0 to reset the camera if you lose your place. Open **Help > Mouse and trackpad controls** for the complete control reference.
+
+## Find anything
+
+Press ⇧⌘A to open **Find action…** and search for any command by name, including actions without toolbar buttons, along with their keyboard shortcuts.
+
+Press ⌘P to jump to a file, ⌘T to jump to an element by name, and F8 to move to the next finding.

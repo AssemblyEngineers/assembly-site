@@ -1,0 +1,6 @@
+road lawn_lane {
+  line = [[52, 66, 142], [88, 66, 142], [88, 66, 112]]
+  radius = [8]
+  width = 7
+  type = std_lane
+}

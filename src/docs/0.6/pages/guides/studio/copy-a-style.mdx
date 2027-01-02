@@ -1,0 +1,216 @@
+---
+title: Copy the style of a bridge, wall, or tunnel
+description: Turn an existing bridge, wall, or tunnel into a reusable kit and type with Copy style in Studio, then apply them to a new element.
+summary: Reuse the look of something you like
+section: guides
+group: Use Studio
+order: 6
+facts:
+  - { label: Requires, value: Urban Infrastructure 0.2.0 }
+  - { label: You need, value: A built bridge, wall, or tunnel }
+  - { label: Changes, value: 'Your design files, not the server' }
+---
+
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Table from '../../../../../components/Table.astro';
+
+Copy style inspects an existing bridge, [wall, or tunnel](/docs/latest/guides/walls-and-tunnels/) on your server and generates a [kit](/docs/latest/reference/language/kits/) and a type from it, including structures built by hand. The original structure is not modified.
+
+It reads straight bridges, walls, and tunnels aligned along the X or Z axis. Bridges can be level, sloped, or arched. If a structure bends or runs diagonally, Copy style reads one straight segment of at least 12 blocks and reports which segment it used.
+
+The steps below use a bridge as an example. See [Copy a wall](#copy-a-wall) and [Copy a tunnel](#copy-a-tunnel) for differences when copying those structures.
+
+<Steps>
+<Step>
+
+## Name the style
+
+If you already know which bridge will use the new style, select that bridge first so Studio offers to apply the style to it after you accept the kit and type.
+
+Choose **Copy style** in the toolbar below **Kit**, or open **Find action…** (⇧⌘A). Enter a name using lowercase letters, digits, and underscores; both the kit and the type receive this name.
+
+When a structure is selected, choose where to survey:
+
+- **Around the selection** surveys the selected structure, which must already be solved and built.
+- **Draw a box** lets you select any other bridge.
+
+Click **Copy style**.
+
+</Step>
+<Step>
+
+## Put a box around the bridge
+
+Click two opposite corners on the ground, then drag vertically to set the height. Extend the box to the ground at both ends of the bridge; intermediate piers can extend below the box because Studio traces them downward automatically. To enter exact bounds, type the first corner (X, Y, Z) followed by the width, length, and height. The box starts 4 blocks below the Y you type, or at the bottom of the assembly’s bounds if that is higher, so type a Y 4 blocks above the lowest layer you want. The height counts up from the bottom of the box.
+
+Keep neighboring structures outside the box. If a wall stands immediately next to the bridge, Copy style copies one structure and mentions the other in its notes. Because Studio reads from the world snapshot shown at the top of the window, the bridge must be present in that snapshot.
+
+Verify the dimensions on the card and click **Run survey**.
+
+</Step>
+<Step>
+
+## Check what it found
+
+The **Review** pane lists the generated kit and type. Before accepting them:
+
+1. Open **Details** and read the survey notes. Check the line reporting how many blocks matched (for example, “the type draws 1101 of the 1109 blocks found as they are”). If those two counts differ significantly, the generated copy will not closely match the original; the following lines list which blocks were omitted and where.
+2. Click **Open kit** to inspect the deck and its blocks. The kit becomes editable after you accept it.
+
+For a bridge on tall piers, the notes begin like this:
+
+```text
+Proposes the kit style_1 and the bridge type style_1
+from the bridge that runs from (4, 12, 16) to
+(72, 12, 16), 69 blocks long. A new bridge takes the
+type with width = 9 and the kit.
+```
+
+If the bridge changes elevation along its length, the note provides the full path instead of two endpoints so you can reuse the same profile on a new bridge:
+
+```text
+… from the bridge that runs along path = [[72, 67, 54],
+[72, 70, 72], [72, 70, 98], [72, 67, 116]], 63 blocks long.
+```
+
+The generated type is not locked to that elevation profile and also works on a level bridge.
+
+Click **Accept** to save the kit and type, or **Reject** to discard them. Once accepted, you can edit both files.
+
+</Step>
+<Step>
+
+## Use it on another bridge
+
+If you selected a target bridge at the start, Studio prompts you to apply the new style to it; click **Review change** and accept. For any other bridge, add `type` and `kit` directly in your design file:
+
+```ae
+bridge north_bridge {
+  path = [[8, 12, 44], [68, 12, 44]]
+  width = 9
+  type = style_1
+  kit = "kits/style_1.aekit"
+}
+```
+
+Then [solve the bridge](/docs/latest/guides/studio/build-a-bridge/#solve) as usual.
+
+</Step>
+</Steps>
+
+## Copy a wall
+
+Draw the box around the wall, including its crest and some terrain on both sides. Copy style traces the wall downward to its footing automatically. If the wall has a corner, Copy style copies the longer straight segment; to copy the other segment, draw the box around that segment alone.
+
+For a long garden wall, the notes begin like this:
+
+```text
+The box holds a wall. The copy gives the kit and wall type
+garden_style. Draw the path = [[20, 74, 86], [88, 74, 86]]
+with top = crest. Of 1332 blocks found, the copy leaves out
+144, draws 0 more and draws 69 in another state.
+```
+
+If the notes report a “bridge type”, a bridge is also inside the box. Reject the result and redraw the box around the wall alone.
+
+The three counts at the end indicate how closely the copy matches the original, and the lines that follow list omitted or differing blocks.
+
+After you accept, Studio does not automatically apply the style to another wall. Add `type` and `kit` manually:
+
+```ae
+wall new_wall {
+  path = [[20, 70, 86], [90, 70, 86], [90, 70, 62]]
+  type = garden_style
+  kit = "kits/garden_style.aekit"
+}
+```
+
+The path in the notes reflects the original wall’s location. Your new wall can bend and have a different length. The front face of the wall is on the right side when following the path direction, so order the points to match your terrain.
+
+## Copy a tunnel
+
+Draw the box around a straight segment at least 12 blocks long, enclosing the floor, roof, and both walls. Include the tunnel mouth if you also want to copy the portal.
+
+For the [tunnel through the hill](/docs/latest/guides/walls-and-tunnels/#tunnels), the notes begin like this:
+
+```text
+The box holds a tunnel. The copy gives the kit and tunnel
+type t_tun. The straight stretch read is path =
+[[28, 70, 12], [55, 70, 12]]. Niches and side rooms are
+left out. Of 1504 blocks found, the copy leaves out 22,
+draws 14 more and draws 0 in another state.
+```
+
+If the notes report a “bridge type”, the box missed the straight tunnel segment. Reject the result and redraw the box.
+
+Copy style preserves the lining, repeating ribs and lamps, and the portal. On a tunnel of a different length, ribs may appear at different intervals. If the notes name a `section`, set that section on the new tunnel.
+
+After you accept, add `type` and `kit` manually:
+
+```ae
+tunnel new_bore {
+  path = [[28, 70, 33], [58, 70, 33]]
+  type = t_tun
+  kit = "kits/t_tun.aekit"
+}
+```
+
+The copied floor contains only the tunnel lining; any road running through the original tunnel is not copied. Configure the new tunnel to carry a road separately.
+
+## If the width is different
+
+Width matching applies only to bridges. A copied kit contains a single deck section matching the width of the original bridge. If your target bridge has a different width, Studio displays a prompt:
+
+```text
+arch is 5 wide, and style_1 draws a deck 9 wide.
+Set width = 9, or add a section deck_5 to the kit.
+```
+
+Studio does not alter your bridge’s width automatically. To keep your existing width, select the bridge after applying the new kit and add the required section with [**Section**](/docs/latest/guides/studio/build-a-bridge/#the-other-tools).
+
+## What it leaves out
+
+- Lamps are not automatically attached to a new bridge, though you can [restore them as fixtures](#put-the-lamps-back). The exception is a lamp placed at every support, which is included as part of the support.
+- Piers that step outward at the top (as in `std_flared`) are replaced with a plain beam.
+- Signs, barrels, beds, and other blocks with block-entity data are omitted, as are rails on the deck.
+- Natural terrain blocks (stone, andesite, sandstone, logs, and leaves) are treated as ground, so bridges built mainly from them copy poorly or fail to copy. Stone bricks and planks copy normally.
+
+## Put the lamps back
+
+Repeating lamps are saved into the kit as a part and their positions are saved into the type as a slot. The survey notes name both (usually `lamp`). Once the new bridge is solved, add a `fixtures` block:
+
+```ae
+fixtures north_lamps {
+  carries = north_bridge
+  kit = "kits/style_1.aekit"
+  slot = lamp
+  part = lamp
+}
+```
+
+Specify the copied kit here as well, and omit `every` because the slot already defines the lamp positions. If you create the block with the **Fixtures** tool in Studio, remove the `every = 8` line it inserts so lamps are not skipped.
+
+Lamps with arms are exported as two parts, `lamp` and `lamp_2`, one for each side. Define two `fixtures` blocks: one with `slot = lamp_left` and `part = lamp`, and another with `slot = lamp_2_right` and `part = lamp_2`. Their arms face toward the deck.
+
+## When it stops
+
+If Copy style cannot generate a valid type, it aborts without saving any files. The error message explains the reason, and **Show** highlights the location.
+
+<Table label="Reasons Copy style fails and how to resolve them" cols="56-44">
+
+| Message | How to fix it |
+| --- | --- |
+| A kit of this site cannot hold the block fixturemod:lattice_railing at (6, 6, 14). A block that joins its neighbors needs a block pack that says how. | Add a block pack that defines this block. The Vanilla pack covers standard Minecraft fences and stairs. |
+| Nothing built stands in the box: it holds only air, water, ground and what grows. | Verify the box coordinates and confirm that the bridge is present in the current snapshot. |
+| Copy style reads bridges along x or z so far, and no stretch of this deck that runs so is 12 blocks long. It leaves such a line on a slant or a bend. | Select a bridge with a straight segment of at least 12 blocks. |
+| The deck is uneven from station 44. Draw the box around a stretch that is level or climbs evenly. | The deck changes elevation too frequently to trace. Redraw the box around a level or evenly sloped segment. |
+| The box holds what looks like a wall, but no straight stretch of 12 stations along x or z can be read. | Enlarge the box, or select a wall with a longer straight segment. |
+| The layer that can be walked lies on the ground, so it is no bridge. | The box encloses a road or terrace rather than a bridge. Redraw it around the bridge or wall alone. |
+| The box holds what looks like a tunnel. The space under the roof is enclosed in the ground. Draw the box around a straight stretch of the passage. | Enlarge the box, or select a tunnel with a longer straight segment. |
+| The box holds an enclosed building. Look for a bridge, wall or tunnel. | Copy style does not copy buildings. If you intended to copy a bridge, redraw the box around its deck and supports. |
+| The walkable layer may be the roof of a building. No bridge of it can be built. | The box encloses a building (often one with open sides). Redraw it around the deck and supports of a bridge. |
+| An element is already named arch. | Choose a different name. |
+| Accept or reject the proposed style first. | Accept or reject the pending style in the **Review** pane first. |
+
+</Table>

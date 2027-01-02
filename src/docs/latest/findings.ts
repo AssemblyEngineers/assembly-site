@@ -32,7 +32,7 @@ export const knownProblems: Record<string, { title: string; text: string[]; step
   AE6007: {
     title: 'Large builds next to flowing water',
     text: [
-      'A very large apply next to flowing water can fail with `expectation_failed` even though nobody changed a block. The first blocks that `ae apply` writes set nearby water moving, so a later write finds different water than the plan expects. This happens in `ae` 0.5.2 and 0.6.0.',
+      'A very large apply next to flowing water can fail with `expectation_failed` even though nobody changed a block. The first blocks that `ae apply` writes set nearby water moving, so a later write finds different water than the plan expects. This happens in `ae` 0.5.2 and later.',
       'The blocks that the apply had written are removed again, but a few water blocks can stay changed. Leave them as they are. Wait until the water has settled, fetch a new snapshot, and plan again.',
       'If a solve then fails with [`AE8026`](/docs/latest/reference/findings/ae8026/), [the steps on its page](/docs/latest/reference/findings/ae8026/#known-problem) get you to a new plan. The next apply can still fail in the same way.',
     ],
@@ -40,7 +40,7 @@ export const knownProblems: Record<string, { title: string; text: string[]; step
   AE8026: {
     title: 'After a failed apply next to flowing water',
     text: [
-      'When a very large apply next to flowing water fails with [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem), a few water blocks can stay changed. A solve with a new snapshot can then fail with `stopped`, because the water no longer matches the saved result of an element that was never built. This happens in `ae` 0.5.2 and 0.6.0.',
+      'When a very large apply next to flowing water fails with [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem), a few water blocks can stay changed. A solve with a new snapshot can then fail with `stopped`, because the water no longer matches the saved result of an element that was never built. This happens in `ae` 0.5.2 and later.',
       'These steps remove that saved result. Use them only for an element that was never built, which means that no apply with it has ever succeeded. If it was built at any time, or you are not sure, leave its files where they are. `ae` needs them to remove the element from the server later.',
     ],
     steps: [
@@ -72,6 +72,8 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE2500: ['Invalid keyword value', 'This member only accepts a fixed set of keyword values.'],
   AE2510: ['Invalid settings block', 'Extension settings must appear in at most one block per group inside the assembly design files.'],
   AE2520: ['Invalid internal identifier', 'An element references an undefined local name or defines the same name twice.'],
+  AE2530: ['Wrong element reference', 'A setting names an element that does not exist or has a kind the setting does not accept.'],
+  AE2540: ['Open name without a match', 'A setting uses a name that no element or kit in the assembly defines.'],
   AE2600: ['Invalid kit entry', 'A kit file must contain exactly one kit entry and only supported companion entries with unique names.'],
   AE2601: ['Invalid block in kit', 'A kit references an unknown block ID or an invalid block state.'],
   AE2602: ['Undeclared name in kit', 'Every legend letter, role, and part referenced in a kit must be declared in the same file.'],
@@ -160,6 +162,8 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE8027: ['Solver files in legacy location', 'Stored solver files must be moved manually to the updated directory path.'],
   AE8028: ['Orphaned solver files', 'Stored solver files remain for an element that was renamed or deleted.'],
   AE8029: ['Pending solves cannot run', 'The engine cannot select a solver, or two elements have a cyclic dependency.'],
+  AE8030: ['Component cannot be removed', 'The world, another component, or blocks on the server still need the component.'],
+  AE8031: ['ae was not updated', '`ae update` could not install a newer version, or may not replace this copy of `ae`.'],
 };
 
 /** What {name} stands for in a message whose other words don't say. */

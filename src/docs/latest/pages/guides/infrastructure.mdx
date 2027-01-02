@@ -75,7 +75,7 @@ Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), an
 <File name="Terminal">
 
 ```console
-cp ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
   --file earthworks-0.1.9.jar --file urban-infrastructure-0.2.0.jar
 ```
@@ -477,11 +477,13 @@ fixtures street_lamps {
 
 These lamps stand on the sidewalks and face the lanes; along a road, `faces = road` is required for that orientation. Any position that would fall inside a driving lane is skipped and reported in the solve summary.
 
+If you move the street later, its lamps may [require a separate build](/docs/latest/guides/roads/#change-a-road-that-has-lamps).
+
 ## Cross a road or a tunnel
 
 Crossing a tunnel works with Urban Infrastructure alone; crossing a road requires Roadways, which is not released yet.
 
-To carry a road across water, name the road in the bridge’s `carries` instead of writing a `path`.
+To carry a road across water, configure the bridge to [carry the road](/docs/latest/guides/roads/#cross-water).
 
 To pass over a road, list it in `crosses`. The bridge keeps its supports off the road and maintains clearance above it:
 
@@ -628,30 +630,27 @@ If those files are not available, the solver has no stored terrain to restore. L
 
 Update [`ae`, the sync mod, and Studio](/docs/latest/guides/update/) first, for everyone who works on the world.
 
-`ae component add` does not replace a component version that is already locked in `world.lock`; it fails with [`AE8020`](/docs/latest/reference/findings/ae8020/) and the cause `locked`. Remove the old version manually:
-
-1. Close Studio and copy `world.lock` to a safe place.
-2. Open `world.lock` in a text editor. Delete the `urban_infrastructure` line under `components` and the one under `libraries`, and leave the other lines unchanged. The last line in a block must not end with a comma. A block with no remaining lines stays as `{}`.
-3. Copy the new jar into your world folder and add it. Earthworks does not need to change for this update:
+Close Studio, copy the new jar into your world folder, and add it with `--replace`. The command also replaces the library that Urban Infrastructure includes. Earthworks does not need to change for this update:
 
 <Files>
 <File name="Terminal">
 
 ```console
-ae component add --file urban-infrastructure-0.2.0.jar
+ae component add --file urban-infrastructure-0.2.0.jar --replace
 ```
 
 </File>
 <File name="Output">
 
 ```text
-added: urban_infrastructure sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3
+replaced: urban_infrastructure 0.1.0 sha256:4ba9f08539b594f393f199bddb6030c26d559b816c5a551d3cfbfcc4aa30c5c6 -> 0.2.0 sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3
+library replaced: urban_infrastructure sha256:84ac16defed7e061117e8f8a4c624a37734426505db6cb90bc96901eec1b3a4b -> sha256:91b2d352658cd65e09355d07bbfb04476ae51ef81f4e4d447b06fa36b49dcde0
 ```
 
 </File>
 </Files>
 
-If a step fails before you have solved anything, restore your copy of `world.lock`.
+If the command fails, `world.lock` stays unchanged and the message says what to do.
 
 Then run `ae solve --assembly crossing --stale --snapshot <snapshot-hash> --registry <registry-hash>` for each assembly, accept every result, and plan. This solves elements that are out of date for other reasons, such as structures you have not solved since you last built near them. The update itself does not require a new solve of existing bridges, walls, or tunnels, and the world does not change until you apply a plan.
 

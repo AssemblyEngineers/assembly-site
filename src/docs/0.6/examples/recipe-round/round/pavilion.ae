@@ -1,0 +1,81 @@
+# Every round part shares one middle, x = 10 and z = 10.
+cells wall_1 {
+  box = { min = [6, -60, 8] max = [14, -57, 12] }
+  block = "minecraft:cut_sandstone"
+}
+
+cells wall_2 {
+  box = { min = [7, -60, 7] max = [13, -57, 13] }
+  block = "minecraft:cut_sandstone"
+}
+
+cells wall_3 {
+  box = { min = [8, -60, 6] max = [12, -57, 14] }
+  block = "minecraft:cut_sandstone"
+}
+
+# A smaller circle of air leaves a ring.
+cells inside_1 {
+  box = { min = [7, -60, 9] max = [13, -57, 11] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells inside_2 {
+  box = { min = [8, -60, 8] max = [12, -57, 12] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells inside_3 {
+  box = { min = [9, -60, 7] max = [11, -57, 13] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells doorways {
+  box = { min = [6, -60, 9] max = [14, -58, 11] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+# Smaller circles on top of each other make a dome.
+cells dome_low_1 {
+  box = { min = [6, -56, 8] max = [14, -56, 12] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_low_2 {
+  box = { min = [7, -56, 7] max = [13, -56, 13] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_low_3 {
+  box = { min = [8, -56, 6] max = [12, -56, 14] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_middle_1 {
+  box = { min = [7, -55, 9] max = [13, -55, 11] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_middle_2 {
+  box = { min = [8, -55, 8] max = [12, -55, 12] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_middle_3 {
+  box = { min = [9, -55, 7] max = [11, -55, 13] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_top_1 {
+  box = { min = [8, -54, 9] max = [12, -54, 11] }
+  block = "minecraft:smooth_sandstone"
+}
+
+cells dome_top_2 {
+  box = { min = [9, -54, 8] max = [11, -54, 12] }
+  block = "minecraft:smooth_sandstone"
+}

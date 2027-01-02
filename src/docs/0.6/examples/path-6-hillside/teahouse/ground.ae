@@ -1,0 +1,11 @@
+# Level ground for the teahouse on the east shore.
+earthwork ground {
+  areas = [
+    { box = { min = [147, 60, 74] max = [190, 84, 112] } }
+  ]
+  pads = [
+    { box = { min = [157, 60, 82] max = [179, 84, 103] } level = 70 }
+  ]
+  cut_slope = 1
+  fill_slope = 1
+}

@@ -28,7 +28,7 @@ The `allows` list names elements that are permitted to write inside the box. Omi
 
 If any disallowed element overlaps the protection box, planning fails with an `AE5001` error. For example, if `paving_west` extends one block into the protected area:
 
-<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
+<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^^^^^^^^^^^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
 
 The conflicting element is rejected, and the plan cannot be applied until you move the element or add it to `allows`.
 

@@ -1,0 +1,26 @@
+cells wall {
+  box = { min = [3, -60, 5] max = [10, -57, 5] }
+  block = "minecraft:bricks"
+}
+
+cells west_door {
+  box = { min = [6, -60, 5] max = [6, -59, 5] }
+  block = "minecraft:spruce_door"
+  properties = { facing = north hinge = left }
+}
+
+cells east_door {
+  box = { min = [7, -60, 5] max = [7, -59, 5] }
+  block = "minecraft:spruce_door"
+  properties = { facing = north hinge = right }
+}
+
+cells coping {
+  box = { min = [3, -56, 5] max = [10, -56, 5] }
+  block = "minecraft:brick_slab"
+}
+
+cells path {
+  box = { min = [6, -61, 6] max = [7, -61, 11] }
+  block = "minecraft:stone_bricks"
+}

@@ -1,0 +1,134 @@
+---
+title: Make, review, and apply a plan
+description: Turn a saved design into a plan in Studio, compare before and after views, apply it to a server, and roll it back.
+summary: Compare before and after, then apply
+section: guides
+group: Use Studio
+order: 3
+facts:
+  - { label: You need, value: A saved design with no errors }
+  - { label: To apply, value: A server you can reach }
+  - { label: Undo, value: Roll back once }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+
+A plan is the exact list of block changes your design will make. In Studio, you generate a plan, compare it against the existing terrain, and apply it to the server.
+
+The top right of the window shows the next available action. If the expected button is not visible, save your files and resolve any validation findings.
+
+<Callout tone="careful" title="Studio 0.6.0 cannot apply or roll back a plan in a world.">
+  Studio 0.6.1 fixes this, so [update Studio](/docs/latest/guides/update/#update-the-programs) first. In 0.6.0, Studio answers `The selected plan or applied change could not be read. Choose another and review the command again.` Until you update, [apply and roll back from a terminal](#apply-or-roll-back-from-a-terminal).
+</Callout>
+
+<Steps>
+<Step>
+
+## Make the plan
+
+Click **Create plan…** (⌘↩). Studio preselects the active world snapshot and block registry; verify both and click **Create plan**.
+
+The **Plan** pane opens with counts of blocks added, replaced, and removed, followed by a per-element breakdown. The **Material** tab groups block counts by block type. If a count looks much higher than expected, inspect that element before applying.
+
+</Step>
+<Step>
+
+## Compare it with what’s there
+
+The preview now displays **Before**, **After**, and **Split** tabs. Choose **Split** and drag the divider across the build to compare states. Use the arrows beside the change count to step through individual changes, or enable **Highlight changes** to mark all modified blocks.
+
+Press **Render…** (⌘R) to generate images using Minecraft’s own textures. Rendering requires the texture pack built when connecting a server; if you skipped that step, run **Build textures** from **Explore** (⌘9) first.
+
+</Step>
+<Step>
+
+## Sign off, if it’s a real server
+
+You can skip this step on servers marked as a sandbox. For non-sandbox servers, the engine requires a sign-off record confirming that a reviewer inspected the rendered images.
+
+Open and inspect the renders. Then press ⇧⌘A, choose **Record inspected renders…**, select the renders you reviewed, and enter your name.
+
+</Step>
+<Step>
+
+## Apply it
+
+Click **Apply…**. Studio displays a summary of the planned changes and target server. If prompted for a server, select one and click **Review change**; if the wrong server is selected, click **Edit inputs**.
+
+Click **Apply dry run** to run pre-flight checks without writing any blocks. A dry run does not detect every in-game change made since your snapshot; the actual apply does, and stops. Keep **Read the world again and check the result when it finishes** checked, then click **Apply and check**.
+
+On non-sandbox servers, you must also check the confirmation box acknowledging that this modifies the Minecraft world. This confirmation has no keyboard shortcut to prevent accidental applies.
+
+Once the apply finishes, inspect the build in-game.
+
+If the plan included a bridge or another solved element, Studio may display `The build is in the world. Solve bridge_1 once more before the next plan.` If the plan contains blocks with contents of their own, such as chests or signs, or if other blocks changed in the meantime, it says `Solve bridge_1 first.` instead. Both are expected: the terrain snapshot has changed because your build now stands on it. Before creating your next plan, click **Solve stale** near the bottom of the preview toolbar and accept the result.
+
+</Step>
+<Step>
+
+## Roll it back
+
+Open **History** in the **Plan** pane, select the applied change, and click **Roll back…**. Each applied change can be rolled back once, provided the apply completed.
+
+</Step>
+</Steps>
+
+<Callout title="Something changed since you started?">
+  An apply aborts if the server state differs from the snapshot used to create the plan. Studio reports the first differing block, and **Show in view** highlights it.
+
+  1. Choose **Fetch world…** from the **Server** menu.
+  2. If Studio indicates that an element needs re-solving, click **Solve stale** near the bottom of the preview toolbar and accept the result.
+  3. Create the plan again.
+
+  If the re-solve fails, a block may be obstructing the build. The message reports its coordinates and provides **Show in view** to highlight it. Clear the block in-game or adjust your design, then run **Fetch world…** again.
+</Callout>
+
+## Apply or roll back from a terminal
+
+`ae apply` and `ae rollback` work with the plans that Studio creates. You need them in Studio 0.6.0, which cannot apply a plan, run an apply dry run, or roll back an applied change in a world. Studio 0.6.1 can do all three. What you applied from a terminal with 0.6.0 appears in its history, and you can roll it back there.
+
+Open a terminal in your world folder. Each plan is a folder in `.ae-world/plans`, named after its plan ID. List them with the newest first:
+
+<Files>
+<File name="Terminal">
+
+```console
+ls -t .ae-world/plans
+```
+
+</File>
+</Files>
+
+Run the dry run, then apply the plan. For `<plan>`, use the ID that starts with `p-`. For `<server>`, use the server name you entered in Studio. If you chose your own `servers.json`, pass its path instead:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ~/.config/assembly-studio/servers.json --server <server> --dry-run
+ae apply <plan> --servers ~/.config/assembly-studio/servers.json --server <server>
+```
+
+</File>
+</Files>
+
+The second command prints the path of a <Term>receipt</Term>. To undo the apply, pass the receipt ID, which is the last part of that path and starts with `r-`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback <receipt> --servers ~/.config/assembly-studio/servers.json --server <server>
+```
+
+</File>
+</Files>
+
+Servers that are not marked as sandboxes still require the [sign-off](#sign-off-if-its-a-real-server) before an apply, and [a rollback review](/docs/latest/reference/commands/receipt-note/) before a rollback.
+
+After an apply or a rollback, choose **Fetch world…** from the **Server** menu in Studio before you create the next plan.

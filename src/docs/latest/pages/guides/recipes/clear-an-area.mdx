@@ -25,13 +25,13 @@ Fill the space to clear with `minecraft:air`, then declare the new elements afte
 
 Because the site contained grass, flowers, and an oak tree, placing `floor` without `clearing` fails; the engine rejects plans that remove the supporting block beneath an untouched plant or tree:
 
-<Output text={"error[AE5004]: The cells of clearing.floor change the support of a block the plan does not write.\n --> clearing/clearing.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: Remove the block that stands on, hangs from or is attached to the cell in the same plan, by giving it a cells element that sets air, or by widening the element's box over it, and place it again in a later plan. Leaving the cell that supports it out of the element also clears the finding."} />
+<Output text={"error[AE5004]: The cells of clearing.floor change the support of a block the plan does not write.\n --> clearing/clearing.ae:1:7\n  |\n1 | cells floor {\n  |       ^^^^^\n  = help: Remove the block that stands on, hangs from or is attached to the cell in the same plan, by giving it a cells element that sets air, or by widening the element's box over it, and place it again in a later plan. Leaving the cell that supports it out of the element also clears the finding."} />
 
 ## Take the whole tree
 
 If the clearing box stops halfway up a tree, the upper section would be left floating without support:
 
-<Output text={"error[AE4090]: The cells of clearing.clearing leave a component of blocks with no support.\n --> clearing/clearing.ae:2:7\n  |\n2 | cells clearing {\n  |       ^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason."} />
+<Output text={"error[AE4090]: The cells of clearing.clearing leave a component of blocks with no support.\n --> clearing/clearing.ae:2:7\n  |\n2 | cells clearing {\n  |       ^^^^^^^^\n  = help: Keep or replace the support for the listed blocks. If they belong to this design, check the plan that placed them. For intentional floating, give the element a downgrade for AE4090 with a reason."} />
 
 The same error occurs if the box clips leaves from an adjacent tree. Expand the box to cover the entire tree, or shrink it to avoid the adjacent tree.
 

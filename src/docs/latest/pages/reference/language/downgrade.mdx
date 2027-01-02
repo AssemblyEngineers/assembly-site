@@ -77,7 +77,7 @@ An unused `downgrade` emits a warning of its own so obsolete exceptions are easy
 
 <PlanViewer name="lang-downgrade" alt="A flat spruce footbridge resting on two stone brick piers" open="bridge.ae" />
 
-<Output text={"warning[AE5470]: The downgrade for footbridge.span names a code the plan does not raise for it.\n --> footbridge/bridge.ae:17:10\n   |\n17 |   code = \"AE4170\"\n   |          ^\n  = help: Remove the downgrade block, or change its code to the code of a finding the plan raises for the element. A downgrade written for a finding that a later change to the design fixed raises it."} />
+<Output text={"warning[AE5470]: The downgrade for footbridge.span names a code the plan does not raise for it.\n --> footbridge/bridge.ae:17:10\n   |\n17 |   code = \"AE4170\"\n   |          ^^^^^^^^\n  = help: Remove the downgrade block, or change its code to the code of a finding the plan raises for the element. A downgrade written for a finding that a later change to the design fixed raises it."} />
 
 The plan remains valid; delete the `downgrade` block to clear the warning.
 

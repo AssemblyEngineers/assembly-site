@@ -1,0 +1,32 @@
+# The terrace: a border, then paving inside it.
+cells terrace_edge {
+  box = { min = [5, -60, 4] max = [25, -60, 23] }
+  block = "minecraft:stone_bricks"
+}
+
+cells terrace {
+  box = { min = [6, -60, 5] max = [24, -60, 22] }
+  block = "minecraft:polished_andesite"
+}
+
+# The deck, one block higher.
+cells deck_edge {
+  box = { min = [7, -59, 7] max = [23, -59, 19] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells deck {
+  box = { min = [8, -59, 8] max = [22, -59, 18] }
+  block = "minecraft:spruce_planks"
+}
+
+cells mats {
+  box = { min = [10, -59, 10] max = [20, -59, 16] }
+  block = "minecraft:bamboo_mosaic"
+}
+
+# A half step up to the deck.
+cells step {
+  box = { min = [13, -59, 20] max = [17, -59, 20] }
+  block = "minecraft:smooth_stone_slab"
+}

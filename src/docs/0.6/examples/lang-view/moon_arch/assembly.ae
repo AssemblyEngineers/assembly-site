@@ -1,0 +1,4 @@
+assembly moon_arch {
+  dimension = "minecraft:overworld"
+  bounds = { min = [0, -64, 0] max = [23, -45, 15] }
+}

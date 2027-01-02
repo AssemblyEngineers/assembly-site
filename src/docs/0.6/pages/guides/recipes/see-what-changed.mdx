@@ -1,0 +1,138 @@
+---
+title: See what players changed
+description: 'Compare a live server against your applied builds, identify drifted blocks, and choose whether to revert or accept the changes.'
+summary: Find changes to your build
+section: guides
+group: Work with a world
+order: 17
+facts:
+  - { label: Use, value: 'ae index diff', mono: true }
+  - { label: Needs, value: 'A new snapshot' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+
+`ae` records every block it applies. When blocks on the server no longer match those records, the discrepancy is called <Term>drift</Term>.
+
+<Steps>
+<Step>
+
+## Fetch the blocks as they are now
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 1 --count-z 1
+```
+
+</File>
+</Files>
+
+Make sure the snapshot covers every chunk your assembly has built in; otherwise `ae index diff` cannot verify the entire build.
+
+</Step>
+<Step>
+
+## Compare
+
+<Files>
+<File name="Terminal">
+
+```console
+ae index diff --snapshot <new-snapshot-hash>
+```
+
+</File>
+</Files>
+
+If no blocks changed, the output reports `agrees` along with the record count:
+
+<Files>
+<File name="Terminal">
+
+```text
+agrees: 256 records
+```
+
+</File>
+</Files>
+
+If blocks changed, the output reports the count of drifted records and the receipts that originally placed them:
+
+<Files>
+<File name="Terminal">
+
+```text
+drifted: 1 of 17 records read, receipts r-000000000001
+```
+
+</File>
+</Files>
+
+</Step>
+<Step>
+
+## Find the blocks
+
+`ae index diff` counts drifted blocks without listing their coordinates. To inspect the exact changes, generate a plan using the same snapshot without applying it:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly teahouse --snapshot <new-snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+If your design still matches what you previously applied, the new plan contains only the blocks that drifted. Inspect the plan in Studio, or [render it](/docs/latest/guides/recipes/preview-with-pictures/) with `--image change`.
+
+</Step>
+</Steps>
+
+Drift detection only tracks blocks placed by `ae`. New blocks placed by players next to your build are not reported, and `ae` does not record which player made a change or when it occurred.
+
+## Decide what to keep
+
+To revert the server to your design, apply the plan you just generated.
+
+To keep the in-game changes, update your design files to match them, then accept the drift so `ae` stops tracking the old block states:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae index accept-drift --snapshot <new-snapshot-hash>
+```
+
+</File>
+</Files>
+
+Accepting drift cannot be undone, so verify the output of `ae index diff` with the same snapshot first. Be sure to update your design files as well; otherwise the next plan will overwrite the in-game changes with your original design.
+
+## If you roll back instead
+
+A live server rejects rollbacks that lack a review record with [AE6016](/docs/latest/reference/findings/ae6016/). Once reviewed, the rollback skips any blocks modified by players and lists them in the output (three blocks in this example):
+
+<Files>
+<File name="Terminal">
+
+```text
+rolled back: .ae-world/history/entries/r-000000000002
+left: 0 0 0 changed
+left: 1 0 0 changed
+left: 3 0 0 changed
+```
+
+</File>
+</Files>
+
+On a server marked as a sandbox, the rollback aborts with `AE6007 expectation_failed` and leaves the build unchanged.

@@ -205,7 +205,7 @@ When any radius is greater than 0, the engine walks the path so consecutive bloc
 
 Walked routes must be level, and each curve requires enough space to fit its radius. Otherwise, planning fails with:
 
-<Output name="Output" text={"error[AE3003]: yard.lane cannot be lowered: unfit path.\n --> yard/garden.ae:1:6\n  |\n1 | walk lane {\n  |      ^\n  = note: Element yard.lane\n  = note: Kind walk\n  = note: Component walks\n  = help: Keep consecutive corners distinct, level and inside the world. Avoid sharp reversals and reduce radii or offsets where turns cannot fit."} />
+<Output name="Output" text={"error[AE3003]: yard.lane cannot be lowered: unfit path.\n --> yard/garden.ae:1:6\n  |\n1 | walk lane {\n  |      ^^^^\n  = note: Element yard.lane\n  = note: Kind walk\n  = note: Component walks\n  = help: Keep consecutive corners distinct, level and inside the world. Avoid sharp reversals and reduce radii or offsets where turns cannot fit."} />
 
 Because this generic error does not pinpoint the failing turn, validate the route in your lowerer and throw a descriptive `LoweringRefusal`. You can call `Path` directly (the same implementation the engine uses): `fitsAt` checks whether a strip fits, and `cells` returns its block positions.
 

@@ -1,0 +1,69 @@
+---
+title: The element changes nothing
+description: Everything this element asks for is already there, or it doesn’t set any blocks.
+summary: The element changes nothing
+section: reference
+group: Findings
+order: 5007
+finding: { code: AE5007, family: AE5xxx, familyName: Planning }
+facts:
+  - { label: Severity, value: Warning }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Plan output, value: Can be applied }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import BlockPicture from '../../../../../components/reference/BlockPicture.astro';
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"warning[AE5007]: garden.lawn wrote nothing: all the cells are already in place.\n --> garden/garden.ae:1:7\n  |\n1 | cells lawn {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built.\nplanned: .ae-world/plans/p-e168daed69638a62"} />
+
+Because this finding is a warning rather than an error, the rest of the plan proceeds normally. `ae plan` reports it in case you expected `lawn` to modify blocks.
+
+## An example
+
+This lawn is intended to be a raised bed of grass, but its box sits at Y -61, which is the existing grass layer in a flat Minecraft world:
+
+<PlanViewer name="finding-ae5007-broken" alt="A bench of spruce slabs on flat grass. The lawn can’t be seen, because it matches the ground." open="garden.ae" />
+
+<BlockPicture
+  alt="Side view. The lawn is level with the ground on both sides of it. A bench stands on top."
+  rows={['   oooooooo   ', '##xxxxxxxxxx##']}
+  names={{ x: 'Lawn, already grass', o: 'Bench', '#': 'Ground' }}
+>
+Side view. The lawn replaces existing grass with grass.
+</BlockPicture>
+
+## How to fix it
+
+<Table label="How to choose a fix" cols="34-66">
+
+| Situation | How to fix it |
+| --- | --- |
+| You already applied it | No action needed; the server already matches your design. Keep the element in your design files so it retains ownership of its blocks. |
+| You expected new blocks | Check the Y coordinates first, then the block ID. The box is often one block too low, as in this example. |
+| You renamed the element | Consider keeping the original name. The engine treats a renamed element as a new element, so ownership does not transfer from the old name to the new one. |
+| You no longer need the element | Remove the element from your design. Blocks it already placed remain on the server. |
+
+</Table>
+
+Raising the lawn and bench by one block creates the raised bed:
+
+<PlanViewer name="finding-ae5007-fixed" alt="A bed of grass one block above the ground around it, with a bench of spruce slabs on top." open="garden.ae" />
+
+If no element in the assembly changes any blocks, `ae plan` still writes a plan, but `ae apply` refuses it with [AE5002](/docs/latest/reference/findings/ae5002/) (`empty`).
+
+## What each cause means
+
+<Causes>
+<Cause name="nothing_written">Every block the element declares is already present in the snapshot.</Cause>
+<Cause name="sets_no_cells">The element produces no block placements. This comes from an extension element; check its parameters, or ignore the warning if the element only supplies metadata.</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE5007`.

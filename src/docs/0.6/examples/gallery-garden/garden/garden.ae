@@ -1,0 +1,232 @@
+# Everything here is centered on x = 32, z = 32. The garden is planted as one
+# big square, corner to corner, and divided into four beds afterwards.
+#
+# The ground: gravel along the walls, grass inside.
+cells gravel_walk {
+  box = { min = [19, -61, 19] max = [45, -61, 45] }
+  block = "minecraft:gravel"
+}
+
+cells lawn {
+  box = { min = [21, -61, 21] max = [43, -61, 43] }
+  block = "minecraft:grass_block"
+  adopt = in_place
+}
+
+# The corners, then the walls between them.
+cells corners {
+  box = { min = [17, -60, 17] max = [47, -58, 47] }
+  block = "minecraft:bricks"
+}
+
+cells corner_caps {
+  box = { min = [17, -57, 17] max = [47, -57, 47] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells between_corners_across {
+  box = { min = [17, -60, 20] max = [47, -57, 44] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells between_corners_along {
+  box = { min = [20, -60, 17] max = [44, -57, 47] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells walls {
+  box = { min = [18, -60, 18] max = [46, -59, 46] }
+  block = "minecraft:bricks"
+}
+
+cells wall_caps {
+  box = { min = [18, -58, 18] max = [46, -58, 46] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells inside {
+  box = { min = [19, -60, 19] max = [45, -57, 45] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+# The gate. A lower slab at each end gives it shoulders.
+cells gate_piers {
+  box = { min = [29, -60, 45] max = [35, -57, 47] }
+  block = "minecraft:bricks"
+}
+
+cells gate_shoulders {
+  box = { min = [29, -56, 45] max = [35, -56, 47] }
+  block = "minecraft:stone_brick_slab"
+}
+
+cells gate_top {
+  box = { min = [30, -56, 45] max = [34, -56, 47] }
+  block = "minecraft:stone_bricks"
+}
+
+cells gateway {
+  box = { min = [31, -60, 45] max = [33, -58, 47] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+# The planting, from the outside in.
+cells hedge {
+  box = { min = [21, -60, 21] max = [43, -60, 43] }
+  block = "minecraft:flowering_azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells alliums {
+  box = { min = [22, -60, 22] max = [42, -60, 42] }
+  block = "minecraft:allium"
+}
+
+cells daisies {
+  box = { min = [23, -60, 23] max = [41, -60, 41] }
+  block = "minecraft:oxeye_daisy"
+}
+
+cells topiary {
+  box = { min = [24, -60, 24] max = [40, -58, 40] }
+  block = "minecraft:azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells topiary_gaps_across {
+  box = { min = [24, -59, 27] max = [40, -58, 37] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells topiary_gaps_along {
+  box = { min = [27, -59, 24] max = [37, -58, 40] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells cornflowers_across {
+  box = { min = [24, -60, 27] max = [40, -60, 37] }
+  block = "minecraft:cornflower"
+}
+
+cells cornflowers_along {
+  box = { min = [27, -60, 24] max = [37, -60, 40] }
+  block = "minecraft:cornflower"
+}
+
+cells tulips {
+  box = { min = [27, -60, 27] max = [37, -60, 37] }
+  block = "minecraft:red_tulip"
+}
+
+# Now divide it. The hedges cross the whole garden, and the paths run down the
+# middle of the hedges.
+cells inner_hedges_across {
+  box = { min = [21, -60, 29] max = [43, -60, 35] }
+  block = "minecraft:flowering_azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells inner_hedges_along {
+  box = { min = [29, -60, 21] max = [35, -60, 43] }
+  block = "minecraft:flowering_azalea_leaves"
+  properties = { persistent = true }
+}
+
+cells open_paths_across {
+  box = { min = [20, -60, 30] max = [44, -60, 34] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells open_paths_along {
+  box = { min = [30, -60, 20] max = [34, -60, 44] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells paving_across {
+  box = { min = [20, -61, 30] max = [44, -61, 34] }
+  block = "minecraft:bricks"
+}
+
+cells paving_along {
+  box = { min = [30, -61, 20] max = [34, -61, 44] }
+  block = "minecraft:bricks"
+}
+
+cells paving_middle_across {
+  box = { min = [20, -61, 31] max = [44, -61, 33] }
+  block = "minecraft:smooth_stone"
+}
+
+cells paving_middle_along {
+  box = { min = [31, -61, 20] max = [33, -61, 44] }
+  block = "minecraft:smooth_stone"
+}
+
+cells doorstep {
+  box = { min = [31, -61, 45] max = [33, -61, 49] }
+  block = "minecraft:smooth_stone"
+}
+
+# The round pool where the paths meet: a rim, water inside it, and a lamp.
+cells pool_floor_across {
+  box = { min = [28, -61, 30] max = [36, -61, 34] }
+  block = "minecraft:stone_bricks"
+}
+
+cells pool_floor_along {
+  box = { min = [30, -61, 28] max = [34, -61, 36] }
+  block = "minecraft:stone_bricks"
+}
+
+cells rim_across {
+  box = { min = [28, -60, 30] max = [36, -60, 34] }
+  block = "minecraft:stone_bricks"
+}
+
+cells rim_along {
+  box = { min = [30, -60, 28] max = [34, -60, 36] }
+  block = "minecraft:stone_bricks"
+}
+
+cells rim_corners {
+  box = { min = [29, -60, 29] max = [35, -60, 35] }
+  block = "minecraft:stone_bricks"
+}
+
+cells water_across {
+  box = { min = [29, -60, 31] max = [35, -60, 33] }
+  block = "minecraft:water"
+}
+
+cells water_along {
+  box = { min = [31, -60, 29] max = [33, -60, 35] }
+  block = "minecraft:water"
+}
+
+cells water_middle {
+  box = { min = [30, -60, 30] max = [34, -60, 34] }
+  block = "minecraft:water"
+}
+
+cells pillar {
+  box = { min = [32, -60, 32] max = [32, -59, 32] }
+  block = "minecraft:chiseled_stone_bricks"
+}
+
+cells lamp {
+  box = { min = [32, -58, 32] max = [32, -58, 32] }
+  block = "minecraft:ochre_froglight"
+}
+
+cells lamp_cap {
+  box = { min = [32, -57, 32] max = [32, -57, 32] }
+  block = "minecraft:stone_brick_slab"
+}

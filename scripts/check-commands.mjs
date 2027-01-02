@@ -20,10 +20,16 @@ import { toText } from 'hast-util-to-text';
 import rehypeParse from 'rehype-parse';
 import { unified } from 'unified';
 
-/** Commands that are wrong on purpose, with the page that explains the mistake. */
+/** Commands that are wrong on purpose, with the page, in any version, that explains the mistake. */
 const wrongOnPurpose = [
-  ['/docs/latest/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot <snapshot-hash>'],
-  ['/docs/0.5/reference/findings/ae1003/', 'ae plan --snapshot <snapshot-hash>'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot <snapshot-hash>'],
+  ['/reference/findings/ae1003/', 'ae plan --snapshot <snapshot-hash>'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly garden --snapshot 00bcae6d'],
+  ['/reference/findings/ae1003/', 'ae plna'],
+  ['/reference/findings/ae1003/', 'ae plan --asembly garden'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly garden --json'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly=garden'],
+  ['/reference/findings/ae1003/', 'ae plan --assembly --snapshot <hash>'],
 ];
 
 /** Splits a command line into words as a shell does, up to a pipe or redirection. `<two words>` stays one word. */
@@ -60,6 +66,10 @@ function faultOf(line, commands, mention) {
   const byName = new Map(commands.map((command) => [command.name, command]));
   const root = byName.get('ae');
   const rest = words(line).slice(1);
+  // `ae help plan` and `ae plan -h` are `ae plan --help`.
+  const asks = rest[0] === 'help';
+  if (asks) rest.shift();
+  for (const [i, word] of rest.entries()) if (word === '-h') rest[i] = '--help';
   let help = false;
   while (rest[0]?.startsWith('-')) {
     const word = rest.shift();
@@ -68,6 +78,7 @@ function faultOf(line, commands, mention) {
   }
   let command = root;
   while (rest.length && byName.has(`${command.name} ${rest[0]}`)) command = byName.get(`${command.name} ${rest.shift()}`);
+  if (asks) return rest.length ? `${command.name} has no command ${rest[0]}` : undefined;
   if (help) return;
   if (command.subcommands.length) {
     if (rest.includes('--help') || (!rest.length && mention)) return;
@@ -113,7 +124,7 @@ const linesOf = (code) =>
     .replace(/\\\n\s*/g, ' ')
     .split('\n')
     .map((line) => line.trim().replace(/^\$ /, ''))
-    .filter((line) => /^ae (?!\d)/.test(line));
+    .filter((line) => /^ae (?!\d|was |no longer |says )/.test(line));
 const quotedIn = (text) =>
   [...text.matchAll(/`(ae [^`]+)`/g)].map(([, line]) => line.replace(/\\?\n\s*/g, ' ')).filter((line) => !/^ae \d|\$\{/.test(line));
 
@@ -135,7 +146,7 @@ async function shown(root) {
     }
     for (const node of selectAll(':not(pre) > code', tree)) {
       const line = toText(node).trim();
-      if (/^ae (?!\d)/.test(line)) add(line, true);
+      if (/^ae (?!\d|was |no longer |says )/.test(line)) add(line, true);
     }
   }
   for (const file of await Array.fromAsync(glob(['src/skills/**/*.md', 'src/docs/*/*.ts', 'README.md']))) {
@@ -151,7 +162,7 @@ const versions = () => new Map(readdirSync('src/docs', { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map(({ name }) => [name, JSON.parse(readFileSync(`src/docs/${name}/engine/commands.json`, 'utf8'))]));
 
-const isOnPurpose = ({ page, line }) => wrongOnPurpose.some(([at, command]) => page === at && line === command);
+const isOnPurpose = ({ page, line }) => wrongOnPurpose.some(([at, command]) => page.endsWith(at) && line === command);
 
 export async function checkCommands(root = 'dist') {
   const known = versions();
@@ -175,9 +186,12 @@ export async function checkCommands(root = 'dist') {
   return { count: found.length, problems: [...new Set(problems)], found, known };
 }
 
-/** Gives the commands for the latest version to a real ae. Nothing can happen: each runs in an empty folder without a server. */
+/** These would change the settings of whoever runs the check: Java finds the home folder without HOME. */
+const changesSettings = (line) => /^ae update .*--notice/.test(line);
+
+/** Gives the commands for the latest version to a real ae. Nothing can happen: each runs in an empty folder without a server, and `ae update` finds no newer version. */
 async function compare(ae, { found, known }) {
-  const lines = [...new Set(found.filter(({ version, line, mention }) => version === 'latest' && line && !mention).map(({ line }) => line))];
+  const lines = [...new Set(found.filter(({ version, line, mention }) => version === 'latest' && line && !mention && !changesSettings(line)).map(({ line }) => line))];
   const samples = { hash: '00bcae6d', code: 'AE1003', plan: 'p-0119754bd6bcf718', receipt: 'r-000000000001', fingerprint: 'a'.repeat(64), path: '.ae-world/plans/p-0119754bd6bcf718/renders/iso.after.png' };
   const sample = (word) => word.replace(/<([^>]+)>/g, (_, name) => samples[Object.keys(samples).find((key) => name.endsWith(key))] ?? 'sample').replace(/^["']|["']$/g, '').replace(/^x,y,z$/, '0,0,0');
   const base = mkdtempSync(join(tmpdir(), 'ae-commands-'));
@@ -189,7 +203,7 @@ async function compare(ae, { found, known }) {
       const cwd = join(base, String(i), 'world');
       mkdirSync(cwd, { recursive: true });
       const answer = await new Promise((done) => {
-        const child = execFile(ae, words(line).slice(1).map(sample), { cwd, timeout: 60_000, env: { ...process.env, HOME: join(base, String(i)) } }, (_, out, err) => done(out + err));
+        const child = execFile(ae, words(line).slice(1).map(sample), { cwd, timeout: 60_000, env: { ...process.env, HOME: join(base, String(i)), AE_LOG: 'off', AE_RELEASES: 'http://127.0.0.1:9/' } }, (_, out, err) => done(out + err));
         child.stdin.end();
       });
       const refused = answer.match(/^.*AE1003.*$/m)?.[0];

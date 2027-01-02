@@ -1,0 +1,38 @@
+cells north_steps {
+  box = { min = [3, -60, 3] max = [11, -60, 3] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = south }
+}
+
+cells south_steps {
+  box = { min = [3, -60, 11] max = [11, -60, 11] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = north }
+}
+
+cells west_steps {
+  box = { min = [3, -60, 4] max = [3, -60, 10] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = east }
+}
+
+cells east_steps {
+  box = { min = [11, -60, 4] max = [11, -60, 10] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = west }
+}
+
+cells top {
+  box = { min = [4, -60, 4] max = [10, -60, 10] }
+  block = "minecraft:polished_andesite"
+}
+
+cells statue_base {
+  box = { min = [7, -59, 7] max = [7, -59, 7] }
+  block = "minecraft:chiseled_stone_bricks"
+}
+
+cells statue {
+  box = { min = [7, -58, 7] max = [7, -57, 7] }
+  block = "minecraft:lightning_rod"
+}

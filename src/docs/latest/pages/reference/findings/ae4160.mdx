@@ -24,7 +24,7 @@ import PlanViewer from '../../../../../components/PlanViewer.astro';
 
 ## What you see
 
-<Output text={"error[AE4160]: The cells of garden.path leave a falling block with nothing under it.\n --> garden/bridge.ae:11:7\n   |\n11 | cells path {\n   |       ^\n  = help: Set a block that does not fall under the falling block, in the same element or another, or set a block that does not fall in its place. Sand or gravel set over a pit, over water, lava or fire, over a replaceable block such as short grass, or left over a cell the plan clears, raises the finding.\nplanned: .ae-world/plans/p-922c290bfcc9c7d7"} />
+<Output text={"error[AE4160]: The cells of garden.path leave a falling block with nothing under it.\n --> garden/bridge.ae:11:7\n   |\n11 | cells path {\n   |       ^^^^\n  = help: Set a block that does not fall under the falling block, in the same element or another, or set a block that does not fall in its place. Sand or gravel set over a pit, over water, lava or fire, over a replaceable block such as short grass, or left over a cell the plan clears, raises the finding.\nplanned: .ae-world/plans/p-922c290bfcc9c7d7"} />
 
 The error message names the affected element (`path` in the example above). `ae plan` still writes a plan so you can inspect or render it, but `ae apply` refuses to apply it.
 
@@ -69,7 +69,7 @@ A block pack defines Minecraft block properties and behavior. `ae` ships with th
 
 ```console
 ae component add --file \
-  ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar
+  ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar
 ```
 
 </File>

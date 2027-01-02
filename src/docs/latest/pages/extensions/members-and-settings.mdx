@@ -199,7 +199,7 @@ Top-down view: the first row uses the default spacing of 2, and the second sets 
 
 If a builder specifies an unrecognized wood value, the engine reports a finding at the exact source location without running your lowerer:
 
-<Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
+<Output name="Output" text={"error[AE2500]: `wood` of `planter flowers` takes one of `oak`, `spruce`, but it holds the word `birch`.\n --> yard/garden.ae:2:10\n  |\n2 |   wood = birch\n  |          ^^^^^\n  = note: Member wood\n  = note: Expected type CHOICE\n  = note: Actual the word `birch`\n  = help: Write `wood = ` and one of those words."} />
 
 ## Types
 
@@ -215,7 +215,7 @@ If a builder specifies an unrecognized wood value, the engine reports a finding 
 | `CHOICE` | One of your declared keywords, such as `spruce` | `choice`, as its 0-based index in your list |
 | `RESOURCE_ID` | `"minecraft:poppy"` | `resourceId` |
 | `RECORDS` | A list of small records, as in `rows` | `count` and `record` |
-| `ELEMENT` | The name of another element | `element` |
+| `ELEMENT` | [The name of another element](#names-of-other-elements) | `element` |
 | `ELEMENTS` | A list of element names | `count` and `element` |
 | `DATA_FILE` | A file in the assembly's `data` folder | `dataFile`, or `kit` for a kit |
 | `NAME` | A name scoped to this element | `name` |
@@ -242,6 +242,91 @@ Reading an omitted optional member with a direct getter such as `integer` throws
 </Table>
 
 A member can either inherit from a setting or define its own default, not both.
+
+## Accept blocks inside an element
+
+A list of records can also be written as [blocks inside the element](/docs/latest/reference/language/#blocks-inside-blocks). This suits records that belong to one another, because the nesting replaces the field that names the parent. Declare the list as usual, then register a block word for it: <Since api="extension" version="0.5.31" />
+
+<Files>
+<File name="signs.ae">
+
+```ae
+signpost crossing {
+  at = [[8, -60, 8]]
+  height = 5
+  arm north {
+    side = north
+    length = 3
+    lamp tip { out = 3 }
+  }
+  arm east {
+    side = east
+    length = 2
+    lamp tip { out = 2 }
+  }
+}
+```
+
+</File>
+<File name="Signpost.java">
+
+```java
+/** The names of arms, which lamps refer to. */
+static final Name ARM_NAMES = new Name("arm_names");
+
+static final Name LAMP_NAMES = new Name("lamp_names");
+
+static final List<Member> MEMBERS =
+    List.of(
+        new Member(AT, Member.Type.POSITIONS),
+        new Member(HEIGHT, Member.Type.INTEGER),
+        Member.optional(
+            Member.records(
+                ARMS,
+                Member.definesName(NAME, ARM_NAMES),
+                SIDE,
+                new Member(LENGTH, Member.Type.INTEGER))),
+        Member.optional(
+            Member.records(
+                LAMPS,
+                Member.definesName(NAME, LAMP_NAMES),
+                Member.refersToName(ARM, ARM_NAMES),
+                new Member(OUT, Member.Type.INTEGER))));
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+registry.nestedBlock(
+    new NestedBlock(SIGNPOST, Signpost.ARMS, ARM, Signpost.NAME, true, Map.of()));
+registry.nestedBlock(
+    new NestedBlock(SIGNPOST, Signpost.LAMPS, LAMP, Signpost.NAME, false, Map.of(ARM, Signpost.ARM)));
+```
+
+</File>
+</Files>
+
+`NestedBlock` takes these values:
+
+<Table label="Values of a NestedBlock" cols="22-78">
+
+| Value | Purpose |
+| --- | --- |
+| `kind` | The element type that accepts the block. |
+| `member` | The list of records that the block adds an entry to. |
+| `word` | The block type that builders write, such as `arm`. It must be unique within the element type, and cannot be `each`, which is reserved. |
+| `nameField` | The field that receives the block's name, declared with `Member.definesName`. See [Names inside an element](#names-inside-an-element). |
+| `root` | Whether the block can stand directly inside the element. |
+| `parents` | The block types it can stand inside, each with the field that receives the parent's name. Declare that field with `Member.refersToName`, in the scope of the parent's names. To let a block contain its own type, list its own word here. |
+
+</Table>
+
+If a block can appear both directly in the element and inside another block, make its parent field optional.
+
+Your lowerer and solvers read the records with `count` and `record` in both forms. Blocks arrive in the order they are written, each parent before its children. Names arrive joined, starting with the element's name, such as `crossing_north` and `crossing_north_tip`.
+
+The engine checks the registration when a design uses the extension. A word without a matching list, name field, or parent field is reported as [AE8008](/docs/latest/reference/findings/ae8008/) (`invalid_nested_block`).
 
 ## Settings for the whole assembly
 
@@ -316,7 +401,7 @@ final class Walkable implements Lowerer {
 
 If the deck is two blocks wide, planning fails with the refusal message:
 
-<Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
+<Output name="Output" text={"error[AE3003]: yard.check cannot be lowered: refused: the deck has to be at least 3 blocks wide\n --> yard/river.ae:15:10\n   |\n15 | walkable check {\n   |          ^^^^^\n  = note: Element yard.check\n  = note: Kind walkable\n  = note: Component bridges\n  = note: Members `of = crossing`\n  = help: Change the members to values `walkable` accepts. The component decides what it accepts; its documentation for `walkable` is the place to check."} />
 
 A `noCells` lowerer must return an empty list; returning any form causes the engine to reject the element.
 
@@ -383,3 +468,83 @@ If a rail references an undefined post name, the engine reports [AE2520](/docs/l
 <Output name="Output" text={"error[AE2520]: The name c cannot be used in this element: the name is undefined.\n --> yard/fence.ae:3:28\n  |\n3 |   rails = [{ from = a to = c }]\n  |                            ^\n  = help: See ae explain AE2520 for the next step."} />
 
 Scoped names are local to a single element, so two separate `fence` elements can both define a post named `a`.
+
+## Names of other elements
+
+<Since api="extension" version="0.5.33" />
+
+By default, the engine does not check whether the element named in an `ELEMENT` or `ELEMENTS` member exists. Your extension finds out only when it looks the element up. Ask for the check in the member's declaration, so that the engine refuses a wrong name before a solver starts:
+
+<Files>
+<File name="fence.ae">
+
+```ae
+gate entrance {
+  fence = front
+  post = a
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+new Member(new Name("fence"), Member.Type.ELEMENT).acceptingKinds(new Name("fence"));
+Member.openName(new Name("post"), posts).warningOnUnmatchedName();
+```
+
+</File>
+</Files>
+
+- `acceptingKinds` accepts only existing elements of the kinds you list. A kind can belong to another extension, which does not have to be installed.
+- `requiringElement` accepts an existing element of any kind.
+- `needing` accepts existing elements of every kind that [has an aspect](#ask-for-an-aspect). A member takes only one of these three.
+- `warningOnUnmatchedName` is for a `Member.openName`, which can use a name that another element or a kit defines. It reports a name that nothing in the scope defines.
+
+Each method returns a changed copy of the member. They also work on the fields of a record. An optional member that the builder leaves out is not checked.
+
+For a misspelled name, the engine reports [AE2530](/docs/latest/reference/findings/ae2530/) at the word:
+
+<Output name="Output" text={"error[AE2530]: The field `fence` requires an element of kind `fence`, but no element is named `frnt`.\n --> yard/fence.ae:7:11\n  |\n7 |   fence = frnt\n  |           ^^^^\n  = help: Write `front`."} />
+
+An element of another kind is refused the same way:
+
+<Output name="Output" text={"error[AE2530]: The field `fence` requires an element of kind `fence`, but `seat` has kind `bench`.\n --> yard/fence.ae:11:11\n   |\n11 |   fence = seat\n   |           ^^^^\n  = help: Choose one of `front`."} />
+
+An open name without a match is only a warning, [AE2540](/docs/latest/reference/findings/ae2540/), and the plan is still written:
+
+<Output name="Output" text={"warning[AE2540]: Nothing in the scope `posts` defines `c`.\n --> yard/fence.ae:8:10\n  |\n8 |   post = c\n  |          ^\n  = help: Choose one of `a`, `b`."} />
+
+Leave the warning out if your extension skips unknown names on purpose, for example so that one design fits several shapes.
+
+Editors offer the same elements and names as completions. For a member without `acceptingKinds` or `needing`, they list every element and put the kind that matches the member's name first.
+
+### Ask for an aspect
+
+<Since api="extension" version="0.5.34" />
+
+`acceptingKinds` needs the names of the kinds. To also accept kinds from extensions you do not know, ask for an [aspect](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect), a named set of settings that a kind declares to have:
+
+<Files>
+<File name="Entry.java">
+
+```java
+public static final Aspect.Id WIDE = new Aspect.Id("fences", new Name("wide"));
+
+new Member(new Name("along"), Member.Type.ELEMENT).needing(WIDE);
+```
+
+</File>
+</Files>
+
+The aspect must be defined by your extension or by one that you list in `requires`. You can pass several aspects, and a kind that has any one of them is accepted.
+
+A kind that has the same settings but does not declare the aspect is refused. In this design, `seat` is a `bench` with a `width`, and `front` is a `lawn` that declares the aspect:
+
+<Output name="Output" text={"error[AE2530]: `along` needs `fences:wide`. `seat` lacks it.\n --> yard/garden.ae:10:11\n   |\n10 |   along = seat\n   |           ^^^^\n  = help: Choose one of `front`."} />
+
+The engine checks only what the kind declares. An optional setting may still be missing on the element, so check the values in your solver or lowerer.
+
+### Add a check to an existing member
+
+Adding one of these checks to an existing member can turn a design that used to work into an error. Mention it in your release notes.

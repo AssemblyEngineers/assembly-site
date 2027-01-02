@@ -1,0 +1,23 @@
+bridge_type stayed_fan {
+  max_span = 128
+  abutment = anchorage
+  guides = [
+    { name = girder side = both across = 1 deep = 2 part = beam },
+    { name = under side = both across = 1 base = soffit up = -1 }
+  ]
+  supports = [
+    { name = pylon part = tower at = 1/3 side = both across = 3 long = 3 rise = 6 share_rise = 1/5 footing = footing footing_out = 2 footing_deep = 2 }
+  ]
+  braces = [
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = -1/8 },
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = -3/16 },
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = -1/4 },
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = 1/8 },
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = 1/4 },
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = 3/8 },
+    { brace = hanger joint = hanger_joint from = pylon from_across = -1 to = girder reach = 1/2 },
+    { brace = crossbeam joint = crossbeam_joint from = pylon to = pylon to_side = opposite from_up = -1 to_up = -1 },
+    { brace = crossbeam joint = crossbeam_joint from = pylon to = pylon to_side = opposite from_up = -2 to_up = -2 },
+    { brace = crossbeam joint = crossbeam_joint from = under to = under to_side = opposite every = 6 }
+  ]
+}

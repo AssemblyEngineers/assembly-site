@@ -28,12 +28,16 @@ In this example, the doorway is in `walls.ae` because it cuts into the wall. Bec
 
 If you add a chimney in `chimney.ae` that passes through the roof and walls, planning fails with an `AE3004` error for each conflicting element:
 
-<Output text={"error[AE3004]: `files.chimney` and another element conflict because they both put a structure part in the same cell.\n --> files/chimney.ae:1:7\n  |\n1 | cells chimney {\n  |       ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file."} />
+<Output text={"error[AE3004]: `files.chimney` and another element conflict because they both put a structure part in the same cell.\n --> files/chimney.ae:1:7\n  |\n1 | cells chimney {\n  |       ^^^^^^^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file."} />
 
 Move the chimney into the file containing the elements it overlaps. If it overlaps elements in two different files, combine those elements into one file as well.
 
 ## Names
 
-Element names are scoped to the entire assembly. Defining a second element named `walls` in another file produces an [AE2005](/docs/latest/reference/findings/ae2005/) error and blocks planning until you rename it. Prefix names with the component they belong to, such as `mill_walls`.
+Element names are scoped to the entire assembly. Defining a second element named `walls` in another file, such as `tower.ae`, produces an [AE2005](/docs/latest/reference/findings/ae2005/) error and blocks planning until you rename it. The error marks every place that uses the name:
+
+<Output text={"error[AE2005]: More than one block is named `files.walls`: `cells walls` in `files/tower.ae` line 1 and `cells walls` in `files/walls.ae` line 1. Element names are shared by all design files, so a reference to `files.walls` would be ambiguous.\n --> files/tower.ae:1:7: This name is used more than once.\n  |\n1 | cells walls {\n  |       ^^^^^\n --> files/walls.ae:1:7: Also named `walls`.\n  |\n1 | cells walls {\n  |       -----\n  = note: Name files.walls\n  = help: Rename all but one of them, and update any member that names the renamed element. The new name is your choice, so no edit is offered."} />
+
+Prefix names with the component they belong to, such as `mill_walls`.
 
 You can move an element between files at any time without losing ownership of its blocks, because the engine tracks elements by name rather than by filename.

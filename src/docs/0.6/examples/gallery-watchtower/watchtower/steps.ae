@@ -1,0 +1,34 @@
+# Steps down the slope from the door, on a stone fill.
+cells headroom {
+  box = { min = [27, 74, 111] max = [30, 78, 113] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells fill_low {
+  box = { min = [27, 69, 111] max = [28, 73, 113] }
+  block = "minecraft:cobblestone"
+}
+
+cells fill_high {
+  box = { min = [27, 74, 111] max = [27, 74, 113] }
+  block = "minecraft:cobblestone"
+}
+
+cells top_step {
+  box = { min = [27, 75, 111] max = [27, 75, 113] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = west shape = straight }
+}
+
+cells middle_step {
+  box = { min = [28, 74, 111] max = [28, 74, 113] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = west shape = straight }
+}
+
+cells bottom_step {
+  box = { min = [29, 73, 111] max = [29, 73, 113] }
+  block = "minecraft:stone_brick_stairs"
+  properties = { facing = west shape = straight }
+}

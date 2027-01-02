@@ -1,0 +1,23 @@
+earthwork meadow {
+  areas = [
+    { box = { min = [50, 58, 124] max = [84, 76, 156] } }
+  ]
+  fits = [pond]
+}
+
+water_body pond {
+  shape = lake
+  points = [
+    [57, 0, 136],
+    [62, 0, 131],
+    [70, 0, 130],
+    [77, 0, 134],
+    [78, 0, 142],
+    [73, 0, 149],
+    [65, 0, 150],
+    [58, 0, 145]
+  ]
+  level = 65
+  depth = 3
+  shore = "minecraft:coarse_dirt"
+}

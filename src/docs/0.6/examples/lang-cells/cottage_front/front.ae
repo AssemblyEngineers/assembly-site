@@ -1,0 +1,31 @@
+cells wall {
+  box = { min = [2, -60, 5] max = [12, -56, 5] }
+  block = "minecraft:calcite"
+}
+
+cells base {
+  box = { min = [2, -60, 5] max = [12, -60, 5] }
+  block = "minecraft:cobblestone"
+}
+
+cells west_window {
+  box = { min = [4, -58, 5] max = [5, -57, 5] }
+  block = "minecraft:glass"
+}
+
+cells east_window {
+  box = { min = [9, -58, 5] max = [10, -57, 5] }
+  block = "minecraft:glass"
+}
+
+cells door {
+  box = { min = [7, -60, 5] max = [7, -59, 5] }
+  block = "minecraft:spruce_door"
+  properties = { facing = north }
+}
+
+cells beam {
+  box = { min = [2, -55, 5] max = [12, -55, 5] }
+  block = "minecraft:stripped_spruce_log"
+  properties = { axis = x }
+}

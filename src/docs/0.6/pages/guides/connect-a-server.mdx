@@ -1,0 +1,230 @@
+---
+title: Connect a server
+description: Add the sync mod to a Minecraft server so that the CLI and Studio can read its blocks and apply plans.
+summary: Add the mod that reads and changes blocks
+section: guides
+group: Start here
+order: 2
+facts:
+  - { label: Server, value: Fabric for Minecraft 1.20.1 }
+  - { label: Java, value: 17 or newer on the server }
+  - { label: Players, value: Need no mod }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import Table from '../../../../components/Table.astro';
+import Term from '../../../../components/Term.astro';
+import { syncMod } from '../../downloads';
+
+<Callout tone="careful" title="Start with a test server.">
+  Assembly Engine is under active development. Test it on a disposable server before connecting one you care about, and keep backups.
+</Callout>
+
+<Callout title="On a Mac with Apple silicon?">
+  You do not need a server to get started. [Explore the sample in Studio](/docs/latest/guides/install-studio/#explore-the-sample) first, and set up a server when you are ready to build in-game.
+</Callout>
+
+<Steps>
+<Step>
+
+## Set up a test server
+
+Create a Fabric server for Minecraft 1.20.1 using [Fabric's server download](https://fabricmc.net/use/server/). Select Fabric Loader version 0.20.0, which this guide was tested with.
+
+Start the server once with the command shown on Fabric's download page. It exits automatically after generating `eula.txt` and `server.properties` (log errors about missing files on this first run are expected). Read Minecraft's license agreement, and if you accept it, set `eula=true` in `eula.txt`. In `server.properties`, find the line starting with `level-type=` and change it to the value below instead of adding a second line, because the server only reads the last entry. This creates a flat world, which the [first plan guide](/docs/latest/guides/first-plan/) builds on.
+
+<Files>
+<File name="server.properties">
+
+```text
+level-type=minecraft\:flat
+```
+
+</File>
+</Files>
+
+This setting only takes effect when the server first generates its Minecraft world. If this new server already created one, stop the server and delete its `world` folder.
+
+You can also use an existing Fabric 1.20.1 test server running Fabric Loader 0.16.10 or newer. On Java 25, use Fabric Loader 0.17.3 or newer, because the sync mod does not start on 0.16.10 with Java 25.
+
+</Step>
+<Step>
+
+## Add the mod
+
+Stop the server, download the sync mod, and place the jar file in the server's `mods` folder (create the folder if it does not exist). The sync mod has no other mod dependencies. When you update `ae` later, [update the sync mod as well](/docs/latest/guides/update/); older versions still connect, but cannot roll back every block while water is flowing.
+
+<p><a class="button button-primary" href={syncMod}>Download the sync mod</a></p>
+
+</Step>
+<Step>
+
+## Configure the mod
+
+The sync mod requires an authentication key. Generate a long random key:
+
+<Files>
+<File name="Terminal">
+
+```console
+openssl rand -hex 32
+```
+
+</File>
+</Files>
+
+Create `assembly-sync.properties` in the server's `config` folder (creating the folder if needed) and paste your key into it. The server refuses to start without this file.
+
+<Files>
+<File name="assembly-sync.properties">
+
+```text
+key=your-key
+port=28741
+backup_schedule=none, this is a test server
+```
+
+</File>
+</Files>
+
+<Table label="Settings of the sync mod" cols="34-66" first="option">
+
+| Setting | Description |
+| --- | --- |
+| `key` | Authenticates `ae` and Studio. Anyone with this key can modify blocks on the server, so keep it private. |
+| `port` | The TCP port the sync mod listens on. Defaults to 28741. |
+| `backup_schedule` | A required free-text note describing how the server is backed up. The sync mod does not create backups automatically. |
+| `transaction_item_drops` | Set to `true` if blocks removed by a plan should drop as items. Defaults to `false`. |
+
+</Table>
+
+Start the server and confirm the log prints `Assembly sync listens on /127.0.0.1:28741`. While generating the flat world, the log may also print `No key layers in MapLike[{}]`, which is harmless.
+
+</Step>
+<Step>
+
+## List the server
+
+`ae` locates servers using a `servers.json` file. Create a folder for your <Term>world</Term> (the local project folder for everything you build on this server) and place `servers.json` beside it. Because `servers.json` contains your authentication key, do not share it or commit it to version control.
+
+<Files open={1}>
+<File name="Terminal">
+
+```console
+mkdir -p ~/assembly/first_plan
+```
+
+</File>
+<File name="servers.json">
+
+```json
+{
+  "sandbox": {
+    "port": 28741,
+    "key": "your-key",
+    "sites": ["/Users/you/assembly/first_plan"],
+    "sandbox": true
+  }
+}
+```
+
+</File>
+</Files>
+
+`sites` lists the absolute path of each world folder allowed to connect to this server. Only set `sandbox` to `true` for a test server; on non-sandbox servers, a reviewer must [sign off on a plan](/docs/latest/reference/commands/receipt-note/) before `ae` applies it.
+
+</Step>
+<Step>
+
+## Test the connection
+
+If you have not installed `ae` yet, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli). Then query the server from inside your world folder:
+
+<Files>
+<File name="Terminal">
+
+```console
+cd ~/assembly/first_plan
+ae info --servers ../servers.json --server sandbox
+```
+
+</File>
+<File name="Answer">
+
+```text
+game: 1.20.1
+mod: 0.6.0
+protocol: 0.4.0
+dimensions:
+  minecraft:overworld min_y=-64 height=384
+  minecraft:the_end min_y=0 height=256
+  minecraft:the_nether min_y=0 height=256
+```
+
+</File>
+</Files>
+
+Seeing the server’s dimensions confirms that the connection works. `ae info` is read-only and does not modify the server. You are ready to [make your first plan](/docs/latest/guides/first-plan/).
+
+</Step>
+</Steps>
+
+## Connect it in Studio
+
+Click **New world from a server…** on the welcome screen. If you already created a `servers.json` file, select it and choose your server. Otherwise, choose **Add a new server**; Studio prompts for the connection details after you name your world:
+
+- **Server name**: any label you choose.
+- **Port**: 28741, unless you changed it in `assembly-sync.properties` (do not use Minecraft’s game port, 25565).
+- **Key**: the key from `assembly-sync.properties`.
+- **This server is a sandbox**: off by default. Enable it for a test server; otherwise, you must [sign off on rendered views](/docs/latest/guides/studio/plan-and-apply/#sign-off-if-its-a-real-server) before applying any plan.
+
+Studio previews the changes and writes them to `~/.config/assembly-studio/servers.json`. If you also run `ae` from the terminal, pass that path to `--servers`.
+
+Keep `servers.json` outside your world folder. Studio cannot change one that is inside a world, and asks you to choose another file, such as the one in its configuration folder.
+
+Complete the remaining steps in the same window:
+
+1. Choose an existing parent folder and enter a name for your world. Studio creates the world folder there and registers it in `servers.json`.
+2. Click **Run ae info** and select the target dimension.
+3. Select the region to fetch in chunks (one chunk is 16 by 16 blocks). This region also defines the <Term>bounds</Term> that your designs must stay within, so leave margin around the area you plan to build in.
+4. Add Minecraft’s textures, or continue without them.
+5. Click **Fetch world**. Once the fetch completes, click **Open the world**.
+
+If you want a starter design to inspect, click **Add example design** before opening the world. This creates a small stone post with a glass roof in `main/plots/post.ae` and `main/plots/east.ae` without modifying your server.
+
+Studio initializes the world when you click **Fetch world**. If you cancel before that step, only the empty folder and its entry in `servers.json` remain.
+
+Place your design files inside the world's `main` folder, which is the default <Term>assembly</Term> Studio creates. From the terminal, reference it with `--assembly main`.
+
+## Connect to another computer
+
+The sync mod only accepts connections from localhost, and `ae` only connects to localhost. To connect to a remote server, forward the port over SSH and keep the tunnel open:
+
+<Files>
+<File name="Terminal">
+
+```console
+ssh -N -L 28741:127.0.0.1:28741 you@your-server
+```
+
+</File>
+</Files>
+
+All other steps remain the same, and you do not need to open port 28741 in the server's firewall.
+
+## Fix a connection problem
+
+<Table label="Connection problems and their fixes" cols="34-66">
+
+| Error or symptom | How to fix it |
+| --- | --- |
+| The server fails to start with `Assembly sync refuses to start` | Read the rest of the log message, which names the missing file or invalid setting. |
+| `ConnectException` | Verify that the server is running, that both configuration files use the same port, and that any SSH port-forwarding tunnel is still active. If the server log reports that the mod listens on `[0:0:0:0:0:0:0:1]`, you are running mod 0.5.0: stop the server, replace the jar in `mods` with [the current version](#add-the-mod), and restart. Your existing settings are preserved. |
+| `AE6001 unauthorized` | Re-copy the key from `assembly-sync.properties` into `servers.json`. |
+| `AE8002 site_not_listed` | Add the absolute path of your world folder to `sites` in `servers.json`. |
+
+</Table>

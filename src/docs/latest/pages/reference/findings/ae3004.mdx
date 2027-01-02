@@ -23,7 +23,7 @@ import Output from '../../../../../components/reference/Output.astro';
 
 ## What you see
 
-<Output text={"error[AE3004]: `garden.floor` and another element conflict because they both put a structure part in the same cell.\n --> garden/floor.ae:1:7\n  |\n1 | cells floor {\n  |       ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `garden.path` and another element conflict because they both put a structure part in the same cell.\n --> garden/path.ae:1:7\n  |\n1 | cells path {\n  |       ^"} />
+<Output text={"error[AE3004]: `garden.floor` and another element conflict because they both put a structure part in the same cell.\n --> garden/floor.ae:1:7\n  |\n1 | cells floor {\n  |       ^^^^^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `garden.path` and another element conflict because they both put a structure part in the same cell.\n --> garden/path.ae:1:7\n  |\n1 | cells path {\n  |       ^^^^"} />
 
 ## An example
 
