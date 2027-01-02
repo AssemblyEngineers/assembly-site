@@ -369,11 +369,12 @@ export const commandNotes: CommandNotes[] = [
     description: 'Installs the newest version of `ae` after asking you.',
     summary: 'Update ae',
     reads: 'assemblyengine.org/releases.json',
-    writes: 'The folder where the install script keeps its versions',
+    writes: 'The folder where the install script keeps its versions, or settings.json with `--notice`',
     contacts: 'assemblyengine.org, and GitHub to download',
     example: 'ae update',
     notes: [
       'Works only for a copy that the install script put in place. For any other copy, the command fails with [AE8031](/docs/latest/reference/findings/ae8031/) and changes nothing.',
+      '`--notice off` turns off the daily line about a newer version, and `--notice on` turns it on again. Neither installs anything. See [Turn the daily notice off](/docs/latest/guides/update/#turn-the-daily-notice-off).',
       'Updates neither Studio nor the sync mod. [Update to a new version](/docs/latest/guides/update/#update-ae-with-one-command) covers all three.',
     ],
   },

@@ -124,7 +124,7 @@ const linesOf = (code) =>
     .replace(/\\\n\s*/g, ' ')
     .split('\n')
     .map((line) => line.trim().replace(/^\$ /, ''))
-    .filter((line) => /^ae (?!\d|was )/.test(line));
+    .filter((line) => /^ae (?!\d|was |no longer |says )/.test(line));
 const quotedIn = (text) =>
   [...text.matchAll(/`(ae [^`]+)`/g)].map(([, line]) => line.replace(/\\?\n\s*/g, ' ')).filter((line) => !/^ae \d|\$\{/.test(line));
 
@@ -146,7 +146,7 @@ async function shown(root) {
     }
     for (const node of selectAll(':not(pre) > code', tree)) {
       const line = toText(node).trim();
-      if (/^ae (?!\d|was )/.test(line)) add(line, true);
+      if (/^ae (?!\d|was |no longer |says )/.test(line)) add(line, true);
     }
   }
   for (const file of await Array.fromAsync(glob(['src/skills/**/*.md', 'src/docs/*/*.ts', 'README.md']))) {
@@ -186,9 +186,12 @@ export async function checkCommands(root = 'dist') {
   return { count: found.length, problems: [...new Set(problems)], found, known };
 }
 
+/** These would change the settings of whoever runs the check: Java finds the home folder without HOME. */
+const changesSettings = (line) => /^ae update .*--notice/.test(line);
+
 /** Gives the commands for the latest version to a real ae. Nothing can happen: each runs in an empty folder without a server, and `ae update` finds no newer version. */
 async function compare(ae, { found, known }) {
-  const lines = [...new Set(found.filter(({ version, line, mention }) => version === 'latest' && line && !mention).map(({ line }) => line))];
+  const lines = [...new Set(found.filter(({ version, line, mention }) => version === 'latest' && line && !mention && !changesSettings(line)).map(({ line }) => line))];
   const samples = { hash: '00bcae6d', code: 'AE1003', plan: 'p-0119754bd6bcf718', receipt: 'r-000000000001', fingerprint: 'a'.repeat(64), path: '.ae-world/plans/p-0119754bd6bcf718/renders/iso.after.png' };
   const sample = (word) => word.replace(/<([^>]+)>/g, (_, name) => samples[Object.keys(samples).find((key) => name.endsWith(key))] ?? 'sample').replace(/^["']|["']$/g, '').replace(/^x,y,z$/, '0,0,0');
   const base = mkdtempSync(join(tmpdir(), 'ae-commands-'));

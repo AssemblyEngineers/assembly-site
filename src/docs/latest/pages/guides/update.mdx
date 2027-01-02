@@ -32,7 +32,7 @@ Back up both your site folder and your Minecraft world. Do not continue working 
 
 ## Update the programs
 
-Update Studio and `ae` together. Because Studio bundles its own `ae` binary, running a newer Studio alongside an older CLI `ae` leaves one of them unable to open your world.
+Update Studio and `ae` together. Because Studio bundles its own `ae` binary, running a newer Studio alongside an older CLI `ae` leaves one of them unable to open your world. The other way round, Studio 0.6.0 and 0.6.1 can lose messages when they work with a newer `ae` that reports an error over several lines.
 
 1. Update Studio by [downloading the new version](/docs/latest/guides/install-studio/) and replacing the app in Applications.
 2. Update `ae` using the installer command:
@@ -90,6 +90,47 @@ Type `y` to install the new version. Any other answer changes nothing. If you al
 Update Studio at the same time, and check the release notes for a new sync mod, because `ae update` changes neither. If Homebrew installed your copy, `ae update` refuses with [`AE8031`](/docs/latest/reference/findings/ae8031/): run `brew upgrade ae` instead. In a script, use `ae update --yes`, which does not ask.
 
 To find the newest version, `ae update` reads one public file, `https://assemblyengine.org/releases.json`. The request names the program as `ae` and contains nothing about you, your computer, your version, or your worlds. As with any request, the server sees your network address. If you install the new version, it is downloaded from GitHub.
+
+### Turn the daily notice off
+
+Not released yet. `ae` 0.6.0 never looks for a newer version.
+
+Later versions look for a newer `ae` at most once a day, with the same request as `ae update`. If there is one, a line appears after the output of your command:
+
+<Files>
+<File name="Terminal">
+
+```text
+ae 0.7.0 is out. Run `ae update` to install it, or `ae update --notice off` to hide this.
+```
+
+</File>
+</Files>
+
+If Homebrew installed `ae`, the line names `brew upgrade ae` instead. Nothing is installed until you run one of these commands.
+
+The check runs only after a successful command that you typed in a terminal. It takes one second at most and does not change the exit status. It never runs in scripts or pipes, with `--json`, or when the variable `CI` is set. Copies that came neither from the install script nor from Homebrew do not check either.
+
+To turn the check and the line off for all your worlds, run:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae update --notice off
+```
+
+</File>
+<File name="Answer">
+
+```text
+ae no longer says when a newer version is out.
+```
+
+</File>
+</Files>
+
+`ae update --notice on` turns them on again. The setting is stored in `settings.json`, in `~/Library/Application Support/Assembly Engine` on macOS and `~/.config/assembly-engine` on Linux, or under `$XDG_CONFIG_HOME` if you have set that variable. `ae update` itself works with either setting.
 
 ### Switch to Homebrew
 

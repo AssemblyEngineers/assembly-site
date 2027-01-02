@@ -1341,6 +1341,13 @@
         "required": false
       },
       {
+        "description": "Turn the daily line about a newer version on or off for you, and install nothing.",
+        "name": "--notice",
+        "repeatable": false,
+        "required": false,
+        "value": "<on|off>"
+      },
+      {
         "description": "Print this help, and run nothing. Not with --json.",
         "name": "--help",
         "repeatable": false,
@@ -1349,7 +1356,7 @@
     ],
     "subcommands": [],
     "usage": [
-      "ae update [--yes] [--help]"
+      "ae update [--yes] [--notice <on|off>] [--help]"
     ]
   },
   {
