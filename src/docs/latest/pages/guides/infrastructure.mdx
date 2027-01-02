@@ -477,13 +477,11 @@ fixtures street_lamps {
 
 These lamps stand on the sidewalks and face the lanes; along a road, `faces = road` is required for that orientation. Any position that would fall inside a driving lane is skipped and reported in the solve summary.
 
-If you move the street later, its lamps may [require a separate build](/docs/latest/guides/roads/#change-a-road-that-has-lamps).
-
 ## Cross a road or a tunnel
 
 Crossing a tunnel works with Urban Infrastructure alone; crossing a road requires Roadways, which is not released yet.
 
-To carry a road across water, configure the bridge to [carry the road](/docs/latest/guides/roads/#cross-water).
+To carry a road across water, name the road in the bridge’s `carries` instead of writing a `path`.
 
 To pass over a road, list it in `crosses`. The bridge keeps its supports off the road and maintains clearance above it:
 
