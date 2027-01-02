@@ -64,7 +64,7 @@ Write about unreleased features on `main`. While its pages are ahead of the rele
 
 To fix a live page between releases, commit on `release`, bring the commit to `main` with `git cherry-pick -x`, and push both with `git push origin release main`. Don't merge `release` into `main`: it has a commit that leaves out the pages about extensions that aren't released.
 
-`scripts/check-branches.mjs` finds commits on `release` that `main` doesn't have. Run it after `git fetch` when you have pushed a live fix, and before a release. A commit that belongs on `release` only says why in its message, in a line that starts with `Only on release:`. The script doesn't look into merge commits, so make no other changes in them.
+`scripts/check-branches.mjs` finds commits on `release` that `main` doesn't have. Run it after `git fetch` when you have pushed a live fix, and before a release. GitHub also runs it on pull requests and on every push to the two branches. Push a live fix to both branches in one command, or that run fails. A commit that belongs on `release` only says why in its message, in a line that starts with `Only on release:`. The script doesn't look into merge commits, so make no other changes in them.
 
 When the engine is released:
 
