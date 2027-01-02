@@ -6,7 +6,7 @@ section: guides
 group: Bridges, walls, and tunnels
 order: 1
 facts:
-  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: Written for, value: Urban Infrastructure 0.2.1 }
   - { label: You write, value: The path of the deck }
   - { label: Generates, value: 'Piers, footings, and steps' }
 ---
@@ -69,7 +69,7 @@ world valley {
 
 Place the design files on this page, such as `bridge.ae`, inside `crossing/` as well.
 
-Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both extensions require the Minecraft 1.20.1 vanilla block pack. Download [Urban Infrastructure 0.2.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.2.0/urban-infrastructure-0.2.0.jar) and [Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder. Copy the block pack included with `ae` into the same folder, then add all three jars. This guide requires `ae` 0.5.2 or newer, and Studio 0.5.2 or newer if you use Studio. If your world already uses version 0.1.0, [update it](#update-from-010) instead. If you have a different version of `ae`, update the version number in the first command:
+Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), and both extensions require the Minecraft 1.20.1 vanilla block pack. Download [Urban Infrastructure 0.2.1](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/download/v0.2.1/urban-infrastructure-0.2.1.jar) and [Earthworks 0.1.9](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder. Copy the block pack included with `ae` into the same folder, then add all three jars. This guide requires `ae` 0.6.0 or newer, and Studio 0.6.1 or newer if you use Studio. If your world already uses an older version, update it [from 0.2.0](#update-from-020) or [from 0.1.0](#update-from-010) instead. If you have a different version of `ae`, update the version number in the first command:
 
 <Files>
 <File name="Terminal">
@@ -77,7 +77,7 @@ Urban Infrastructure builds on [Earthworks](/docs/latest/guides/earthworks/), an
 ```console
 cp ~/.local/share/assembly-engine/ae-0.7.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
 ae component add --file vanilla-1.20.1.jar \
-  --file earthworks-0.1.9.jar --file urban-infrastructure-0.2.0.jar
+  --file earthworks-0.1.9.jar --file urban-infrastructure-0.2.1.jar
 ```
 
 </File>
@@ -626,6 +626,29 @@ Restore the element’s files in `crossing/data/solved` and its folder in `cross
 
 If those files are not available, the solver has no stored terrain to restore. Leave the element deleted, break its blocks in-game, update your snapshot, and solve again.
 
+## Update from 0.2.0
+
+Version 0.2.1 builds the same structures as 0.2.0. Its messages and its texts in Studio now say “assembly” and “world” instead of “site”, and copying a style puts the new design and its data into the assembly you work in. You do not have to solve anything again because of this update, and it does not change your plan.
+
+Close Studio, copy the new jar into your world folder, and add it with `--replace`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae component add --file urban-infrastructure-0.2.1.jar --replace
+```
+
+</File>
+<File name="Output">
+
+```text
+replaced: urban_infrastructure 0.2.0 sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3 -> 0.2.1 sha256:407c448b9c3e6827a91be93e805d8e9170060f13599d29e4c8cb8b19ca2d8e8b
+```
+
+</File>
+</Files>
+
 ## Update from 0.1.0
 
 Update [`ae`, the sync mod, and Studio](/docs/latest/guides/update/) first, for everyone who works on the world.
@@ -636,14 +659,14 @@ Close Studio, copy the new jar into your world folder, and add it with `--replac
 <File name="Terminal">
 
 ```console
-ae component add --file urban-infrastructure-0.2.0.jar --replace
+ae component add --file urban-infrastructure-0.2.1.jar --replace
 ```
 
 </File>
 <File name="Output">
 
 ```text
-replaced: urban_infrastructure 0.1.0 sha256:4ba9f08539b594f393f199bddb6030c26d559b816c5a551d3cfbfcc4aa30c5c6 -> 0.2.0 sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3
+replaced: urban_infrastructure 0.1.0 sha256:4ba9f08539b594f393f199bddb6030c26d559b816c5a551d3cfbfcc4aa30c5c6 -> 0.2.1 sha256:407c448b9c3e6827a91be93e805d8e9170060f13599d29e4c8cb8b19ca2d8e8b
 library replaced: urban_infrastructure sha256:84ac16defed7e061117e8f8a4c624a37734426505db6cb90bc96901eec1b3a4b -> sha256:91b2d352658cd65e09355d07bbfb04476ae51ef81f4e4d447b06fa36b49dcde0
 ```
 
@@ -666,8 +689,9 @@ A bridge with exactly the minimum clearance over a road cannot change to `std_fl
 
 ## Known problems
 
-The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.2.0) list the following known issues and several rarer ones, with workarounds:
+These problems are known from 0.2.0. Not all of them were tried again with 0.2.1. The [release notes of 0.2.0](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/releases/tag/v0.2.0) list several rarer ones, with workarounds.
 
+- When two designs claim the same block, `ae solve --stale` stops in a world and names both. Solve the elements one at a time by name, or change one of the designs.
 - An earthwork places grass under a building planned together with it. Solve and apply once more immediately after the first plan.
 - When a weir or the pond under it is removed and the dam stays, a pit remains open in front of the dam. [Remove all three in one plan](/docs/latest/guides/culverts-and-weirs/#change-the-pond-under-a-dam), then build the dam again.
 - A tunnel can fail to solve without a hint after a bridge was built into its lining. List the tunnel in the bridge’s `crosses`.
@@ -681,4 +705,4 @@ The [release notes](https://github.com/AssemblyEngineers/assembly-urban-infrastr
 - On a climbing road, the bridge cannot be removed while the road stays. Remove both, or roll the plans back.
 - A very large plan over running water can stop partway with [`AE6007`](/docs/latest/reference/findings/ae6007/). `ae` removes the blocks it placed, but a few water cells can stay changed, and the next solve can then fail with `AE8026`. The release notes describe how to continue.
 
-Per-element limitations are listed under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.2.0/README.md#limits) in the README.
+Per-element limitations are listed under [Limits](https://github.com/AssemblyEngineers/assembly-urban-infrastructure/blob/v0.2.1/docs/reference.md#limits) in the reference.

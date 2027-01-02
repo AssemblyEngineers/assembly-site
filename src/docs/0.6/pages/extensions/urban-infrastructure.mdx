@@ -6,7 +6,7 @@ section: extensions
 group: Authoring part
 order: 5
 facts:
-  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: Written for, value: Urban Infrastructure 0.2.1 }
   - { label: Libraries, value: Two }
   - { label: You need, value: A project of your own }
 ---
@@ -129,15 +129,15 @@ Compile against two artifacts without bundling either into your jar:
 - `org.assemblyengine:urban-infrastructure` for the engine part
 - `org.assemblyengine:urban-infrastructure-authoring` for the authoring/solver part
 
-Both artifacts are published at version `0.2.0` on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add both `assembly-urban-infrastructure` and `assembly-earthworks` (required transitively by the authoring artifact) to your repository list, then declare the dependencies:
+Both artifacts are published at version `0.2.1` on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add both `assembly-urban-infrastructure` and `assembly-earthworks` (required transitively by the authoring artifact) to your repository list, then declare the dependencies:
 
 <Files>
 <File name="build.gradle.kts">
 
 ```kotlin
 dependencies {
-  compileOnly("org.assemblyengine:urban-infrastructure:0.2.0")
-  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.2.0")
+  compileOnly("org.assemblyengine:urban-infrastructure:0.2.1")
+  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.2.1")
 }
 ```
 
