@@ -127,6 +127,34 @@ To add textures to an open world, run **Build textures** from **Explore** (⌘9)
 
 Studio uses its bundled `ae` binary by default. To point Studio at a different binary (such as a local build), configure it under **Settings > Engine**. Studio does not add `ae` to your shell `PATH`; to run `ae` from a terminal, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
 
+## If something doesn't work
+
+### Studio seems frozen
+
+On a Mac, a dialog can go behind the main window when you click that window, at the first click after Studio starts or when you come back from another app. Studio then waits for the dialog and seems frozen.
+
+Click the title bar of the main window, and the dialog comes back. A click further down in the window does not do it. If the dialog then ignores the keyboard, use its buttons with the mouse.
+
+### An extension doesn't load or its tools stay gray
+
+If you once said no to an extension, Studio does not ask again. Open the command palette with the search button at the top right and choose **Manage extensions…**. Select the extension, then choose **Continue** and **Forget decision**. Close the world and open it again, and Studio asks.
+
+If you added the extension to a world that already existed, `world.ae` has to list it too. Until then, all drawing tools stay gray. Add the `uses` line to the `world` block in a text editor, with the names of your extensions:
+
+<Files>
+<File name="world.ae">
+
+```ae
+world haven {
+  format = 2
+  language = 1
+  uses = ["earthworks", "urban_infrastructure"]
+}
+```
+
+</File>
+</Files>
+
 ## Report a problem
 
 To report a problem with Studio, [open an issue](https://github.com/AssemblyEngineers/assembly-studio/issues/new) and describe what you did, what you expected, and what happened. Include the Studio version and attach the log from that day.

@@ -1,13 +1,13 @@
 ---
 title: What is new in 0.7.0
-description: What changes for you in ae 0.7.0 and Studio 0.7.0, and what to know before you update.
+description: What changes for you in ae 0.7.0 and Studio 0.7.1, and what to know before you update.
 summary: The changes in the newest version
 section: guides
 group: Start here
 order: 5
 facts:
   - { label: ae, value: 0.7.0 }
-  - { label: Studio, value: 0.7.0 }
+  - { label: Studio, value: 0.7.1 }
   - { label: Your designs, value: Stay as they are }
 ---
 
@@ -33,7 +33,20 @@ Your worlds from 0.6 work in 0.7.0 without a conversion and without new solves. 
 - `ae` refuses an option whose value is itself an option, such as `--assembly --snapshot`.
 - Without `--json`, `ae help` ends with status 0. Use `--json` in scripts, because the plain text can change in any release.
 
-## Studio
+## Studio 0.7.1
+
+Studio 0.7.1 comes with the same `ae` 0.7.0 as Studio 0.7.0, so you only replace the app.
+
+- The Plan pane offers the next step, such as solving an element or creating the next plan.
+- You can close the comparison with a plan, and **Show comparison** in the Plan pane brings it back. It also ends by itself once a build is verified and the new world is drawn.
+- You can add a row to a list setting. In 0.7.0, the row could not be saved.
+- Solve in the toolbar offers the element that needs it, and says why when it is disabled.
+- If you close the question about loading an extension with Escape, Studio asks again the next time. Before, it took that as a no.
+- Studio can read a plan of about 1,500 finished elements. Before, it stopped at about 380.
+
+The [release notes](https://github.com/AssemblyEngineers/assembly-studio/releases/tag/studio-0.7.1) have all changes.
+
+## Studio 0.7.0
 
 - The mark of a finding can cover several lines, and a finding can [link to other places](/docs/latest/guides/studio/draw-and-edit/#fix-what-it-finds) in your design that belong to it.
 - A drawing tool that you press while its design file is still being read waits for the file. Before, it could get lost or open in another file.

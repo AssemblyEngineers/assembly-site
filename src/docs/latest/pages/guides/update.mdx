@@ -1,13 +1,13 @@
 ---
 title: Update to a new version
-description: Update Studio, ae, and the sync mod to 0.7.0, keep ae current with one command, and know how to go back.
+description: Update ae and the sync mod to 0.7.0 and Studio to 0.7.1, keep ae current with one command, and know how to go back.
 summary: Update Studio, ae, and the sync mod
 section: guides
 group: Start here
 order: 4
 facts:
   - { label: From, value: 0.6.0 or 0.6.1 }
-  - { label: To, value: 0.7.0 }
+  - { label: To, value: 'ae 0.7.0, Studio 0.7.1' }
   - { label: Your designs, value: Stay as they are }
 ---
 
@@ -32,7 +32,7 @@ Back up both your world folder and your Minecraft world. Do not continue working
 
 ## Update the programs
 
-Close Studio, your editor, and other programs that use the world. Then update Studio and `ae` together. Studio has its own copy of `ae`, and the two should have the same version when they work on the same world. Studio 0.6.0 and 0.6.1 can lose messages when they work with `ae` 0.7.0, which can report an error over several lines.
+Close Studio, your editor, and other programs that use the world. Then update Studio and `ae` together. Studio has its own copy of `ae`, and the two copies should have the same version when they work on the same world. Studio 0.7.1 and Studio 0.7.0 both come with `ae` 0.7.0. Studio 0.6.0 and 0.6.1 can lose messages when they work with `ae` 0.7.0, which can report an error over several lines.
 
 1. Update Studio by [downloading the new version](/docs/latest/guides/install-studio/) and replacing the app in Applications.
 2. Update `ae` with the install command. `ae` 0.6.0 cannot update itself, so run the same script that installed it:
@@ -282,6 +282,10 @@ The next plan you apply does not remove the blocks. It only gives up the record 
 - Studio cannot change a `servers.json` inside a world folder. [Keep the file outside the world](/docs/latest/guides/connect-a-server/#connect-it-in-studio).
 - After an apply that places or removes blocks with contents of their own, such as chests or signs, Studio does not recognize the finished build. If a solved element needs another solve, Studio then says only `Solve bridge_1 first.`, without mentioning that the build is in the world.
 - Some messages in Studio still say “site” for the open world or its assembly.
+- Studio can fail on a very large plan, from about 1,500 finished elements. `ae plan` in a terminal works.
+- In Studio, text that you typed in a box or a point but did not save goes back to the old value when another save finishes. The design file stays right.
+- If you start a solve at the top of Studio while nothing is selected, it can fail without a message. Select the element to see the message.
+- On a Mac, a dialog can go behind the main window of Studio. [Bring it back](/docs/latest/guides/install-studio/#studio-seems-frozen) with a click on the title bar.
 - There is no Studio app for Windows, Linux, or Macs with an Intel processor.
 - On a disk in the older Mac format (HFS+), Studio can miss a change by another program if the file keeps its length and the change falls into the same second.
 - A very large apply next to flowing water can fail even though nobody changed a block. See [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem).
