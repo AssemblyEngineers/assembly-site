@@ -183,7 +183,20 @@ ae component remove roadways urban_infrastructure
 </File>
 </Files>
 
-If elements from the removed library use another extension and are already built, their blocks stay until your next plan, which takes them out. The output names them after `the next plan takes out:`.
+If the removed library has elements that use another extension and are already built, their blocks stay in the world. The output names these elements:
+
+<Files>
+<File name="Part of the answer">
+
+```text
+blocks stay in the world: arch, pier
+to take them out, roll back the apply that built them before you apply another plan
+```
+
+</File>
+</Files>
+
+The next plan you apply does not remove the blocks. It only gives up the record that they belong to your design, so [roll back the apply](/docs/latest/reference/commands/rollback/) first if you want them gone. The rollback undoes everything that apply built, and your next plan builds what is still in your designs again.
 
 ## Known limits in 0.6.0
 
