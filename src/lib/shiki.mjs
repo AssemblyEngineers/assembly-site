@@ -65,6 +65,10 @@ const ae = {
       match: '^\\s*([a-z][a-z0-9_]*)\\s+([a-z][a-z0-9_]*)(?=\\s*=\\s*[a-z])',
       captures: { 1: { name: 'keyword.other.kind.ae' }, 2: { name: 'entity.name.element.ae' } },
     },
+    {
+      match: '\\b(each)\\s+([a-z][a-z0-9_]*)(?=\\s*[({])',
+      captures: { 1: { name: 'keyword.other.kind.ae' }, 2: { name: 'entity.name.element.ae' } },
+    },
     { match: '\\b[a-z][a-z0-9_]*(?=\\s*=)', name: 'variable.other.member.ae' },
     { match: '-?\\b[0-9]+(?:\\.[0-9]+|/[0-9]+)?\\b', name: 'constant.numeric.ae' },
     { match: '[{}\\[\\](),=]', name: 'punctuation.ae' },

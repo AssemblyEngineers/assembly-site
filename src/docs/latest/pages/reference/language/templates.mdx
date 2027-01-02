@@ -82,6 +82,20 @@ cells gate_post = post(at = [4, -60, 5]) {
 
 An element cannot replace a member that its template sets. To let elements choose a value, make it an input with a default.
 
+### Make several from one block
+
+To make several elements that differ only in a few values, write one block and give each element a row. A row starts with `each` and its own name, followed by its inputs in parentheses and a pair of braces:
+
+<PlanViewer name="lang-named-rows" alt="Three wooden posts in a line on grass, the middle one taller, each with a lantern on top" open="posts.ae" />
+
+Each row becomes an element named after the block and the row, joined by an underscore. Row `west` of `lamp_post` becomes `lamp_post_west`, and with the name `elm` and the row `no_1`, the element is `elm_no_1`. Plans, findings, and commands use this name. There is no element called `lamp_post`.
+
+Inputs and members that are the same for all rows go on the block, such as `height = 1` and `block` for `lamp`. Values that differ go in the rows, and a member that only one row needs goes in its braces. A row cannot change a value that the block already sets: leave it out of the block and write it in each row that needs it.
+
+You have to write every row and its position yourself. Rows cannot count, cover a range, calculate, or depend on a condition.
+
+If you remove a row, the other elements keep their names.
+
 ### Build on another template
 
 A template can use another template of the same type and fill in some of its inputs:
@@ -100,7 +114,7 @@ cells tower_corner = tall_pillar(at = [4, -60, 5])
 
 ## Names
 
-A template shares its namespace with the elements of the assembly, so an element and a template cannot have the same name.
+A template shares its namespace with the elements of the assembly, so an element and a template cannot have the same name. The names made from rows count too: a row `a` in the block `elm` fails with [AE2707](/docs/latest/reference/findings/ae2707/) if the assembly already has an element `elm_a`.
 
 If a template refers to another element by name, that name has to exist where the template is written. To let each element refer to something else, make the name an input.
 
@@ -108,7 +122,7 @@ If a template refers to another element by name, that name has to exist where th
 
 - An element made from a template can have up to 10,000 rows, and a template can be nested up to 64 levels deep.
 - Studio tools cannot change an element that is made from a template yet. Edit the text instead.
-- There is no way yet to write several elements made from a template as a list. The word `each` is reserved for it and is refused with [AE2709](/docs/latest/reference/findings/ae2709/).
+- Only a block made from a template can have `each` rows. In any other block they fail with [AE2709](/docs/latest/reference/findings/ae2709/).
 
 ## When something doesn’t fit
 
@@ -126,7 +140,9 @@ Messages about a template show both the element and the line of the template the
 | [AE2703](/docs/latest/reference/findings/ae2703/) | There is no template with this name, or it makes another type of element. |
 | [AE2704](/docs/latest/reference/findings/ae2704/) | An input is missing, unknown, or filled in twice. |
 | [AE2705](/docs/latest/reference/findings/ae2705/) | An input gets a value of the wrong type. |
-| [AE2706](/docs/latest/reference/findings/ae2706/) | The element sets a member that the template already sets. |
+| [AE2706](/docs/latest/reference/findings/ae2706/) | An element or a row sets a value that its template or block already sets. |
+| [AE2707](/docs/latest/reference/findings/ae2707/) | Two rows of a block have the same name, or a row makes a name that is already taken. |
 | [AE2708](/docs/latest/reference/findings/ae2708/) | The templates together exceed a limit. |
+| [AE2709](/docs/latest/reference/findings/ae2709/) | A block that is not made from a template has `each` rows. |
 
 </Table>

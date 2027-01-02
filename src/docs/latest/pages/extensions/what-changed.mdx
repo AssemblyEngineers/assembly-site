@@ -7,7 +7,7 @@ group: Share it
 order: 2
 facts:
   - { label: Authoring API, value: 0.2.22 }
-  - { label: Extension API, value: 0.5.36 }
+  - { label: Extension API, value: 0.5.37 }
   - { label: Studio API, value: 2.3.0 }
   - { label: Published on, value: GitHub Packages }
 ---
@@ -68,6 +68,14 @@ The last case is easy to miss during local development on a newer engine. Verify
 <Callout tone="careful" title="ae --version does not print API versions">
   `ae` 0.7.0 includes extension API 0.5.34 and authoring API 0.2.21, and Studio 0.7.0 includes Studio API 2.3.0. `ae` 0.6.0 includes extension API 0.5.30 and authoring API 0.2.19, and Studio 0.6.0 includes Studio API 2.3.0. `ae` 0.5.2 includes extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 includes Studio API 2.3.0. Public releases of `ae` 0.5.0 and 0.5.1 include extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 bundle `ae` 0.5.0 and include Studio API 2.2.1. Earlier source builds also report `0.5.0`, so if an extension fails to load for a user, have them install an official release.
 </Callout>
+
+## Extension API 0.5.37
+
+Not released yet.
+
+- The templates in an extension’s library can contain [`each` rows](/docs/latest/reference/language/templates/#make-several-from-one-block). Declare `"api": "0.5.37"` in `component.json` if yours do. A library whose templates have no rows needs only 0.5.36.
+
+Existing extensions remain compatible.
 
 ## Extension API 0.5.36
 

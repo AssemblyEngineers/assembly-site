@@ -1,0 +1,17 @@
+template cells post(at, height = 2) {
+  box = { at = $at size = [1, $height, 1] }
+}
+
+cells lamp_post = post {
+  block = "minecraft:stripped_spruce_log"
+  each west(at = [3, -60, 7]) {}
+  each middle(at = [7, -60, 7], height = 4) {}
+  each east(at = [11, -60, 7]) {}
+}
+
+cells lamp = post(height = 1) {
+  block = "minecraft:sea_lantern"
+  each west(at = [3, -58, 7]) {}
+  each middle(at = [7, -56, 7]) {}
+  each east(at = [11, -58, 7]) {}
+}

@@ -50,7 +50,7 @@ cells coping {
 - `cells` fills a box with one block. Positions are `[x, y, z]`: x grows to the east, y up, z to the south. Both corners are part of the box, so 3 to 11 is 9 blocks.
 - Names use lowercase letters, digits, and underscores, and start with a letter. No two elements in an assembly share a name. Commands and findings use the full name, such as `garden_wall.window`.
 - Members go on separate lines, or have a space between them. Commas go only between the items of a list.
-- A `template` describes an element once: `template cells post(at) { box = { at = $at size = [1, 4, 1] } block = "minecraft:spruce_log" }`, and then `cells north_post = post(at = [4, -60, 5])` for each copy. An input has one value: no lists and no calculations. `ae` 0.7.0 and older refuse templates.
+- A `template` describes an element once: `template cells post(at) { box = { at = $at size = [1, 4, 1] } block = "minecraft:spruce_log" }`, and then `cells north_post = post(at = [4, -60, 5])` for each copy. Several copies can share a block: `cells post_row = post { each west(at = [4, -60, 5]) {} each east(at = [9, -60, 5]) {} }` makes `post_row_west` and `post_row_east`. An input has one value: no lists and no calculations. `ae` 0.7.0 and older refuse templates.
 - There are no loops, calculations, or imports. Write every position out, or write a script that writes the file.
 - A box of `"minecraft:air"` written after a wall cuts a hole in it. Add `adopt = in_place` to it where there is air already, or the plan warns with AE5007 that it wrote nothing.
 - `world.lock` names `vanilla_1_20_1` when the world has the vanilla block pack, which stairs, fences, panes, and walls need.
