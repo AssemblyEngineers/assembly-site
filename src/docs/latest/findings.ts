@@ -118,7 +118,7 @@ export const findingNotes: Record<string, [title: string, description: string]> 
   AE5380: ['Invalid block pack merge rule', 'A block pack attempts to merge a block property that cannot be merged.'],
   AE5470: ['Unused downgrade', 'A downgrade block names a finding code that the target element did not raise.'],
   AE6001: ['Server refused the request', 'The server received the request and rejected it.'],
-  AE6002: ['Server response cannot be saved', 'The server returned malformed data, so nothing was written locally.'],
+  AE6002: ['Snapshot or response cannot be saved', 'The snapshot is for another dimension than the assembly, or the server returned malformed data. Nothing was written locally.'],
   AE6003: ['Sandbox points to the live server', 'Two entries in servers.json resolve to the same server instance.'],
   AE6004: ['Sandbox differs from the live server', 'Configuration or mod differences mean sandbox results may not match the live server.'],
   AE6005: ['Unexpected server response', 'The server returned a payload that the engine could not interpret.'],
