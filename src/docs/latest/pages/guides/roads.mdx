@@ -29,7 +29,23 @@ A road type defines the cross-section: lanes, curbs, sidewalks, and markings. Ro
 
 ## Add it to your world
 
-Roadways depends on [Urban Infrastructure](/docs/latest/guides/infrastructure/), [Earthworks](/docs/latest/guides/earthworks/) (0.1.8 or newer), and the Minecraft 1.20.1 vanilla block pack. [Build a bridge](/docs/latest/guides/infrastructure/#add-it-to-your-world) has download links for Earthworks and Urban Infrastructure. Add all four jars together:
+You need `ae`, a test server with the sync mod, and the `servers.json` file from [Your first plan](/docs/latest/guides/first-plan/). If you have not built anything with `ae` yet, follow that guide first. [Studio](/docs/latest/guides/install-studio/) is recommended, because it can accept what the solver proposes.
+
+Create a folder beside `first_plan`, such as `~/assembly/valley`, and add its full path to `sites` in [`servers.json`](/docs/latest/guides/connect-a-server/#list-the-server). Run the commands on this page in the new folder. First, create a world with an assembly for the roads:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae world create valley --assembly streets \
+  --dimension minecraft:overworld \
+  --min 0,-64,0 --max 191,140,191
+```
+
+</File>
+</Files>
+
+Roadways depends on [Urban Infrastructure](/docs/latest/guides/infrastructure/), [Earthworks](/docs/latest/guides/earthworks/) (0.1.8 or newer), and the Minecraft 1.20.1 vanilla block pack. [Build a bridge](/docs/latest/guides/infrastructure/#add-it-to-your-world) has download links for Earthworks and Urban Infrastructure. Put the jars into the world folder and add all four together:
 
 <Files>
 <File name="Terminal">
@@ -77,14 +93,50 @@ world valley {
 ```ae
 assembly streets {
   dimension = "minecraft:overworld"
-  bounds = { min = [0, 40, 0] max = [191, 140, 191] }
+  bounds = { min = [0, -64, 0] max = [191, 140, 191] }
 }
 ```
 
 </File>
 </Files>
 
+Put the design files on this page, such as `roads.ae`, into `streets/`.
+
 ## Lay a lane
+
+The coordinates on this page match the terrain of our example world. In your own world, use points that fit your ground. On the flat test server, you can lay the same lane with -61 as the Y coordinate, because the grass is at that height:
+
+<Files label="The lane on a flat world">
+<File name="roads.ae">
+
+```ae
+road lawn_lane {
+  line = [[52, -61, 142], [88, -61, 142], [88, -61, 112]]
+  radius = [8]
+  width = 7
+  type = std_lane
+}
+```
+
+</File>
+</Files>
+
+Before you solve, fetch the list of blocks and the ground. The assembly is 12 by 12 chunks. Minecraft only generates chunks near players, so fly over the area first:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch registry --servers ../servers.json --server sandbox
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 12 --count-z 12
+```
+
+</File>
+</Files>
+
+Each command prints the path of a file. The first 8 characters of its name are the `<registry-hash>` or the `<snapshot-hash>` in the commands below.
 
 <Steps>
 <Step>
@@ -139,7 +191,7 @@ deck. No earthwork needed.
 
 The CLI prints this summary, and Studio displays it in the **Review** pane. If a solve fails, [the error appears in the same place](/docs/latest/guides/infrastructure/#read-the-result).
 
-Here, the 369 cut blocks are the grass replaced by the road deck. If the summary instead reports `"Needs an earthwork"`, pair the road with an [earthwork](#climb-a-hill).
+Here, the 369 cut blocks are the grass replaced by the road deck. On a flat world, the summary counts 449. If the summary instead reports `"Needs an earthwork"`, pair the road with an [earthwork](#climb-a-hill).
 
 </Step>
 <Step>
@@ -192,11 +244,49 @@ fixtures lane_lamps {
 </File>
 </Files>
 
-Solve and accept `lane_lamps`, then run `ae plan`:
+Solve again and accept the lamps. Without Studio, copy these files from the job of `lane_lamps`:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p streets/data/stores/urban_infrastructure
+cp .ae-world/jobs/<job>/solution streets/data/solved/lane_lamps.solved
+cp .ae-world/jobs/<job>/solution.formation streets/data/solved/lane_lamps.formation
+cp -R .ae-world/jobs/<job>/store/lane_lamps streets/data/stores/urban_infrastructure/
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/streets.json
+```
+
+</File>
+</Files>
 
 <PlanViewer name="road-first" alt="A dark gray lane with light edges turns a corner on a lawn between cherry trees, with wooden lamp posts on both sides." open="roads.ae" />
 
-Two of the twelve lamp positions are skipped because they lack level ground; the solve summary reports the count of skipped positions.
+Two of the twelve lamp positions are skipped because they lack level ground; the solve summary reports the count of skipped positions. On a flat world, all twelve positions have a lamp.
+
+</Step>
+<Step>
+
+### Build it
+
+Make the plan with the same two hashes:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly streets --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+When the plan looks right, [apply it](/docs/latest/guides/first-plan/#apply-it). To undo it, [roll it back](/docs/latest/guides/first-plan/#roll-it-back). Fetch a new snapshot before you change the road again.
+
+</Step>
+</Steps>
+
+## Put lamps on the street
 
 To put lamps on the street itself, use a street type with a row for them. `std_fixture_street` has a level row beside each curb, named `fixtures_left` and `fixtures_right`. Name one of them in `slot` instead of setting `side` and `offset`:
 
@@ -223,9 +313,6 @@ fixtures street_lamps {
 </Files>
 
 Lamps cannot stand on the half-block sidewalk of a plain `std_street`, because a slab does not support them. Each edge and sidewalk of a road type is a slot, listed under [Types that come with it](#types-that-come-with-it). On `std_avenue`, use `slot = median` with `part = lamp_double`. A slot has no place where another road crosses it, in a junction, or where the road narrows.
-
-</Step>
-</Steps>
 
 ## Change a road that has lamps
 
