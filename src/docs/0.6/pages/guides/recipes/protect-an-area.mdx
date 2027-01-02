@@ -1,0 +1,39 @@
+---
+title: Protect an area
+description: 'Add a protection box around blocks you want to preserve so plans in your assembly cannot modify them.'
+summary: Prevent plans from modifying an area
+section: guides
+group: Write designs
+order: 17
+facts:
+  - { label: Use, value: 'protection', mono: true }
+  - { label: Exceptions, value: 'allows', mono: true }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+A <Term>protection</Term> defines a box that your assembly cannot modify. Use it to guard existing builds, farms, or terrain against accidental overwrites.
+
+<PlanViewer name="recipe-protect" alt="A square stone courtyard that goes around a small area in the middle, which has a wooden cover on it" open="courtyard.ae" />
+
+## How it works
+
+The protection box covers the well from the bottom of the Minecraft world to a few blocks above ground. Include a margin on every side if needed, because a protection only guards blocks inside its bounds.
+
+The `allows` list names elements that are permitted to write inside the box. Omit `allows` to block all elements.
+
+If any disallowed element overlaps the protection box, planning fails with an `AE5001` error. For example, if `paving_west` extends one block into the protected area:
+
+<Output text={"error[AE5001]: The cells of protect.paving_west cannot be planned: protected.\n --> protect/courtyard.ae:22:7\n   |\n22 | cells paving_west {\n   |       ^\n  = help: Move the element outside the protection, or add its name to the protection's allows list if it may write there."} />
+
+The conflicting element is rejected, and the plan cannot be applied until you move the element or add it to `allows`.
+
+## What it doesn’t do
+
+A protection does not restrict players in-game; players can still place and break blocks inside the area.
+
+When you apply a plan, any protection without an `allows` list is also synced to the server, preventing other Assembly Engine worlds on that server from modifying the area. A protection with an `allows` list only applies to your own assembly. See the [protection reference](/docs/latest/reference/language/protection/) for full details.

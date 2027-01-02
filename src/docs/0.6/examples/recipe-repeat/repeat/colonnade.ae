@@ -1,0 +1,41 @@
+cells pillars {
+  box = { min = [4, -60, 4] max = [16, -57, 12] }
+  block = "minecraft:quartz_pillar"
+}
+
+# These cut the block above into rows from west to east.
+cells gap_north {
+  box = { min = [4, -60, 5] max = [16, -57, 7] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells gap_south {
+  box = { min = [4, -60, 9] max = [16, -57, 11] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+# These cut the rows into single pillars.
+cells gap_west {
+  box = { min = [5, -60, 4] max = [7, -57, 12] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells gap_middle {
+  box = { min = [9, -60, 4] max = [11, -57, 12] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells gap_east {
+  box = { min = [13, -60, 4] max = [15, -57, 12] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells roof {
+  box = { min = [3, -56, 3] max = [17, -56, 13] }
+  block = "minecraft:smooth_quartz_slab"
+}

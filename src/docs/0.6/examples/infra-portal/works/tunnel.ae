@@ -1,0 +1,11 @@
+tunnel hill_store {
+  path = [[58, 68, 46], [58, 68, 8]]
+  clear_width = 5
+}
+
+earthwork way_in {
+  areas = [{ box = { min = [42, 62, 6] max = [74, 120, 48] } }]
+  cut_slope = 2
+  fill_slope = 2
+  fits = [hill_store]
+}

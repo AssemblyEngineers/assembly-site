@@ -1,0 +1,293 @@
+---
+title: Shape the ground
+description: Use the Earthworks extension to cut a level pad into a hillside, blend it into the slope, and build the teahouse on it.
+summary: Cut a level pad into a hillside
+section: guides
+group: Build a teahouse
+order: 3
+facts:
+  - { label: You need, value: The teahouse and a hillside }
+  - { label: Extension, value: Earthworks }
+  - { label: Accepting, value: 'In Studio, or by copying files' }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+This hillside rises six blocks from one side of the teahouse footprint to the other, so placing the building directly would bury half of it. [Earthworks](/extensions/earthworks/) cuts a level pad into the slope and grades the surrounding edges to blend with the terrain.
+
+<PlanViewer name="path-6-hillside" alt="The teahouse on level ground cut into a grassy hillside, with cherry trees on the slope around it" open="ground.ae" />
+
+<Callout title="Solve the ground before you add the teahouse.">
+  If `teahouse.ae` is already in the assembly folder, the solve fails because the building would intersect terrain that has not been graded yet.
+</Callout>
+
+<Steps>
+<Step>
+
+## Read the slope
+
+Create a new world named `hillside` and add its folder path to `sites` in `servers.json`, following the same setup as [on the shore](/docs/latest/guides/teahouse/on-the-shore/#set-the-bounds). Leave at least 10 blocks of margin around the building footprint so the graded banks have room to slope into the hill (here, 3 by 4 chunks):
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir ~/assembly/hillside
+cd ~/assembly/hillside
+ae world create hillside --assembly teahouse \
+  --dimension minecraft:overworld \
+  --min 144,50,70 --max 191,100,116
+```
+
+</File>
+</Files>
+
+Add `uses` to `world.ae` to declare the Earthworks extension:
+
+<Files>
+<File name="world.ae">
+
+```ae
+world hillside {
+  format = 2
+  language = 1
+  uses = ["earthworks"]
+}
+```
+
+</File>
+</Files>
+
+Fetch the registry and snapshot, then query a cross-section across the slope (filtering to grass blocks):
+
+<Files>
+<File name="Terminal">
+
+```console
+ae query --snapshot <snapshot-hash> --min 157,60,93 --max 179,80,93 | grep grass_block
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+x=157..159 y=67 z=93: minecraft:grass_block[snowy=false]
+x=160..161 y=68 z=93: minecraft:grass_block[snowy=false]
+x=162..164 y=69 z=93: minecraft:grass_block[snowy=false]
+x=165..166 y=70 z=93: minecraft:grass_block[snowy=false]
+x=167..171 y=71 z=93: minecraft:grass_block[snowy=false]
+x=172..176 y=72 z=93: minecraft:grass_block[snowy=false]
+x=177..179 y=73 z=93: minecraft:grass_block[snowy=false]
+```
+
+</File>
+</Files>
+
+The slope rises from `y = 67` to `y = 73`. Placing the pad at the midpoint (`y = 70`) roughly balances cut and fill across the footprint.
+
+</Step>
+<Step>
+
+## Add Earthworks
+
+Earthworks is distributed as a separate jar and depends on the vanilla block pack. [Download Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks/releases/download/v0.1.9/earthworks-0.1.9.jar) into your world folder, copy the bundled vanilla pack from `ae`, and register both jars:
+
+<Files>
+<File name="Terminal">
+
+```console
+cp ~/.local/share/assembly-engine/ae-0.6.0-*/packs/vanilla-1.20.1/vanilla-1.20.1.jar .
+ae component add \
+  --file vanilla-1.20.1.jar \
+  --file earthworks-0.1.9.jar
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+added: vanilla_1_20_1 sha256:13cba815070d0e49ad291c589443926e22effddcc48fddb26148b53ec60a5ae2
+added: earthworks sha256:3cdcebe6d1c9761f20464b21b3c9a8631e1f73e4b1531b8f0e6535a94c5b6f3e
+```
+
+</File>
+</Files>
+
+If you installed `ae` with Homebrew, copy the pack from `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
+
+`ae component add` creates `world.lock` to record the extensions and checksums used by this world; keep it alongside your design files. Your SHA-256 hashes may differ depending on the versions you downloaded.
+
+</Step>
+<Step>
+
+## Ask for a pad
+
+An <Term>earthwork</Term> defines an area it is allowed to grade and one or more <Term name="pad">pads</Term> to level. Create `teahouse/ground.ae`:
+
+<Files>
+<File name="ground.ae">
+
+```ae
+# Level ground for the teahouse on the east shore.
+earthwork ground {
+  areas = [
+    { box = { min = [147, 60, 74] max = [190, 84, 112] } }
+  ]
+  pads = [
+    { box = { min = [157, 60, 82] max = [179, 84, 103] } level = 70 }
+  ]
+}
+```
+
+</File>
+</Files>
+
+The pad spans the terrace footprint plus a one-block margin on every side, and the grading area extends roughly 10 blocks further so Earthworks has room to transition back into the hillside. Make both boxes tall enough vertically to enclose the entire height range of the terrain.
+
+</Step>
+<Step>
+
+## Solve it
+
+Earthworks computes every block change required to grade the terrain in a separate solve step:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae solve teahouse.ground --component earthworks --solver earthwork \
+  --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+On the first attempt, this solve fails. The output starts with a single long JSON line (which you can skip), followed by the failure reason:
+
+<Files>
+<File name="Answer">
+
+```text
+error[AE8026]: The solve for teahouse.ground cannot finish: the solver stopped.
+  = help: Read the report and correct the inputs or the solver.
+stopped: teahouse.ground, job <job>, result in .ae-world/jobs/<job>/result.json
+  Pad 1's level of 70 is below what Area 1's slopes can reach (lowest 74).
+  At X 178, Z 105 the ground must be at least Y 75 to meet Area 1 but no
+  higher than Y 70 to meet Pad 1.
+```
+
+</File>
+</Files>
+
+By default, Earthworks grades at a gentle 1:3 slope (one block of vertical change per three horizontal blocks). On the uphill side, that slope cannot reach the existing hillside before the grading area boundary. You can expand the area, raise the pad, or allow steeper slopes. Here, space is constrained, so allow a 1:1 slope by adding these two lines before the closing brace of `ground.ae`:
+
+<Files>
+<File name="ground.ae">
+
+```ae
+  cut_slope = 1
+  fill_slope = 1
+```
+
+</File>
+</Files>
+
+`cut_slope` controls excavated banks, and `fill_slope` controls built-up embankments. Re-run `ae solve`. When it succeeds, the output is a single JSON line whose `summary` reports:
+
+> Independent terrain checks passed for 1716 columns; cut 829, fill 691, vegetation removed 118, planted 29, retained trees 0.
+
+This generates a <Term>proposal</Term> that cuts 829 blocks and fills 691. Near the end of the JSON output, copy the full `"job"` ID (starting with `6b5425f2` in this example).
+
+Until you accept the proposal, `ae plan` fails with `AE3005 absent` because `teahouse.ground` has no accepted solve result yet.
+
+</Step>
+<Step>
+
+## Accept it
+
+The proposal does not modify your design until you accept it. Open `hillside` in Studio using **Open world or site…**, press ⌥⌘J (**Preview job result…**), and paste the job ID. Inspect the graded terrain from multiple angles, then click **Accept changes**.
+
+If you are using the CLI without Studio, there is no accept subcommand yet; copy the proposal files manually, substituting your full job ID for `<job>`:
+
+<Files>
+<File name="Terminal">
+
+```console
+mkdir -p teahouse/data/solved teahouse/data/stores/earthworks .ae-world/bindings
+cp .ae-world/jobs/<job>/solution teahouse/data/solved/ground.solved
+cp -R .ae-world/jobs/<job>/store/ground teahouse/data/stores/earthworks/
+cp .ae-world/jobs/<job>/bindings.json .ae-world/bindings/teahouse.json
+```
+
+</File>
+</Files>
+
+The final command records which element the solved result belongs to; without it, `ae plan` treats the ground as stale.
+
+You can also run the entire workflow inside Studio: select `ground` in the **World** pane, click **Solve ground**, and review the proposal when it completes.
+
+The `teahouse` folder now contains a `data` directory holding the accepted terrain. Keep this directory with your design files. If you later edit `ground.ae`, the saved result no longer matches and `ae plan` prompts you to re-solve:
+
+<Output name="Answer" text={"pending[AE3005]: The solved data for teahouse.ground is stale.\n --> teahouse/ground.ae:2:11\n  |\n2 | earthwork ground {\n  |           ^\n  = help: Run the solver and accept its result.\nPlanning is waiting for a solve."} />
+
+</Step>
+<Step>
+
+## Put the teahouse on it
+
+Copy `teahouse.ae` from [the flat world](/docs/latest/guides/teahouse/walls-and-roof/) into `hillside/teahouse/` and translate its coordinates. Because the pad surface is at `y = 70`, the terrace sits at `y = 71`, moving its corner from `[5, -60, 4]` to `[158, 71, 83]`:
+
+<Files>
+<File name="Terminal">
+
+```console
+perl -pi -e 's/\[(-?\d+), (-?\d+), (-?\d+)\]/sprintf "[%d, %d, %d]", $1+153, $2+131, $3+79/ge' teahouse/teahouse.ae
+```
+
+</File>
+</Files>
+
+You do not need the plant-clearing air box from the shoreline guide, because Earthworks already cleared vegetation across the pad.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+<Files>
+<File name="Answer">
+
+```text
+planned: .ae-world/plans/p-bbfaf92186170a71
+```
+
+</File>
+</Files>
+
+The resulting plan combines both the graded terrain and the teahouse into 4,950 block changes. Applying it grades the hillside and builds the teahouse in one step; rolling it back restores the original hillside.
+
+The plan places grass blocks beneath the terrace, which Minecraft soon converts to dirt; this does not prevent [rolling back the build](/docs/latest/guides/earthworks/#roll-back-after-the-grass-has-turned).
+
+If you plan to edit the teahouse after applying it, read [how to update terrain after building on it](/docs/latest/guides/earthworks/#change-the-ground-after-youve-built-on-it) first.
+
+</Step>
+</Steps>
+
+## Where to go from here
+
+You have now built the same teahouse on flat ground, a lakeshore, and a graded hillside. For more structural patterns, browse the [gallery](/docs/latest/guides/gallery/) and inspect its design files. To explore paths, lakes, and multi-level terraces, see [Work with Earthworks](/docs/latest/guides/earthworks/).

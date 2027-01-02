@@ -1,0 +1,4 @@
+cells path {
+  box = { min = [2, -60, 7] max = [15, -60, 8] }
+  block = "minecraft:gravel"
+}

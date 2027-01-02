@@ -1,0 +1,273 @@
+---
+title: Build on Urban Infrastructure
+description: Attach custom parts to bridges and locks, read a road’s alignment, and propose bridges or tunnels from your own solver.
+summary: Extend Urban Infrastructure bridges, locks, and roads
+section: extensions
+group: Authoring part
+order: 5
+facts:
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: Libraries, value: Two }
+  - { label: You need, value: A project of your own }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+Urban Infrastructure exposes extension points for other extensions. You can attach custom parts to its bridges and locks, read road alignments, or have your solver propose bridges and tunnels where a road requires them.
+
+## Fill a slot
+
+Urban Infrastructure structures expose [slots](/docs/latest/extensions/paths-and-sections/#slots-and-part-kinds), which are rows of mounting positions for parts. Any `PartKind` can target these slots without depending on Urban Infrastructure’s Java libraries. The example below defines a gate leaf for a [lock](/docs/latest/guides/locks/#leave-the-gates-to-something-else) that stacks iron blocks upward from the sill:
+
+<Files>
+<File name="Entry.java">
+
+```java
+package gates;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+public final class Entry implements Component {
+  private static final Name GATE = new Name("gate_leaf");
+  private static final Name HIGH = new Name("high");
+
+  @Override
+  public void register(Registry registry) {
+    Role leaf =
+        registry.role(new RoleDeclaration(GATE, SpatialClass.FIXTURE, Scope.UNSCOPED));
+    Member high = new Member(HIGH, Member.Type.INTEGER);
+    registry.partKind(new PartKind(GATE, List.of(high), new Leaf(leaf)));
+  }
+
+  private static final class Leaf implements PartLowerer {
+    private final Role role;
+
+    Leaf(Role role) {
+      this.role = role;
+    }
+
+    @Override
+    public Map<Position, Part> lower(Element gate) {
+      var iron = new BlockState("minecraft:iron_block", Map.of());
+      var blocks = new TreeMap<Position, Part>();
+      for (long y = 0; y < gate.integer(HIGH); y++) {
+        blocks.put(new Position(0, y, 0), Part.of(role, "leaf", iron));
+      }
+      return blocks;
+    }
+  }
+}
+```
+
+</File>
+<File name="canal.ae">
+
+```ae
+lock canal_lock {
+  path = [[94, 66, 160], [106, 66, 160]]
+  upper = upper_canal
+  lower = lower_canal
+  gates = none
+}
+
+gate_leaf upper_leaf {
+  on = canal_lock
+  slot = upper_gate
+  high = 4
+}
+
+gate_leaf lower_leaf {
+  on = canal_lock
+  slot = lower_gate
+  high = 7
+}
+```
+
+</File>
+</Files>
+
+The slot provides one position for each column across the lock opening, so the gate fills the full width. Part elements must be declared in the same `.ae` file as the lock and placed after it.
+
+<Table label="Slots of the built-in types" cols="24-44-32">
+
+| Type | Slots | Position |
+| --- | --- | --- |
+| `std_piers`, `std_bents`, `std_flared`, `std_beam`, `std_arch`, `std_suspension` | `parapet_left`, `parapet_right` | Above the deck edge, inside the parapet |
+| `std_truss` | `chord_left`, `chord_right` | Above the top chord |
+| `std_retaining`, `std_dam` | `coping` | Two blocks above the top |
+| `std_quay` | `mooring` | Two blocks above the top, offset one block inward |
+| `std_bored`, `std_covered` | `wall_left`, `wall_right` | Along the wall, one block inward |
+| Every `lock` | `upper_gate`, `lower_gate` | Above each gate sill |
+
+</Table>
+
+A bridge carrying a road does not expose `parapet` slots because the deck edge belongs to the road.
+
+## Use its libraries
+
+The remaining sections call Urban Infrastructure’s Java APIs from your solver. Declare `urban_infrastructure` in `component.json` (do not list its transitive dependencies):
+
+<Files>
+<File name="component.json">
+
+```json
+"requires": ["urban_infrastructure"]
+```
+
+</File>
+</Files>
+
+Compile against two artifacts without bundling either into your jar:
+
+- `org.assemblyengine:urban-infrastructure` for the engine part
+- `org.assemblyengine:urban-infrastructure-authoring` for the authoring/solver part
+
+Both artifacts are published at version `0.2.0` on GitHub Packages. In the `build.gradle.kts` from [Set up a project](/docs/latest/extensions/set-up-a-project/), add both `assembly-urban-infrastructure` and `assembly-earthworks` (required transitively by the authoring artifact) to your repository list, then declare the dependencies:
+
+<Files>
+<File name="build.gradle.kts">
+
+```kotlin
+dependencies {
+  compileOnly("org.assemblyengine:urban-infrastructure:0.2.0")
+  "authoringCompileOnly"("org.assemblyengine:urban-infrastructure-authoring:0.2.0")
+}
+```
+
+</File>
+</Files>
+
+## Read a road
+
+`Host.read` inspects any element that a bridge can carry and returns its alignment as a bridge sees it:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Host road = Host.read(problem, lane);
+List<Position> stations = road.line().stations();
+List<Position> surface = road.surface();
+```
+
+</File>
+</Files>
+
+`stations` contains one position per station at the road’s elevation, `surface` contains every surface column of the road, and `deck` provides its block composition. If the alignment cannot be constructed, `Host.read` throws a `Refusal` explaining why; pass that message into your solver’s `Stopped` outcome.
+
+## Propose a bridge
+
+`StructureEdit` constructs a `DesignEdit` that adds a new structure element. The user reviews and accepts it alongside your solver’s main output:
+
+<Files>
+<File name="Solver.java">
+
+```java
+Position from = stations.get(first);
+Position to = stations.get(last);
+
+DesignEdit bridge =
+    StructureEdit.of(
+        StructureEdit.Kind.BRIDGE,
+        new Name(lane.name().text() + "_bridge"),
+        List.of(
+            Edit.word(StructureMembers.CARRIES.name(), lane.name()),
+            new Edit(StructureMembers.FROM_AT.name(), written(from)),
+            new Edit(StructureMembers.TO_AT.name(), written(to))));
+```
+
+</File>
+</Files>
+
+`written` is a helper method you provide to format a `Position` in `.ae` syntax, such as `[72, 67, 60]`. `StructureEdit.Kind` also supports `WALL`, `TUNNEL`, `LOCK`, and `FIXTURES`.
+
+- Specify endpoints as coordinates rather than station indices, because station numbers shift if the road’s start point moves.
+- The edit only adds the bridge declaration to the design file; run `ae solve --assembly crossing --stale` afterward to solve the bridge itself.
+- If an element with the same name and kind already exists in the design, the engine leaves it unchanged.
+
+### Check that it fits first
+
+`TypeSupports` tests whether a bridge type fits the terrain without proposing any changes. `stretch` is the segment of the road alignment the bridge would span, and `BODY`, `DECK`, `EDGE`, and `FIXTURE` are roles from your extension:
+
+<Files>
+<File name="Solver.java">
+
+```java
+TypeRoles roles = new TypeRoles(BODY, DECK, EDGE, FIXTURE);
+TypeRequest request =
+    new TypeRequest(
+            stretch, problem::lower, kit, Ground.level(problem.bounds().min().y()), roles,
+            TypeDeck.carried(road.width(), 1))
+        .keeping(new KeepOut(lane.name(), List.of(), List.of()));
+
+var trial =
+    TypeSupports.of(bridgeType, request)
+        .settle(
+            problem, problem.world(), road.claimed(), List.of(), false, Set.of(),
+            Optional.empty());
+
+if (trial.answer() instanceof Supports.Answer.Placed) {
+  // It fits. Propose it.
+}
+```
+
+</File>
+</Files>
+
+Any answer other than `Placed` indicates the bridge should not be proposed: `Refused` explains what blocked placement, and `Unknown` names an obstructing element that the trial cannot evaluate.
+
+- The fourth argument lists elements passing underneath the bridge (such as a lower road); the fifth argument is `true` if bridge supports are permitted in water.
+- The `Set.of()` argument lists names of nearby bridges to coordinate with.
+- Pass `Optional.empty()` as the final argument for a new bridge, or the bridge’s name when testing an existing one.
+
+`TypeTunnel` performs the equivalent feasibility check for a tunnel:
+
+<Files>
+<File name="Solver.java">
+
+```java
+var answer =
+    TypeTunnel.check(
+        problem,
+        new TypeTunnel.Question(
+            tunnelType, stretch, kit, problem.world(), road.claimed(), List.of(), road.width(),
+            roles));
+
+if (answer instanceof TypeTunnel.Refused refused) {
+  // refused.reason() says why, and refused.station() where.
+}
+```
+
+</File>
+</Files>
+
+When the tunnel fits, `check` returns `TypeTunnel.Fits` containing the tunnel’s first and last station indices. Pass any roads crossing above the tunnel in the `List.of()` argument.
+
+Both checks are preliminary feasibility tests; the proposed bridge or tunnel is still solved independently afterward, and its own solver makes the final decision.
+
+## Let a bridge carry your road
+
+A bridge can carry any element kind that declares these members with exact names:
+
+<Table label="Members of an element that a bridge can carry" cols="24-76" first="option">
+
+| Member | Purpose |
+| --- | --- |
+| `line` | Corner positions along the alignment, where Y is the road surface block |
+| `radius` | List of integer bend radii for interior corners (declare it even if optional) |
+| `width` | Total width in blocks (must be an odd integer) |
+
+</Table>
+
+If only part of the road’s width carries traffic, record the traffic columns with `SolvedWriter.withLanes` so lamps mount on the sidewalk facing the lanes. Otherwise, the entire width is treated as traffic lanes.
+
+## Before version 1.0
+
+Patch releases of these libraries are additive only. Minor releases may introduce breaking changes, so pin your dependency to the minor version you built against.

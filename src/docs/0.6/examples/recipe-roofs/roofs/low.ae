@@ -1,0 +1,29 @@
+cells low_walls {
+  box = { min = [12, -60, 5] max = [18, -58, 11] }
+  block = "minecraft:calcite"
+}
+
+cells low_1 {
+  box = { min = [11, -57, 4] max = [19, -57, 12] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells low_2 {
+  box = { min = [12, -57, 5] max = [18, -57, 11] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells low_3 {
+  box = { min = [13, -56, 6] max = [17, -56, 10] }
+  block = "minecraft:deepslate_tile_slab"
+}
+
+cells low_4 {
+  box = { min = [14, -56, 7] max = [16, -56, 9] }
+  block = "minecraft:deepslate_tiles"
+}
+
+cells low_5 {
+  box = { min = [15, -55, 8] max = [15, -55, 8] }
+  block = "minecraft:deepslate_tile_slab"
+}

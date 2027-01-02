@@ -1,0 +1,18 @@
+wall valley_dam {
+  path = [[94, 70, 180], [136, 70, 180]]
+  type = std_dam
+}
+
+water_body reservoir {
+  shape = lake
+  points = [[103, 0, 155], [127, 0, 155], [127, 0, 176], [103, 0, 176]]
+  level = 68
+  depth = 4
+}
+
+earthwork valley {
+  areas = [{ box = { min = [92, 50, 151] max = [138, 90, 190] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [valley_dam, reservoir]
+}

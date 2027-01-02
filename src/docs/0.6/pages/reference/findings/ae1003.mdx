@@ -1,0 +1,85 @@
+---
+title: The command line has a mistake
+description: A command, option, or value is missing, misspelled, or in the wrong place.
+summary: The command line has a mistake
+section: reference
+group: Findings
+order: 1003
+finding: { code: AE1003, family: AE1xxx, familyName: Reading files }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae, mono: true }
+  - { label: Command, value: Does not run }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+## What you see
+
+<Output text={"AE1003 missing_option: The command line is not accepted: missing_option: add --registry <hash>."} />
+
+Your design files were not checked because `ae` rejected the command line before running. When an option is missing, the error message names the flag to add; see the causes below for other command-line errors.
+
+## An example
+
+In this example, `ae plan` is run with `--snapshot` but without `--registry`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly garden --snapshot <snapshot-hash>
+```
+
+</File>
+</Files>
+
+Because `ae plan` requires `--registry`, the command fails with `missing_option` and names the missing flag.
+
+## How to fix it
+
+Run the command with `--help` to view its required and optional arguments:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --help
+```
+
+</File>
+</Files>
+
+<Output text={"Usage: ae plan --assembly garden --snapshot <hash> --registry <hash> \n               [--time-limit <duration>] [--stage <cells>] [--help]\nCompiles an assembly against a stored snapshot and registry dump into a plan.\n\u2026"} />
+
+Compare the `Usage` line against the command you ran. Arguments in square brackets (`[...]`) are optional; all other arguments are required. Replace placeholder tokens in angle brackets (such as `<hash>`) with actual values, omitting the brackets.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly garden --snapshot <snapshot-hash> --registry <registry-hash>
+```
+
+</File>
+</Files>
+
+The [command reference](/docs/latest/reference/commands/) lists the same options along with examples for each command.
+
+## What each cause means
+
+<Causes>
+<Cause name="missing_option">A required option was omitted. Several commands require both `--servers` and `--server`, which are easy to confuse.</Cause>
+<Cause name="unknown_option">The command does not recognize the option. Check the spelling, and verify that global flags such as `--json` appear immediately after `ae` rather than after the subcommand.</Cause>
+<Cause name="invalid_value">An option or argument value has an invalid format. For `ae plan`, pass the hash rather than a file path. Finding codes must be uppercase, as in `ae explain AE3004`.</Cause>
+<Cause name="unexpected_argument">An extra positional argument was passed. An option may be missing its value, or a path containing spaces may need quotes.</Cause>
+<Cause name="unknown_command">No subcommand matches the given name. Run `ae --help` to list all available commands.</Cause>
+<Cause name="missing_command">`ae` was invoked without a subcommand.</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE1003`.

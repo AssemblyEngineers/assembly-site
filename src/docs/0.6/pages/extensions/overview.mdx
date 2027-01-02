@@ -1,0 +1,91 @@
+---
+title: What you can build
+description: Extensions add new element kinds, precompute complex geometry with solvers, and add tools to Studio.
+summary: What extensions can do and which module handles each capability
+section: extensions
+group: Start here
+order: 1
+facts:
+  - { label: Language, value: Java 25 }
+  - { label: Smallest extension, value: Two classes and a JSON file }
+  - { label: Runs in, value: The engine and Studio }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import Table from '../../../../components/Table.astro';
+
+## Three parts
+
+An extension is a single jar containing up to three parts. Each part has its own API, and only the engine part is required.
+
+<Table label="The parts of an extension" cols="24-44-32">
+
+| Part | Purpose | Runs when |
+| --- | --- | --- |
+| Engine | Lowers design elements into blocks | During planning (`ae plan`) |
+| Authoring | Computes complex geometry ahead of planning and provides Studio drawing tools | During solving (`ae solve`) or interactive drawing |
+| Studio | Adds panels, actions, and viewport overlays to the Studio desktop app | When Studio opens the world |
+
+</Table>
+
+Extensions never place blocks directly on the server. They generate forms for a plan, which a user still reviews and applies.
+
+## Find what you need
+
+### New elements
+
+<Table label="Pages about the engine part" cols="34-66">
+
+| Goal | Page |
+| --- | --- |
+| Define a new element kind | [Inside an extension](/docs/latest/extensions/inside-an-extension/) |
+| Add element members and assembly settings | [Members and settings](/docs/latest/extensions/members-and-settings/) |
+| Lower geometry into blocks and control overlap priority | [Shapes and parts](/docs/latest/extensions/shapes/) |
+| Sweep a cross-section along a route (roads, walls, rails) | [Paths and sections](/docs/latest/extensions/paths-and-sections/) |
+| Support swappable kits and bundle a library | [Use kits and ship a library](/docs/latest/extensions/kits-and-libraries/) |
+| Read other elements, enforce rules, and emit plan reports | [Work with other elements](/docs/latest/extensions/rules-and-reports/) |
+
+</Table>
+
+### Solvers and tools
+
+<Table label="Pages about the authoring part" cols="34-66">
+
+| Goal | Page |
+| --- | --- |
+| Precompute and save complex geometry once | [Write a solver](/docs/latest/extensions/write-a-solver/) |
+| Inspect terrain or propose design edits from a solver | [What a solver can use](/docs/latest/extensions/solver-toolbox/) |
+| Add an interactive mouse drawing tool | [Write a drawing tool](/docs/latest/extensions/drawing-tools/) |
+| Convert existing in-game structures into design elements | [Write a survey](/docs/latest/extensions/surveys/) |
+
+</Table>
+
+### Studio
+
+<Table label="Pages about the Studio part" cols="34-66">
+
+| Goal | Page |
+| --- | --- |
+| Create and load a Studio module | [Write a Studio module](/docs/latest/extensions/studio-module/) |
+| Add panels, actions, and Inspector sections | [Add panes and actions](/docs/latest/extensions/studio-panels/) |
+| Draw overlays, labels, and profiles in the preview | [Draw in the preview](/docs/latest/extensions/studio-viewport/) |
+| Trigger solves and propose design edits | [Start solves and propose changes](/docs/latest/extensions/studio-jobs/) |
+| Test a Studio module headless | [Test a Studio module](/docs/latest/extensions/test-a-studio-module/) |
+
+</Table>
+
+## Do you need an extension?
+
+Often not. [Cells](/docs/latest/reference/language/cells/) can already build arbitrary shapes from boxes, and a [recipe](/docs/latest/guides/recipes/) may cover your use case.
+
+Write an extension when builders need higher-level abstractions than raw boxes (such as a bridge parameterized by deck height) or when block placement depends on the terrain.
+
+<Callout title="Example extension">
+  [Earthworks](https://github.com/AssemblyEngineers/assembly-earthworks) is open source and uses all three parts.
+</Callout>
+
+## Start
+
+1. [Set up a project](/docs/latest/extensions/set-up-a-project/) to build an extension jar.
+2. Read [Inside an extension](/docs/latest/extensions/inside-an-extension/) to implement your first element kind.
+3. [Share the extension](/docs/latest/extensions/share-an-extension/) once it is ready.

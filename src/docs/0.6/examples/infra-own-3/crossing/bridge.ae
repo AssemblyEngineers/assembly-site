@@ -1,0 +1,6 @@
+bridge gorge_bridge {
+  path = [[32, 71, 128], [112, 71, 128]]
+  width = 7
+  type = lake_arches
+  kit = "urban_infrastructure:kits/plain_stone.aekit"
+}

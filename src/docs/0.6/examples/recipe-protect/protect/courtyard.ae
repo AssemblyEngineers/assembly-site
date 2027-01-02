@@ -1,0 +1,30 @@
+protection old_well {
+  box = { min = [9, -64, 9] max = [11, -57, 11] }
+  allows = [well_cover]
+}
+
+cells well_cover {
+  box = { min = [9, -60, 9] max = [11, -60, 11] }
+  block = "minecraft:spruce_slab"
+}
+
+# The paving goes around the well in four strips.
+cells paving_north {
+  box = { min = [4, -61, 4] max = [16, -61, 8] }
+  block = "minecraft:polished_andesite"
+}
+
+cells paving_south {
+  box = { min = [4, -61, 12] max = [16, -61, 16] }
+  block = "minecraft:polished_andesite"
+}
+
+cells paving_west {
+  box = { min = [4, -61, 9] max = [8, -61, 11] }
+  block = "minecraft:polished_andesite"
+}
+
+cells paving_east {
+  box = { min = [12, -61, 9] max = [16, -61, 11] }
+  block = "minecraft:polished_andesite"
+}

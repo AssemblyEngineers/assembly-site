@@ -1,0 +1,96 @@
+---
+title: The file isn’t valid .ae
+description: The parser could not read a design file due to a syntax error, such as a missing brace or invalid character.
+summary: Syntax error in a .ae file
+section: reference
+group: Findings
+order: 1001
+finding: { code: AE1001, family: AE1xxx, familyName: Reading files }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Plan output, value: Not written }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"error[AE1001]: Expected `}` to close `floor`.\n --> cabin/floor.ae:5:1\n  |\n5 | \n  | ^\n --> cabin/floor.ae:1:13: This `{` is never closed.\n  |\n1 | cells floor {\n  |             -\n  = note: Open line 1\n  = note: Unclosed 1\n  = help: Add the missing `}` where `cells floor` should end. Only you know where that is, so no edit is offered."} />
+
+The numbers after the filename (`5:1`) are the line and column where parsing failed. Because a missing delimiter often isn’t detected until later in the file, the actual typo may be on an earlier line. Planning aborts without writing a plan until the error is fixed.
+
+## An example
+
+In this file, the closing brace for `box` is missing on line 2:
+
+<Files>
+<File name="floor.ae">
+
+```ae
+cells floor {
+  box = { min = [3, -60, 4] max = [12, -60, 11]
+  block = "minecraft:oak_planks"
+}
+```
+
+</File>
+</Files>
+<Files>
+<File name="How the parser reads it">
+
+```text
+cells floor {     opens floor
+  box = { ...     opens box
+  block = ...
+}                 closes box
+                  floor is still open
+```
+
+</File>
+</Files>
+
+The parser matches the final `}` to `box`, reaches end-of-file with `floor` still open, and reports the error at line 5 even though the missing brace belongs on line 2.
+
+## How to fix it
+
+Inspect the reported line and column, then scan backward if needed for an unclosed block, list, or string.
+
+When the cause is `unexpected_character`, the problem is usually at the exact reported location:
+
+<Table label="Common syntax mistakes" cols="34-66">
+
+| Invalid syntax | Valid syntax |
+| --- | --- |
+| `block: "minecraft:stone"` | Use `=` for assignment: `block = "minecraft:stone"` |
+| `'minecraft:stone'` or `“minecraft:stone”` | Use straight double quotes: `"minecraft:stone"` |
+| `min = [3, -60, 4],` | Remove trailing commas or semicolons after members; commas are only used inside lists. |
+| `[3 -60, 4]` | Separate every list item with a comma: `[3, -60, 4]` |
+| `cells Oak-Floor` | Use lowercase letters, digits, and underscores in names: `cells oak_floor` |
+
+</Table>
+
+Restoring the closing brace fixes the file:
+
+<PlanViewer name="finding-ae1001-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
+
+Re-run `ae plan` to confirm the error is cleared. Once the file parses, you can run `ae fmt` to normalize indentation, which makes missing braces easier to spot.
+
+## What each cause means
+
+<Causes>
+<Cause name="unexpected_character">The parser encountered a character that is not valid in that position (see the table above).</Cause>
+<Cause name="unexpected_end">The file ended while a block, list, or string was still open, usually due to a missing `}` or `]`.</Cause>
+<Cause name="integer_out_of_range">An integer literal exceeds the supported range, typically from an accidental extra digit.</Cause>
+<Cause name="invalid_encoding">The file is not valid UTF-8. Re-save it with UTF-8 encoding in your editor.</Cause>
+<Cause name="nested_too_deep">Lists and blocks are nested more than 64 levels deep (typically only seen in generated files).</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE1001`.

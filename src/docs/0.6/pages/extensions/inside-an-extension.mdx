@@ -1,0 +1,192 @@
+---
+title: Inside an extension
+description: Extensions add new element kinds to Assembly Engine. You implement the logic in Java, and builders use them in .ae files like built-in elements.
+summary: How an extension jar is structured, with a working example
+section: extensions
+group: Start here
+order: 2
+picture: { src: /marks/block-pack-dark.svg, size: small }
+facts:
+  - { label: Language, value: Java 25 }
+  - { label: Engine API, value: 0.5.27 }
+  - { label: Packaging, value: Single jar }
+  - { label: Runs during, value: 'Planning only, never apply' }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import Diagram from '../../../../components/Diagram.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Table from '../../../../components/Table.astro';
+
+## One jar, up to three modules
+
+Each module is only loaded by the tool that needs it. If your extension just defines new elements, you only need the engine module.
+
+<Diagram
+  name="extension"
+  width={568}
+  alt="Flowchart. The fingerprint in world.lock leads to one extension jar with an engine part, an authoring part and a Studio part. ae plan loads the engine part, ae solve loads the authoring part and Studio loads the Studio part."
+>
+
+```mermaid
+flowchart LR
+  L["world.lock<br>fingerprint"]:::file --> J
+  subgraph J["One extension jar"]
+    direction TB
+    E["Engine part"]:::file
+    T["Authoring part"]:::file
+    S["Studio part"]:::file
+  end
+  E --> P["ae plan"]:::run
+  T --> V["ae solve"]:::run
+  S --> U["Studio"]:::run
+```
+
+<Fragment slot="caption">The jar must match its checksum in <code>world.lock</code> before the engine loads any code from it.</Fragment>
+</Diagram>
+
+<Table label="Parts of an extension" cols="24-44-32">
+
+| Module | What it provides | Required? |
+| --- | --- | --- |
+| Engine | Element kinds, settings, rules, and diagnostics | Yes |
+| Authoring | Solvers and interactive drawing tools | Only for solving or drawing |
+| Studio | Custom panels and views in the desktop app | Only for custom UI |
+
+</Table>
+
+<Callout title="Extension code never runs during apply.">
+  `ae check` and `ae rollback` don't run extension code either. By apply time, the plan is just a flat list of blocks.
+</Callout>
+
+## A complete example
+
+This extension adds a `pier` element that fills a box with stone. The last tab shows how a user writes it in a `.ae` file.
+
+<Files open={2}>
+<File name="component.json">
+
+```json
+{
+  "id": "piers",
+  "api": "0.5.25",
+  "entry": "piers.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Role body = registry.role(
+        new RoleDeclaration(new Name("body"), SpatialClass.BODY, Scope.UNSCOPED));
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("pier"),
+            List.of(new Member(Pier.AT, Member.Type.BOX)),
+            List.of(),
+            List.of(),
+            new Pier(body)));
+  }
+}
+```
+
+</File>
+<File name="Pier.java">
+
+```java
+final class Pier implements Lowerer {
+  static final Name AT = new Name("at");
+  private final Role role;
+
+  Pier(Role role) {
+    this.role = role;
+  }
+
+  @Override
+  public List<Form> lower(Element element) {
+    Part stone = Part.of(role, "pier", new BlockState("minecraft:stone", Map.of()));
+    return List.of(new Form.Solid(element.box(AT), stone));
+  }
+}
+```
+
+</File>
+<File name="bridge.ae">
+
+```ae
+pier north {
+  at = { min = [5, 60, 2] max = [6, 71, 5] }
+}
+```
+
+</File>
+</Files>
+
+The core method is `lower`, which reads an element from the design file and returns geometric forms rather than placing blocks directly.
+
+Next, read [Members and settings](/docs/latest/extensions/members-and-settings/) to define element inputs, and [Shapes and parts](/docs/latest/extensions/shapes/) to see all forms that `lower` can return.
+
+## From elements to blocks
+
+Your extension defines the geometry and what each part represents. The engine handles everything else, including resolving overlaps, connecting fences and walls, and checking structural support.
+
+<Diagram
+  name="lower"
+  phone
+  width={852}
+  alt="Flowchart. An element goes to your lowerer, which returns solids and roles. The engine turns those into the blocks in the plan."
+>
+
+```mermaid
+flowchart LR
+  A["Element<br>pier north"]:::file --> B["Your<br>lowerer"]:::run
+  B --> C["Solids<br>and roles"]:::file
+  C --> D["Engine"]:::run
+  D --> F["Blocks<br>in the plan"]:::file
+```
+
+<Fragment slot="caption">Your code runs in the first white box. Every step after that is handled by the engine.</Fragment>
+</Diagram>
+
+## Build setup
+
+See [Set up a project](/docs/latest/extensions/set-up-a-project/) for a complete Gradle build. Declare the API artifacts from GitHub Packages as `compileOnly` dependencies so they are not bundled into your jar, since the engine provides them at runtime.
+
+<Files>
+<File name="build.gradle.kts">
+
+```kotlin
+compileOnly("org.assemblyengine:extension-api:0.5.25")
+compileOnly("org.assemblyengine:authoring-api:0.2.9")
+```
+
+</File>
+</Files>
+
+Newer API versions add methods that older engine releases do not support. See [What changed in the APIs](/docs/latest/extensions/what-changed/) for the version history and which version to declare in `component.json`.
+
+The engine part is restricted to an allowlist of JDK classes and methods. For example, `List`, `ArrayList`, and `TreeMap` are allowed, while `HashMap` is not. If your code references a disallowed class or method, `ae component add` rejects the jar and reports it:
+
+<Files>
+<File name="Output">
+
+```text
+unlisted_class in "paths.Path": "java.util.HashMap"
+```
+
+</File>
+</Files>
+
+Lambdas, method references, and records are also disallowed in the engine part; use standard classes instead.
+
+The authoring part does not have these restrictions.
+
+If an element's geometry is too expensive to compute on every plan (such as terrain grading), [write a solver](/docs/latest/extensions/write-a-solver/) instead.

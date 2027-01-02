@@ -1,0 +1,132 @@
+---
+title: Install Studio
+description: Download Assembly Studio for Mac and open the sample project. The engine comes with it.
+summary: Download the Mac app and open the sample
+section: guides
+group: Start here
+order: 1
+facts:
+  - { label: Requires, value: 'Mac with Apple silicon, macOS 12 or later' }
+  - { label: Includes, value: 'The engine and everything it needs' }
+  - { label: Server, value: Not needed for the sample }
+---
+
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Step from '../../../../components/Step.astro';
+import Steps from '../../../../components/Steps.astro';
+import { studioForMac } from '../../downloads';
+
+<Steps>
+<Step>
+
+## Download the app
+
+<p><a class="button button-primary" href={studioForMac}>Download for Mac</a></p>
+
+If you use [Homebrew](https://brew.sh), you can install Studio from the tap instead and skip the next step:
+
+<Files>
+<File name="Terminal">
+
+```console
+brew install --cask AssemblyEngineers/tap/assembly-studio
+```
+
+</File>
+</Files>
+
+Studio currently runs only on Macs with Apple silicon; Windows, Linux, and Intel Macs are not supported yet. On Linux and Intel Macs, [use the CLI](/docs/latest/guides/first-plan/#install-the-cli) instead.
+
+</Step>
+<Step>
+
+## Move it to Applications
+
+Open the disk image, drag **Assembly Studio** into the Applications folder, and launch it from Applications.
+
+On first launch, macOS displays a prompt confirming that the app was downloaded from the internet and passed Apple's notarization check. Click **Open**.
+
+</Step>
+<Step>
+
+## Open the sample
+
+Click **Open sample** on the welcome screen. Studio opens a small pavilion with its design files alongside a 3D viewport. Because the sample is a pre-recorded project, it works offline without a Minecraft server.
+
+</Step>
+</Steps>
+
+## Explore the sample
+
+Walk through the sample to see how design definitions map to 3D geometry.
+
+<Steps>
+<Step>
+
+### Find the ridge
+
+Click `ridge` in the element tree on the left. The editor scrolls to its definition, and the 3D view highlights the top of the roof with its dimensions (6 × 1 × 2 blocks).
+
+<Files>
+<File name="pavilion.ae">
+
+```ae
+cells ridge {
+  box = { min = [5, 9, 7] max = [10, 9, 8] }
+  block = "minecraft:prismarine_bricks"
+}
+```
+
+</File>
+</Files>
+
+Box bounds are inclusive at both corners, so `x = 5` to `x = 10` spans six blocks.
+
+</Step>
+<Step>
+
+### Go the other way
+
+Click the wide edge of the roof in the 3D view to jump to `eaves` in the editor. Clicking any part of a build highlights the element that produced it.
+
+</Step>
+<Step>
+
+### Look from the side
+
+Click **Side** to inspect the roof in profile. It consists of four stacked boxes (`eaves`, `roof_trim`, `roof`, and `ridge`), each one block higher and narrower than the one below it. Click **3D** to return to perspective view.
+
+</Step>
+<Step>
+
+### Try the editor
+
+You can edit `pavilion.ae` to test the editor (changes are discarded when you quit). Because the sample is a static recording, the 3D view does not update and you cannot generate a plan from it.
+
+</Step>
+</Steps>
+
+To see live previews of your own edits, create a world of your own. [Your first plan](/docs/latest/guides/first-plan/) walks through building a platform on a test server and includes an interactive preview you can inspect before setting up a server.
+
+## Open your own world
+
+Studio reads blocks from your server through the sync mod, so complete [Connect a server](/docs/latest/guides/connect-a-server/) first. If the sample is still open, choose **File > Close window** to return to the welcome screen, then click **New world from a server…**. Studio fetches a snapshot of your chosen region, initializes a world for it, and opens it.
+
+To open an existing world, click **Open world or site…** and select the folder containing `world.ae`.
+
+## Add Minecraft's textures
+
+Without Minecraft textures, Studio renders water in blue and all other blocks in uniform gray. Studio extracts block textures from your local Minecraft client jar; the **Preview textures** step guides you to that file when creating a world from a server, or you can skip it and add textures later.
+
+To add textures to an open world, run **Build textures** from **Explore** (⌘9). Click **Choose jar…**, select the client jar of the game version named in the dialog, and click **Build textures**. The preview changes when the dialog reports `Textures are ready for the preview and renders.` If you already have an asset archive for that version, click **Choose asset archive…** below the untextured preview instead.
+
+## Use a different engine
+
+Studio uses its bundled `ae` binary by default. To point Studio at a different binary (such as a local build), configure it under **Settings > Engine**. Studio does not add `ae` to your shell `PATH`; to run `ae` from a terminal, [install the CLI](/docs/latest/guides/first-plan/#install-the-cli).
+
+## Update or remove Studio
+
+Studio does not auto-update. To upgrade, download the new release and replace the app in Applications; your worlds and settings are preserved. If you also use `ae` in a terminal, [update both together](/docs/latest/guides/update/) so they stay compatible on solved data.
+
+To uninstall Studio, delete the app from Applications. Configuration files are stored in `~/.config/assembly-studio` and logs in `~/Library/Logs/Assembly Studio`. The logs hold everything that Studio prints and can contain private details, such as file paths, so read a log before you share it.

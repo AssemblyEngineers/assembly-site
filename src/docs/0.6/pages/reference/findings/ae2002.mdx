@@ -1,0 +1,76 @@
+---
+title: The block type isn’t known here
+description: The first word of a block in your design isn’t a type that this file accepts.
+summary: The block type isn’t known here
+section: reference
+group: Findings
+order: 2002
+finding: { code: AE2002, family: AE2xxx, familyName: Names and values }
+facts:
+  - { label: Severity, value: Error }
+  - { label: Reported by, value: ae plan, mono: true }
+  - { label: Plan output, value: Not written }
+  - { label: Can be downgraded, value: 'No' }
+---
+
+import Cause from '../../../../../components/reference/Cause.astro';
+import Causes from '../../../../../components/reference/Causes.astro';
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Output from '../../../../../components/reference/Output.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+## What you see
+
+<Output text={"error[AE2002]: `cell` is not a block type here. Did you mean `cells`?\n --> cabin/floor.ae:1:1\n  |\n1 | cell floor {\n  | ^\n  = note: Block type cell\n  = note: File cabin/floor.ae\n  = note: Visible block types cells, downgrade, owns, protection, settings, view\n  = help: Change `cell` to `cells`."} />
+
+In this error, “block” refers to a declaration in a `.ae` file (such as `cells floor { ... }`), not a Minecraft block. The message names the unrecognized keyword (`cell` in the example above).
+
+## An example
+
+This file uses `cell` instead of the valid keyword `cells`:
+
+<Files>
+<File name="floor.ae">
+
+```ae
+cell floor {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:oak_planks"
+}
+```
+
+</File>
+</Files>
+
+Rather than silently ignoring an unrecognized block declaration, `ae plan` aborts and reports the error.
+
+## How to fix it
+
+Check the unrecognized keyword in the error message and apply the matching fix:
+
+<Table label="How to choose a fix" cols="34-66">
+
+| Reported keyword | How to fix it |
+| --- | --- |
+| A misspelling | Correct the keyword. Built-in block types available in design files are `cells`, `protection`, `view`, `owns`, `downgrade`, and `settings`. |
+| `world` or `assembly` | Move the declaration to `world.ae` or `assembly.ae`, respectively. Each of those files contains only its single corresponding block. |
+| An element or other design block, in `world.ae` or `assembly.ae` | Move the block to a design file in the assembly’s folder, such as `floor.ae`. In Studio, click **Move block…** on the message in the Inspector, then confirm the file that Studio suggests or name a new one. You can undo the move. Studio cannot open a world that already has this mistake, so if the world is closed, move the block in a text editor first. |
+| `site` | This keyword was removed after `ae` 0.5. Move its members to [`world.ae`](/docs/latest/reference/language/world/) and [`assembly.ae`](/docs/latest/reference/language/assembly/). |
+| From an extension | Add the extension to `uses` in `world.ae` (for example, `uses = ["earthworks"]`) and make sure the extension is [added to the world](/docs/latest/reference/commands/component-add/). |
+
+</Table>
+
+Changing `cell` to `cells` resolves the error:
+
+<PlanViewer name="finding-ae2002-fixed" alt="A flat floor of oak planks, ten blocks by eight, on grass." open="floor.ae" />
+
+## What each cause means
+
+<Causes>
+<Cause name="not_accepted">This file does not accept the block type because it is misspelled, placed in the wrong file, or provided by an extension not listed in `uses`.</Cause>
+<Cause name="ambiguous">Two extensions listed in `uses` define a block type with the same name. Keep only one of those extensions in `uses`.</Cause>
+</Causes>
+
+You can also view the engine’s built-in explanation offline with `ae explain AE2002`.

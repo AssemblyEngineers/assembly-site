@@ -1,0 +1,97 @@
+---
+title: Shape ground in Studio
+description: Draw pads, hills, and ponds with the Earthworks tools in Studio, solve them, and accept the new ground.
+summary: Draw a pad or a hill, solve, and accept
+section: guides
+group: Use Studio
+order: 4
+facts:
+  - { label: Requires, value: The Earthworks extension }
+  - { label: Changes, value: Your design files }
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import MediaSlot from '../../../../../components/MediaSlot.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Table from '../../../../../components/Table.astro';
+
+The Earthworks extension adds terrain-shaping tools to the preview. You draw the target features, the solver computes the graded slopes, and you review the result before accepting it.
+
+<MediaSlot label="A pad is drawn on a slope, solved and accepted, and then a plan is compared with the ground as it was" brief="16:9, about 23 seconds" shape="wide" name="earthworks-pad" />
+
+Your world must include the Earthworks extension. See [Shape ground with Earthworks](/docs/latest/guides/earthworks/#add-it-to-your-world) for installation instructions and setting descriptions.
+
+When you open the world, Studio asks whether to load the Earthworks module. Choose **Load module** to display the tools along the left side of the preview.
+
+<Steps>
+<Step>
+
+## Mark the area
+
+Choose **Area**, click two opposite corners on the ground, and set the height. This box defines the region Earthworks may modify, so leave enough room around your structure for the graded banks to slope down.
+
+Each tool prompts for the next input at the bottom of the preview. You can either click in the viewport or type coordinates directly. Press Backspace to remove the last point, or Escape to cancel.
+
+</Step>
+<Step>
+
+## Draw a pad
+
+Select the earthwork, choose **Pad**, and click two corners. Move the pointer up or down to set the target elevation, then click to confirm.
+
+Drawing a pad only defines the target shape; terrain changes are computed when you solve.
+
+</Step>
+<Step>
+
+## Solve
+
+Click **Solve** at the top of the window. Studio displays the command it will run; click **Solve** again to start it. The proposed grading appears over the ground in color, with a legend distinguishing cut from fill, and the **Review** pane displays the block totals.
+
+If the solver rejects the configuration, Studio explains why and highlights the problem location. See the [list of refusals](/docs/latest/guides/earthworks/#when-it-refuses) for how to resolve each error.
+
+</Step>
+<Step>
+
+## Accept it
+
+Click **Accept** to save the solved terrain in your assembly, or **Reject** to discard it; neither action modifies the server. Use **Undo Accept solve** to revert an accepted solve.
+
+If you move or resize the pad later, solve and accept again.
+
+</Step>
+<Step>
+
+## Plan it
+
+The solved terrain is now part of your design. [Make, review, and apply a plan](/docs/latest/guides/studio/plan-and-apply/) as you would for any other build; the **Split** view is particularly useful for inspecting terrain changes.
+
+</Step>
+</Steps>
+
+## Draw a hill
+
+<div>
+  <MediaSlot label="The outline of a hill is clicked out on a meadow, its height is changed to 8, and it is solved and accepted" brief="Square, about 20 seconds" shape="square" name="earthworks-hill" />
+</div>
+
+Choose **Landform** and click at least three points around the base of the hill, then press Enter to finish. Update `height` in the design file and solve.
+
+## The other tools
+
+<Table label="Earthworks tools in Studio" cols="22-78">
+
+| Tool | Description |
+| --- | --- |
+| Terrace | Cuts a sloped box into stepped levels. |
+| Water body | Draws a pond using the same point workflow as a hill. |
+| Smoothing area | Evens out terrain within a box. |
+| Keep area | Protects a box of terrain from modification. |
+| Section | Draws a line to inspect elevation along a cross-section. |
+
+</Table>
+
+**Pad**, **Terrace**, **Smoothing area**, and **Keep area** belong to an earthwork, so select an earthwork first; these tools remain disabled otherwise.
+
+Two additional tools are available only through **Find action…** (⇧⌘A): **Landform line** draws a ridge or valley, and **Water body channel** draws a stream.

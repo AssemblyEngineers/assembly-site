@@ -32,7 +32,7 @@ export const knownProblems: Record<string, { title: string; text: string[]; step
   AE6007: {
     title: 'Large builds next to flowing water',
     text: [
-      'A very large apply next to flowing water can fail with `expectation_failed` even though nobody changed a block. The first blocks that `ae apply` writes set nearby water moving, so a later write finds different water than the plan expects. This happens in `ae` 0.5.2 and 0.6.0.',
+      'A very large apply next to flowing water can fail with `expectation_failed` even though nobody changed a block. The first blocks that `ae apply` writes set nearby water moving, so a later write finds different water than the plan expects. This happens in `ae` 0.5.2 and later.',
       'The blocks that the apply had written are removed again, but a few water blocks can stay changed. Leave them as they are. Wait until the water has settled, fetch a new snapshot, and plan again.',
       'If a solve then fails with [`AE8026`](/docs/latest/reference/findings/ae8026/), [the steps on its page](/docs/latest/reference/findings/ae8026/#known-problem) get you to a new plan. The next apply can still fail in the same way.',
     ],
@@ -40,7 +40,7 @@ export const knownProblems: Record<string, { title: string; text: string[]; step
   AE8026: {
     title: 'After a failed apply next to flowing water',
     text: [
-      'When a very large apply next to flowing water fails with [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem), a few water blocks can stay changed. A solve with a new snapshot can then fail with `stopped`, because the water no longer matches the saved result of an element that was never built. This happens in `ae` 0.5.2 and 0.6.0.',
+      'When a very large apply next to flowing water fails with [`AE6007`](/docs/latest/reference/findings/ae6007/#known-problem), a few water blocks can stay changed. A solve with a new snapshot can then fail with `stopped`, because the water no longer matches the saved result of an element that was never built. This happens in `ae` 0.5.2 and later.',
       'These steps remove that saved result. Use them only for an element that was never built, which means that no apply with it has ever succeeded. If it was built at any time, or you are not sure, leave its files where they are. `ae` needs them to remove the element from the server later.',
     ],
     steps: [

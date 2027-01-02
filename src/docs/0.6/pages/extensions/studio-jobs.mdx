@@ -1,0 +1,268 @@
+---
+title: Start solves and propose changes
+description: Read design files, launch solvers and surveys from Studio, preview results before acceptance, and propose design edits.
+summary: Files, solves, surveys, and proposed edits
+section: extensions
+group: Studio part
+order: 4
+facts:
+  - { label: Studio API, value: 2.2.1 }
+  - { label: Changes to the design, value: Always reviewed or undoable }
+  - { label: Changes on the server, value: Not possible }
+---
+
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Since from '../../../../components/Since.astro';
+import Table from '../../../../components/Table.astro';
+
+A Studio module can launch your extension’s solvers and surveys and propose edits to design files. Every proposed change is reviewed and approved by the user.
+
+## Read the design
+
+The selection API provides each selected element’s name, file path, and solve state. To read an element’s member values, read its design file:
+
+<Files>
+<File name="Garden.java">
+
+```java
+package paths.studio;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import org.assemblyengine.studio.api.*;
+
+/** The selected path, and the other paths in its design file. */
+final class Garden {
+  record Path(String name, String file, String text, Jobs.Box box) {}
+
+  private static final String CORNER = "\\[(-?\\d+), (-?\\d+), (-?\\d+)\\]";
+  private static final Pattern PATH =
+      Pattern.compile(
+          "path (\\w+) \\{\\s*at = \\{ min = " + CORNER + " max = " + CORNER + " \\}\\s*\\}");
+
+  private final StudioContext context;
+  private final List<Runnable> listeners = new ArrayList<>();
+  private List<Path> paths = List.of();
+  private String problem = "";
+  private Registration reading = () -> {};
+
+  Garden(StudioContext context) {
+    this.context = context;
+  }
+
+  void register(List<Registration> registrations) {
+    registrations.add(context.selection().listen(selected -> read()));
+    registrations.add(context.siteFiles().listenDesignChanges(this::read));
+    registrations.add(() -> reading.close());
+    read();
+  }
+
+  /** Reads the file in the background, then tells the listeners. */
+  private void read() {
+    reading.close();
+    var file = element().flatMap(Workspace.Element::file);
+    if (file.isEmpty()) {
+      publish(List.of(), "");
+      return;
+    }
+    SiteFiles files = context.siteFiles();
+    reading =
+        context.background().submit(
+            () -> parse(file.get(), files.readDesignText(file.get(), 1_000_000)),
+            found -> publish(found, ""),
+            failure -> publish(List.of(), "Couldn’t read " + file.get() + "."));
+  }
+
+  private static List<Path> parse(String file, String text) {
+    return PATH.matcher(text).results().map(match -> {
+      long[] at = new long[6];
+      for (int i = 0; i < 6; i++) at[i] = Long.parseLong(match.group(i + 2));
+      var min = new Jobs.Cell(at[0], at[1], at[2]);
+      var max = new Jobs.Cell(at[3], at[4], at[5]);
+      return new Path(match.group(1), file, text, new Jobs.Box(min, max));
+    }).toList();
+  }
+
+  private void publish(List<Path> found, String problem) {
+    paths = found;
+    this.problem = problem;
+    listeners.forEach(Runnable::run);
+  }
+
+  void listen(Runnable listener) {
+    listeners.add(listener);
+  }
+
+  List<Path> paths() {
+    return paths;
+  }
+
+  String problem() {
+    return problem;
+  }
+
+  Optional<Path> selected() {
+    return element().flatMap(element ->
+        paths.stream().filter(path -> path.name().equals(element.id())).findFirst());
+  }
+
+  private Optional<Workspace.Element> element() {
+    var elements = context.selection().current().elements();
+    return elements.size() == 1 ? Optional.of(elements.getFirst()) : Optional.empty();
+  }
+}
+```
+
+</File>
+</Files>
+
+`readDesignText` returns the live editor buffer, including unsaved changes. The regex in this example is simplified; a production module should handle comments, varying whitespace, and arbitrary member ordering.
+
+Additional state available on `StudioContext`:
+
+<Table label="What a module can read" cols="22-78">
+
+| Call | Returns |
+| --- | --- |
+| `selection()` | Selected elements, their file paths, and their solve state (`absent`, `current`, `stale`, or `invalid`) |
+| `findings()` | Engine findings reported for a specific element |
+| `siteFiles()` | Design files, your solver’s store files, and other assembly files |
+| `siteFiles().appliedReceipt(name)` | Whether an element has been applied and the rollback command for it |
+
+</Table>
+
+Modules cannot read another extension’s solver files or access files outside the assembly.
+
+File paths are relative to the assembly directory, and element names use their unqualified short names (`yard/garden.ae` appears as `garden.ae`, and `yard.east_west` appears as `east_west`). Several virtual paths differ from their layout on disk:
+
+<Table label="What your module sees" cols="34-66" first="option">
+
+| Module path | Contents |
+| --- | --- |
+| `site.ae` | Merged `site` block combining `world.ae` and `assembly.ae` (virtual file, not stored on disk) |
+| `ae.lock` | `world.lock` |
+| `.ae/libraries/` | `.ae-world/libraries/` |
+
+</Table>
+
+These paths are read-only.
+
+## Start your solver
+
+```java
+private void solve() {
+  var path = garden.selected().orElseThrow();
+  follow(context.jobs().start(Jobs.Request.forElement("pave", path.name())));
+}
+```
+
+`pave` is the solver’s registered name in the authoring part. By default, Studio displays a confirmation prompt before running the job; until the user starts it, the job remains `pending` and no other job can start.
+
+Attach a listener to track progress and handle completion:
+
+```java
+private void follow(Jobs.OwnedJob started) {
+  if (job != null) job.close();
+  job = started;
+  job.follow(update -> {
+    status.accept(update.message());
+    if (update.state().equals("done")) {
+      started.proposedData().ifPresent(data -> preview(started, data));
+    }
+  });
+}
+```
+
+A job progresses through `pending`, `running`, or `cancelling` and terminates as `done`, `stopped`, `failed`, or `cancelled`. An additional state, `legacy-store`, indicates that the extension’s old solver files must be migrated first. `update.message()` always provides a display-ready status sentence.
+
+`start` throws an `IllegalStateException` if another job is already active or the engine is unavailable. Catch this exception and display its message in your pane; otherwise Studio reports only a generic action failure.
+
+To solve all stale elements in dependency order, call `context.jobs().solveOutOfDate()`. Studio manages the execution order and presents the results directly, so no job handle is returned. <Since api="studio" version="2.0.0" />
+
+## Show the result before they decide
+
+Studio opens completed jobs in its review UI. To attach a custom viewport preview, register it when the job enters the `done` state:
+
+```java
+private void preview(Jobs.OwnedJob started, Jobs.ProposedData data) {
+  var box = started.surveyedBox();
+  if (box.isEmpty()) return;
+  var none = new Viewport.Overlay(List.of());
+  var surveyed =
+      new Viewport.Overlay(
+          List.of(
+              new Viewport.Outline(
+                  Crossings.low(box.get()),
+                  Crossings.high(box.get()),
+                  "cad-selection",
+                  "stroke-selection",
+                  Viewport.LineStyle.DASHED)));
+  data.preparePreview(
+      () -> new Jobs.Preview(none, surveyed, "Adds " + String.join(", ", data.files()) + ".", side -> {}));
+}
+```
+
+`preparePreview` runs on a background thread so it can read proposed files safely; it must not access Swing components. This example outlines the surveyed box; for a solver job, read the proposed file with `data.read(maxBytes)` and render its geometry.
+
+If your module temporarily alters UI state while a proposal is under review, register a callback with `data.onDecision` to restore it. The callback receives `accepted`, `rejected`, or `discarded`.
+
+## Start a survey
+
+A [survey](/docs/latest/extensions/surveys/) inspects a bounding box in the snapshot. Studio can either let the user draw the box interactively or derive it from the current selection:
+
+```java
+private void survey(String name) {
+  follow(
+      context
+          .jobs()
+          .startSurvey(
+              new Jobs.SurveyRequest(
+                  "find_path", Jobs.SurveyArea.DRAWN_BOX, Map.of("name", name), "found.ae")));
+}
+```
+
+`find_path` is defined in [the sample project](/samples/paths.zip). Provide the survey name, box source, setting values, and target design file for proposed elements. The target file cannot be `site.ae`, `assembly.ae`, or any path under `data/`. <Since api="studio" version="2.0.0" />
+
+The sample prompts for the element name first by [asking a question](/docs/latest/extensions/studio-panels/#ask-a-question).
+
+When a survey returns `Stopped`, Studio lists each stop with a **Show** button that frames and outlines the stop’s box automatically.
+
+## Suggest an edit
+
+An Inspector field should not write directly to design files. Instead, submit a `ProposedEdits.Proposal` so Studio can present the diff for review:
+
+```java
+private void proposeHeight(long y) {
+  var path = garden.selected().orElseThrow();
+  var box = path.box();
+  if (y == box.min().y()) return;
+  String before = line(box, box.min().y());
+  String after = line(box, y);
+  context
+      .proposedEdits()
+      .review(
+          new ProposedEdits.Proposal(
+              "Move " + path.name() + " to Y " + y,
+              List.of(
+                  new ProposedEdits.Replace(
+                      path.file(), path.text(), path.text().replace(before, after)))));
+}
+```
+
+`Replace` carries both the expected original file text and the new text. If the user edited the file in the meantime, the original text no longer matches and Studio rejects the edit so no unsaved work is overwritten. `Create`, `Rename`, and `Delete` follow the same pattern, and a single proposal can bundle multiple file operations.
+
+`oneUndoStep` bypasses the review dialog and applies the edit as a single undoable step. Only an active drawing tool may use `oneUndoStep`.
+
+## Keep your solver’s files in checkpoints
+
+Studio checkpoints let users roll the design back to an earlier state. If your solver persists store files, register their directory so checkpoints include them:
+
+```java
+registrations.add(context.checkpointStore("data/stores/paths"));
+```
+
+Without this registration, restoring a checkpoint reverts the design files while leaving your store files out of sync.

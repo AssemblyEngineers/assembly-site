@@ -1,0 +1,14 @@
+cells west_pier {
+  box = { min = [2, -60, 6] max = [4, -58, 9] }
+  block = "minecraft:stone_bricks"
+}
+
+cells east_pier {
+  box = { min = [11, -60, 6] max = [13, -58, 9] }
+  block = "minecraft:stone_bricks"
+}
+
+cells path {
+  box = { min = [2, -57, 6] max = [13, -57, 9] }
+  block = "minecraft:gravel"
+}

@@ -1,0 +1,28 @@
+lock canal_lock {
+  path = [[94, 66, 160], [106, 66, 160]]
+  upper = upper_canal
+  lower = lower_canal
+}
+
+water_body upper_canal {
+  shape = channel
+  points = [[70, 0, 160], [93, 0, 160]]
+  width = 7
+  level = 65
+  depth = 3
+}
+
+water_body lower_canal {
+  shape = channel
+  points = [[107, 0, 160], [130, 0, 160]]
+  width = 7
+  level = 62
+  depth = 3
+}
+
+earthwork banks {
+  areas = [{ box = { min = [60, 45, 146] max = [140, 90, 174] } }]
+  cut_slope = 1
+  fill_slope = 1
+  fits = [canal_lock, upper_canal, lower_canal]
+}

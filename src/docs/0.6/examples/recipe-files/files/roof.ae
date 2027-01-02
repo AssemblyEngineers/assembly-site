@@ -1,0 +1,9 @@
+cells eaves {
+  box = { min = [5, -56, 5] max = [15, -56, 15] }
+  block = "minecraft:spruce_planks"
+}
+
+cells ridge {
+  box = { min = [7, -55, 7] max = [13, -55, 13] }
+  block = "minecraft:spruce_slab"
+}

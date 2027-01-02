@@ -1,0 +1,152 @@
+# The terrace: a border, then paving inside it.
+cells terrace_edge {
+  box = { min = [5, -60, 4] max = [25, -60, 23] }
+  block = "minecraft:stone_bricks"
+}
+
+cells terrace {
+  box = { min = [6, -60, 5] max = [24, -60, 22] }
+  block = "minecraft:polished_andesite"
+}
+
+# The deck, one block higher.
+cells deck_edge {
+  box = { min = [7, -59, 7] max = [23, -59, 19] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells deck {
+  box = { min = [8, -59, 8] max = [22, -59, 18] }
+  block = "minecraft:spruce_planks"
+}
+
+cells mats {
+  box = { min = [10, -59, 10] max = [20, -59, 16] }
+  block = "minecraft:bamboo_mosaic"
+}
+
+# A half step up to the deck.
+cells step {
+  box = { min = [13, -59, 20] max = [17, -59, 20] }
+  block = "minecraft:smooth_stone_slab"
+}
+
+# Four walls. The gap between the two south walls is the doorway.
+cells north_wall {
+  box = { min = [9, -58, 9] max = [21, -54, 9] }
+  block = "minecraft:calcite"
+}
+
+cells west_wall {
+  box = { min = [9, -58, 9] max = [9, -54, 17] }
+  block = "minecraft:calcite"
+}
+
+cells east_wall {
+  box = { min = [21, -58, 9] max = [21, -54, 17] }
+  block = "minecraft:calcite"
+}
+
+cells south_wall_west {
+  box = { min = [9, -58, 17] max = [12, -54, 17] }
+  block = "minecraft:calcite"
+}
+
+cells south_wall_east {
+  box = { min = [18, -58, 17] max = [21, -54, 17] }
+  block = "minecraft:calcite"
+}
+
+cells lintel {
+  box = { min = [13, -54, 17] max = [17, -54, 17] }
+  block = "minecraft:dark_oak_planks"
+}
+
+# Dark timber on the corners.
+cells corner_nw {
+  box = { min = [9, -58, 9] max = [9, -54, 9] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells corner_ne {
+  box = { min = [21, -58, 9] max = [21, -54, 9] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells corner_sw {
+  box = { min = [9, -58, 17] max = [9, -54, 17] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+cells corner_se {
+  box = { min = [21, -58, 17] max = [21, -54, 17] }
+  block = "minecraft:stripped_dark_oak_log"
+}
+
+# A round window in each side wall: a wide box, a tall box, then glass.
+cells west_frame_wide {
+  box = { min = [9, -57, 11] max = [9, -55, 15] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells west_frame_tall {
+  box = { min = [9, -58, 12] max = [9, -54, 14] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells west_moon {
+  box = { min = [9, -57, 12] max = [9, -55, 14] }
+  block = "minecraft:white_stained_glass"
+}
+
+cells east_frame_wide {
+  box = { min = [21, -57, 11] max = [21, -55, 15] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells east_frame_tall {
+  box = { min = [21, -58, 12] max = [21, -54, 14] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells east_moon {
+  box = { min = [21, -57, 12] max = [21, -55, 14] }
+  block = "minecraft:white_stained_glass"
+}
+
+# A long window at the back.
+cells north_window {
+  box = { min = [12, -57, 9] max = [18, -55, 9] }
+  block = "minecraft:white_stained_glass"
+}
+
+# Posts to carry the eaves.
+cells post_nw {
+  box = { min = [8, -58, 8] max = [8, -54, 8] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_ne {
+  box = { min = [22, -58, 8] max = [22, -54, 8] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_sw {
+  box = { min = [8, -58, 18] max = [8, -54, 18] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_s1 {
+  box = { min = [12, -58, 18] max = [12, -54, 18] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_s2 {
+  box = { min = [18, -58, 18] max = [18, -54, 18] }
+  block = "minecraft:stripped_cherry_log"
+}
+
+cells post_se {
+  box = { min = [22, -58, 18] max = [22, -54, 18] }
+  block = "minecraft:stripped_cherry_log"
+}

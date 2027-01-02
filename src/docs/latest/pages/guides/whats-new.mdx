@@ -1,0 +1,48 @@
+---
+title: What is new in 0.7.0
+description: What changes for you in ae 0.7.0 and Studio 0.7.0, and what to know before you update.
+summary: The changes in the newest version
+section: guides
+group: Start here
+order: 5
+facts:
+  - { label: ae, value: 0.7.0 }
+  - { label: Studio, value: 0.7.0 }
+  - { label: Your designs, value: Stay as they are }
+---
+
+Your worlds from 0.6 work in 0.7.0 without a conversion and without new solves. [Update to a new version](/docs/latest/guides/update/) has the steps. Update `ae` and Studio together.
+
+## ae
+
+- [`ae update`](/docs/latest/guides/update/#update-ae-with-one-command) installs the newest version after asking. Once a day at most, `ae` says when there is one, and you can [turn that off](/docs/latest/guides/update/#turn-the-daily-notice-off). If you use Homebrew, keep using `brew upgrade`.
+- [`ae component remove`](/docs/latest/guides/update/#remove-an-extension) takes an extension out of a world.
+- `ae component add --replace` also updates the library that comes with an extension, and its answer names the old and the new version.
+- If you mistype a command, `ae` suggests the right one. Errors in a design mark the words they are about, for example a list without its closing bracket.
+- `ae --help` groups the commands by what you want to do, and the help of most commands has an example.
+- [`ae world inspect`](/docs/latest/reference/commands/world-inspect/) prints a readable answer. Scripts get JSON with `--json`, as before.
+- Each run is recorded in [a log file](/docs/latest/guides/log-files/) on your computer, which you can attach to a problem report. The log is not sent anywhere.
+
+## Studio
+
+- The mark of a finding can cover several lines, and a finding can [link to other places](/docs/latest/guides/studio/draw-and-edit/#fix-what-it-finds) in your design that belong to it.
+- A drawing tool that you press while its design file is still being read waits for the file. Before, it could get lost or open in another file.
+- Drawing tools can accept elements from extensions that they do not know by name.
+- Studio also writes [a log file](/docs/latest/guides/log-files/).
+
+If you still have Studio 0.6.0, you also get the fix from Studio 0.6.1: Studio can apply and roll back a plan in a world.
+
+## Designs
+
+- Extensions can let you write a list as [blocks inside an element](/docs/latest/reference/language/#blocks-inside-blocks) instead of with `=`.
+- Extensions can have [names of other elements](/docs/latest/reference/language/#names-of-other-elements) checked before anything is solved.
+
+Both need an extension that uses them. Earthworks 0.1.9 and Urban Infrastructure 0.2.0 do not use them yet.
+
+## Extension authors
+
+`ae` 0.7.0 includes extension API 0.5.34 and authoring API 0.2.21. [What changed in the APIs](/docs/latest/extensions/what-changed/) lists the new calls. An extension can now also [require a minimum version](/docs/latest/extensions/share-an-extension/) of another one. Existing extensions remain compatible.
+
+## Known limits
+
+The update guide lists the [known limits in 0.7.0](/docs/latest/guides/update/#known-limits-in-070).

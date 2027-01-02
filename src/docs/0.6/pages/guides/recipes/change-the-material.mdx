@@ -1,0 +1,65 @@
+---
+title: Change what something is made of
+description: 'Change an element’s block type, fetch a new snapshot, and replan while keeping the element name unchanged.'
+summary: Swap one block for another
+section: guides
+group: Work with a world
+order: 12
+facts:
+  - { label: Edit, value: 'block', mono: true }
+  - { label: Keep, value: 'The element’s name' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Term from '../../../../../components/Term.astro';
+import Output from '../../../../../components/reference/Output.astro';
+
+To change the platform from [your first plan](/docs/latest/guides/first-plan/) to stone bricks, update the `block` field and keep the rest of the element unchanged.
+
+<Files>
+<File name="platform.ae">
+
+```ae
+cells platform {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:stone_bricks"
+}
+```
+
+</File>
+</Files>
+
+Fetch a new <Term>snapshot</Term> so the engine sees the existing platform, then plan and apply:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae fetch snapshot --servers ../servers.json --server sandbox \
+  --dimension minecraft:overworld \
+  --cx 0 --cz 0 --count-x 1 --count-z 1
+ae plan --assembly platform --snapshot <new-snapshot-hash> --registry <registry-hash>
+ae apply <plan> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+The resulting plan replaces all 80 andesite blocks with stone bricks.
+
+## Only what’s different
+
+Plans skip blocks that already match the design. If an assembly has ten elements and you modify one, the plan writes only that element and emits a warning for each of the other nine:
+
+<Output text={"warning[AE5007]: platform.walls wrote nothing: all the cells are already in place.\n --> platform/walls.ae:1:7\n  |\n1 | cells walls {\n  |       ^\n  = help: The cells are already in place. Keep the element's original name if it should retain ownership of cells it built."} />
+
+This warning is expected and confirms that `walls` already matches the design.
+
+## Keep the name
+
+The engine tracks block ownership by element name. If you rename `platform`, the renamed element will not own the existing blocks.
+
+## Replace a block everywhere
+
+A `cells` element always fills its entire box; you cannot filter by existing block type (such as replacing only cobblestone in an area). To replace specific blocks that are not part of your design, define boxes that cover only those coordinates. Use [ae query](/docs/latest/reference/commands/query/) to list existing blocks and their coordinates in an area.

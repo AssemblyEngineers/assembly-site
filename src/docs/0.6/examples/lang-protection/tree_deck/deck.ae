@@ -1,0 +1,24 @@
+protection roots {
+  box = { min = [4, -63, 4] max = [10, -61, 10] }
+  allows = [north_pile, south_pile]
+}
+
+cells north_pile {
+  box = { min = [7, -61, 4] max = [7, -60, 4] }
+  block = "minecraft:spruce_log"
+}
+
+cells south_pile {
+  box = { min = [7, -61, 10] max = [7, -60, 10] }
+  block = "minecraft:spruce_log"
+}
+
+cells deck {
+  box = { min = [3, -59, 3] max = [11, -59, 11] }
+  block = "minecraft:spruce_planks"
+}
+
+cells rail {
+  box = { min = [3, -58, 3] max = [11, -58, 3] }
+  block = "minecraft:spruce_fence"
+}

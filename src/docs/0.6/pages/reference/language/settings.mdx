@@ -1,0 +1,56 @@
+---
+title: 'settings'
+description: 'Configures assembly-wide options for an extension.'
+summary: 'Options for a whole assembly'
+section: reference
+group: Language
+order: 10
+mono: true
+facts:
+  - { label: Goes in, value: 'Design files' }
+  - { label: How many, value: 'One per group' }
+  - { label: Members, value: 'Defined by the extension' }
+---
+
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Table from '../../../../../components/Table.astro';
+
+Extensions can expose assembly-wide configuration options via a `settings` block named after the extension's settings group. In the example below, Earthworks is configured to allow steeper slopes, clear all plants inside its work areas, and skip replanting.
+
+<PlanViewer name="lang-settings" alt="Four short fence posts marking the corners of a square of grass" open="settings.ae" />
+
+The corner posts simply mark the area; the `settings` block takes effect once an `earthwork` element is added to the assembly.
+
+## Members
+
+Available members are defined by each extension rather than the core language. In Studio, hover over a member to inspect its accepted type and values. The table below lists the members set in the example above (see [Earthworks settings](/extensions/earthworks/) for the full list).
+
+<Table label="Sample members of settings earthworks" cols="22-78" first="option">
+
+| Member | Default | Value | Description |
+| --- | --- | --- | --- |
+| `cut_slope` | `1/3` | Number | Maximum slope ratio (rise over run) for excavated cuts. |
+| `fill_slope` | `1/3` | Number | Maximum slope ratio (rise over run) for filled embankments. |
+| `clear` | `changed` | `changed` or `all` | Controls whether to clear plants only on modified cells or across the entire work area. |
+| `replant` | `match` | `match` or `none` | Controls whether cleared ground is replanted after grading. |
+
+</Table>
+
+## Rules to know
+
+- The extension must be listed in `world.ae` under [`uses`](/docs/latest/reference/language/world/#using-an-extension).
+- Declare at most one `settings` block per group in any design file within the assembly.
+- If an extension marks a setting as required and an element uses that extension without a matching `settings` block, planning reports [AE3510](/docs/latest/reference/findings/ae3510/).
+
+<Table label="Findings about settings" cols="22-78" first="cause">
+
+| Finding | Cause |
+| --- | --- |
+| [AE2003](/docs/latest/reference/findings/ae2003/) | Unknown setting name or missing required setting. |
+| [AE2004](/docs/latest/reference/findings/ae2004/) | Value type mismatch, such as quoting a keyword choice. |
+| [AE2500](/docs/latest/reference/findings/ae2500/) | Keyword value is not among the allowed choices for that setting. |
+| [AE2510](/docs/latest/reference/findings/ae2510/) | No extension in `uses` registers that settings group, or multiple blocks exist for the same group. |
+
+</Table>
+
+To expose settings in a custom extension, see [Members and settings](/docs/latest/extensions/members-and-settings/).

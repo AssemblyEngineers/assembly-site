@@ -471,7 +471,7 @@ Scoped names are local to a single element, so two separate `fence` elements can
 
 ## Names of other elements
 
-Not released yet. Requires extension API 0.5.33.
+<Since api="extension" version="0.5.33" />
 
 By default, the engine does not check whether the element named in an `ELEMENT` or `ELEMENTS` member exists. Your extension finds out only when it looks the element up. Ask for the check in the member's declaration, so that the engine refuses a wrong name before a solver starts:
 
@@ -521,7 +521,7 @@ Editors offer the same elements and names as completions. For a member without `
 
 ### Ask for an aspect
 
-Not released yet. Requires extension API 0.5.34.
+<Since api="extension" version="0.5.34" />
 
 `acceptingKinds` needs the names of the kinds. To also accept kinds from extensions you do not know, ask for an [aspect](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect), a named set of settings that a kind declares to have:
 

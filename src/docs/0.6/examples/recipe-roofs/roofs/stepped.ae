@@ -1,0 +1,29 @@
+cells stepped_walls {
+  box = { min = [2, -60, 5] max = [8, -58, 11] }
+  block = "minecraft:calcite"
+}
+
+cells stepped_1 {
+  box = { min = [1, -57, 4] max = [9, -57, 12] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells stepped_2 {
+  box = { min = [2, -56, 5] max = [8, -56, 11] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells stepped_3 {
+  box = { min = [3, -55, 6] max = [7, -55, 10] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells stepped_4 {
+  box = { min = [4, -54, 7] max = [6, -54, 9] }
+  block = "minecraft:dark_oak_planks"
+}
+
+cells stepped_5 {
+  box = { min = [5, -53, 8] max = [5, -53, 8] }
+  block = "minecraft:dark_oak_planks"
+}

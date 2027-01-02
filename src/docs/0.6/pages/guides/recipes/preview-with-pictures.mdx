@@ -1,0 +1,112 @@
+---
+title: Draw a picture of a plan
+description: 'Render a plan with Minecraft textures using ae render, without running the game or connecting to a server.'
+summary: See a plan without the game
+section: guides
+group: Work with a world
+order: 15
+facts:
+  - { label: Use, value: 'ae render', mono: true }
+  - { label: Needs, value: 'A plan and your copy of Minecraft' }
+  - { label: Contacts a server, value: 'No' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import PlanViewer from '../../../../../components/PlanViewer.astro';
+import Step from '../../../../../components/Step.astro';
+import Steps from '../../../../../components/Steps.astro';
+import Term from '../../../../../components/Term.astro';
+
+`ae render` generates an image of a plan using your snapshot terrain and Minecraft textures, without requiring a running Minecraft client or server.
+
+You need a plan, which requires a <Term>snapshot</Term> and a <Term>registry</Term>. Once you [fetch those once](/docs/latest/guides/first-plan/#fetch-the-ground), you can edit designs, plan, and render offline.
+
+<Steps>
+<Step>
+
+## Prepare the textures
+
+This one-time step reads `1.20.1.jar` from your local Minecraft installation and builds an <Term>asset archive</Term>. Launch Minecraft 1.20.1 at least once from the launcher so the JAR file is present on disk.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae assets build --game 1.20.1 --client <path-to-1.20.1.jar> --out ../assets.zip
+```
+
+</File>
+</Files>
+
+The Minecraft launcher stores this JAR under `versions/1.20.1/` inside its game directory.
+
+</Step>
+<Step>
+
+## Draw the plan
+
+<Files>
+<File name="Terminal">
+
+```console
+ae render <plan> --assets ../assets.zip --view iso --image after
+```
+
+</File>
+</Files>
+
+The command prints the output image path inside the plan folder:
+
+<Files>
+<File name="Terminal">
+
+```text
+rendered: .ae-world/plans/p-f7607943474dc8f0/renders/iso.after.png
+```
+
+</File>
+</Files>
+
+Use `--view iso` for an isometric angle or `--view top` for a top-down view. Set `--image` to `before`, `after`, or `change` (which highlights the blocks modified by the plan).
+
+</Step>
+<Step>
+
+## Look closer
+
+The default `iso` camera looks from the southeast. Adjust the angle with `--orbit` in degrees (`45` faces the south side of your build, `135` the west side, `225` the north side, and `315` the east side), zoom in with a `--distance` value below 100, and lower the camera with a negative `--tilt`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae render <plan> --assets ../assets.zip --view iso --image after \
+  --orbit 90 --distance 70 --tilt -15
+```
+
+</File>
+</Files>
+
+Custom camera renders include `camera` in the filename so they do not overwrite the default `iso` render. Subsequent custom camera renders overwrite the previous `camera` image, so copy the file elsewhere if you want to keep it.
+
+</Step>
+</Steps>
+
+## Save a view in your design
+
+To reuse a specific framing across plans, define a named [`view`](/docs/latest/reference/language/view/) block covering the target box:
+
+<PlanViewer name="recipe-preview" alt="A stone brick archway standing on grass" open="arch.ae" />
+
+<Files>
+<File name="Terminal">
+
+```console
+ae render <plan> --assets ../assets.zip --view close_up --image after
+```
+
+</File>
+</Files>
+
+Views do not place or modify blocks. After adding or editing a view, regenerate the plan before rendering it.

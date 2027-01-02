@@ -1,0 +1,21 @@
+cells arch {
+  box = { min = [6, -60, 8] max = [14, -53, 9] }
+  block = "minecraft:stone_bricks"
+}
+
+cells opening {
+  box = { min = [8, -60, 8] max = [12, -56, 9] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+cells opening_top {
+  box = { min = [9, -55, 8] max = [11, -55, 9] }
+  block = "minecraft:air"
+  adopt = in_place
+}
+
+view close_up {
+  look = iso
+  box = { min = [6, -60, 6] max = [14, -53, 11] }
+}

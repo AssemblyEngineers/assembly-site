@@ -1,0 +1,90 @@
+---
+title: Apply a big build in stages
+description: 'Split a large plan with --stage so completed stages remain on the server if a later stage fails.'
+summary: Split a large plan
+section: guides
+group: Work with a world
+order: 16
+facts:
+  - { label: Option, value: 'ae plan --stage', mono: true }
+  - { label: Largest stage, value: '2,000,000 blocks' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Term from '../../../../../components/Term.astro';
+
+By default, a plan applies as a single transaction, and if it fails, the server reverts all changes. For large builds, you can split a plan into smaller steps by passing the maximum number of blocks per <Term>stage</Term> to `ae plan`:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae plan --assembly teahouse --snapshot <snapshot-hash> --registry <registry-hash> --stage 50000
+```
+
+</File>
+</Files>
+
+The plan folder then contains a `stages.json` file. For the 80-block platform from [your first plan](/docs/latest/guides/first-plan/) with `--stage 30`, `stages.json` looks like this:
+
+<Files>
+<File name="stages.json">
+
+```json
+{"max_cells":30,"stages":[30,30,20]}
+```
+
+</File>
+</Files>
+
+The engine determines the stage ordering automatically and keeps coupled blocks, such as the two halves of a door, in the same stage. You cannot assign specific blocks to specific stages.
+
+## Apply it
+
+Run `ae apply` once as usual. It applies the stages in order and writes a receipt for each stage.
+
+<Files>
+<File name="Terminal">
+
+```console
+ae apply <plan> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+For a two-stage plan, the output looks like this:
+
+<Files>
+<File name="Terminal">
+
+```text
+applied: .ae-world/history/entries/r-000000000001
+applied: .ae-world/history/entries/r-000000000002
+```
+
+</File>
+</Files>
+
+If a stage fails, earlier stages remain on the server and `ae apply` exits. After resolving the issue, run the same `ae apply` command again to resume from the first unapplied stage.
+
+If a stage fails because a block changed on the server, the existing plan cannot proceed. Fetch a new snapshot and generate a new plan; it will automatically omit blocks that are already in place.
+
+## Undo it
+
+Pass `--stage` before a receipt to roll back all completed stages in reverse order:
+
+<Files>
+<File name="Terminal">
+
+```console
+ae rollback --stage <receipt> --servers ../servers.json --server sandbox
+```
+
+</File>
+</Files>
+
+## Decide the order yourself
+
+If you need explicit control over build order, such as inspecting a foundation before placing a tower, split the work into separate plans. Keep later parts out of the assembly folder until you are ready to apply them, then add the new files, fetch a fresh snapshot, and plan again. Do not remove files for elements you have already applied, because removing them from the design [releases those blocks](/docs/latest/guides/recipes/remove-part-of-a-build/).

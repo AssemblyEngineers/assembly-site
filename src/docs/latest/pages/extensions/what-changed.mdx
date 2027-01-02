@@ -65,12 +65,12 @@ When an engine or Studio installation is older than the API version your extensi
 The last case is easy to miss during local development on a newer engine. Verify every API call against this page before publishing a jar.
 
 <Callout tone="careful" title="ae --version does not print API versions">
-  `ae` 0.6.0 includes extension API 0.5.30 and authoring API 0.2.19, and Studio 0.6.0 includes Studio API 2.3.0. `ae` 0.5.2 includes extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 includes Studio API 2.3.0. Public releases of `ae` 0.5.0 and 0.5.1 include extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 bundle `ae` 0.5.0 and include Studio API 2.2.1. Earlier source builds also report `0.5.0`, so if an extension fails to load for a user, have them install an official release.
+  `ae` 0.7.0 includes extension API 0.5.34 and authoring API 0.2.21, and Studio 0.7.0 includes Studio API 2.3.0. `ae` 0.6.0 includes extension API 0.5.30 and authoring API 0.2.19, and Studio 0.6.0 includes Studio API 2.3.0. `ae` 0.5.2 includes extension API 0.5.28 and authoring API 0.2.19, and Studio 0.5.2 includes Studio API 2.3.0. Public releases of `ae` 0.5.0 and 0.5.1 include extension API 0.5.27 and authoring API 0.2.12. Studio 0.5.0 and 0.5.1 bundle `ae` 0.5.0 and include Studio API 2.2.1. Earlier source builds also report `0.5.0`, so if an extension fails to load for a user, have them install an official release.
 </Callout>
 
 ## Extension API 0.5.34
 
-Not released yet.
+Included in `ae` 0.7.0.
 
 - `Member.needing` accepts only elements whose kind [has one of the aspects you name](/docs/latest/extensions/members-and-settings/#ask-for-an-aspect). Other elements are reported as [AE2530](/docs/latest/reference/findings/ae2530/).
 
@@ -78,7 +78,7 @@ Existing extensions remain compatible.
 
 ## Extension API 0.5.33
 
-Not released yet.
+Included in `ae` 0.7.0.
 
 - `Member.acceptingKinds` and `Member.requiringElement` check [the names of other elements](/docs/latest/extensions/members-and-settings/#names-of-other-elements) before a solver starts. A wrong name is reported as [AE2530](/docs/latest/reference/findings/ae2530/).
 - `Member.warningOnUnmatchedName` reports an open name that nothing defines as the warning [AE2540](/docs/latest/reference/findings/ae2540/).
@@ -87,7 +87,7 @@ Existing extensions remain compatible, and their members stay unchecked until th
 
 ## Extension API 0.5.32
 
-Not released yet.
+Included in `ae` 0.7.0.
 
 - `Registry.aspect` and `Aspect` name a set of settings with their types, such as a `width` that is an integer. `ElementKind.withAspects` declares that an element kind has them. `ae plan` reports [AE8008](/docs/latest/reference/findings/ae8008/) if a setting is missing or has another type.
 
@@ -97,7 +97,7 @@ Existing extensions remain compatible.
 
 ## Extension API 0.5.31
 
-Not released yet.
+Included in `ae` 0.7.0.
 
 - `Registry.nestedBlock` and `NestedBlock` let builders write a list of records as [blocks inside an element](/docs/latest/extensions/members-and-settings/#accept-blocks-inside-an-element).
 
@@ -137,13 +137,21 @@ December 29, 2026. Included in `ae` 0.5.2.
 
 Existing extensions remain compatible. The block pack bundled with `ae` 0.5.2 declares 0.5.28 but is otherwise unchanged; existing worlds can keep their current locked block pack.
 
+## Authoring API 0.2.21
+
+Included in `ae` 0.7.0.
+
+- `Problem.ownBlocks()` without arguments returns [every block that the solved element has in the world](/docs/latest/extensions/write-a-solver/#find-all-blocks-of-your-element), or the reason why the engine cannot tell.
+
+Existing solvers remain compatible.
+
 ## Authoring API 0.2.20
 
-Not released yet. Aspects require extension API 0.5.32.
+Included in `ae` 0.7.0. Aspects require extension API 0.5.32.
 
 - `Pick` accepts an aspect, so a drawing tool can [accept element kinds it does not know by name](/docs/latest/extensions/drawing-tools/#accept-elements-by-aspect).
 
-Existing tools remain compatible. Studio 0.6.0 and 0.6.1 do not support picks with an aspect. Support comes with a later Studio release.
+Existing tools remain compatible. Studio 0.7.0 is the first version that supports picks with an aspect.
 
 ## Authoring API 0.2.19
 

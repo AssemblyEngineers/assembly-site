@@ -1,0 +1,35 @@
+road path_sample {
+  line = [[5, -61, 6], [5, -61, 27]]
+  width = 3
+  type = std_path
+}
+
+road lane_sample {
+  line = [[14, -61, 6], [14, -61, 27]]
+  width = 7
+  type = std_lane
+}
+
+road street_sample {
+  line = [[28, -61, 6], [28, -61, 27]]
+  width = 13
+  type = std_street
+}
+
+road avenue_sample {
+  line = [[49, -61, 6], [49, -61, 27]]
+  width = 21
+  type = std_avenue
+}
+
+road freeway_sample {
+  line = [[14, -61, 34], [14, -61, 55]]
+  width = 13
+  type = std_freeway
+}
+
+road ramp_sample {
+  line = [[30, -61, 34], [30, -61, 55]]
+  width = 7
+  type = std_ramp
+}

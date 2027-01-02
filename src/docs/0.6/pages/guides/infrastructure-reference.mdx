@@ -1,0 +1,509 @@
+---
+title: Infrastructure elements
+description: Every setting of bridges, walls, tunnels, locks, culverts, weirs, conduits, and fixtures, and every field of the types that shape them.
+summary: Every setting and its default
+section: guides
+group: Bridges, walls, and tunnels
+order: 7
+facts:
+  - { label: Written for, value: Urban Infrastructure 0.2.0 }
+  - { label: Elements, value: 'Eight that build, six types' }
+---
+
+import Table from '../../../../components/Table.astro';
+
+This page documents all elements and structure types provided by Urban Infrastructure. For a walkthrough, start with [Build a bridge](/docs/latest/guides/infrastructure/).
+
+Distances along a path are measured in stations (counting from 0, one step per station); all other dimensions are in blocks.
+
+## Bridges, walls, and tunnels
+
+These settings apply to `bridge`, `wall`, and `tunnel`.
+
+<Table label="Settings shared by bridge, wall, and tunnel" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `path` | Centerline or alignment as a list of `[x, y, z]` coordinates. | Required unless `carries` is set |
+| `carries` | Element to follow, such as a road from Roadways (not yet released). | Required unless `path` is set |
+| `radius` | Corner rounding radii, one number per interior corner. | Sharp corners |
+| `max_grade` | Maximum allowed grade along the path. | `1/6` |
+| `from`, `to` | Build only this sub-range, in stations. | Full path |
+| `from_at`, `to_at` | Same sub-range specified as coordinates; valid only with `carries`. | Full path |
+| `type` | Structure type (built-in or custom). | Varies by element |
+| `kit` | Block kit path. | Plain stone |
+| `section` | Kit section drawing for the deck or lining. Ignored by `wall`. | Chosen from `type` and width |
+| `keep` | Exclusion boxes where no blocks may be placed. | None |
+| `remove` | Set to `yes` to [remove the structure](/docs/latest/guides/infrastructure/#take-it-out-again) from the server. | `no` |
+
+</Table>
+
+After a solve, the extension also manages `solved` and `formation` bindings automatically; do not write them manually.
+
+### bridge
+
+<Table label="Settings of bridge" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `width` | Deck width, an odd integer up to 33. Built-in kits support 5, 7, and 9. | Required with `path` unless `section` is set |
+| `span` | Target spacing between repeated supports, overriding the type’s `every`. | From `type` |
+| `crosses` | [Roads and tunnels the bridge passes over](/docs/latest/guides/infrastructure/#cross-a-road-or-a-tunnel). | None |
+| `beside` | [Adjacent bridges](/docs/latest/guides/infrastructure/#put-two-bridges-side-by-side) that this bridge yields to. | None |
+| `in_water` | Set to `yes` to allow supports to stand in water. Keep supports [out from under waterfalls](/docs/latest/guides/infrastructure/#draw-the-path). | `no` |
+| `gaps` | Station ranges with no deck, such as `[{ from = 10 to = 12 }]`. Valid only with `path`. | None |
+| `max_step` | Maximum vertical step allowed between adjacent deck stations. | `1` |
+
+</Table>
+
+Default type: `std_piers`.
+
+### wall
+
+A wall inherits these settings from its `wall_type`; specify any of them here to override for a single wall.
+
+<Table label="Settings of wall" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `top` | `crest` follows terrain behind the wall; `line` follows `path`. | From `type` |
+| `top_up` | Height above terrain behind the wall when `top = crest`. | From `type` |
+| `top_height` | Fixed height above `path`; overrides `top` and `top_up`. | From `type` |
+| `returns` | Length of return walls at ends where terrain drops away (`0` disables returns). | From `type` |
+| `faces` | `back` retains ground behind the wall; `none` builds a freestanding wall. | From `type` |
+| `holds` | `nothing` or `water`. With `water`, a lake [can terminate at the wall](/docs/latest/guides/walls-and-tunnels/#hold-back-water). | From `type` |
+| `water_level` | Maximum water Y coordinate held by the wall. Valid only when `holds = water`. | One block below coping at the lowest point |
+| `max_step` | Maximum vertical step allowed along the wall top. | `1` |
+
+</Table>
+
+Default type: `std_retaining`.
+
+### tunnel
+
+<Table label="Settings of tunnel" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `clear_width` | Interior width between walls, up to 65. | Required with `path` unless set on `type` |
+| `min_cover` | Minimum solid ground required above the roof lining. | From `type` |
+| `crosses` | [Roads the tunnel passes beneath](/docs/latest/guides/walls-and-tunnels/#under-a-street). | None |
+| `guard` | `bore` creates a [protection box around the tunnel](/docs/latest/guides/walls-and-tunnels/#keep-other-builds-out); `none` removes it. | Neither |
+
+</Table>
+
+Default type: `std_bored`.
+
+## lock
+
+A walled chamber [connecting two water levels](/docs/latest/guides/locks/).
+
+<Table label="Settings of lock" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `path` | Two endpoints, one at the upper water and one at the lower, in either order. | Required |
+| `upper`, `lower` | `water_body` elements at each end. | Auto-detected from existing water |
+| `clear_width` | Interior water width between walls, from 1 to 64 blocks. | From `type` |
+| `chamber` | Interior water level: `lower` or `upper`. | `lower` |
+| `gates` | `solid`, or `none` to leave both gate openings empty. | `solid` |
+| `type` | Dimensions, referencing a `lock_type`. | `std_lock` |
+| `kit` | Block kit path. | Plain stone |
+| `section` | Kit section drawing supplying the blocks. | `lock` |
+| `keep` | Exclusion boxes where no blocks may be placed. | None |
+| `remove` | Set to `yes` to [remove the lock](/docs/latest/guides/infrastructure/#take-it-out-again) from the server. | `no` |
+
+</Table>
+
+Exposed slots: `upper_gate` and `lower_gate`.
+
+## culvert
+
+A lined barrel carrying [water beneath a road or embankment](/docs/latest/guides/culverts-and-weirs/#take-a-stream-under-a-road).
+
+<Table label="Settings of culvert" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `path` | Alignment along the stream; headwalls stand at the first and last points. | Required |
+| `channel` | Target `water_body` with `shape = channel`. | Auto-detected from existing water |
+| `crosses` | Roads passing above the culvert. | None |
+| `headwall` | End wall type, referencing a [`wall_type`](#wall_type). | `std_headwall` |
+| `clear_width` | Minimum interior width between walls, from 1 to 64 blocks. | From `type` |
+| `clear_height` | Minimum interior height from floor to roof, from 2 to 32 blocks. | From `type` |
+| `type` | Dimensions, referencing a `culvert_type`. | `std_culvert` |
+| `kit` | Block kit path. | Plain stone |
+| `section` | Kit section drawing supplying the blocks. | `culvert` |
+| `keep` | Exclusion boxes where no blocks may be placed. | None |
+| `remove` | Set to `yes` to [remove the culvert](/docs/latest/guides/infrastructure/#take-it-out-again) from the server. | `no` |
+
+</Table>
+
+## weir
+
+A crest [dropping a canal to a lower level](/docs/latest/guides/culverts-and-weirs/#let-a-canal-fall) or forming the [spillway of a dam](/docs/latest/guides/culverts-and-weirs/#give-a-dam-a-spillway).
+
+<Table label="Settings of weir" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `path` | Two points: one at the crest and one inside the lower water. | Required |
+| `upper`, `lower` | `water_body` elements on each side. | Auto-detected from existing water |
+| `dam` | Water-retaining wall that this weir serves as a spillway for. | None |
+| `clear_width` | Interior water width between walls, from 1 to 64 blocks. | From `type` |
+| `type` | Dimensions, referencing a `weir_type`. | `std_weir` |
+| `kit` | Block kit path. | Plain stone |
+| `section` | Kit section drawing supplying the blocks. | `weir` |
+| `keep` | Exclusion boxes where no blocks may be placed. | None |
+| `remove` | Set to `yes` to [remove the weir](/docs/latest/guides/infrastructure/#take-it-out-again) from the server. | `no` |
+
+</Table>
+
+## conduit
+
+A small [underground passage](/docs/latest/guides/sewers/) such as a sewer or drain. Accepts all [shared settings for bridges, walls, and tunnels](#bridges-walls-and-tunnels) plus:
+
+<Table label="Settings of conduit" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `shafts` | Stations where vertical access shafts rise to the surface, such as `[6, 30]`. | None |
+| `drain` | Set to `yes` to fail the solve if the path rises at any station. | `no` |
+| `clear_width` | Interior width between walls, up to 65. | From `type` |
+| `min_cover` | Minimum solid ground above the roof lining, at least 2. | From `type` |
+| `crosses` | Roads the conduit passes beneath. | None |
+
+</Table>
+
+`type` references a [`tunnel_type`](#tunnel_type). The default is `std_sewer` (3 wide by 3 high); `std_drain` is 1 wide by 2 high. A conduit with `carries` does not join other conduits. For carrying a road, [a tunnel is preferred](/docs/latest/guides/sewers/#under-a-road-or-around-it).
+
+## fixtures
+
+Repeats a kit part, such as a lamp, along a structure or path. Built-in kits provide `lamp_single`, `lamp_double`, and `bollard`.
+
+<Table label="Settings of fixtures" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `part` | Kit part to repeat. | Required |
+| `carries` | Structure or road to follow. | Required unless `path` is set |
+| `path`, `radius`, `max_grade` | Standalone path geometry. | Required unless `carries` is set |
+| `slot` | Slot name on the structure referenced by `carries`. | None |
+| `every` | Spacing in stations between placements. | `24`, or every position in a slot |
+| `side` | Placement side: `left`, `right`, `both`, or `center`. Not valid with `slot`. | `center` |
+| `offset` | Lateral offset in blocks from the centerline. Not valid with `slot`. | None |
+| `faces` | `road` turns each part toward the roadway; `line` aligns it with the path. | `road` on a roadway structure’s `slot`, otherwise `line` |
+| `road_within` | Maximum distance from a roadway for parts to orient toward it. | `8` |
+| `link` | Kit part strung between consecutive fixtures, such as a wire. | None |
+| `from`, `to` | Sub-range in stations. | Full path |
+| `from_at`, `to_at` | Sub-range as coordinates. | Full path |
+| `kit` | Block kit containing the part. | Plain stone |
+| `keep` | Exclusion boxes where no blocks may be placed. | None |
+| `remove` | Set to `yes` to [remove the fixtures](/docs/latest/guides/infrastructure/#take-it-out-again) from the server. | `no` |
+
+</Table>
+
+Positions where a part cannot fit are skipped and reported in the solve summary. When `faces` is omitted and no roadway is nearby, the part is placed facing along the slot; when `faces = road` is set explicitly, that position is skipped.
+
+## Settings for the assembly
+
+Place these in a `settings urban_infrastructure` block in any design file other than `assembly.ae`.
+
+<Table label="Settings for the whole assembly" cols="24-44-32" first="option">
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| `clear_over_road` | Minimum vertical clearance above a road, in blocks. | `4` |
+| `clear_over_water` | Minimum vertical clearance above water, in blocks. | `6` |
+
+</Table>
+
+## bridge_type
+
+<Table label="Fields of bridge_type" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `guides` | [Lines running along the bridge](#guides). | None |
+| `points` | [Control points](#points) defining a guide’s profile. | None |
+| `supports` | [Columns](#supports) supporting the bridge. | None |
+| `braces` | [Straight members](#braces) connecting guides or supports. | None |
+| `sections` | [Kit drawings](#sections) repeated along a guide. | None |
+| `slots` | [Attachment positions](#slots) for fixtures. | None |
+| `max_span` | Maximum allowed gap between consecutive supports. | No limit |
+| `abutments` | Ends that receive abutment walls: `both`, `start`, `end`, or `none`. | `both` |
+| `abutment` | Kit role for abutment walls. | First support’s `part` |
+| `abutment_bearing` | Bearing material for abutments: `rock` or `ground`. | Same as first support |
+| `floating` | Set to `yes` if no part needs to reach the ground. | `no` |
+| `underside` | Kit role covering the underside of the deck. | None |
+| `underside_deep` | Thickness of the underside cover in blocks, up to 16. | `1` |
+| `clear_over_deck` | Minimum vertical clearance above the roadway for supports, guides, and their braces. | `4` |
+
+</Table>
+
+In the tables below, `part`, `brace`, `joint`, `section`, `cap`, and `footing` refer to names defined in the kit.
+
+### Guides
+
+<Table label="Fields of a guide" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `name` | Identifier referenced by other parts. | Required |
+| `side` | Lateral placement: `center`, `left`, `right`, or `both`. | `center` |
+| `across` | Outward offset from `side` (`0` is the deck edge; `1` is 1 block outside). | `0` |
+| `base` | Vertical reference: `deck`, or `soffit` for the deck underside. | `deck` |
+| `up`, `up_middle`, `up_end` | Fixed height offsets at the start, middle, and end. | `0`, straight interpolation, and `up` |
+| `share`, `share_middle`, `share_end` | Proportional height offsets added as a fraction of the bridge length. | `0`, `0`, and `share` |
+| `from`, `to` | The stretch the guide covers, from `0` to `1`. | `0` and `1` |
+| `over` | `structure` runs once across the bridge; `span` repeats between supports. | `structure` |
+| `part` | Kit role to build along the guide. Omit for a construction-only line. | Not built |
+| `wide`, `deep` | Cross-sectional width and depth of the built guide. | `1` and `1` |
+| `join` | Interpolation between points: `straight`, `steps`, or `smooth`. | `straight` |
+
+</Table>
+
+Setting a middle height (`up_middle` or `share_middle`) curves the guide between its ends.
+
+### Points
+
+For profiles that are not a simple curve, list explicit points along the guide (minimum two per guide).
+
+<Table label="Fields of a point" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `guide` | Name of the guide this point belongs to. | Required |
+| `at` | Normalized position along the guide, from `0` to `1`. | Required |
+| `up` | Fixed height offset at this position. | `0` |
+| `share` | Proportional height offset added as a fraction of the length. | `0` |
+| `across` | Outward offset at this position. | `0` |
+
+</Table>
+
+### Supports
+
+Set either `every` (repeated supports) or `at` (single placement) on each support.
+
+<Table label="Fields of a support" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `part` | Kit role for the column. | Required |
+| `every` | Approximate spacing in stations for repeated supports. | Required unless `at` is set |
+| `at` | Single normalized position from `0` to `1` along the bridge. | Required unless `every` is set |
+| `name` | Identifier referenced by braces, heads, and slots. | None |
+| `long`, `wide` | Thickness along and across the bridge; preserved in curves and diagonals where space allows. | `2` and `2` |
+| `side`, `across` | Lateral placement (`both` creates paired legs). | `center` and `0` |
+| `to` | Guide supported by this column. | Deck |
+| `rise`, `share_rise` | Extension above the supported level, such as a tower. | `0` and `0` |
+| `cap`, `cap_deep`, `cap_out` | Top crossbeam role, depth, and overhang. | None, `1`, and `0` |
+| `footing`, `footing_out`, `footing_deep` | Base footing role, overhang, and depth. | None, `1`, and `1` |
+| `bearing` | Target bearing material: `rock`, `ground`, or `none` to terminate in air. | `rock` |
+| `down` | Column length when `bearing = none`. | Required with `none` |
+| `spacing` | `even` distributes supports evenly across the bridge; `fixed` keeps `every` exact. | `even` |
+| `start` | First station when `spacing = fixed`. | `0` |
+| `least` | Minimum allowed spacing between repeated supports. | Half of `every` |
+| `within` | Maximum search distance (in stations) for an `at` support to find valid bearing ground. | `4` |
+
+</Table>
+
+### Heads
+
+Stepped flares widening the top of a support [from the deck downward](/docs/latest/guides/design-a-bridge/#widen-the-top-of-a-pier). Supported on bridges only.
+
+<Table label="Fields of a head" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `support` | `name` of the support this head belongs to. | Required |
+| `part` | Kit role for the step. | Required |
+| `deep` | Vertical depth of the step in blocks. | `1` |
+| `out` | Overhang past the support on all sides. | `1` |
+| `along` | Overhang along the bridge direction. | `out` |
+| `outward`, `inward` | Overhang toward the outside or inside of the bridge. | `out` |
+| `edge`, `corner` | Alternate kit roles for rim edges and corners, such as stairs. | `part` |
+
+</Table>
+
+### Braces
+
+<Table label="Fields of a brace" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `brace` | Kit role for the brace member. | Required |
+| `from`, `to` | Guides or supports connected by the brace. | Required |
+| `joint` | Kit role filling diagonal corners. | None |
+| `every` | Repeat spacing in stations. | None |
+| `at` | Single normalized position from `0` to `1`. | None |
+| `to_side` | `opposite` connects across the bridge width. | `same` |
+| `step` | Number of spacing intervals to shift the destination when using `every`. | `0` |
+| `reach` | Normalized offset along the bridge for the destination endpoint. | `0` |
+| `where` | `above` or `below` keeps only braces where `from` is above or below `to`. | `any` |
+| `clear_over_deck` | Omits braces with less than this clearance above the roadway. | None omitted |
+| `from_across`, `to_across` | Outward offsets at the start and end. | `0` |
+| `from_up`, `to_up` | Vertical offsets at the start and end. | `0` |
+| `spacing`, `start` | Same as for a support, except `start` counts positions to skip. | `even` and `0` |
+
+</Table>
+
+When neither `every` nor `at` is set, one endpoint must be a support and each support receives one brace.
+
+### Sections
+
+Set either `section` or `part` on each entry.
+
+<Table label="Fields of a section" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `follows` | Guide the section runs along. | Required |
+| `section` | Drawing name in the kit. | Required unless `part` is set |
+| `part` | Single block role in the kit. | Required unless `section` is set |
+| `across`, `up` | Outward and vertical offsets. | `0` and `0` |
+| `every` | Repeat interval in stations. | Every station |
+| `long` | Length in stations of each instance when `every` is set. | `1` |
+| `spacing` | `even` distributes instances with one at each end; `fixed` keeps `every` exact. | `even` |
+| `start` | First station when `spacing = fixed`. | `0` |
+| `into_deck` | Set to `yes` to let the section replace lower deck blocks (preserving the deck surface), for beams rising into the deck. Bridges only. | `no` |
+
+</Table>
+
+To align a section with repeated supports, give both the same `every`, `spacing`, `start`, and `long` values (set `long` explicitly on both, since a support defaults to `2`).
+
+### Slots
+
+<Table label="Fields of a slot" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `name` | Slot name referenced by `fixtures`. | Required |
+| `follows` | Guide or support the slot runs along. | Required |
+| `across`, `up` | Outward and vertical offsets (`up = 1` sits on top). | `0` and `0` |
+| `every` | Spacing in stations between slot positions. | `1` |
+| `spacing` | Distribution mode for `every`, as for a section. | Counts from line start |
+| `start` | First station when `spacing = fixed`. | `0` |
+
+</Table>
+
+A slot on a `side = both` guide creates two sides (for example, `parapet_left` and `parapet_right`). Reference either side individually, or use the base name (`parapet`) for both.
+
+When a slot defines `spacing`, omit `every` on `fixtures` using that slot so fixtures occupy every slot position. Setting `every = 8` on the fixtures filters to positions that are also multiples of 8.
+
+## wall_type
+
+<Table label="Fields of wall_type" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `part` | Kit role for the wall body. | Required |
+| `thick` | Wall thickness at the top, in blocks. | `2` |
+| `batter`, `batter_back` | Horizontal step-out on the front and back per block down. | `0` and `0` |
+| `courses` | [Horizontal bands](#courses) using alternate kit roles. | None |
+| `coping`, `coping_out` | Top coping course role and overhang. | None and `0` |
+| `footing`, `footing_out`, `footing_deep` | Base footing role, overhang, and depth (built as one piece with the wall). | None, `1`, and `1` |
+| `bearing` | Target bearing material: `rock`, `ground`, or `none`. | `rock` |
+| `least_courses` | Minimum wall height in courses at any point. | `3` |
+| `returns` | Default return wall length at ends. | `3` |
+| `top`, `top_up`, `top_height` | Default top elevation mode and offsets, as on [`wall`](#wall). | `crest`, `0`, and none |
+| `faces` | Default retention mode: `back` or `none`. | `none` |
+| `holds` | `nothing` or `water`. With `water`, the kit must use full blocks for the wall because water leaks past slabs and stairs. | `nothing` |
+
+</Table>
+
+`wall_type` also supports `guides`, `points`, `supports`, `braces`, `sections`, and `slots`. On a wall, a guide’s `base` is `top` or `foot`, supports act as buttresses without caps, and guides do not use `over`.
+
+### Courses
+
+<Table label="Fields of a course" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `part` | Kit role for the band. | Required |
+| `deep` | Band height in courses. | `1` |
+| `from` | Reference edge to count from: `top` or `foot`. | `top` |
+| `offset` | Courses to skip before placing the band. | `0` |
+| `every` | Repeat interval in courses. | Once |
+
+</Table>
+
+## tunnel_type
+
+<Table label="Fields of tunnel_type" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `lining` | Lining layers from inside to outside; each entry has `part` and `where` (`all`, `roof`, `walls`, or `floor`). | Required |
+| `method` | `bored`, `covered`, or `either` (bores wherever cover is sufficient). | `bored` |
+| `clear_width` | Interior width between walls. | From `tunnel` |
+| `clear_height` | Interior height from floor to roof. | `7` |
+| `min_cover` | Minimum solid ground above the roof lining. | `2` |
+| `max_void` | Maximum cave span the lining may cross. | `32` |
+| `rib` | Kit role for interior ribs. | None |
+| `rib_every`, `rib_long` | Rib spacing and thickness in stations. | `6` and `1` |
+| `portal` | Kit role for portals and the front row of the tunnel floor (a carried road keeps its own floor). | Same as lining |
+| `portal_form` | `headwall` builds a wall across the mouth; `collar` builds a ring extending 1 block past the tunnel; `flush` builds no portal. | `headwall` |
+| `portal_up` | Portal height above the roof lining. | `2` |
+| `portal_out` | Portal width extending past the lining on each side. | `3` |
+| `portal_section` | Kit drawing replacing `portal`, `portal_form`, `portal_up`, and `portal_out`. | None |
+| `portal_long` | Depth of `portal_section` in stations. | `1` |
+| `section` | Conduit only. Kit drawing supplying the lining blocks. | None |
+| `shaft_size` | Conduit only. Interior shaft width, from 1 to 5. | `1` |
+| `shaft_cover` | Conduit only. Kit role closing the top of a shaft. | `shaft_cover` |
+| `ladder` | Conduit only. Climbable kit role placed inside shafts. | None |
+
+</Table>
+
+`tunnel_type` also supports `guides`, `points`, `braces`, `sections`, and `slots`. On a tunnel, a guide’s `base` is `floor` or `crown`, and guides do not use `over`.
+
+When `portal_form = flush`, omit `portal`, `portal_up`, and `portal_out`.
+
+A `tunnel_type` used by a [conduit](#conduit) cannot define `guides`, `points`, `braces`, `sections`, or `slots`, and ignores portal fields.
+
+Parallel tunnels need clearance for their portals: with `std_bored` and `clear_width = 5`, space their centerlines at least 13 blocks apart.
+
+## lock_type
+
+<Table label="Fields of lock_type" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `clear_width` | Interior water width between walls. | `5` |
+| `gate_thick` | Gate thickness along `path`. | `1` |
+| `thick` | Wall thickness. | `2` |
+| `margin` | Freeboard height of walls and gates above the upper water. | `1` |
+| `bearing` | Target bearing material for walls: `rock` or `ground`. | `rock` |
+
+</Table>
+
+Blocks are read from the kit’s `lock` section. Custom kits must define a `lock` section consisting of a wall next to a center column holding the floor, sill, and gate stacked vertically.
+
+## culvert_type
+
+<Table label="Fields of culvert_type" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `clear_width` | Minimum interior width between walls. | `3` |
+| `clear_height` | Minimum interior height from floor to roof. | `3` |
+
+</Table>
+
+The solver widens or raises the barrel above these minimums whenever the stream requires more room. Blocks are read from the kit’s `culvert` section.
+
+## weir_type
+
+<Table label="Fields of weir_type" cols="24-44-32" first="option">
+
+| Field | Description | Default |
+| --- | --- | --- |
+| `clear_width` | Interior water width between walls. | `3` |
+| `crest` | Crest length along `path`, from 1 to 3 blocks. | `1` |
+| `thick` | Wall thickness. | `1` |
+| `margin` | Freeboard height of walls above the upper water. | `1` |
+| `bearing` | Target bearing material: `rock` or `ground`. | `rock` |
+
+</Table>
+
+When used as a dam spillway, `crest` and `bearing` are ignored. Blocks are read from the kit’s `weir` section.

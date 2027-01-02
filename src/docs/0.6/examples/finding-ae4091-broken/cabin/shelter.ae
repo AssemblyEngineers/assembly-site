@@ -1,0 +1,9 @@
+cells floor {
+  box = { min = [3, -60, 4] max = [12, -60, 11] }
+  block = "minecraft:oak_planks"
+}
+
+cells roof {
+  box = { min = [3, -55, 4] max = [12, -55, 11] }
+  block = "minecraft:spruce_planks"
+}

@@ -1,0 +1,9 @@
+cells lawn {
+  box = { min = [3, -60, 3] max = [12, -60, 12] }
+  block = "minecraft:grass_block"
+}
+
+cells bench {
+  box = { min = [4, -59, 6] max = [11, -59, 6] }
+  block = "minecraft:spruce_slab"
+}

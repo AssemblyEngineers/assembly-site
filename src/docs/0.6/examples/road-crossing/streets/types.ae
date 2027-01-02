@@ -1,0 +1,8 @@
+junction_type school_zone {
+  marks = [
+    { name = band back = 2 deep = 3 on = 2 off = 1 paint = line up = 1 }
+  ]
+  parts = [
+    { part = sign_post back = 5 side = both }
+  ]
+}

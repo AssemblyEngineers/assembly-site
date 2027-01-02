@@ -1,0 +1,15 @@
+# Laid into the ground, one course inside the other.
+cells border {
+  box = { min = [28, -61, 16] max = [36, -61, 47] }
+  block = "minecraft:gravel"
+}
+
+cells paving {
+  box = { min = [29, -61, 16] max = [35, -61, 47] }
+  block = "minecraft:stone_bricks"
+}
+
+cells middle {
+  box = { min = [31, -61, 16] max = [33, -61, 47] }
+  block = "minecraft:polished_andesite"
+}

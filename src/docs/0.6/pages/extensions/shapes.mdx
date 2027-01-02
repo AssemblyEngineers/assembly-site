@@ -1,0 +1,269 @@
+---
+title: Shapes and parts
+description: Lower elements into boxes, columns, and cells, and control block priority when forms or elements overlap.
+summary: Forms, roles, and overlap resolution
+section: extensions
+group: Engine part
+order: 2
+facts:
+  - { label: You return, value: 'A list of forms' }
+  - { label: Kinds of form, value: '13' }
+  - { label: Coordinates, value: 'The same as in the game' }
+---
+
+import BlockPicture from '../../../../components/reference/BlockPicture.astro';
+import Callout from '../../../../components/Callout.astro';
+import File from '../../../../components/File.astro';
+import Files from '../../../../components/Files.astro';
+import Output from '../../../../components/reference/Output.astro';
+import Table from '../../../../components/Table.astro';
+
+Your lowerer returns a list of forms. Each form defines where blocks are placed, and each part specifies the block state and its role. The engine resolves overlaps and generates the final block list.
+
+## An example
+
+This `terrace` element builds a stone floor with a curb along two edges, supported by four corner posts that extend down to the ground.
+
+<Files>
+<File name="garden.ae">
+
+```ae
+terrace lookout {
+  at = { min = [3, -57, 3] max = [11, -57, 8] }
+}
+```
+
+</File>
+<File name="Terrace.java">
+
+```java
+package terraces;
+
+import java.util.List;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.*;
+import org.assemblyengine.extension.api.space.*;
+
+final class Terrace implements Lowerer {
+  static final Name AT = new Name("at");
+  private static final List<String> PLANTS = List.of("minecraft:grass", "minecraft:tall_grass");
+  private final Part post;
+  private final Part deck;
+  private final Part curb;
+
+  Terrace(Part post, Part deck, Part curb) {
+    this.post = post;
+    this.deck = deck;
+    this.curb = curb;
+  }
+
+  @Override
+  public List<Form> lower(Element terrace) throws LoweringRefusal {
+    Box at = terrace.box(AT);
+    long west = at.min().x(), north = at.min().z(), east = at.max().x(), south = at.max().z();
+    long top = at.max().y();
+    if (east - west < 4 || south - north < 4) {
+      throw new LoweringRefusal("a terrace is at least 5 by 5 blocks");
+    }
+    return List.of(
+        new Form.Solid(box(west, top, north, east, top, south), deck),
+        new Form.Solid(box(west, top, north, east, top, north), curb),
+        new Form.Solid(box(west, top, south, east, top, south), curb),
+        post(west, top, north),
+        post(east, top, north),
+        post(west, top, south),
+        post(east, top, south));
+  }
+
+  /// From below the deck down to the ground, however far that is.
+  private Form post(long x, long top, long z) {
+    return new Form.Columns(box(x, top - 6, z, x, top - 1, z), post, PLANTS);
+  }
+
+  private static Box box(long x1, long y1, long z1, long x2, long y2, long z2) {
+    return new Box(new Position(x1, y1, z1), new Position(x2, y2, z2));
+  }
+}
+```
+
+</File>
+<File name="Entry.java">
+
+```java
+package terraces;
+
+import java.util.List;
+import java.util.Map;
+import org.assemblyengine.extension.api.*;
+import org.assemblyengine.extension.api.lowering.Part;
+import org.assemblyengine.extension.api.space.BlockState;
+
+public final class Entry implements Component {
+  @Override
+  public void register(Registry registry) {
+    Part post = part(registry, "post", SpatialClass.BODY, "minecraft:stone_bricks");
+    Part deck = part(registry, "deck", SpatialClass.SURFACE, "minecraft:smooth_stone");
+    Part curb = part(registry, "curb", SpatialClass.EDGE, "minecraft:polished_andesite");
+
+    registry.elementKind(
+        new ElementKind(
+            new Name("terrace"),
+            List.of(new Member(Terrace.AT, Member.Type.BOX)),
+            List.of(),
+            List.of(),
+            new Terrace(post, deck, curb)));
+  }
+
+  private static Part part(Registry registry, String name, SpatialClass spatialClass, String block) {
+    Role role = registry.role(new RoleDeclaration(new Name(name), spatialClass, Scope.UNSCOPED));
+    return Part.of(role, name, new BlockState(block, Map.of()));
+  }
+}
+```
+
+</File>
+<File name="component.json">
+
+```json
+{
+  "id": "terraces",
+  "api": "0.5.25",
+  "entry": "terraces.Entry",
+  "requires": [],
+  "exports": []
+}
+```
+
+</File>
+</Files>
+
+<BlockPicture
+  alt="Seen from the south. A curb nine blocks wide on two posts that are three blocks tall and stand on the ground."
+  rows={['+++++++++', 'o       o', 'o       o', 'o       o', '#########']}
+  names={{ '+': 'Curb', o: 'Post', '#': 'Ground' }}
+>
+South-facing elevation: the element specifies the floor height, and the engine computes the post lengths down to the ground.
+</BlockPicture>
+
+## Forms
+
+<Table label="Forms that place blocks" cols="22-78">
+
+| Form | Behavior |
+| --- | --- |
+| `Solid` | Fills a box. |
+| `Cells` | Places individual blocks, each with its own part. |
+| `Columns` | Fills downward from the top of a box until it reaches the ground. |
+| `Stamp` | Places a small group of blocks at a point, rotated to face a direction. |
+| `Sweep` | Extrudes a cross-section [along a path](/docs/latest/extensions/paths-and-sections/). |
+| `Clear` | Empties a box to air. |
+| `Removal` | Clears only the block types you list, such as plants. |
+| `GuardedSolid` | Fills a box only where one of the listed block types currently stands. |
+
+</Table>
+
+The remaining five forms do not place blocks: `Feature`, `Mark`, `Terminal`, `Span`, and `Carrier` expose geometry and structural metadata to [other elements](/docs/latest/extensions/rules-and-reports/).
+
+A lowerer cannot read server blocks directly. When placement depends on terrain, use an engine-resolved form such as `Columns`, or [write a solver](/docs/latest/extensions/write-a-solver/).
+
+<Callout tone="careful" title="Keep the entire box inside assembly bounds">
+  A `Columns` box that extends outside the assembly's `bounds` fails with `AE5001 outside_bounds`, even if the ground is well above the bottom of the box. Conversely, if the box ends above the ground, the columns stop in midair. Choose a vertical range that fits the assembly and reaches the expected terrain.
+</Callout>
+
+## Parts and roles
+
+A `Part` combines a block state, a role, and a tag string. Register roles in your `Entry` class.
+
+A role identifies a block's structural purpose (shown in plans as `terraces:curb`) and lets builders override individual roles with [`owns`](/docs/latest/reference/language/owns/). Each role belongs to a `SpatialClass`, ordered from lowest to highest priority:
+
+<Table label="Classes of a role" cols="22-78">
+
+| SpatialClass | Purpose |
+| --- | --- |
+| `EARTH` | Terrain. Use `Part.earth` to mark whether the block is `FIRM` or `YIELDING`. |
+| `ENVELOPE` | Clearance volume that must remain free around a structure. |
+| `BODY` | Primary structural mass. |
+| `SURFACE` | Walkable or drivable surface. |
+| `OVERLAY` | Thin layer placed on top of a surface. |
+| `EDGE` | Curb or border. |
+| `FIXTURE` | Lamp, sign, plant, or similar detail. |
+
+</Table>
+
+### Let water run through
+
+Structures such as weirs or open canals place `minecraft:air` where water is expected to flow. Once built, water fills those cells, which would normally cause subsequent plans to clear the water back to air. Starting in [extension API 0.5.27](/docs/latest/extensions/what-changed/#extension-api-0527), you can register a role that permits flowing water:
+
+<Files>
+<File name="Entry.java">
+
+```java
+Role flow = registry.role(
+    new RoleDeclaration(new Name("flow"), SpatialClass.BODY, Scope.UNSCOPED, true));
+```
+
+</File>
+</Files>
+
+With this flag enabled, flowing and falling water count as air during `ae plan`, `ae check`, and Studio editing, while water source blocks and all other blocks still count as differences. Use a dedicated role for water channels so other air clearances are unaffected.
+
+Structures applied before their role enabled this flag cannot be [rolled back](/docs/latest/reference/commands/rollback/) while water occupies those cells. A rollback can also fail if water drains mid-operation (common in structures over roughly 4,000 blocks). Inspect the in-game state and retry, or remove the structure through the design instead.
+
+## When forms overlap
+
+In the terrace example, the curb overlaps the floor and takes precedence. Within a single element, the engine resolves overlapping parts in this order:
+
+1. Higher `SpatialClass` wins (for example, `EDGE` overrides `SURFACE`).
+2. Within the same class, the tag that sorts later alphabetically wins.
+3. If both class and tag match, the form returned later in the list wins.
+
+<Callout tone="careful" title="Clear does not override your own parts">
+  Any part produced by the same element overrides a `Clear` form, regardless of list order. To cut an opening in your own floor, place `minecraft:air` as a `Part` with a higher class or a later tag.
+</Callout>
+
+### Between two elements
+
+Across different elements, blocks are ordered by tier: structure blocks override envelopes, which override firm earth, then air, then yielding earth. Within structure blocks, individual classes do not outrank each other, so one element's curb does not override another element's floor.
+
+When two elements place structure blocks in the same cell, the element declared later in the same design file wins. (An `OVERLAY` placed on another element's `SURFACE` is preserved.)
+
+<BlockPicture
+  alt="Seen from above. Two planters overlap. The second one is complete, and the first one is missing the corner under it."
+  rows={['ooooooooo   ', 'o#####++++++', 'o#####+####+', 'oooooo+####+', '      +####+', '      +####+', '      +####+', '      ++++++']}
+  names={{ o: 'Written first', '+': 'Written second', '#': 'Soil' }}
+>
+Two planters in one file. The second one cuts into the first.
+</BlockPicture>
+
+When the conflicting elements are in different files, neither takes precedence and planning fails on both:
+
+<Output name="Output" text={"error[AE3004]: `yard.b` and another element conflict because they both put a structure part in the same cell.\n --> yard/b.ae:1:9\n  |\n1 | terrace b {\n  |         ^\n  = help: Move or shrink one element so the two structure parts no longer share a cell. If one should replace the other, put it later in the same file.\nerror[AE3004]: `yard.flowers` and another element conflict because they both put a structure part in the same cell.\n --> yard/garden.ae:5:9\n  |\n5 | terrace flowers {\n  |         ^"} />
+
+## Refuse what you can’t build
+
+Throw `LoweringRefusal` with a message explaining how to fix the input. The engine includes your message in the error output:
+
+<Output name="Output" text={"error[AE3003]: yard.lookout cannot be lowered: refused: a terrace is at least 5 by 5 blocks\n --> yard/garden.ae:1:9\n  |\n1 | terrace lookout {\n  |         ^\n  = note: Element yard.lookout\n  = note: Kind terrace\n  = note: Component terraces\n  = note: Members `at = { min = [3, -57, 3] max = [6, -57, 8] }`\n  = help: Change the members to values `terrace` accepts. The component decides what it accepts; its documentation for `terrace` is the place to check."} />
+
+The refusal message must be a single line of at most 200 characters. The refused element produces no blocks, remaining elements are still checked, and the plan cannot be applied until the error is resolved.
+
+The messages `missing_solution` and `stale_solution` are reserved: they signal that the element [requires a solver run](/docs/latest/extensions/write-a-solver/).
+
+## Place things by a mark
+
+A `Mark` assigns a name to a point in your element so that a `Stamp`, `Sweep`, or another `Mark` can reference it via `Anchor.Named`, including from other elements. `Anchor.GroundBelow` resolves to the top ground block beneath a point; because it returns the ground block itself, offset your stamp by `+1` in Y:
+
+<Files>
+<File name="Lamp.java">
+
+```java
+Anchor ground = new Anchor.GroundBelow(new Anchor.At(above), List.of("minecraft:grass"));
+return List.of(
+    new Form.Stamp(ground, 0, Map.of(new Position(0, 1, 0), post, new Position(0, 2, 0), light)),
+    new Form.Mark(new Name("foot"), ground));
+```
+
+</File>
+</Files>
+
+The block list specifies non-solid blocks to ignore when searching downward, such as grass.

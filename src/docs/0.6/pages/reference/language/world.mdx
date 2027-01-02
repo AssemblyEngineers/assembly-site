@@ -1,0 +1,65 @@
+---
+title: 'world'
+description: 'Declares the world name, format version, language version, and active extensions in world.ae.'
+summary: 'The name and the extensions'
+section: reference
+group: Language
+order: 2
+mono: true
+facts:
+  - { label: Goes in, value: 'world.ae', mono: true }
+  - { label: How many, value: 'Exactly one' }
+  - { label: Required members, value: '2' }
+---
+
+import File from '../../../../../components/File.astro';
+import Files from '../../../../../components/Files.astro';
+import Table from '../../../../../components/Table.astro';
+
+An Assembly Engine world is the local project folder for designs targeting a Minecraft server. Its root directory contains a `world.ae` file with a single `world` block.
+
+<Files>
+<File name="world.ae">
+
+```ae
+world hillside {
+  format = 2
+  language = 1
+  uses = ["earthworks"]
+}
+```
+
+</File>
+</Files>
+
+The target dimension and bounding box are configured one level down in [`assembly.ae`](/docs/latest/reference/language/assembly/).
+
+## Members
+
+<Table label="Members of world" cols="22-78" first="option">
+
+| Member | Default | Value | Description |
+| --- | --- | --- | --- |
+| `format` | Required | `2` | World directory layout version. |
+| `language` | Required | `1` | `.ae` design language version. |
+| `uses` | None | List of strings | Extensions whose block types are enabled in design files (for example, `["earthworks"]`). |
+
+</Table>
+
+If `format` is not `2`, or if `world.ae` contains zero or multiple `world` blocks, the engine reports [AE2007](/docs/latest/reference/findings/ae2007/).
+
+## The name
+
+Give every world targeting the same server a unique name. The server stores [protected areas](/docs/latest/reference/language/protection/) keyed by world name, so two worlds sharing a name would overwrite each other's protections.
+
+Do not rename a world after applying builds from it. A world [converted from a 0.5 site](/docs/latest/guides/convert-a-site/) keeps the original site name.
+
+## Using an extension
+
+Lock the extension into `world.lock` with `ae component add`, then add its ID to `uses`.
+
+Block packs (such as the vanilla Minecraft block pack) only need to be locked and do not go in `uses` because they register no block types. Listing an extension in `uses` that is missing from `world.lock` reports [AE2006](/docs/latest/reference/findings/ae2006/).
+
+## The hidden folder
+
+The `.ae-world/` directory stores receipts, block ownership records, snapshots, and plans. Do not edit or delete it manually, because `ae` cannot open the world without it.
