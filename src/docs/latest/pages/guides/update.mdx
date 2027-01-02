@@ -24,7 +24,7 @@ This guide covers upgrading from 0.5.2 to 0.6.0. The main change in 0.6.0 is rep
   Finish any in-progress operation first. If an <Term>apply</Term> or rollback was interrupted, complete it with 0.5.2 before upgrading.
 </Callout>
 
-If you use Homebrew, `brew upgrade` updates `ae` to 0.6.0 and Studio to 0.6.1 automatically. If you have already upgraded via Homebrew, proceed directly to [converting your sites](#convert-your-sites).
+If you use Homebrew, `brew upgrade` updates `ae` and Studio automatically. If you have already upgraded via Homebrew, proceed directly to [converting your sites](#convert-your-sites).
 
 ## Make a copy first
 
@@ -97,14 +97,17 @@ Earthworks 0.1.8 or newer and Urban Infrastructure 0.2.0 work in a converted wor
 
 ## Known limits in 0.6.0
 
+Except for the first one, these limits also apply to Studio 0.6.1, which comes with `ae` 0.6.0.
+
+- Studio 0.6.0 cannot apply or roll back a plan in a world. It can also refuse to undo an accepted change after you undo a solve or reject an offer, with `The checkpoint changed. This acceptance cannot be replayed.` Studio 0.6.1 fixes both, and you do not have to repair or plan anything again after the update. If you cannot update yet, [use `ae apply` and `ae rollback` in a terminal](/docs/latest/guides/studio/plan-and-apply/#apply-or-roll-back-from-a-terminal).
 - `ae` 0.6.0 and Studio 0.6.0 do not open a site from 0.5 until you [convert it](/docs/latest/guides/convert-a-site/).
-- Studio 0.6.0 cannot apply or roll back a plan in a world. Studio 0.6.1 fixes this. If you cannot update yet, [use `ae apply` and `ae rollback` in a terminal](/docs/latest/guides/studio/plan-and-apply/#apply-or-roll-back-from-a-terminal).
 - You can [undo a conversion](/docs/latest/guides/convert-a-site/#change-your-mind) only until the first change to the world’s files. Opening the world does not count. After you edit a design file, for example, the undo is refused and names that file.
 - **Rename element** is unavailable in a world in Studio. If you change a name in a design file by hand, the renamed element [does not own the blocks](/docs/latest/guides/recipes/change-the-material/) that it built under its old name, so keep the name of anything that is already built.
 - Studio cannot open a world when `world.ae` or `assembly.ae` contains a block that does not belong there. The error names the file, for example `Expected exactly one assembly block.` for `assembly.ae`. Move the other block to a design file in a text editor, then open the world again. `ae plan` reports the line with [`AE2002`](/docs/latest/reference/findings/ae2002/).
 - Studio cannot repair a damaged `world.lock`. It opens the world but reports `Studio couldn’t check this site’s extensions. Close and reopen the site after correcting the problem.` Restore the file from a backup or from Git, or correct it in a text editor, then open the world again. `ae plan` describes the problem with [`AE8005`](/docs/latest/reference/findings/ae8005/).
 - Studio cannot change a `servers.json` inside a world folder. [Keep the file outside the world](/docs/latest/guides/connect-a-server/#connect-it-in-studio).
 - After an apply that places or removes blocks with contents of their own, such as chests or signs, Studio does not recognize the finished build. If a solved element needs another solve, Studio then says only `Solve bridge_1 first.`, without mentioning that the build is in the world.
+- A drawing tool that you press right after selecting a design file in Studio can be lost, or can open in the first design file. Check which tab is in front before you draw, and press the tool again if nothing opened.
 - Some messages in Studio still say “site” for the open world or its assembly.
 - There is no Studio app for Windows, Linux, or Macs with an Intel processor.
 - On a disk in the older Mac format (HFS+), Studio can miss a change by another program if the file keeps its length and the change falls into the same second.
