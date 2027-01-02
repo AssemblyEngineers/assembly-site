@@ -21,7 +21,7 @@ import Table from '../../../../components/Table.astro';
 import Term from '../../../../components/Term.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="6c8154e4" />
+<Unreleased extension="Roadways" at="30737de2" />
 
 With Roadways, you define a road’s control points, elevations, width, and type. The solver rounds the corners, steps the surface along climbs, paints lane markings, and verifies that the lanes are unobstructed.
 
@@ -47,7 +47,7 @@ ae component add --file vanilla-1.20.1.jar \
 
 If you installed `ae` with Homebrew, copy the block pack from `$(brew --prefix)/opt/ae/libexec/packs/vanilla-1.20.1/vanilla-1.20.1.jar` instead.
 
-Using Roadways in Studio requires Studio API 2.2.1 or later. Older versions skip the extension and display:
+Using Roadways in Studio requires Studio API 2.3.0 or later. Older versions skip the extension and display:
 
 ```text
 This version of roadways doesn’t work with Studio.
@@ -338,7 +338,7 @@ If you plan without adding the bridge, `ae plan` fails with [`AE4173`](/docs/lat
 - Limit the bridge to the unsupported stretch. If a bridge spans a section that enters a hillside, rock can remain in the lane without triggering a finding. Where the summary reports `"Needs a tunnel"`, add a tunnel and bound the bridge with [`from` and `to`](/docs/latest/guides/walls-and-tunnels/#meet-a-bridge-or-another-tunnel).
 - A road carried by a bridge can be up to 33 blocks wide.
 - A road with lanes needs an edge or sidewalk outside the lanes on both sides to hold railings. A narrow diagonal path can also be too tight between railings; widen it if the solver reports a clearance error.
-- On `std_street`, each railing takes one of the two blocks of the sidewalk, and the summary warns that the walk narrows. To keep both blocks, use `std_bridge_street` with `width = 15`. On a bend a railing can still narrow the sidewalk.
+- On `std_street`, each railing takes one of the two blocks of the sidewalk, and the summary warns that the walk narrows. To keep both blocks, use `std_bridge_street` with `width = 15`. On a bend a railing can still narrow the sidewalk. For room for two people there, [copy the type](/docs/latest/guides/design-a-road/#start-from-one-that-exists), make its sidewalks 3 blocks wide and its edges 2, and set `width = 19`.
 - `clear_over_water` sets the minimum height above water, just like on [standalone bridges](/docs/latest/guides/infrastructure/). The example above sets `clear_over_water = 3` in `settings.ae`.
 - Because the banks dip under the ends of this street, its summary also requests an earthwork (omitted from the example).
 
@@ -531,6 +531,8 @@ For errors involving intersecting roads, see [Join and move roads](/docs/latest/
 ## Move it or take it out
 
 To move a road, edit its `line`, then solve, accept, and apply. The solver restores the terrain where the road previously stood, though grass, flowers, and felled trees are not restored. You can still raise or lower a road after Minecraft turns covered grass into dirt: grass recorded by the road solver is restored when the road moves, whereas untouched pre-existing grass that turned to dirt remains dirt.
+
+Before you move a road that is built, keep a copy of the assembly’s design files together with its `data` folder. If you roll the move back, restore both from that copy before you solve again. If you restore only the design files, a later move can leave old paving in place without a warning.
 
 To remove a road from the server, do not delete it from your `.ae` files directly. Add `remove = yes` first:
 

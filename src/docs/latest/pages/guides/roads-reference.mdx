@@ -13,7 +13,7 @@ facts:
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="6c8154e4" />
+<Unreleased extension="Roadways" at="30737de2" />
 
 This reference lists all elements and settings provided by Roadways. For walkthroughs and examples, start with [Build a road](/docs/latest/guides/roads/).
 
@@ -26,7 +26,9 @@ A station is one step along a road centerline, indexed from `0`. On a straight s
 | Setting | Description | Default |
 | --- | --- | --- |
 | `line` | Ordered control points, from 2 to 1,024 points. Each Y coordinate is the road surface block. | Required |
-| `width` | Total width in blocks; must be an odd integer. | Required |
+| `width` | Total width in blocks, without an extra lane; must be an odd integer. | Required |
+| `widen_by` | Width in blocks of [an extra lane](/docs/latest/guides/join-roads/#add-a-lane-along-part-of-a-road). Goes with `widen`. | `0` |
+| `widen` | List of stretches with the extra lane, each with `side` (`left` or `right`), `from`, and `to` in stations. Leave a gap between two stretches. | None |
 | `type` | Name of the `road_type` to use. | Required |
 | `radius` | Corner rounding radius in blocks for each interior control point (`0` for sharp corners). | Sharp |
 | `kit` | Kit file mapping roles to blocks. | `"roadways:kits/plain.aekit"` |
@@ -74,14 +76,15 @@ After a solve, Roadways populates `solved`, `formation`, and `detail` automatica
 | `name` | Unique strip name within this `road_type`. | Required |
 | `use` | Strip category: `drive`, `walk`, or `edge`. | Required |
 | `paint` | Kit role for this strip's surface block. | Required |
-| `width` | Width in blocks. At most one strip may omit `width` to absorb the remaining road width. | Remaining width |
+| `width` | Width in blocks. At most one strip may omit `width` to absorb the remaining road width, not counting the `auxiliary` strip. | Remaining width |
+| `auxiliary` | On one `drive` strip without a `width`, `yes` makes it [the extra lane](/docs/latest/guides/join-roads/#add-a-lane-along-part-of-a-road) that a road can have along part of it. | `no` |
 | `up` | Height in blocks above the road surface. Accepts fractions such as `1/2`, [rounded to a height the kit has](/docs/latest/guides/design-a-road/#half-blocks). Omit on a `walk` strip if [automatic steps](/docs/latest/guides/join-roads/#let-a-path-meet-a-sidewalk) should be generated where it meets a sidewalk. | `0` |
 | `fixtures` | On an `edge` strip, `yes` makes it [a row for lamps](/docs/latest/guides/design-a-road/#a-row-for-lamps). Requires `width`, which can be `0` to turn the row off. | `no` |
 | `opens_walk` | On an `edge` strip, `yes` allows it to [cut through another road's sidewalk](/docs/latest/guides/join-roads/#who-builds-what). | `no` |
 
 </Table>
 
-If every strip specifies a `width`, their sum must equal the road's `width`.
+If every strip except the `auxiliary` one specifies a `width`, their sum must equal the road's `width`.
 
 ### Fields of a painted line
 

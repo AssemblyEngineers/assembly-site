@@ -18,7 +18,7 @@ import PlanViewer from '../../../../components/PlanViewer.astro';
 import Table from '../../../../components/Table.astro';
 import Unreleased from '../../../../components/Unreleased.astro';
 
-<Unreleased extension="Roadways" at="6c8154e4" />
+<Unreleased extension="Roadways" at="30737de2" />
 
 Roads that touch at the same elevation join automatically, even across different design files, without referencing each other. To add rounded corners, crosswalks, signals, or a roundabout, [add a junction](/docs/latest/guides/junctions/).
 
@@ -152,7 +152,7 @@ Setting `from = 1` starts the bridge one station after the meeting point. Withou
 
 ## Change the width
 
-Each road has a constant `width` from start to finish. To transition to a different width, end one road and start the next at the exact same endpoint, continuing in the same direction:
+Each road has one `width` from start to finish. To transition to a different width, end one road and start the next at the exact same endpoint, continuing in the same direction:
 
 <PlanViewer name="road-width" alt="A street with raised sidewalks and a dashed line narrows in small steps until it’s as wide as the plain lane that continues from its end." open="roads.ae" />
 
@@ -160,9 +160,25 @@ The wider road tapers over its final 8 blocks, closing any sidewalks or medians 
 
 Both roads must share identical X, Y, and Z coordinates at the join point. If they meet at an angle or differ in elevation by one block, they form a normal intersection without tapering.
 
-You can taper at both ends of a segment, for example by placing a short, wider road between two narrower ones to add a turn lane.
+You can taper at both ends of a segment by placing a short, wider road between two narrower ones. If you only need an extra lane, keep one road and [widen a stretch of it](#add-a-lane-along-part-of-a-road).
 
 A `std_lane` can also transition directly into a `std_path` at a shared endpoint as long as their surfaces are within one block of elevation and no raised curb blocks the connection. Paths can similarly transition into paths of a different width.
+
+## Add a lane along part of a road
+
+A road can have one extra lane along a stretch of it, for example for traffic that turns off. The lane is a strip with `auxiliary = yes` in a [custom road type](/docs/latest/guides/design-a-road/), and the road says where the lane goes:
+
+<PlanViewer name="road-widen" alt="A straight lane with a dashed white line gets three blocks wider on one side in small steps, and narrows again before its end." open="roads.ae" />
+
+`width` stays the width of the road without the extra lane. `widen_by` is the width of the lane, and each entry of `widen` is one stretch. `left` and `right` are as you look along the line from its first point, and `from` and `to` are [stations](/docs/latest/guides/roads-reference/). The lane starts at zero width at `from`, reaches its full width over the `taper` of the type, and is gone again at `to`. The other lanes and their markings stay where they are.
+
+A wider stretch has some limits:
+
+- It has to be on one straight part of the road, clear of the corners. The line can run along X or Z or at an angle.
+- It needs ground under it. End it before a bridge or a tunnel.
+- The road type cannot have sidewalks or rows for lamps, and its lanes have to be level.
+- Roads that are arms of a junction, that follow a route or an interchange, or that merge alongside another road keep one width.
+- If you reverse the order of the points in `line`, swap `left` and `right` and count the stations from the other end.
 
 ## Change roads that are built
 
@@ -186,6 +202,9 @@ To remove a road, follow [the same removal steps](/docs/latest/guides/roads/#mov
 | The lane of lane ends short of the lanes of street. | Extend the side lane to the centerline of the main street. |
 | Road b needs a taper of at least 9 blocks at (32, -61, 30) to keep its edges connected to a. Increase taper or reduce the width change. | Set a larger `taper` on the wider road's type, or step down the width across two segments. |
 | The walk cannot meet pond_path here. Check the paint and headroom. | Check for a block above the place where they meet, and that the kit uses blocks players can walk on. |
+| Road field_lane widen row 1 at stations 12 to 44 gives each taper 2 steps. Allow at least 3 steps per taper. | Make the stretch longer or set a larger `taper` on the road type. Each taper needs at least as many steps as `widen_by`. |
+| Road field_lane widen rows 1 (12 to 30) and 2 (30 to 44) touch or overlap at stations 30 to 30. Leave a gap between them. | Move the stretches apart, even if they are on opposite sides. |
+| Road field_lane needs a named auxiliary drive strip in std_street. | Use a road type with a strip that has `auxiliary = yes`. The built-in types have none. |
 | A drive strip ends inside the taper without an opening. | A lane is cut off behind a median; continue the lane through the transition. |
 
 </Table>
