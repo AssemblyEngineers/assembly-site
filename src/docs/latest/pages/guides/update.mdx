@@ -210,17 +210,18 @@ If you no longer need an extension, remove it from the world while it can still 
 <File name="Terminal">
 
 ```console
-ae component remove roadways
+ae component remove urban_infrastructure
 ```
 
 </File>
-<File name="Part of the answer">
+<File name="Answer">
 
 ```text
-removed: roadways sha256:f11d96b5027b99c8a88c71d63644080b569463a5b3ea27a95592c2b2841bc567
-library removed: roadways sha256:aaec73fb38c601aecfcc1863c8781a8a03f9f881a39b022bd01444ee14f4b618
-left in place: streets/data/solved/avenue.solved
-left in place: streets/data/stores/roadways/
+removed: urban_infrastructure 0.2.0 sha256:f5a14c67e79e41215b5da9a3ca6d51535f06760439cf60d5d62830e5f7b173a3
+library removed: urban_infrastructure sha256:91b2d352658cd65e09355d07bbfb04476ae51ef81f4e4d447b06fa36b49dcde0
+left in place: works/data/solved/gorge_bridge.formation
+left in place: works/data/solved/gorge_bridge.solved
+left in place: works/data/stores/urban_infrastructure/
 ```
 
 </File>
@@ -234,7 +235,7 @@ If something still needs the extension, the command fails with [`AE8030`](/docs/
 <File name="Terminal">
 
 ```console
-ae component remove roadways urban_infrastructure
+ae component remove earthworks urban_infrastructure
 ```
 
 </File>

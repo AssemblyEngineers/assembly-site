@@ -269,7 +269,7 @@ export const commandNotes: CommandNotes[] = [
     reads: 'world.ae, world.lock, .ae-world/',
     writes: 'world.lock',
     contacts: 'No',
-    example: 'ae component remove roadways',
+    example: 'ae component remove urban_infrastructure',
     notes: [
       'Take the extension’s elements out of the server and its ID out of `uses` first. Otherwise the command fails with [AE8030](/docs/latest/reference/findings/ae8030/). [Remove an extension](/docs/latest/guides/update/#remove-an-extension) has the steps.',
       'Deletes no files. Jars stay in `.ae-world/components/`, and the output lists the solved data that you can delete.',
